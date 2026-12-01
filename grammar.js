@@ -158,6 +158,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_declaration_modifiers'), sym('_leading_parameter_annotation')],
       [sym('type_specifier'), sym('macro_specifier'), sym('_annotated_type_name')],
       [sym('type_specifier'), sym('_annotated_type_name')],
       [sym('type_specifier'), sym('_annotated_type_name'), sym('_leading_call_annotation')],
@@ -716,7 +717,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         callArgumentList($, prec.dynamic(-2, $.type_descriptor), alias(sym('_annotation_close'), ')')),
 
       _leading_parameter_annotation: ($) =>
-        seq(sym('_parameter_annotation_start'), alias(sym('_leading_call_annotation'), $.attribute_specifier)),
+        seq(
+          repeat($.attribute_declaration),
+          sym('_parameter_annotation_start'),
+          alias(sym('_leading_call_annotation'), $.attribute_specifier)
+        ),
 
       _leading_call_annotation: ($) =>
         prec.dynamic(

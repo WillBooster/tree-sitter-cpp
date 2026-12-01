@@ -419,7 +419,7 @@ static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer) {
     if (!preproc_word(lexer->lookahead, false)) return false;
     static const char *const operators[] = {"and", "and_eq", "bitand", "bitor", "compl", "not", "not_eq", "or", "or_eq", "xor", "xor_eq"};
     char word[8] = {0};
-    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     return scan_macro_name_from(lexer, &name, false) &&
         (!name.ascii || !function_macro_word_in(word, operators, sizeof operators / sizeof *operators));
 }
@@ -991,8 +991,7 @@ static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bo
     static const char *const cpp_operators[] = {"alignas", "alignof", "decltype", "noexcept", "requires", "typeid"};
     if (name.ascii && (function_macro_keyword(word) || function_macro_word_in(word, cpp_operators, sizeof cpp_operators / sizeof *cpp_operators))) return false;
     if (!scan_pragma_spacing_with(lexer, &symbols->trivia) || lexer->lookahead != '(') return false;
-    bool literal = false, raw = false;
-    return function_macro_balanced(lexer, '(', ')', &literal, &raw, &symbols->trivia) && annotation_type_follows(scanner, lexer);
+    return function_macro_modifier_balanced(lexer, '(', ')', &symbols->trivia) && annotation_type_follows(scanner, lexer);
 }
 
 static bool starts_macro_scan(int32_t c, bool consumed_backslash) {

@@ -25633,6 +25633,13 @@
       "type": "SEQ",
       "members": [
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute_declaration"
+          }
+        },
+        {
           "type": "SYMBOL",
           "name": "_parameter_annotation_start"
         },
@@ -48526,6 +48533,10 @@
     }
   ],
   "conflicts": [
+    [
+      "_declaration_modifiers",
+      "_leading_parameter_annotation"
+    ],
     [
       "type_specifier",
       "macro_specifier",
