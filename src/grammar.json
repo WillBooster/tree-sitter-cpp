@@ -35833,8 +35833,25 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_nested_empty_initializer_conditional"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_empty_initializer_start"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_nested_empty_initializer_conditional"
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -49090,6 +49107,10 @@
     }
   ],
   "conflicts": [
+    [
+      "_empty_initializer_conditional",
+      "_nested_empty_initializer_content"
+    ],
     [
       "preproc_elifdef_without_initializer",
       "preproc_elifdef_without_value"
