@@ -156,6 +156,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('preproc_elifdef_without_initializer'), sym('preproc_elifdef_without_value')],
+      [sym('preproc_elif_without_initializer'), sym('preproc_elif_without_value')],
+      [sym('_empty_initializer_content'), sym('_nested_empty_initializer_content')],
+      [sym('_initializer_value_binding'), sym('_initializer_nonconditional_directive')],
       [sym('_parameter_pointer_declarator'), sym('abstract_pointer_declarator')],
       [$.macro_specifier, $.built_in_attributed_name],
       [$.attributed_declarator, $.built_in_attributed_name],
@@ -1578,7 +1582,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...conditionalInitializerRules(''),
       ...conditionalInitializerRules('_binding'),
 
-      _initializer_value_binding: ($) => choice($.expression, sym('_conditional_initializer_binding')),
+      _initializer_value_binding: ($) =>
+        choice(
+          $.expression,
+          $.preproc_include,
+          seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer_binding'))
+        ),
 
       preproc_if_without_initializer: () => initializerIf(emptyInitializerBody()),
 
@@ -2576,9 +2585,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _binding_declarator: ($) =>
         choice($.structured_binding_declarator, alias(sym('_binding_reference'), $.reference_declarator)),
 
-      _condition_binding_braced_initializer: () => seq('{', sym('_initializer_value_binding'), '}'),
+      _condition_binding_braced_initializer: () => seq('{', sym('_initializer_branch_value_binding'), '}'),
 
-      _condition_binding_initializer: () => seq('(', sym('_initializer_value_binding'), ')'),
+      _condition_binding_initializer: () => seq('(', sym('_initializer_branch_value_binding'), ')'),
 
       _binding_reference: ($) => prec(1, withReferenceDeclarator($, $.structured_binding_declarator)),
 
