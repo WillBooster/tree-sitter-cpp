@@ -16407,6 +16407,13 @@
           "type": "SEQ",
           "members": [
             {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_leading_parameter_annotation"
+              }
+            },
+            {
               "type": "SYMBOL",
               "name": "_declaration_specifiers"
             },
@@ -25601,6 +25608,24 @@
         }
       ]
     },
+    "_leading_parameter_annotation": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_parameter_annotation_start"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_leading_call_annotation"
+          },
+          "named": true,
+          "value": "attribute_specifier"
+        }
+      ]
+    },
     "_leading_call_annotation": {
       "type": "PREC_DYNAMIC",
       "value": -2,
@@ -33003,6 +33028,13 @@
           "type": "SEQ",
           "members": [
             {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_leading_parameter_annotation"
+              }
+            },
+            {
               "type": "SYMBOL",
               "name": "_declaration_specifiers"
             },
@@ -33197,6 +33229,13 @@
     "variadic_parameter_declaration": {
       "type": "SEQ",
       "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_leading_parameter_annotation"
+          }
+        },
         {
           "type": "SYMBOL",
           "name": "_declaration_specifiers"
@@ -50939,6 +50978,10 @@
     {
       "type": "SYMBOL",
       "name": "_annotation_close"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_parameter_annotation_start"
     }
   ],
   "inline": [

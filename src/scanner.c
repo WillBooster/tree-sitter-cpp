@@ -53,6 +53,7 @@ enum TokenType {
     EMPTY_INITIALIZER_START,
     DECLARATOR_MACRO_NAME,
     ANNOTATION_CLOSE,
+    PARAMETER_ANNOTATION_START,
     TOKEN_COUNT
 };
 
@@ -148,6 +149,8 @@ static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_preprocessor_token(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close);
 static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer);
+static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer);
+static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols);
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline);
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
@@ -336,7 +339,7 @@ static inline bool any_attribute_valid(const bool *valid_symbols) {
         "attribute tokens are contiguous");
     uint32_t bits = 0;
     memcpy(&bits, valid_symbols + FUNCTION_ATTRIBUTE_START, 4);
-    return bits != 0;
+    return bits != 0 || valid_symbols[PARAMETER_ANNOTATION_START];
 }
 
 static bool in_error_recovery(const bool *valid_symbols) {
@@ -397,13 +400,16 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
 static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer) {
     advance(lexer);
     lexer->mark_end(lexer);
+    lexer->result_symbol = ANNOTATION_CLOSE;
+    return annotation_type_follows(scanner, lexer);
+}
+
+static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer) {
     bool line_break = false;
-    bool escaped = false;
-    bool spaced = skip_cpp_space(lexer, &line_break, NULL, &escaped);
+    int32_t stopped_at = skip_cpp_space(lexer, &line_break, NULL);
     if (line_break) return false;
-    if (!spaced) {
-        if (!escaped || !scan_macro_name_ucn(lexer)) return false;
-    } else if (lexer->lookahead == ':' || lexer->lookahead == '[') {
+    if (stopped_at) return stopped_at == '\\' && scan_macro_name_ucn(lexer);
+    if (lexer->lookahead == ':' || lexer->lookahead == '[') {
         int32_t first = lexer->lookahead;
         advance(lexer);
         if (first == '[' && !skip_cpp_trivia(lexer, &line_break, &scanner->directives, NULL)) return false;
@@ -411,7 +417,6 @@ static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer) {
     } else if (!preproc_word(lexer->lookahead, false)) {
         return false;
     }
-    lexer->result_symbol = ANNOTATION_CLOSE;
     return true;
 }
 
@@ -530,11 +535,11 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 24 && PREPROC_DIRECTIVE == 37 &&
-        MACRO_CALL_END == 38 && ANNOTATION_CLOSE == 42 && TOKEN_COUNT == 43, "extras layout");
+        MACRO_CALL_END == 38 && ANNOTATION_CLOSE == 42 && PARAMETER_ANNOTATION_START == 43 && TOKEN_COUNT == 44, "extras layout");
     if (!state->ready) return false;
     uint32_t tail = 0;
     memcpy(&tail, valid_symbols + MACRO_CALL_END, sizeof tail);
-    return !tail && !valid_symbols[ANNOTATION_CLOSE] && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+    return !tail && !valid_symbols[PARAMETER_ANNOTATION_START] && !valid_symbols[ANNOTATION_CLOSE] && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
@@ -954,6 +959,9 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
         .allow_pragma = valid_symbols[PRAGMA_OPERATOR],
         .allow_object_start = valid_symbols[TRAILING_OBJECT_DECLARATION_START],
     };
+    if (valid_symbols[PARAMETER_ANNOTATION_START]) {
+        return scan_parameter_annotation_start(scanner, lexer, consumed_backslash, &symbols);
+    }
     for (unsigned i = 0; i < sizeof(attribute_tokens) / sizeof(attribute_tokens[0]); i++) {
         TSSymbol token = attribute_tokens[i];
         if (!valid_symbols[token]) continue;
@@ -966,6 +974,21 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
     lexer->result_symbol = PRAGMA_OPERATOR;
     return valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state) &&
         scan_pragma_with(lexer, &symbols.trivia);
+}
+
+static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols) {
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true};
+    lexer->result_symbol = PARAMETER_ANNOTATION_START;
+    if (!scan_macro_name_from(lexer, &name, consumed_backslash)) return false;
+    bool handled;
+    bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
+    if (handled) return accepted;
+    static const char *const cpp_operators[] = {"alignas", "alignof", "decltype", "noexcept", "requires", "typeid"};
+    if (name.ascii && (function_macro_keyword(word) || function_macro_word_in(word, cpp_operators, sizeof cpp_operators / sizeof *cpp_operators))) return false;
+    if (!scan_pragma_spacing_with(lexer, &symbols->trivia) || lexer->lookahead != '(') return false;
+    bool literal = false, raw = false;
+    return function_macro_balanced(lexer, '(', ')', &literal, &raw, &symbols->trivia) && annotation_type_follows(scanner, lexer);
 }
 
 static bool starts_macro_scan(int32_t c, bool consumed_backslash) {

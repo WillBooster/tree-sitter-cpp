@@ -22,7 +22,7 @@ typedef struct {
 } CppDirectiveScanState;
 
 static bool skip_cpp_comment(TSLexer *lexer, bool *newline);
-static bool skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure, bool *escaped);
+static int32_t skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure);
 static void skip_cpp_whitespace_run(TSLexer *lexer, bool *newline);
 static inline bool is_unicode_whitespace(int32_t c);
 static inline bool at_eof(const TSLexer *lexer);
@@ -49,19 +49,19 @@ static bool skip_cpp_block_comment_body(TSLexer *lexer, bool spaced_splices);
 /// Returns false at a `\\` or `/` that starts no trivia, setting `*failure` (when given) to its byte.
 static bool skip_cpp_trivia(TSLexer *lexer, bool *newline, EmptyDirectives *directives, uint32_t *failure) {
     for (;;) {
-        if (!skip_cpp_space(lexer, newline, failure, NULL)) return false;
+        if (skip_cpp_space(lexer, newline, failure)) return false;
         if (!empty_directives_consume(lexer, directives, false)) return true;
         *newline = true;
     }
 }
 
-static bool skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure, bool *escaped) {
+static int32_t skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure) {
     if (lexer->lookahead == ' ') lexer->advance(lexer, false);
-    if (!is_unicode_whitespace(lexer->lookahead) && lexer->lookahead != '\\' && lexer->lookahead != '/') return true;
+    if (!is_unicode_whitespace(lexer->lookahead) && lexer->lookahead != '\\' && lexer->lookahead != '/') return 0;
     for (;;) {
         skip_cpp_whitespace_run(lexer, newline);
         int32_t c = lexer->lookahead;
-        if (c != '\\' && c != '/') return true;
+        if (c != '\\' && c != '/') return 0;
         if (failure) {
             TSLexerPosition position;
             lexer->get_position(lexer, &position);
@@ -69,12 +69,9 @@ static bool skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure, boo
         }
         if (c == '\\') {
             lexer->advance(lexer, false);
-            if (!scan_preproc_newline(lexer, false)) {
-                if (escaped) *escaped = true;
-                return false;
-            }
+            if (!scan_preproc_newline(lexer, false)) return c;
         } else if (!skip_cpp_comment(lexer, newline)) {
-            return false;
+            return c;
         }
     }
 }

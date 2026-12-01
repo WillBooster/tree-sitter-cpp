@@ -154,6 +154,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_empty_initializer_start'),
       sym('_declarator_macro_name'),
       sym('_annotation_close'),
+      sym('_parameter_annotation_start'),
     ],
 
     conflicts: ($, original) => [
@@ -713,6 +714,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _annotation_arguments: ($) =>
         callArgumentList($, prec.dynamic(-2, $.type_descriptor), alias(sym('_annotation_close'), ')')),
+
+      _leading_parameter_annotation: ($) =>
+        seq(sym('_parameter_annotation_start'), alias(sym('_leading_call_annotation'), $.attribute_specifier)),
 
       _leading_call_annotation: ($) =>
         prec.dynamic(
@@ -1474,6 +1478,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       parameter_declaration: ($) =>
         choice(
           seq(
+            repeat(sym('_leading_parameter_annotation')),
             $._declaration_specifiers,
             choice(
               seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
@@ -1614,6 +1619,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       optional_parameter_declaration: ($) =>
         choice(
           seq(
+            repeat(sym('_leading_parameter_annotation')),
             $._declaration_specifiers,
             choice(
               seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
@@ -1652,6 +1658,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // name rather than as an annotation.
       variadic_parameter_declaration: ($) =>
         seq(
+          repeat(sym('_leading_parameter_annotation')),
           $._declaration_specifiers,
           choice(
             seq(field('declarator', $._annotatable_variadic_declarator), repeat1($._parameter_annotation)),
