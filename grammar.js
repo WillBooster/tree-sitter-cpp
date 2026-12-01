@@ -2594,7 +2594,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                   alias(sym('_condition_binding_reference'), $.reference_declarator)
                 )
               ),
-              field('value', $.parenthesized_expression)
+              field('value', alias(sym('_condition_binding_initializer'), $.parenthesized_expression))
             )
           ),
           // See the built-in alternative of `declaration`: `if (int (*p)() = f())` declares `p`.
@@ -2607,6 +2607,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             )
           )
         ),
+
+      _condition_binding_initializer: ($) => seq('(', $.expression, ')'),
 
       _condition_binding_reference: ($) => prec(1, withReferenceDeclarator($, $.structured_binding_declarator)),
 

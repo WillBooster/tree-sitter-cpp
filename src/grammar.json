@@ -41180,8 +41180,13 @@
                 "type": "FIELD",
                 "name": "value",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "parenthesized_expression"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_condition_binding_initializer"
+                  },
+                  "named": true,
+                  "value": "parenthesized_expression"
                 }
               }
             ]
@@ -41211,6 +41216,23 @@
               }
             ]
           }
+        }
+      ]
+    },
+    "_condition_binding_initializer": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "SYMBOL",
+          "name": "expression"
+        },
+        {
+          "type": "STRING",
+          "value": ")"
         }
       ]
     },
