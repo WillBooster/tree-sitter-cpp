@@ -156,6 +156,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      ...['if', 'ifdef', 'elif', 'else'].flatMap((directive) =>
+        ['ordinary', 'consteval'].flatMap((kind) => {
+          const key = '_guarded_' + directive + '_' + kind;
+          const block = sym(key + '_in_block');
+          const outer = [sym(key), block];
+          return directive === 'ifdef' ? [outer] : [outer, [block, sym(key + '_in_if_block')]];
+        })
+      ),
       [$.macro_specifier, $.built_in_attributed_name],
       [$.attributed_declarator, $.built_in_attributed_name],
       [$._declarator, $.attributed_declarator, $.built_in_attributed_name],
@@ -575,6 +583,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ),
           sym('preproc_if'),
           sym('preproc_ifdef'),
+          sym('conditional_if_statement'),
           $.namespace_definition,
           $.concept_definition,
           $.namespace_alias_definition,
@@ -599,6 +608,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $._block_statement_item,
           alias(sym('preproc_if_in_block'), sym('preproc_if')),
           alias(sym('preproc_ifdef_in_block'), sym('preproc_ifdef')),
+          alias(sym('_guard_in_block'), sym('conditional_if_statement')),
           alias($._split_try_statement, $.try_statement)
         ),
 
@@ -692,6 +702,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             $._block_statement_item,
             alias(sym('preproc_if_in_if_block'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_if_block'), sym('preproc_ifdef')),
+            alias(sym('_guard_in_if_block'), sym('conditional_if_statement')),
             alias($._split_try_statement_in_if_block, $.try_statement)
           )
         ),
@@ -2531,33 +2542,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       while_statement: ($) => seq('while', field('condition', $.condition_clause), field('body', $._single_statement)),
 
-      conditional_if_statement: ($) =>
-        seq(
-          choice(
-            alias($._if_guarded_else_prefix, sym('preproc_if')),
-            alias($._ifdef_guarded_else_prefix, sym('preproc_ifdef'))
-          ),
-          field('body', $._single_statement)
-        ),
-
-      _if_guarded_else_prefix: () =>
-        seq(
-          preprocessor('if'),
-          field('condition', sym('_preproc_expression')),
-          preprocExpressionNewline(),
-          sym('_guarded_else_prefix'),
-          preprocessor('endif')
-        ),
-
-      _ifdef_guarded_else_prefix: () =>
-        seq(
-          choice(preprocessor('ifdef'), preprocessor('ifndef')),
-          field('name', sym('_preproc_ifdef_name')),
-          sym('_guarded_else_prefix'),
-          preprocessor('endif')
-        ),
-
-      _guarded_else_prefix: ($) => seq('if', ifConditionHead($), sym('_if_consequence'), 'else'),
+      ...guardedElseRules('', '_top_level_item'),
+      ...guardedElseRules('_in_block', '_block_item'),
+      ...guardedElseRules('_in_if_block', '_if_block_item'),
 
       _if_consequence: ($) =>
         field(
@@ -3696,6 +3683,77 @@ function splitTryStatement(ifdefOpening) {
   );
 }
 
+/**
+ * @param {string} suffix
+ * @param {string} item
+ */
+function guardedElseRules(suffix, item) {
+  /** @type {Record<string, ($: GrammarSymbols<string>) => Rule>} */
+  const rules = {};
+  const nonconditionalDirective = choice(
+    sym('preproc_include'),
+    sym('preproc_def'),
+    sym('preproc_function_def'),
+    sym('preproc_call')
+  );
+  const name = suffix ? '_guard' + suffix : 'conditional_if_statement';
+  const statement = (/** @type {string} */ kind) =>
+    seq(
+      choice(...['if', 'ifdef'].map((d) => alias(sym('_guarded_' + d + '_' + kind + suffix), sym('preproc_' + d)))),
+      repeat(nonconditionalDirective),
+      field(
+        'body',
+        kind === 'consteval' ? sym('compound_statement') : choice(sym('_single_statement'), sym('declaration'))
+      )
+    );
+  rules[name] = () => choice(statement('ordinary'), statement('consteval'));
+  for (const kind of ['ordinary', 'consteval']) {
+    const key = kind + suffix;
+    const prefix = alias(sym('_guarded_prefix_' + kind), sym('if_statement'));
+    const branch = seq(repeat(sym(item)), prefix);
+    const elif = alias(sym('_guarded_elif_' + key), sym('preproc_elif'));
+    const alternative = seq(repeat(elif), optional(alias(sym('_guarded_else_' + key), sym('preproc_else'))));
+    const content = seq(branch, alternative);
+    rules['_guarded_if_' + key] = () => seamIf(content);
+    rules['_guarded_ifdef_' + key] = () =>
+      suffix === '_in_if_block'
+        ? initializerIfdef(content)
+        : seq(
+            choice(preprocessor('ifdef'), preprocessor('ifndef')),
+            field('name', sym('_preproc_ifdef_name')),
+            content,
+            preprocessor('endif')
+          );
+    rules['_guarded_elif_' + key] = () =>
+      seq(preprocessor('elif'), field('condition', sym('_preproc_expression')), preprocExpressionNewline(), branch);
+    rules['_guarded_else_' + key] = () => seq(preprocessor('else'), branch);
+    if (!suffix) {
+      rules['_guarded_prefix_' + kind] = () => guardedIfPrefix(kind, prefix);
+    }
+  }
+  return rules;
+}
+
+/**
+ * @param {string} kind
+ * @param {Rule} prefix
+ */
+function guardedIfPrefix(kind, prefix) {
+  const normalHead = seq('if', optional('constexpr'), field('condition', sym('condition_clause')));
+  const nested = seq(normalHead, field('consequence', prefix));
+  const elseHead = seq(normalHead, sym('_if_consequence'), 'else');
+  return seq(
+    repeat(sym('attribute_declaration')),
+    kind === 'ordinary'
+      ? choice(nested, seq(elseHead, optional(prefix)))
+      : choice(
+          nested,
+          seq(elseHead, prefix),
+          seq('if', constevalHead(), field('consequence', sym('compound_statement')), 'else')
+        )
+  );
+}
+
 function tryOpening() {
   return seq('try', '{');
 }
@@ -3993,8 +4051,7 @@ function withCppStatements($, original) {
     $.for_range_loop,
     $.expansion_statement,
     $.try_statement,
-    $.throw_statement,
-    sym('conditional_if_statement')
+    $.throw_statement
   );
 }
 

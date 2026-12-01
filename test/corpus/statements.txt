@@ -762,12 +762,13 @@ void f() {
       (conditional_if_statement
         (preproc_ifdef
           (identifier)
-          (condition_clause
-            (identifier))
-          (expression_statement
-            (call_expression
-              (identifier)
-              (argument_list))))
+          (if_statement
+            (condition_clause
+              (identifier))
+            (expression_statement
+              (call_expression
+                (identifier)
+                (argument_list)))))
         (expression_statement
           (call_expression
             (identifier)
