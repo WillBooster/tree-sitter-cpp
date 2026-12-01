@@ -21467,6 +21467,10 @@
                     {
                       "type": "SYMBOL",
                       "name": "operator_argument"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_conditional_initializer"
                     }
                   ]
                 },
@@ -21516,6 +21520,10 @@
                             {
                               "type": "SYMBOL",
                               "name": "operator_argument"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_conditional_initializer"
                             }
                           ]
                         },
@@ -21564,6 +21572,10 @@
                                   {
                                     "type": "SYMBOL",
                                     "name": "operator_argument"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_conditional_initializer"
                                   }
                                 ]
                               },
