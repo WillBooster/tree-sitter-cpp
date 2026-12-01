@@ -54,6 +54,7 @@ enum TokenType {
     DECLARATOR_MACRO_NAME,
     ANNOTATION_CLOSE,
     PARAMETER_ANNOTATION_START,
+    DECLARATION_ANNOTATION_CLOSE,
     TOKEN_COUNT
 };
 
@@ -148,8 +149,8 @@ static bool scan_extras(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
 static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
 static bool scan_preprocessor_token(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close);
-static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer);
-static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer);
+static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, bool multiline);
+static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multiline);
 static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols);
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline);
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols);
@@ -271,7 +272,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
 }
 
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {
-    if (c == ')') return valid_symbols[ANNOTATION_CLOSE];
+    if (c == ')') return valid_symbols[ANNOTATION_CLOSE] || valid_symbols[DECLARATION_ANNOTATION_CLOSE];
     if (c == '#') return scanner->directives.directive_starts.count > 0;
     if (c == '.') return valid_symbols[PACK_INDEX_OPERATOR];
     if (c == '>') return valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE];
@@ -385,7 +386,7 @@ static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *vali
 }
 
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline) {
-    if (valid_symbols[ANNOTATION_CLOSE] && lexer->lookahead == ')') return scan_annotation_close(scanner, lexer);
+    if ((valid_symbols[ANNOTATION_CLOSE] || valid_symbols[DECLARATION_ANNOTATION_CLOSE]) && lexer->lookahead == ')') return scan_annotation_close(scanner, lexer, valid_symbols[DECLARATION_ANNOTATION_CLOSE]);
     if (lexer->lookahead == '#') return scan_cpp_hash_directive(scanner, lexer, valid_symbols, false);
     if (valid_symbols[PACK_INDEX_OPERATOR] && lexer->lookahead == '.') return scan_pack_index_operator(scanner, lexer);
     if ((valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE]) && lexer->lookahead == '>') {
@@ -397,17 +398,17 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
     return scan_declaration_attribute(scanner, lexer, valid_symbols, false);
 }
 
-static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer) {
+static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, bool multiline) {
     advance(lexer);
     lexer->mark_end(lexer);
-    lexer->result_symbol = ANNOTATION_CLOSE;
-    return annotation_type_follows(scanner, lexer);
+    lexer->result_symbol = multiline ? DECLARATION_ANNOTATION_CLOSE : ANNOTATION_CLOSE;
+    return annotation_type_follows(scanner, lexer, multiline);
 }
 
-static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer) {
+static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multiline) {
     bool line_break = false;
     int32_t stopped_at = skip_cpp_space(lexer, &line_break, NULL);
-    if (line_break) return false;
+    if (!multiline && line_break) return false;
     if (stopped_at) return stopped_at == '\\' && scan_macro_name_ucn(lexer);
     if (lexer->lookahead == ':' || lexer->lookahead == '[') {
         int32_t first = lexer->lookahead;
@@ -426,7 +427,7 @@ static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer) {
 
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols) {
     if (peeked < 0) return true;
-    if (peeked == ')') return valid_symbols[ANNOTATION_CLOSE];
+    if (peeked == ')') return valid_symbols[ANNOTATION_CLOSE] || valid_symbols[DECLARATION_ANNOTATION_CLOSE];
     if (peeked == '#') return empty_directives_has_directives(&scanner->directives);
     if (peeked == '.') return valid_symbols[PACK_INDEX_OPERATOR];
     if (peeked == '>') return valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE];
@@ -539,11 +540,11 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 24 && PREPROC_DIRECTIVE == 37 &&
-        MACRO_CALL_END == 38 && ANNOTATION_CLOSE == 42 && PARAMETER_ANNOTATION_START == 43 && TOKEN_COUNT == 44, "extras layout");
+        MACRO_CALL_END == 38 && ANNOTATION_CLOSE == 42 && PARAMETER_ANNOTATION_START == 43 && DECLARATION_ANNOTATION_CLOSE == 44 && TOKEN_COUNT == 45, "extras layout");
     if (!state->ready) return false;
     uint32_t tail = 0;
     memcpy(&tail, valid_symbols + MACRO_CALL_END, sizeof tail);
-    return !tail && !valid_symbols[PARAMETER_ANNOTATION_START] && !valid_symbols[ANNOTATION_CLOSE] && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+    return !tail && !valid_symbols[PARAMETER_ANNOTATION_START] && !valid_symbols[ANNOTATION_CLOSE] && !valid_symbols[DECLARATION_ANNOTATION_CLOSE] && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
@@ -991,7 +992,7 @@ static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bo
     static const char *const cpp_operators[] = {"alignas", "alignof", "decltype", "noexcept", "requires", "typeid"};
     if (name.ascii && (function_macro_keyword(word) || function_macro_word_in(word, cpp_operators, sizeof cpp_operators / sizeof *cpp_operators))) return false;
     if (!scan_pragma_spacing_with(lexer, &symbols->trivia) || lexer->lookahead != '(') return false;
-    return function_macro_modifier_balanced(lexer, '(', ')', &symbols->trivia) && annotation_type_follows(scanner, lexer);
+    return function_macro_modifier_balanced(lexer, '(', ')', &symbols->trivia) && annotation_type_follows(scanner, lexer, true);
 }
 
 static bool starts_macro_scan(int32_t c, bool consumed_backslash) {

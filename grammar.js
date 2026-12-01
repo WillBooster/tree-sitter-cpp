@@ -155,9 +155,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_declarator_macro_name'),
       sym('_annotation_close'),
       sym('_parameter_annotation_start'),
+      sym('_declaration_annotation_close'),
     ],
 
     conflicts: ($, original) => [
+      [sym('type_specifier'), sym('_annotated_type_name'), sym('_leading_declaration_annotation')],
+      [sym('_declarator'), sym('type_specifier'), sym('macro_specifier'), sym('_leading_declaration_annotation')],
       [sym('_declaration_modifiers'), sym('_leading_parameter_annotation')],
       [sym('type_specifier'), sym('macro_specifier'), sym('_annotated_type_name')],
       [sym('type_specifier'), sym('_annotated_type_name')],
@@ -720,14 +723,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(
           repeat($.attribute_declaration),
           sym('_parameter_annotation_start'),
-          alias(sym('_leading_call_annotation'), $.attribute_specifier)
+          alias(sym('_leading_declaration_annotation'), $.attribute_specifier)
         ),
 
-      _leading_call_annotation: ($) =>
-        prec.dynamic(
-          -2,
-          seq(field('name', $.identifier), field('arguments', alias(sym('_annotation_arguments'), $.argument_list)))
-        ),
+      _leading_call_annotation: ($) => leadingCallAnnotation($, '_annotation_arguments'),
+
+      _member_annotation_prefix: ($) =>
+        seq(repeat($._declaration_modifiers), alias(sym('_leading_declaration_annotation'), $.attribute_specifier)),
+
+      _declaration_annotation_arguments: ($) =>
+        callArgumentList($, prec.dynamic(-2, $.type_descriptor), alias(sym('_declaration_annotation_close'), ')')),
+
+      _leading_declaration_annotation: ($) => leadingCallAnnotation($, '_declaration_annotation_arguments'),
 
       // A function-like macro alone on its line is a statement in C++ (see `_macro_call_end`), so the C readings of
       // `MACRO(T)` as the macro-annotated type of a declaration, as in `REGISTER(Item)` followed by
@@ -2083,7 +2090,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       field_declaration: ($) =>
         seq(
-          objectDeclarationSpecifiers($),
+          objectDeclarationSpecifiers($, '_member_annotation_prefix'),
           commaSep(
             seq(
               field('declarator', $._field_declarator),
@@ -3963,15 +3970,22 @@ function emptyInitializerBody() {
   );
 }
 
+/**
+ * @param {NoInfer<GrammarSymbols<'identifier' | 'argument_list'>>} $
+ * @param {string} argumentsRule
+ */
+function leadingCallAnnotation($, argumentsRule) {
+  return prec.dynamic(
+    -2,
+    seq(field('name', $.identifier), field('arguments', alias(sym(argumentsRule), $.argument_list)))
+  );
+}
+
 /** @param {NoInfer<GrammarSymbols<'_declaration_specifiers'>>} $ */
-function objectDeclarationSpecifiers($) {
+function objectDeclarationSpecifiers($, prefix = '_object_annotation_prefix') {
   return choice(
-    seq(repeat(sym('_object_annotation_prefix')), $._declaration_specifiers),
-    seq(
-      repeat1(sym('_object_annotation_prefix')),
-      repeat(sym('_declaration_modifiers')),
-      field('type', sym('_annotated_type_name'))
-    )
+    seq(repeat(sym(prefix)), $._declaration_specifiers),
+    seq(repeat1(sym(prefix)), repeat(sym('_declaration_modifiers')), field('type', sym('_annotated_type_name')))
   );
 }
 
