@@ -768,7 +768,8 @@ void f() {
             (expression_statement
               (call_expression
                 (identifier)
-                (argument_list)))))
+                (argument_list)))
+            (else_clause)))
         (expression_statement
           (call_expression
             (identifier)

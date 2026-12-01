@@ -156,14 +156,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
-      ...['if', 'ifdef', 'elif', 'else'].flatMap((directive) =>
-        ['ordinary', 'consteval'].flatMap((kind) => {
-          const key = '_guarded_' + directive + '_' + kind;
-          const block = sym(key + '_in_block');
-          const outer = [sym(key), block];
-          return directive === 'ifdef' ? [outer] : [outer, [block, sym(key + '_in_if_block')]];
-        })
-      ),
+      ...guardedConflicts(),
       [$.macro_specifier, $.built_in_attributed_name],
       [$.attributed_declarator, $.built_in_attributed_name],
       [$._declarator, $.attributed_declarator, $.built_in_attributed_name],
@@ -2519,7 +2512,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _unlabeled_non_case_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
 
-      _single_unattributed_non_case_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
+      _single_unattributed_non_case_statement: ($, original = missingOriginalRule()) =>
+        choice(withCppStatements($, original), alias(sym('_guard_single'), sym('conditional_if_statement'))),
 
       switch_statement: ($) =>
         seq(
@@ -2545,6 +2539,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...guardedElseRules('', '_top_level_item'),
       ...guardedElseRules('_in_block', '_block_item'),
       ...guardedElseRules('_in_if_block', '_if_block_item'),
+      ...guardedElseRules('_single', ''),
 
       _if_consequence: ($) =>
         field(
@@ -3683,6 +3678,59 @@ function splitTryStatement(ifdefOpening) {
   );
 }
 
+function guardedConflicts() {
+  return ['if', 'ifdef', 'elif', 'elifdef', 'else'].flatMap(guardedDirectiveConflicts);
+}
+
+/** @param {string} directive */
+// code-gauge-allow functionCognitiveComplexity -- Each nested builder enumerates the conflicts for one parsing context using the same directive symbols.
+// code-gauge-allow functionNcss -- Keeping the context combinations together makes matching the alternatives to their grammar rules possible.
+function guardedDirectiveConflicts(directive) {
+  const elif = directive.startsWith('elif');
+  const arm = elif || directive === 'else';
+  const variants = (
+    /** @type {string[]} */ contexts,
+    /** @type {string} */ ending = '',
+    /** @type {string[]} */ kinds = ['ordinary', 'consteval']
+  ) => contexts.flatMap((context) => kinds.map((kind) => sym('_guarded_' + directive + '_' + kind + context + ending)));
+  const inherited = (/** @type {string} */ context) => sym('preproc_' + directive + context);
+  return [
+    ...['', '_in_block', '_in_if_block', '_single'].flatMap(singleContext),
+    ...[
+      ['', '_in_block'],
+      ['_in_block', '_in_if_block'],
+    ].flatMap(overlappingContexts),
+  ];
+
+  /** @param {string} context */
+  function singleContext(context) {
+    const conflicts = [variants([context])];
+    if (arm) conflicts.push(variants([context], '_either'));
+    if (elif) {
+      const complete = variants([context], '_complete');
+      if (context === '' || context === '_in_block') conflicts.push([inherited(context), ...complete]);
+      else if (context === '_single' || directive === 'elifdef') conflicts.push(complete);
+      if (context === '_in_block') conflicts.push([inherited('_in_initializer_list'), inherited(context), ...complete]);
+      if (context === '_single') conflicts.push([inherited('_in_single_case'), ...complete]);
+    }
+    return conflicts;
+  }
+
+  /** @param {string[]} contexts */
+  function overlappingContexts(contexts) {
+    const conflicts = [];
+    if (directive === 'ifdef' && contexts[0] === '_in_block') return [];
+    conflicts.push(variants(contexts), variants(contexts, '', ['consteval']));
+    if (!arm) conflicts.push(variants(contexts, '', ['ordinary']));
+    if (arm) conflicts.push(variants(contexts, '_either'), variants(contexts, '_either', ['consteval']));
+    if (elif && (contexts[0] === '' || directive === 'elifdef')) {
+      const regular = contexts.filter((context) => context !== '_in_if_block').map(inherited);
+      conflicts.push([...regular, ...variants(contexts, '_complete')]);
+    }
+    return conflicts;
+  }
+}
+
 /**
  * @param {string} suffix
  * @param {string} item
@@ -3690,30 +3738,22 @@ function splitTryStatement(ifdefOpening) {
 function guardedElseRules(suffix, item) {
   /** @type {Record<string, ($: GrammarSymbols<string>) => Rule>} */
   const rules = {};
-  const nonconditionalDirective = choice(
-    sym('preproc_include'),
-    sym('preproc_def'),
-    sym('preproc_function_def'),
-    sym('preproc_call')
-  );
   const name = suffix ? '_guard' + suffix : 'conditional_if_statement';
-  const statement = (/** @type {string} */ kind) =>
-    seq(
-      choice(...['if', 'ifdef'].map((d) => alias(sym('_guarded_' + d + '_' + kind + suffix), sym('preproc_' + d)))),
-      repeat(nonconditionalDirective),
-      field(
-        'body',
-        kind === 'consteval' ? sym('compound_statement') : choice(sym('_single_statement'), sym('declaration'))
-      )
-    );
-  rules[name] = () => choice(statement('ordinary'), statement('consteval'));
+  rules[name] = () => choice(guardedSharedStatement(suffix, 'ordinary'), guardedSharedStatement(suffix, 'consteval'));
   for (const kind of ['ordinary', 'consteval']) {
     const key = kind + suffix;
-    const prefix = alias(sym('_guarded_prefix_' + kind), sym('if_statement'));
-    const branch = seq(repeat(sym(item)), prefix);
-    const elif = alias(sym('_guarded_elif_' + key), sym('preproc_elif'));
-    const alternative = seq(repeat(elif), optional(alias(sym('_guarded_else_' + key), sym('preproc_else'))));
-    const content = seq(branch, alternative);
+    const ordinary = sym('_guarded_statement_ordinary');
+    const prefix = kind === 'ordinary' ? ordinary : choice(ordinary, sym('_guarded_statement_consteval'));
+    const empty = item ? repeat(sym(item)) : seq();
+    const branch = seq(empty, choice(prefix, guardedDirectives(key)));
+    const arm = (/** @type {string} */ directive, /** @type {string} */ ending = '') =>
+      field('alternative', alias(sym('_guarded_' + directive + '_' + key + ending), sym('preproc_' + directive)));
+    const elif = (/** @type {string} */ ending) => choice(arm('elif', ending), arm('elifdef', ending));
+    const following = seq(repeat(elif('_either')), optional(arm('else', '_either')));
+    const content = choice(
+      seq(branch, following),
+      seq(empty, repeat(elif('_complete')), choice(seq(elif(''), following), arm('else')))
+    );
     rules['_guarded_if_' + key] = () => seamIf(content);
     rules['_guarded_ifdef_' + key] = () =>
       suffix === '_in_if_block'
@@ -3724,34 +3764,90 @@ function guardedElseRules(suffix, item) {
             content,
             preprocessor('endif')
           );
-    rules['_guarded_elif_' + key] = () =>
-      seq(preprocessor('elif'), field('condition', sym('_preproc_expression')), preprocExpressionNewline(), branch);
-    rules['_guarded_else_' + key] = () => seq(preprocessor('else'), branch);
-    if (!suffix) {
-      rules['_guarded_prefix_' + kind] = () => guardedIfPrefix(kind, prefix);
+    for (const [ending, body] of /** @type {const} */ ([
+      ['', branch],
+      ['_either', choice(branch, empty)],
+      ['_complete', empty],
+    ])) {
+      rules['_guarded_elif_' + key + ending] = () =>
+        seq(preprocessor('elif'), field('condition', sym('_preproc_expression')), preprocExpressionNewline(), body);
+      rules['_guarded_elifdef_' + key + ending] = () =>
+        seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), field('name', sym('_preproc_ifdef_name')), body);
+      if (ending !== '_complete') rules['_guarded_else_' + key + ending] = () => seq(preprocessor('else'), body);
     }
   }
+  if (!suffix) Object.assign(rules, guardedStatementRules('ordinary'), guardedStatementRules('consteval'));
   return rules;
 }
 
 /**
+ * @param {string} suffix
  * @param {string} kind
- * @param {Rule} prefix
  */
-function guardedIfPrefix(kind, prefix) {
+function guardedSharedStatement(suffix, kind) {
+  const directive = choice(
+    sym('preproc_include'),
+    sym('preproc_def'),
+    sym('preproc_function_def'),
+    sym('preproc_call')
+  );
+  const body =
+    kind === 'consteval' ? sym('compound_statement') : choice(sym('_single_statement'), guardedDeclaration());
+  return seq(guardedDirectives(kind + suffix), repeat(directive), field('body', body));
+}
+
+/** @param {string} key */
+function guardedDirectives(key) {
+  return choice(...['if', 'ifdef'].map((d) => alias(sym('_guarded_' + d + '_' + key), sym('preproc_' + d))));
+}
+
+function guardedDeclaration() {
+  return choice(
+    ...[
+      'declaration',
+      'type_definition',
+      '_empty_declaration',
+      'namespace_alias_definition',
+      'using_declaration',
+      'alias_declaration',
+      'static_assert_declaration',
+    ].map((name) => sym(name))
+  );
+}
+
+/** @param {string} kind */
+function guardedStatementRules(kind) {
+  const prefix = sym('_guarded_statement_' + kind);
+  const body = field('body', prefix);
   const normalHead = seq('if', optional('constexpr'), field('condition', sym('condition_clause')));
   const nested = seq(normalHead, field('consequence', prefix));
-  const elseHead = seq(normalHead, sym('_if_consequence'), 'else');
-  return seq(
-    repeat(sym('attribute_declaration')),
-    kind === 'ordinary'
-      ? choice(nested, seq(elseHead, optional(prefix)))
-      : choice(
-          nested,
-          seq(elseHead, prefix),
-          seq('if', constevalHead(), field('consequence', sym('compound_statement')), 'else')
+  const consequence = choice(sym('_if_consequence'), field('consequence', guardedDeclaration()));
+  const alternative = field('alternative', alias(sym('_guarded_alternative_' + kind), sym('else_clause')));
+  const end = seq(normalHead, consequence, alternative);
+  return {
+    ['_guarded_statement_' + kind]: () =>
+      choice(
+        ...['if_statement', 'while_statement', 'for_statement', 'for_range_loop', 'switch_statement'].map((type) =>
+          alias(sym('_guarded_' + type + '_' + kind), sym(type))
         )
-  );
+      ),
+    ['_guarded_alternative_' + kind]: () => seq('else', kind === 'ordinary' ? optional(prefix) : prefix),
+    ['_guarded_if_statement_' + kind]: () =>
+      seq(
+        repeat(sym('attribute_declaration')),
+        choice(
+          nested,
+          end,
+          ...(kind === 'consteval'
+            ? [seq('if', constevalHead(), field('consequence', sym('compound_statement')), 'else')]
+            : [])
+        )
+      ),
+    ['_guarded_while_statement_' + kind]: () => seq('while', field('condition', sym('condition_clause')), body),
+    ['_guarded_switch_statement_' + kind]: () => seq('switch', field('condition', sym('condition_clause')), body),
+    ['_guarded_for_statement_' + kind]: () => seq('for', '(', sym('_for_statement_body'), ')', body),
+    ['_guarded_for_range_loop_' + kind]: () => seq('for', '(', sym('_for_range_loop_body'), ')', body),
+  };
 }
 
 function tryOpening() {
