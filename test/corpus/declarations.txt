@@ -4594,3 +4594,31 @@ int x​ = 1;
       (ERROR
         (UNEXPECTED 8203))
       (number_literal))))
+
+================================================================================
+Spliced builtin types and identifiers
+================================================================================
+
+i\
+n\
+t i\
+nteger = 1;
+int result() { return inte\
+ger; }
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (number_literal)))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (return_statement
+        (identifier)))))

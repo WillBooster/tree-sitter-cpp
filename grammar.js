@@ -533,20 +533,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // C++ ([lex.name]) admits only XID characters, while the C grammar also admits C17 Annex D ranges such as U+200B.
       identifier: () =>
-        /(\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})(\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})*/u,
-
-      _preproc_ifdef_name: ($) => choice($.identifier, alias($._spliced_preproc_identifier, $.identifier)),
-
-      _spliced_preproc_identifier: () =>
         token(
           seq(
             /\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u,
-            repeat(/\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u),
-            repeat1(
-              seq(repeat1(/\\(\r\n?|\n\r?)/), repeat1(/\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u))
-            )
+            repeat(seq(repeat(/\\(?:\r\n?|\n\r?)/), /\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u))
           )
         ),
+
+      _preproc_ifdef_name: ($) => $.identifier,
 
       _top_level_expression_statement: ($, original = missingOriginalRule()) =>
         choice(
@@ -1287,10 +1281,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         const typedefNames = ruleMembers(original.content, 'CHOICE').filter(
           (rule) => rule.type !== 'STRING' || ![...BUILTIN_TYPE_KEYWORDS, '_Bool'].includes(rule.value)
         );
-        return token(prec(1, choice(...typedefNames)));
+        return token(
+          prec(1, choice(...typedefNames.map((rule) => (rule.type === 'STRING' ? spliceWord(rule.value) : rule))))
+        );
       },
 
-      _non_pack_builtin_type: () => token(prec(1, choice(...BUILTIN_TYPE_KEYWORDS))),
+      _non_pack_builtin_type: () => token(prec(1, choice(...BUILTIN_TYPE_KEYWORDS.map(spliceWord)))),
 
       _non_pack_sized_type: ($) =>
         replaceRuleField(
@@ -4102,4 +4098,9 @@ function inheritedPreprocIfdefRules() {
         () => replaceRuleField(/** @type {Rule} */ (rule), 'name', sym('_preproc_ifdef_name')),
       ])
   );
+}
+
+/** @param {string} word */
+function spliceWord(word) {
+  return choice(word, new RegExp([...word].join(String.raw`(?:\\(?:\r\n?|\n\r?))*`), 'u'));
 }
