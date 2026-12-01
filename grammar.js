@@ -156,8 +156,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
-      [sym('argument_list'), sym('_initializer_value'), sym('_initializer_value_binding')],
-      [sym('argument_list'), sym('_initializer_value')],
       [sym('_initializer_value')],
       [sym('_initializer_value'), sym('_initializer_value_binding')],
       [sym('_initializer_element'), sym('_initializer_value_binding')],
