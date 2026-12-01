@@ -156,6 +156,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_single_non_case_statement'), sym('_do_statement_item')],
+      [sym('_single_statement'), sym('_do_statement_item')],
+      [sym('_non_case_statement'), sym('_top_level_statement'), sym('_do_statement_item')],
+      [sym('_top_level_item'), sym('_block_item'), sym('_do_statement_item')],
+      [sym('_declaration_modifiers'), sym('_guarded_if_statement_ordinary'), sym('_guarded_if_statement_consteval')],
+      [sym('_non_case_statement'), sym('_do_statement_item')],
+      [sym('_block_item'), sym('_do_statement_item')],
+      [sym('_top_level_statement'), sym('_do_statement_item')],
+      [sym('_top_level_item'), sym('_do_statement_item')],
       ...guardedConflicts(),
       [sym('conditional_if_statement'), sym('_guard_in_block')],
       [sym('_guard_in_block'), sym('_guard_in_if_block')],
@@ -757,19 +766,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // which shares its `#ifdef` states. Outranks `_split_try_statement` as `_if_block_item` does `_block_item`.
       _split_try_statement_in_if_block: () => prec(1, splitTryStatement('_try_opening_ifdef_in_if_block')),
 
-      _do_opening_if: () => seamIf(alias(sym('_guarded_do'), sym('do_statement'))),
-      _do_opening_ifdef: () =>
-        seq(
-          choice(preprocessor('ifdef'), preprocessor('ifndef')),
-          field('name', sym('_preproc_ifdef_name')),
-          alias(sym('_guarded_do'), sym('do_statement')),
-          preprocessor('endif')
-        ),
-      _do_opening_ifdef_in_if_block: () => initializerIfdef(alias(sym('_guarded_do'), sym('do_statement'))),
-      _guarded_do: () => seq('do', field('body', sym('_guarded_statement_ordinary'))),
-      _do_closing_if: () => seamIf(sym('_do_closing_condition')),
-      _do_closing_ifdef: () => initializerIfdef(sym('_do_closing_condition')),
-      _do_closing_condition: () => seq('while', field('condition', sym('parenthesized_expression')), ';'),
+      ...guardedDoRules('ordinary'),
+      ...guardedDoRules('consteval'),
+      _do_plain_else: () => seq(preprocessor('else'), repeat(sym('_do_statement_item'))),
+      _do_plain_elif: () => initializerElif(repeat(sym('_do_statement_item'))),
+      _do_plain_elifdef: () => initializerElifdef(repeat(sym('_do_statement_item'))),
+      _do_statement_item: () =>
+        choice(sym('expression_statement'), sym('declaration'), sym('return_statement'), sym('compound_statement')),
+      _do_closing_if: () => seamIf(sym('_do_closing_body')),
+      _do_closing_ifdef: () => initializerIfdef(sym('_do_closing_body')),
+      _do_closing_body: () =>
+        seq('while', field('condition', sym('parenthesized_expression')), ';', repeat(sym('_do_statement_item'))),
 
       _try_opening_if: () => seamIf(tryOpening()),
       _try_opening_ifdef: ($) =>
@@ -3772,16 +3779,12 @@ function guardedElseRules(suffix, item) {
   /** @type {Record<string, ($: GrammarSymbols<string>) => Rule>} */
   const rules = {};
   const name = suffix ? '_guard' + suffix : 'conditional_if_statement';
-  const doOpening = suffix === '_in_if_block' ? '_do_opening_ifdef_in_if_block' : '_do_opening_ifdef';
   rules[name] = () =>
     choice(
       guardedSharedStatement(suffix, 'ordinary'),
       guardedSharedStatement(suffix, 'consteval'),
-      seq(
-        choice(alias(sym('_do_opening_if'), sym('preproc_if')), alias(sym(doOpening), sym('preproc_ifdef'))),
-        field('body', sym('_single_statement')),
-        choice(alias(sym('_do_closing_if'), sym('preproc_if')), alias(sym('_do_closing_ifdef'), sym('preproc_ifdef')))
-      )
+      sym('_split_do_ordinary'),
+      sym('_split_do_consteval')
     );
   for (const kind of ['ordinary', 'consteval']) {
     const key = kind + suffix;
@@ -3859,6 +3862,52 @@ function guardedDeclaration() {
       'static_assert_declaration',
     ].map((name) => sym(name))
   );
+}
+
+/** @param {string} kind */
+function guardedDoRules(kind) {
+  const prefix = sym('_do_prefix_' + kind);
+  const items = repeat(sym('_do_statement_item'));
+  const otherwise = field('alternative', alias(sym('_do_plain_else'), sym('preproc_else')));
+  const elif = field(
+    'alternative',
+    choice(alias(sym('_do_plain_elif'), sym('preproc_elif')), alias(sym('_do_plain_elifdef'), sym('preproc_elifdef')))
+  );
+  const opener = seq(items, prefix, repeat(elif), optional(otherwise));
+  const gap = repeat(sym('_empty_initializer_content'));
+  const value =
+    kind === 'consteval' ? sym('compound_statement') : choice(sym('_single_statement'), guardedDeclaration());
+  return {
+    ['_split_do_' + kind]: () =>
+      seq(
+        choice(alias(sym('_do_if_' + kind), sym('preproc_if')), alias(sym('_do_ifdef_' + kind), sym('preproc_ifdef'))),
+        gap,
+        field('body', value),
+        gap,
+        choice(alias(sym('_do_closing_if'), sym('preproc_if')), alias(sym('_do_closing_ifdef'), sym('preproc_ifdef')))
+      ),
+    ['_do_if_' + kind]: () => seamIf(opener),
+    ['_do_ifdef_' + kind]: () => guardedIfdef('', opener),
+    ['_do_prefix_' + kind]: () =>
+      choice(
+        alias(sym('_do_leaf_' + kind), sym('do_statement')),
+        alias(sym('_do_if_prefix_' + kind), sym('if_statement')),
+        alias(sym('_do_loop_prefix_' + kind), sym('while_statement')),
+        alias(sym('_do_for_prefix_' + kind), sym('for_statement')),
+        alias(sym('_do_switch_prefix_' + kind), sym('switch_statement')),
+        alias(sym('_do_range_prefix_' + kind), sym('for_range_loop')),
+        alias(sym('_do_label_prefix_' + kind), sym('labeled_statement'))
+      ),
+    ['_do_loop_prefix_' + kind]: () => seq('while', field('condition', sym('condition_clause')), field('body', prefix)),
+    ['_do_for_prefix_' + kind]: () => seq('for', '(', sym('_for_statement_body'), ')', field('body', prefix)),
+    ['_do_switch_prefix_' + kind]: () =>
+      seq('switch', field('condition', sym('condition_clause')), field('body', prefix)),
+    ['_do_range_prefix_' + kind]: () => seq('for', '(', sym('_for_range_loop_body'), ')', field('body', prefix)),
+    ['_do_label_prefix_' + kind]: () => seq(field('label', sym('_statement_identifier')), ':', prefix),
+    ['_do_if_prefix_' + kind]: () =>
+      seq('if', optional('constexpr'), field('condition', sym('condition_clause')), field('consequence', prefix)),
+    ['_do_leaf_' + kind]: () => seq('do', field('body', sym('_guarded_statement_' + kind))),
+  };
 }
 
 /** @param {string} kind */
