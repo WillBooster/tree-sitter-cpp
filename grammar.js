@@ -3378,7 +3378,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       this: () => 'this',
 
       concatenated_string: ($) => {
-        const literal = choice($.string_literal, $.raw_string_literal);
+        const literal = choice(
+          $.string_literal,
+          $.raw_string_literal,
+          alias($._suffixed_string_literal, $.user_defined_literal)
+        );
         const part = choice($._contextual_identifier, literal);
         return prec.right(seq(choice(seq($._contextual_identifier, literal), seq(literal, part)), repeat(part)));
       },
@@ -3434,7 +3438,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       literal_suffix: () => token.immediate(IDENTIFIER),
 
-      user_defined_literal: ($) => seq(choice($.number_literal, $.char_literal, $._string), $.literal_suffix),
+      user_defined_literal: ($) =>
+        choice(seq(choice($.number_literal, $.char_literal), $.literal_suffix), $._suffixed_string_literal),
+
+      _suffixed_string_literal: ($) => seq(choice($.string_literal, $.raw_string_literal), $.literal_suffix),
 
       _type_identifier: ($, original = missingOriginalRule()) =>
         choice(original, alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))),

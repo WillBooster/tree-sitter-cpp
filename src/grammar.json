@@ -23586,6 +23586,15 @@
                       {
                         "type": "SYMBOL",
                         "name": "raw_string_literal"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_suffixed_string_literal"
+                        },
+                        "named": true,
+                        "value": "user_defined_literal"
                       }
                     ]
                   }
@@ -23604,6 +23613,15 @@
                       {
                         "type": "SYMBOL",
                         "name": "raw_string_literal"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_suffixed_string_literal"
+                        },
+                        "named": true,
+                        "value": "user_defined_literal"
                       }
                     ]
                   },
@@ -23624,6 +23642,15 @@
                           {
                             "type": "SYMBOL",
                             "name": "raw_string_literal"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_suffixed_string_literal"
+                            },
+                            "named": true,
+                            "value": "user_defined_literal"
                           }
                         ]
                       }
@@ -23652,6 +23679,15 @@
                     {
                       "type": "SYMBOL",
                       "name": "raw_string_literal"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_suffixed_string_literal"
+                      },
+                      "named": true,
+                      "value": "user_defined_literal"
                     }
                   ]
                 }
@@ -47605,6 +47641,37 @@
       }
     },
     "user_defined_literal": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "number_literal"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "char_literal"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "literal_suffix"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_suffixed_string_literal"
+        }
+      ]
+    },
+    "_suffixed_string_literal": {
       "type": "SEQ",
       "members": [
         {
@@ -47612,15 +47679,11 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "number_literal"
+              "name": "string_literal"
             },
             {
               "type": "SYMBOL",
-              "name": "char_literal"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_string"
+              "name": "raw_string_literal"
             }
           ]
         },

@@ -1359,6 +1359,8 @@ User-defined literals
 2_距離;
 'x'_π;
 "c"_\u00E9;
+"a"_π "b";
+R"(a)"_π "b"_π;
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -1367,13 +1369,13 @@ User-defined literals
       (number_literal)
       (literal_suffix)))
   (expression_statement
-    (user_defined_literal
-      (concatenated_string
+    (concatenated_string
+      (string_literal
+        (string_content))
+      (user_defined_literal
         (string_literal
           (string_content))
-        (string_literal
-          (string_content)))
-      (literal_suffix)))
+        (literal_suffix))))
   (expression_statement
     (user_defined_literal
       (number_literal)
@@ -1387,7 +1389,25 @@ User-defined literals
     (user_defined_literal
       (string_literal
         (string_content))
-      (literal_suffix))))
+      (literal_suffix)))
+  (expression_statement
+    (concatenated_string
+      (user_defined_literal
+        (string_literal
+          (string_content))
+        (literal_suffix))
+      (string_literal
+        (string_content))))
+  (expression_statement
+    (concatenated_string
+      (user_defined_literal
+        (raw_string_literal
+          (raw_string_content))
+        (literal_suffix))
+      (user_defined_literal
+        (string_literal
+          (string_content))
+        (literal_suffix)))))
 
 ================================================================================
 Primitive types ctor
