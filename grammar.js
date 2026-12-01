@@ -2584,7 +2584,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _binding_reference: ($) => prec(1, withReferenceDeclarator($, $.structured_binding_declarator)),
 
       _condition_initializer: ($) =>
-        choice(seq('=', field('value', choice($.expression, $.initializer_list))), field('value', $.initializer_list)),
+        choice(seq('=', field('value', $._initializer_value)), field('value', $.initializer_list)),
 
       return_statement: ($, original = missingOriginalRule()) =>
         seq(choice(original, seq('return', $.initializer_list, ';'))),
