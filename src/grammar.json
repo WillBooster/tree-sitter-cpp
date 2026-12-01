@@ -13042,6 +13042,24 @@
                       {
                         "type": "SYMBOL",
                         "name": "initializer_list"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_condition_binding_initializer"
+                        },
+                        "named": true,
+                        "value": "argument_list"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_condition_binding_braced_initializer"
+                        },
+                        "named": true,
+                        "value": "initializer_list"
                       }
                     ]
                   }
@@ -21467,14 +21485,6 @@
                     {
                       "type": "SYMBOL",
                       "name": "operator_argument"
-                    },
-                    {
-                      "type": "PREC_DYNAMIC",
-                      "value": -1,
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_initializer_branch_value"
-                      }
                     }
                   ]
                 },
@@ -21524,14 +21534,6 @@
                             {
                               "type": "SYMBOL",
                               "name": "operator_argument"
-                            },
-                            {
-                              "type": "PREC_DYNAMIC",
-                              "value": -1,
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_initializer_branch_value"
-                              }
                             }
                           ]
                         },
@@ -21580,14 +21582,6 @@
                                   {
                                     "type": "SYMBOL",
                                     "name": "operator_argument"
-                                  },
-                                  {
-                                    "type": "PREC_DYNAMIC",
-                                    "value": -1,
-                                    "content": {
-                                      "type": "SYMBOL",
-                                      "name": "_initializer_branch_value"
-                                    }
                                   }
                                 ]
                               },

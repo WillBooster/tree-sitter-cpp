@@ -1556,7 +1556,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             field('declarator', sym('_binding_declarator')),
             choice(
               seq('=', field('value', $._initializer_value)),
-              field('value', choice($.argument_list, $.initializer_list))
+              field(
+                'value',
+                choice(
+                  $.argument_list,
+                  $.initializer_list,
+                  alias(sym('_condition_binding_initializer'), $.argument_list),
+                  alias(sym('_condition_binding_braced_initializer'), $.initializer_list)
+                )
+              )
             )
           ),
           seq(field('declarator', $._declarator), field('value', choice($.argument_list, $.initializer_list))),
@@ -3038,7 +3046,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
-      argument_list: ($) => callArgumentList($, prec.dynamic(-1, sym('_initializer_branch_value'))),
+      argument_list: ($) => callArgumentList($),
 
       operator_argument: () =>
         choice(
