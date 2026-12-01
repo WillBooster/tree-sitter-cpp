@@ -2512,6 +2512,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _unlabeled_non_case_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
 
+      _attributed_body_statement: (_, original = missingOriginalRule()) =>
+        choice(original, alias(sym('_guard_single'), sym('conditional_if_statement'))),
+
+      _case_body_unattributed_statement: (_, original = missingOriginalRule()) =>
+        choice(original, alias(sym('_guard_single'), sym('conditional_if_statement'))),
+
+      labeled_statement: ($, original = missingOriginalRule()) =>
+        choice(
+          original,
+          seq(
+            field('label', sym('_statement_identifier')),
+            ':',
+            alias(sym('_guard_single'), sym('conditional_if_statement'))
+          )
+        ),
+
       _single_unattributed_non_case_statement: ($, original = missingOriginalRule()) =>
         choice(withCppStatements($, original), alias(sym('_guard_single'), sym('conditional_if_statement'))),
 
@@ -3705,6 +3721,7 @@ function guardedDirectiveConflicts(directive) {
   /** @param {string} context */
   function singleContext(context) {
     const conflicts = [variants([context])];
+    if (context === '_single') conflicts.push([sym('_block_item'), ...variants([context])]);
     if (arm) conflicts.push(variants([context], '_either'));
     if (elif) {
       const complete = variants([context], '_complete');
@@ -3744,7 +3761,7 @@ function guardedElseRules(suffix, item) {
     const key = kind + suffix;
     const ordinary = sym('_guarded_statement_ordinary');
     const prefix = kind === 'ordinary' ? ordinary : choice(ordinary, sym('_guarded_statement_consteval'));
-    const empty = item ? repeat(sym(item)) : seq();
+    const empty = repeat(item ? sym(item) : guardedNonStatementDirective());
     const branch = seq(empty, choice(prefix, guardedDirectives(key)));
     const arm = (/** @type {string} */ directive, /** @type {string} */ ending = '') =>
       field('alternative', alias(sym('_guarded_' + directive + '_' + key + ending), sym('preproc_' + directive)));
@@ -3785,12 +3802,7 @@ function guardedElseRules(suffix, item) {
  * @param {string} kind
  */
 function guardedSharedStatement(suffix, kind) {
-  const directive = choice(
-    sym('preproc_include'),
-    sym('preproc_def'),
-    sym('preproc_function_def'),
-    sym('preproc_call')
-  );
+  const directive = guardedNonStatementDirective();
   const body =
     kind === 'consteval' ? sym('compound_statement') : choice(sym('_single_statement'), guardedDeclaration());
   return seq(guardedDirectives(kind + suffix), repeat(directive), field('body', body));
@@ -3799,6 +3811,10 @@ function guardedSharedStatement(suffix, kind) {
 /** @param {string} key */
 function guardedDirectives(key) {
   return choice(...['if', 'ifdef'].map((d) => alias(sym('_guarded_' + d + '_' + key), sym('preproc_' + d))));
+}
+
+function guardedNonStatementDirective() {
+  return choice(sym('preproc_include'), sym('preproc_def'), sym('preproc_function_def'), sym('preproc_call'));
 }
 
 function guardedDeclaration() {
@@ -3827,9 +3843,14 @@ function guardedStatementRules(kind) {
   return {
     ['_guarded_statement_' + kind]: () =>
       choice(
-        ...['if_statement', 'while_statement', 'for_statement', 'for_range_loop', 'switch_statement'].map((type) =>
-          alias(sym('_guarded_' + type + '_' + kind), sym(type))
-        )
+        ...[
+          'if_statement',
+          'while_statement',
+          'for_statement',
+          'for_range_loop',
+          'switch_statement',
+          'labeled_statement',
+        ].map((type) => alias(sym('_guarded_' + type + '_' + kind), sym(type)))
       ),
     ['_guarded_alternative_' + kind]: () => seq('else', kind === 'ordinary' ? optional(prefix) : prefix),
     ['_guarded_if_statement_' + kind]: () =>
@@ -3839,10 +3860,19 @@ function guardedStatementRules(kind) {
           nested,
           end,
           ...(kind === 'consteval'
-            ? [seq('if', constevalHead(), field('consequence', sym('compound_statement')), 'else')]
+            ? [
+                seq(
+                  'if',
+                  constevalHead(),
+                  field('consequence', sym('compound_statement')),
+                  field('alternative', alias(sym('_terminal_guarded_else'), sym('else_clause')))
+                ),
+              ]
             : [])
         )
       ),
+    ...(kind === 'consteval' ? { _terminal_guarded_else: () => 'else' } : {}),
+    ['_guarded_labeled_statement_' + kind]: () => seq(field('label', sym('_statement_identifier')), ':', prefix),
     ['_guarded_while_statement_' + kind]: () => seq('while', field('condition', sym('condition_clause')), body),
     ['_guarded_switch_statement_' + kind]: () => seq('switch', field('condition', sym('condition_clause')), body),
     ['_guarded_for_statement_' + kind]: () => seq('for', '(', sym('_for_statement_body'), ')', body),
