@@ -1071,10 +1071,6 @@
             "named": true
           },
           {
-            "type": "requires_clause",
-            "named": true
-          },
-          {
             "type": "requires_expression",
             "named": true
           },
@@ -2876,10 +2872,6 @@
       "types": [
         {
           "type": "alias_declaration",
-          "named": true
-        },
-        {
-          "type": "assertion_statement",
           "named": true
         },
         {
@@ -9142,10 +9134,6 @@
       "types": [
         {
           "type": "alias_declaration",
-          "named": true
-        },
-        {
-          "type": "assertion_statement",
           "named": true
         },
         {

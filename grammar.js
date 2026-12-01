@@ -2183,7 +2183,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           'contract_assert',
           repeat($.attribute_declaration),
           '(',
-          field('condition', choice($._assignment_left_expression, $.conditional_expression)),
+          field(
+            'condition',
+            choice(
+              withoutAlternativesNeeding(assignmentLeftExpressions($), ['requires_clause']),
+              $.conditional_expression
+            )
+          ),
           ')',
           ';'
         ),
@@ -2516,9 +2522,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _top_level_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
 
-      _unlabeled_non_case_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
+      _unlabeled_non_case_statement: ($, original = missingOriginalRule()) =>
+        choice(withCppStatements($, original), $.assertion_statement),
 
-      _single_unattributed_non_case_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
+      _single_unattributed_non_case_statement: ($, original = missingOriginalRule()) =>
+        choice(withCppStatements($, original), $.assertion_statement),
 
       switch_statement: ($) =>
         seq(
@@ -3209,16 +3217,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('name', choice(alias($.qualified_operator_cast_identifier, $.qualified_identifier), $.operator_cast))
         ),
 
-      _assignment_left_expression: ($) =>
-        choice(
-          ...nonBinaryExpressions($, C.grammar.rules._expression_not_binary).filter(
-            (rule) => rule.type !== 'SYMBOL' || !['conditional_expression', 'assignment_expression'].includes(rule.name)
-          ),
-          $.binary_expression,
-          alias($.pointer_to_member_expression, $.binary_expression),
-          $.named_cast_expression,
-          $.typeid_expression
-        ),
+      _assignment_left_expression: ($) => assignmentLeftExpressions($),
 
       expression: ($, original = missingOriginalRule()) =>
         choice(
@@ -3963,15 +3962,27 @@ function packIndex($, pack) {
   return seq(field('pack', pack), alias(sym('_pack_index_operator'), '...'), '[', field('index', $.expression), ']');
 }
 
+/** @param {Parameters<typeof nonBinaryExpressions>[0] & GrammarSymbols<'binary_expression' | 'pointer_to_member_expression' | 'named_cast_expression' | 'typeid_expression'>} $ */
+function assignmentLeftExpressions($) {
+  return choice(
+    ...nonBinaryExpressions($, C.grammar.rules._expression_not_binary).filter(
+      (rule) => rule.type !== 'SYMBOL' || !['conditional_expression', 'assignment_expression'].includes(rule.name)
+    ),
+    $.binary_expression,
+    alias($.pointer_to_member_expression, $.binary_expression),
+    $.named_cast_expression,
+    $.typeid_expression
+  );
+}
+
 /**
- * @param {NoInfer<GrammarSymbols<'assertion_statement' | 'co_return_statement' | 'co_yield_statement' | 'for_range_loop' | 'expansion_statement' | 'try_statement' | 'throw_statement'>>} $
+ * @param {NoInfer<GrammarSymbols<'co_return_statement' | 'co_yield_statement' | 'for_range_loop' | 'expansion_statement' | 'try_statement' | 'throw_statement'>>} $
  * @param {Rule} original
  */
 function withCppStatements($, original) {
   return choice(
     // C2y's `_Defer` is a reserved identifier in C++, where implementations may define it as a macro.
     withoutAlternativesNeeding(original, ['defer_statement']),
-    $.assertion_statement,
     $.co_return_statement,
     $.co_yield_statement,
     $.for_range_loop,

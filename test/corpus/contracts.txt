@@ -1498,6 +1498,7 @@ void check(int value, bool ready) {
   if (ready)
     contract_assert [[contract_assert(contract_assert)]] (value ? ready : false);
   contract_assert((value = 1));
+  contract_assert(requires { sizeof(int); });
 }
 
 --------------------------------------------------------------------------------
@@ -1536,7 +1537,14 @@ void check(int value, bool ready) {
         (parenthesized_expression
           (assignment_expression
             (identifier)
-            (number_literal)))))))
+            (number_literal))))
+      (assertion_statement
+        (requires_expression
+          (requirement_seq
+            (simple_requirement
+              (sizeof_expression
+                (type_descriptor
+                  (primitive_type))))))))))
 
 ================================================================================
 Reject a top-level assignment in a contract assertion
@@ -1585,3 +1593,29 @@ const char *name = STRINGIFY(contract_assert);
         (identifier)
         (argument_list
           (identifier))))))
+
+================================================================================
+Reject a contract assertion at namespace scope
+:error
+================================================================================
+
+namespace N {
+  contract_assert [[vendor::attr]] (true || false);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit)
+
+================================================================================
+Reject a bare requires clause in a contract assertion
+:error
+================================================================================
+
+void check() {
+  contract_assert [[vendor::attr]] (requires true);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit)

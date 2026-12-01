@@ -16460,86 +16460,91 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "compound_statement"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "compound_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "expression_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "if_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "switch_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "do_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "while_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "for_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "return_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "break_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "continue_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "goto_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "seh_try_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "seh_leave_statement"
+                }
+              ]
             },
             {
               "type": "SYMBOL",
-              "name": "expression_statement"
+              "name": "co_return_statement"
             },
             {
               "type": "SYMBOL",
-              "name": "if_statement"
+              "name": "co_yield_statement"
             },
             {
               "type": "SYMBOL",
-              "name": "switch_statement"
+              "name": "for_range_loop"
             },
             {
               "type": "SYMBOL",
-              "name": "do_statement"
+              "name": "expansion_statement"
             },
             {
               "type": "SYMBOL",
-              "name": "while_statement"
+              "name": "try_statement"
             },
             {
               "type": "SYMBOL",
-              "name": "for_statement"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "return_statement"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "break_statement"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "continue_statement"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "goto_statement"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "seh_try_statement"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "seh_leave_statement"
+              "name": "throw_statement"
             }
           ]
         },
         {
           "type": "SYMBOL",
           "name": "assertion_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "co_return_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "co_yield_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "for_range_loop"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "expansion_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "try_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "throw_statement"
         }
       ]
     },
@@ -16611,10 +16616,6 @@
               "name": "goto_statement"
             }
           ]
-        },
-        {
-          "type": "SYMBOL",
-          "name": "assertion_statement"
         },
         {
           "type": "SYMBOL",
@@ -17112,91 +17113,96 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "expression_statement"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "expression_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "switch_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "return_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "break_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "continue_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "goto_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "seh_try_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "seh_leave_statement"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_single_labeled_statement"
+                  },
+                  "named": true,
+                  "value": "labeled_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "if_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "while_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "do_statement"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "for_statement"
+                }
+              ]
             },
             {
               "type": "SYMBOL",
-              "name": "switch_statement"
+              "name": "co_return_statement"
             },
             {
               "type": "SYMBOL",
-              "name": "return_statement"
+              "name": "co_yield_statement"
             },
             {
               "type": "SYMBOL",
-              "name": "break_statement"
+              "name": "for_range_loop"
             },
             {
               "type": "SYMBOL",
-              "name": "continue_statement"
+              "name": "expansion_statement"
             },
             {
               "type": "SYMBOL",
-              "name": "goto_statement"
+              "name": "try_statement"
             },
             {
               "type": "SYMBOL",
-              "name": "seh_try_statement"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "seh_leave_statement"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_single_labeled_statement"
-              },
-              "named": true,
-              "value": "labeled_statement"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "if_statement"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "while_statement"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "do_statement"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "for_statement"
+              "name": "throw_statement"
             }
           ]
         },
         {
           "type": "SYMBOL",
           "name": "assertion_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "co_return_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "co_yield_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "for_range_loop"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "expansion_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "try_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "throw_statement"
         }
       ]
     },
@@ -38645,8 +38651,269 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "_assignment_left_expression"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "unary_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "update_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "cast_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "pointer_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "sizeof_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "alignof_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "offsetof_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "va_arg_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "generic_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "subscript_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "call_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "field_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "compound_literal_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "STRING",
+                      "value": "thread_local"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "va_arg"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "__builtin_va_arg"
+                        }
+                      ]
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "number_literal"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_string"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "true"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "false"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "null"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "char_literal"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "parenthesized_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "gnu_asm_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "extension_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "builtin_available_expression"
+                  },
+                  {
+                    "type": "PREC_DYNAMIC",
+                    "value": -2,
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          }
+                        ]
+                      },
+                      "named": true,
+                      "value": "identifier"
+                    }
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "pre"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "post"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "typeof"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "typeof_unqual"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "__typeof_unqual"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "__typeof_unqual__"
+                        }
+                      ]
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "co_await_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "requires_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "template_function"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "qualified_identifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "new_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "delete_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "lambda_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "pack_index_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "this"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "user_defined_literal"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "fold_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "reflect_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "splice_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "binary_expression"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "pointer_to_member_expression"
+                    },
+                    "named": true,
+                    "value": "binary_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "named_cast_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "typeid_expression"
+                  }
+                ]
               },
               {
                 "type": "SYMBOL",
