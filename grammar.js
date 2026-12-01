@@ -157,6 +157,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('type_specifier'), sym('macro_specifier'), sym('_annotated_type_name')],
+      [sym('type_specifier'), sym('_annotated_type_name')],
+      [sym('type_specifier'), sym('_annotated_type_name'), sym('_leading_call_annotation')],
+      [sym('_annotated_type_name'), sym('_leading_call_annotation')],
       [
         sym('_declaration_specifiers'),
         sym('_object_annotation_prefix'),
@@ -701,6 +705,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             choice(seq($.call_expression, sym('_macro_call_end')), seq($.identifier, sym('_macro_identifier_end')))
           )
         ),
+
+      _annotated_type_name: ($) => prec.left(alias($.identifier, sym('type_identifier'))),
 
       _object_annotation_prefix: ($) =>
         seq(repeat($._declaration_modifiers), alias(sym('_leading_call_annotation'), $.attribute_specifier)),
@@ -3947,7 +3953,10 @@ function emptyInitializerBody() {
 
 /** @param {NoInfer<GrammarSymbols<'_declaration_specifiers'>>} $ */
 function objectDeclarationSpecifiers($) {
-  return seq(repeat(sym('_object_annotation_prefix')), $._declaration_specifiers);
+  return choice(
+    seq(repeat(sym('_object_annotation_prefix')), $._declaration_specifiers),
+    seq(repeat1(sym('_object_annotation_prefix')), field('type', sym('_annotated_type_name')))
+  );
 }
 
 /**
