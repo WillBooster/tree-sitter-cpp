@@ -414,10 +414,14 @@ static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer) {
         advance(lexer);
         if (first == '[' && !skip_cpp_trivia(lexer, &line_break, &scanner->directives, NULL)) return false;
         if (lexer->lookahead != first) return false;
-    } else if (!preproc_word(lexer->lookahead, false)) {
-        return false;
+        return true;
     }
-    return true;
+    if (!preproc_word(lexer->lookahead, false)) return false;
+    static const char *const operators[] = {"and", "and_eq", "bitand", "bitor", "compl", "not", "not_eq", "or", "or_eq", "xor", "xor_eq"};
+    char word[8] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true};
+    return scan_macro_name_from(lexer, &name, false) &&
+        (!name.ascii || !function_macro_word_in(word, operators, sizeof operators / sizeof *operators));
 }
 
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols) {

@@ -3962,7 +3962,11 @@ function emptyInitializerBody() {
 function objectDeclarationSpecifiers($) {
   return choice(
     seq(repeat(sym('_object_annotation_prefix')), $._declaration_specifiers),
-    seq(repeat1(sym('_object_annotation_prefix')), field('type', sym('_annotated_type_name')))
+    seq(
+      repeat1(sym('_object_annotation_prefix')),
+      repeat(sym('_declaration_modifiers')),
+      field('type', sym('_annotated_type_name'))
+    )
   );
 }
 

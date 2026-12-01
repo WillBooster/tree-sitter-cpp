@@ -7087,6 +7087,13 @@
                       }
                     },
                     {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_declaration_modifiers"
+                      }
+                    },
+                    {
                       "type": "FIELD",
                       "name": "type",
                       "content": {
@@ -7353,6 +7360,13 @@
                       "content": {
                         "type": "SYMBOL",
                         "name": "_object_annotation_prefix"
+                      }
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_declaration_modifiers"
                       }
                     },
                     {
@@ -15879,6 +15893,13 @@
                   "content": {
                     "type": "SYMBOL",
                     "name": "_object_annotation_prefix"
+                  }
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_declaration_modifiers"
                   }
                 },
                 {
@@ -41437,6 +41458,13 @@
                   }
                 },
                 {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_declaration_modifiers"
+                  }
+                },
+                {
                   "type": "FIELD",
                   "name": "type",
                   "content": {
@@ -41588,6 +41616,13 @@
                       "content": {
                         "type": "SYMBOL",
                         "name": "_object_annotation_prefix"
+                      }
+                    },
+                    {
+                      "type": "REPEAT",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_declaration_modifiers"
                       }
                     },
                     {
