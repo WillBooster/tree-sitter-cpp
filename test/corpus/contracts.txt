@@ -1496,7 +1496,7 @@ Contract assertion statements
 void check(int value, bool ready) {
   contract_assert(value > 0);
   if (ready)
-    contract_assert [[contract_assert]] (value ? ready : false);
+    contract_assert [[contract_assert(contract_assert)]] (value ? ready : false);
   contract_assert((value = 1));
 }
 
@@ -1525,7 +1525,9 @@ void check(int value, bool ready) {
         (assertion_statement
           (attribute_declaration
             (attribute
-              (identifier)))
+              (identifier)
+              (argument_list
+                (identifier))))
           (conditional_expression
             (identifier)
             (identifier)
@@ -1548,3 +1550,38 @@ void check(int value) {
 --------------------------------------------------------------------------------
 
 (translation_unit)
+
+================================================================================
+Contract assertion keyword as a preprocessing token
+================================================================================
+
+#ifndef contract_assert
+#if defined(contract_assert)
+#endif
+#endif
+#define STRINGIFY(token) #token
+const char *name = STRINGIFY(contract_assert);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_ifdef
+    (identifier)
+    (preproc_if
+      (preproc_defined
+        (identifier))))
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier))
+    (preproc_arg))
+  (declaration
+    (type_qualifier)
+    (primitive_type)
+    (init_declarator
+      (pointer_declarator
+        (identifier))
+      (call_expression
+        (identifier)
+        (argument_list
+          (identifier))))))

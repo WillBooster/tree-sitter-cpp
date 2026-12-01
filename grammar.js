@@ -12,7 +12,7 @@
 /** @import {GrammarSymbols, Rule, RuleOrLiteral, SymbolRule} from '@willbooster/web-tree-sitter/dsl' */
 
 // The CLI injects the DSL before loading this CommonJS grammar.
-const { grammar, alias, blank, choice, field, optional, prec, repeat, repeat1, reserved, seq, sym, token } =
+const { grammar, alias, blank, choice, field, optional, prec, repeat, repeat1, seq, sym, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
@@ -526,11 +526,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._expression_not_binary, $._class_name],
     ],
 
-    reserved: {
-      global: () => ['contract_assert'],
-      attribute_tokens: () => [],
-      marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type],
-    },
+    reserved: { global: () => [], marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type] },
 
     rules: {
       ...inheritedPreprocIfdefRules(),
@@ -809,7 +805,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      attribute: (_, original = missingOriginalRule()) => prec(1, reserved('attribute_tokens', original)),
+      attribute: (_, original = missingOriginalRule()) => prec(1, original),
 
       annotation: ($) => seq('=', choice($.expression, $.parameter_pack_expansion)),
 
@@ -820,7 +816,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           seq(
             '[',
-            optional(seq('using', field('namespace', reserved('attribute_tokens', $._contextual_identifier)), ':')),
+            optional(seq('using', field('namespace', $._contextual_identifier), ':')),
             optional($.attribute),
             repeat(seq(',', optional($.attribute))),
             ']'
