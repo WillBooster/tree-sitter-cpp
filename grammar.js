@@ -157,6 +157,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [
+        sym('_declaration_specifiers'),
+        sym('_object_annotation_prefix'),
+        sym('_built_in_declaration_specifiers'),
+        sym('_constructor_specifiers'),
+      ],
+      [
+        sym('_conditional_function_specifiers'),
+        sym('_declaration_specifiers'),
+        sym('_object_annotation_prefix'),
+        sym('_type_definition_head'),
+        sym('_built_in_declaration_specifiers'),
+        sym('_constructor_specifiers'),
+      ],
       [sym('_declaration_modifiers'), sym('_case_body_attributed_statement'), sym('_object_annotation_prefix')],
       [
         sym('_declaration_modifiers'),
@@ -689,7 +703,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _object_annotation_prefix: ($) =>
-        seq(repeat($._non_macro_declaration_modifiers), alias(sym('_leading_call_annotation'), $.attribute_specifier)),
+        seq(repeat($._declaration_modifiers), alias(sym('_leading_call_annotation'), $.attribute_specifier)),
 
       _annotation_arguments: ($) =>
         callArgumentList($, prec.dynamic(-2, $.type_descriptor), alias(sym('_annotation_close'), ')')),

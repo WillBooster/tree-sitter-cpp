@@ -25306,7 +25306,7 @@
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
-            "name": "_non_macro_declaration_modifiers"
+            "name": "_declaration_modifiers"
           }
         },
         {
@@ -48314,6 +48314,20 @@
     }
   ],
   "conflicts": [
+    [
+      "_declaration_specifiers",
+      "_object_annotation_prefix",
+      "_built_in_declaration_specifiers",
+      "_constructor_specifiers"
+    ],
+    [
+      "_conditional_function_specifiers",
+      "_declaration_specifiers",
+      "_object_annotation_prefix",
+      "_type_definition_head",
+      "_built_in_declaration_specifiers",
+      "_constructor_specifiers"
+    ],
     [
       "_declaration_modifiers",
       "_case_body_attributed_statement",

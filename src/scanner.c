@@ -398,8 +398,12 @@ static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer) {
     advance(lexer);
     lexer->mark_end(lexer);
     bool line_break = false;
-    if (!skip_cpp_trivia(lexer, &line_break, &scanner->directives, NULL) || line_break) return false;
-    if (lexer->lookahead == ':' || lexer->lookahead == '[') {
+    bool escaped = false;
+    bool spaced = skip_cpp_space(lexer, &line_break, NULL, &escaped);
+    if (line_break) return false;
+    if (!spaced) {
+        if (!escaped || !scan_macro_name_ucn(lexer)) return false;
+    } else if (lexer->lookahead == ':' || lexer->lookahead == '[') {
         int32_t first = lexer->lookahead;
         advance(lexer);
         if (first == '[' && !skip_cpp_trivia(lexer, &line_break, &scanner->directives, NULL)) return false;
