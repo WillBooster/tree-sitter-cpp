@@ -156,6 +156,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_initializer_value')],
       [sym('_initializer_value'), sym('_initializer_value_binding')],
       [sym('_initializer_element'), sym('_initializer_value_binding')],
       [sym('_initializer_directive'), sym('_initializer_value_binding'), sym('_initializer_nonconditional_directive')],
@@ -1584,20 +1585,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _initializer_value: ($) => choice($.expression, $.initializer_list, sym('_conditional_initializer')),
+      _initializer_value: ($) =>
+        initializerValues(choice($.expression, $.initializer_list), sym('_conditional_initializer')),
 
       ...conditionalInitializerRules(''),
       ...conditionalInitializerRules('_binding'),
 
       _initializer_value_binding: ($) =>
-        choice(
-          $.expression,
-          $.preproc_include,
-          seq(
-            sym('_binding_value_group'),
-            repeat(seq(repeat(sym('_empty_initializer_content')), sym('_binding_value_group')))
-          )
-        ),
+        initializerValues(choice($.expression, $.preproc_include), sym('_binding_value_group')),
 
       _binding_value_group: () =>
         seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer_binding')),
@@ -3783,6 +3778,17 @@ function initializerElifdef(body) {
 
 function initializerDirectiveNewline() {
   return seq(repeat(choice(sym('comment'), sym('pragma_operator'))), alias(sym('_preproc_newline'), '\n'));
+}
+
+/**
+ * @param {Rule} value
+ * @param {Rule} group
+ */
+function initializerValues(value, group) {
+  const directives = repeat(sym('_empty_initializer_content'));
+  const laterGroup = seq(directives, group);
+  const groups = seq(group, repeat(laterGroup));
+  return choice(groups, seq(optional(seq(groups, directives)), value, repeat(laterGroup)));
 }
 
 /** @param {string} suffix */
