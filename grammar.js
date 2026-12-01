@@ -159,6 +159,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('type_specifier'), sym('expression'), sym('_leading_declaration_annotation')],
+      [
+        sym('type_specifier'),
+        sym('expression'),
+        sym('_leading_call_annotation'),
+        sym('_leading_declaration_annotation'),
+      ],
       [sym('_declaration_modifiers'), sym('_leading_parameter_annotation'), sym('_non_pack_sized_type')],
       [sym('type_specifier'), sym('_annotated_type_name'), sym('_leading_declaration_annotation')],
       [sym('_declarator'), sym('type_specifier'), sym('macro_specifier'), sym('_leading_declaration_annotation')],
@@ -722,7 +729,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _leading_parameter_annotation: ($) =>
         seq(
-          repeat($._non_macro_declaration_modifiers),
+          repeat($._declaration_modifiers),
           sym('_parameter_annotation_start'),
           alias(sym('_leading_declaration_annotation'), $.attribute_specifier)
         ),
@@ -2756,7 +2763,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _for_range_loop_body: ($) =>
         seq(
           field('initializer', optional($.init_statement)),
-          objectDeclarationSpecifiers($),
+          objectDeclarationSpecifiers($, '_member_annotation_prefix'),
           field('declarator', $._declarator),
           ':',
           field('right', choice($.expression, $.initializer_list))
@@ -2775,7 +2782,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       condition_declaration: ($) =>
         choice(
           seq(
-            objectDeclarationSpecifiers($),
+            objectDeclarationSpecifiers($, '_member_annotation_prefix'),
             field('declarator', $._declarator),
             choice(seq('=', field('value', $.expression)), field('value', $.initializer_list))
           ),
