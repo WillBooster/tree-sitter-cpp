@@ -157,6 +157,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
     conflicts: ($, original) => [
       ...guardedConflicts(),
+      [sym('conditional_if_statement'), sym('_guard_in_block')],
+      [sym('_guard_in_block'), sym('_guard_in_if_block')],
       [$.macro_specifier, $.built_in_attributed_name],
       [$.attributed_declarator, $.built_in_attributed_name],
       [$._declarator, $.attributed_declarator, $.built_in_attributed_name],
@@ -754,6 +756,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // In the block of an `if` statement the opening reads `_preproc_newline` as `preproc_ifdef_in_if_block` does,
       // which shares its `#ifdef` states. Outranks `_split_try_statement` as `_if_block_item` does `_block_item`.
       _split_try_statement_in_if_block: () => prec(1, splitTryStatement('_try_opening_ifdef_in_if_block')),
+
+      _do_opening_if: () => seamIf(alias(sym('_guarded_do'), sym('do_statement'))),
+      _do_opening_ifdef: () =>
+        seq(
+          choice(preprocessor('ifdef'), preprocessor('ifndef')),
+          field('name', sym('_preproc_ifdef_name')),
+          alias(sym('_guarded_do'), sym('do_statement')),
+          preprocessor('endif')
+        ),
+      _do_opening_ifdef_in_if_block: () => initializerIfdef(alias(sym('_guarded_do'), sym('do_statement'))),
+      _guarded_do: () => seq('do', field('body', sym('_guarded_statement_ordinary'))),
+      _do_closing_if: () => seamIf(sym('_do_closing_condition')),
+      _do_closing_ifdef: () => initializerIfdef(sym('_do_closing_condition')),
+      _do_closing_condition: () => seq('while', field('condition', sym('parenthesized_expression')), ';'),
 
       _try_opening_if: () => seamIf(tryOpening()),
       _try_opening_ifdef: ($) =>
@@ -3756,7 +3772,17 @@ function guardedElseRules(suffix, item) {
   /** @type {Record<string, ($: GrammarSymbols<string>) => Rule>} */
   const rules = {};
   const name = suffix ? '_guard' + suffix : 'conditional_if_statement';
-  rules[name] = () => choice(guardedSharedStatement(suffix, 'ordinary'), guardedSharedStatement(suffix, 'consteval'));
+  const doOpening = suffix === '_in_if_block' ? '_do_opening_ifdef_in_if_block' : '_do_opening_ifdef';
+  rules[name] = () =>
+    choice(
+      guardedSharedStatement(suffix, 'ordinary'),
+      guardedSharedStatement(suffix, 'consteval'),
+      seq(
+        choice(alias(sym('_do_opening_if'), sym('preproc_if')), alias(sym(doOpening), sym('preproc_ifdef'))),
+        field('body', sym('_single_statement')),
+        choice(alias(sym('_do_closing_if'), sym('preproc_if')), alias(sym('_do_closing_ifdef'), sym('preproc_ifdef')))
+      )
+    );
   for (const kind of ['ordinary', 'consteval']) {
     const key = kind + suffix;
     const ordinary = sym('_guarded_statement_ordinary');
