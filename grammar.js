@@ -398,6 +398,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declaration_modifiers, $.friend_declaration],
       [$.type_qualifier, $.friend_declaration],
       [$._declaration_modifiers, $.friend_declaration, $.using_declaration],
+      [$._macro_declaration_specifiers, $._declaration_modifiers, $.using_declaration],
+      [
+        $._macro_declaration_specifiers,
+        $._declaration_modifiers,
+        $.using_declaration,
+        $._attribute_declaration_statement,
+      ],
+      [$._declaration_modifiers, $.using_declaration, $._attribute_declaration_statement],
       [$._declaration_modifiers, $.attributed_statement, $.case_statement, $.using_declaration],
       [$._declaration_modifiers, $._single_case_statement, $._single_attributed_statement],
       [$._declaration_modifiers, $._single_case_statement, $._single_attributed_statement, $.using_declaration],
@@ -568,10 +576,23 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           '_braced_function_attribute_start',
         ]),
 
-      _top_level_item: ($, original = missingOriginalRule()) =>
+      _top_level_item: ($) =>
         choice(
-          ...ruleMembers(original, 'CHOICE').filter(
-            (member) => !isOldStyleFunctionDefinition(member) && !isContextualCItem(member)
+          $._declaration_scope_item,
+          $.module_declaration,
+          $.export_declaration,
+          $.import_declaration,
+          $.global_module_fragment_declaration,
+          $.private_module_fragment_declaration
+        ),
+
+      _declaration_scope_item: ($) =>
+        choice(
+          ...ruleMembers(C.grammar.rules._top_level_item, 'CHOICE').filter(
+            (member) =>
+              !isOldStyleFunctionDefinition(member) &&
+              !isContextualCItem(member) &&
+              !(member.type === 'SYMBOL' && member.name === 'attributed_statement')
           ),
           sym('preproc_if'),
           sym('preproc_ifdef'),
@@ -584,11 +605,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.consteval_block_declaration,
           $.template_declaration,
           $.template_instantiation,
-          $.module_declaration,
-          $.export_declaration,
-          $.import_declaration,
-          $.global_module_fragment_declaration,
-          $.private_module_fragment_declaration,
           alias($.constructor_or_destructor_definition, $.function_definition),
           alias($.operator_cast_definition, $.function_definition),
           alias($.operator_cast_declaration, $.declaration)
@@ -1101,7 +1117,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ';'
         ),
 
-      export_declaration: ($) => prec(1, seq('export', choice($._block_item, prec.dynamic(1, $.declaration_list)))),
+      export_declaration: ($) =>
+        prec(1, seq('export', choice($._declaration_scope_item, $.declaration_list, $.import_declaration))),
 
       import_declaration: ($) =>
         seq(
@@ -2183,13 +2200,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           'contract_assert',
           repeat($.attribute_declaration),
           '(',
-          field(
-            'condition',
-            choice(
-              withoutAlternativesNeeding(assignmentLeftExpressions($), ['requires_clause']),
-              $.conditional_expression
-            )
-          ),
+          field('condition', choice($._assignment_left_expression, $.conditional_expression)),
           ')',
           ';'
         ),
@@ -2520,7 +2531,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       concept_definition: ($) => seq('concept', field('name', $._contextual_identifier), '=', $.expression, ';'),
 
-      _top_level_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
+      _top_level_statement: ($) =>
+        choice(
+          alias($._top_level_expression_statement, $.expression_statement),
+          alias($._attribute_declaration_statement, $.attributed_statement)
+        ),
+
+      _attribute_declaration_statement: ($) =>
+        seq(repeat1($.attribute_declaration), alias(';', $.expression_statement)),
 
       _unlabeled_non_case_statement: ($, original = missingOriginalRule()) =>
         choice(withCppStatements($, original), $.assertion_statement),
@@ -2736,7 +2754,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq('{', $.expression, '}', optional('noexcept'), optional($.trailing_return_type), ';'),
 
       _requirement: ($) =>
-        choice(alias($.expression_statement, sym('simple_requirement')), $.type_requirement, $.compound_requirement),
+        choice(
+          alias($.expression_statement, sym('simple_requirement')),
+          alias($._nested_requirement, sym('simple_requirement')),
+          $.type_requirement,
+          $.compound_requirement
+        ),
+
+      _nested_requirement: ($) => seq($.requires_clause, ';'),
 
       requirement_seq: ($) => seq('{', repeat($._requirement), '}'),
 
@@ -3217,7 +3242,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('name', choice(alias($.qualified_operator_cast_identifier, $.qualified_identifier), $.operator_cast))
         ),
 
-      _assignment_left_expression: ($) => assignmentLeftExpressions($),
+      _assignment_left_expression: ($) =>
+        choice(
+          ...nonBinaryExpressions($, C.grammar.rules._expression_not_binary).filter(
+            (rule) => rule.type !== 'SYMBOL' || !['conditional_expression', 'assignment_expression'].includes(rule.name)
+          ),
+          $.binary_expression,
+          alias($.pointer_to_member_expression, $.binary_expression),
+          $.named_cast_expression,
+          $.typeid_expression
+        ),
 
       expression: ($, original = missingOriginalRule()) =>
         choice(
@@ -3559,7 +3593,7 @@ function cppClassMembers($) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'identifier' | 'co_await_expression' | 'requires_expression' | 'requires_clause' | 'template_function' | 'qualified_identifier' | 'new_expression' | 'delete_expression' | 'lambda_expression' | 'pack_index_expression' | 'this' | 'user_defined_literal' | 'fold_expression' | 'reflect_expression' | 'splice_expression'>>} $
+ * @param {NoInfer<GrammarSymbols<'identifier' | 'co_await_expression' | 'requires_expression' | 'template_function' | 'qualified_identifier' | 'new_expression' | 'delete_expression' | 'lambda_expression' | 'pack_index_expression' | 'this' | 'user_defined_literal' | 'fold_expression' | 'reflect_expression' | 'splice_expression'>>} $
  * @param {Rule} original
  * @returns {Rule[]}
  */
@@ -3570,7 +3604,6 @@ function nonBinaryExpressions($, original) {
     alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
     $.co_await_expression,
     $.requires_expression,
-    $.requires_clause,
     $.template_function,
     $.qualified_identifier,
     $.new_expression,
@@ -3960,19 +3993,6 @@ function isOldStyleFunctionDefinition(rule) {
  */
 function packIndex($, pack) {
   return seq(field('pack', pack), alias(sym('_pack_index_operator'), '...'), '[', field('index', $.expression), ']');
-}
-
-/** @param {Parameters<typeof nonBinaryExpressions>[0] & GrammarSymbols<'binary_expression' | 'pointer_to_member_expression' | 'named_cast_expression' | 'typeid_expression'>} $ */
-function assignmentLeftExpressions($) {
-  return choice(
-    ...nonBinaryExpressions($, C.grammar.rules._expression_not_binary).filter(
-      (rule) => rule.type !== 'SYMBOL' || !['conditional_expression', 'assignment_expression'].includes(rule.name)
-    ),
-    $.binary_expression,
-    alias($.pointer_to_member_expression, $.binary_expression),
-    $.named_cast_expression,
-    $.typeid_expression
-  );
 }
 
 /**

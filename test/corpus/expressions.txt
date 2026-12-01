@@ -1624,7 +1624,9 @@ bool t3 = (IndexOf<T> + ... + 1);
 Alternative tokens (digraphs)
 ================================================================================
 
-if (not marked and (x < left or right < x)) {}
+void example() {
+  if (not marked and (x < left or right < x)) {}
+}
 
 operator not_eq(int) { return true; }
 
@@ -1633,20 +1635,26 @@ foo and_eq bar();
 --------------------------------------------------------------------------------
 
 (translation_unit
-  (if_statement
-    (condition_clause
-      (binary_expression
-        (unary_expression
-          (identifier))
-        (parenthesized_expression
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (if_statement
+        (condition_clause
           (binary_expression
-            (binary_expression
-              (identifier)
+            (unary_expression
               (identifier))
-            (binary_expression
-              (identifier)
-              (identifier))))))
-    (compound_statement))
+            (parenthesized_expression
+              (binary_expression
+                (binary_expression
+                  (identifier)
+                  (identifier))
+                (binary_expression
+                  (identifier)
+                  (identifier))))))
+        (compound_statement))))
   (function_definition
     (function_declarator
       (operator_name)
@@ -1798,18 +1806,26 @@ void f() {
 While with assignment expression
 ================================================================================
 
-while ((a = b)) {}
+void example() {
+  while ((a = b)) {}
+}
 
 --------------------------------------------------------------------------------
 
 (translation_unit
-  (while_statement
-    (condition_clause
-      (parenthesized_expression
-        (assignment_expression
-          (identifier)
-          (identifier))))
-    (compound_statement)))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (while_statement
+        (condition_clause
+          (parenthesized_expression
+            (assignment_expression
+              (identifier)
+              (identifier))))
+        (compound_statement)))))
 
 ================================================================================
 Parenthesized Expressions that are not Fold Expressions

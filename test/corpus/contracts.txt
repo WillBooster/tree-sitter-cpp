@@ -1496,9 +1496,9 @@ Contract assertion statements
 void check(int value, bool ready) {
   contract_assert(value > 0);
   if (ready)
-    contract_assert [[contract_assert(contract_assert)]] (value ? ready : false);
+    [[vendor::outer]] contract_assert [[contract_assert(contract_assert)]] (value ? ready : false);
   contract_assert((value = 1));
-  contract_assert(requires { sizeof(int); });
+  contract_assert(requires { requires (sizeof(int) > 0); });
 }
 
 --------------------------------------------------------------------------------
@@ -1523,16 +1523,21 @@ void check(int value, bool ready) {
       (if_statement
         (condition_clause
           (identifier))
-        (assertion_statement
+        (attributed_statement
           (attribute_declaration
             (attribute
               (identifier)
-              (argument_list
-                (identifier))))
-          (conditional_expression
-            (identifier)
-            (identifier)
-            (false))))
+              (identifier)))
+          (assertion_statement
+            (attribute_declaration
+              (attribute
+                (identifier)
+                (argument_list
+                  (identifier))))
+            (conditional_expression
+              (identifier)
+              (identifier)
+              (false)))))
       (assertion_statement
         (parenthesized_expression
           (assignment_expression
@@ -1542,9 +1547,12 @@ void check(int value, bool ready) {
         (requires_expression
           (requirement_seq
             (simple_requirement
-              (sizeof_expression
-                (type_descriptor
-                  (primitive_type))))))))))
+              (requires_clause
+                (binary_expression
+                  (sizeof_expression
+                    (type_descriptor
+                      (primitive_type)))
+                  (number_literal))))))))))
 
 ================================================================================
 Reject a top-level assignment in a contract assertion
@@ -1600,7 +1608,7 @@ Reject a contract assertion at namespace scope
 ================================================================================
 
 namespace N {
-  contract_assert [[vendor::attr]] (true || false);
+  [[vendor::outer]] contract_assert [[vendor::inner]] (true || false);
 }
 
 --------------------------------------------------------------------------------
@@ -1612,8 +1620,8 @@ Reject a bare requires clause in a contract assertion
 :error
 ================================================================================
 
-void check() {
-  contract_assert [[vendor::attr]] (requires true);
+void check(bool active) {
+  contract_assert [[vendor::attr]] (active ? requires true : false);
 }
 
 --------------------------------------------------------------------------------
