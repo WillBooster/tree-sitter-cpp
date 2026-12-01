@@ -156,6 +156,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_initializer_value_binding')],
       [sym('_empty_initializer_conditional'), sym('_nested_empty_initializer_content')],
       [sym('preproc_elifdef_without_initializer'), sym('preproc_elifdef_without_value')],
       [sym('preproc_elif_without_initializer'), sym('preproc_elif_without_value')],
@@ -1587,7 +1588,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           $.expression,
           $.preproc_include,
-          prec.right(repeat1(seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer_binding'))))
+          repeat1(seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer_binding')))
         ),
 
       preproc_if_without_initializer: () => initializerIf(emptyInitializerBody()),
