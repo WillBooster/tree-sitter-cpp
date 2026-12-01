@@ -156,6 +156,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('argument_list'), sym('_initializer_value'), sym('_initializer_value_binding')],
+      [sym('argument_list'), sym('_initializer_value')],
       [sym('_initializer_value')],
       [sym('_initializer_value'), sym('_initializer_value_binding')],
       [sym('_initializer_element'), sym('_initializer_value_binding')],
@@ -292,7 +294,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, $.attributed_declarator, $._type_name_specifier, $.expression],
       [$._declarator, $._type_name_specifier, $.expression],
       [$._declarator, $._type_name_specifier, $.expression, $.va_arg_expression],
-      [$._declarator, $.attributed_declarator, $.expression, $.macro_specifier],
       [$._declarator, $.expression, $.macro_specifier],
       [
         $._type_definition_head,
@@ -429,8 +430,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.expression, $.identifier_parameter_pack_expansion],
       [$.expression, $._lambda_capture_identifier],
       [$.expression, $._lambda_capture],
-      [$.expression, $.structured_binding_declarator, $._lambda_capture_identifier],
-      [$.structured_binding_declarator, $._lambda_capture_identifier],
       [$.parameter_list, $.argument_list],
       [$.type_specifier, $.call_expression],
       [$.sized_type_specifier, $.expression, $.call_expression],
@@ -3039,7 +3038,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
-      argument_list: ($) => callArgumentList($, sym('_conditional_initializer')),
+      argument_list: ($) => callArgumentList($, prec.dynamic(-1, sym('_initializer_branch_value'))),
 
       operator_argument: () =>
         choice(

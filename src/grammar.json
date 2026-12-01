@@ -21469,8 +21469,12 @@
                       "name": "operator_argument"
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "_conditional_initializer"
+                      "type": "PREC_DYNAMIC",
+                      "value": -1,
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_initializer_branch_value"
+                      }
                     }
                   ]
                 },
@@ -21522,8 +21526,12 @@
                               "name": "operator_argument"
                             },
                             {
-                              "type": "SYMBOL",
-                              "name": "_conditional_initializer"
+                              "type": "PREC_DYNAMIC",
+                              "value": -1,
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_initializer_branch_value"
+                              }
                             }
                           ]
                         },
@@ -21574,8 +21582,12 @@
                                     "name": "operator_argument"
                                   },
                                   {
-                                    "type": "SYMBOL",
-                                    "name": "_conditional_initializer"
+                                    "type": "PREC_DYNAMIC",
+                                    "value": -1,
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "_initializer_branch_value"
+                                    }
                                   }
                                 ]
                               },
@@ -49317,6 +49329,15 @@
   ],
   "conflicts": [
     [
+      "argument_list",
+      "_initializer_value",
+      "_initializer_value_binding"
+    ],
+    [
+      "argument_list",
+      "_initializer_value"
+    ],
+    [
       "_initializer_value"
     ],
     [
@@ -49769,12 +49790,6 @@
       "_type_name_specifier",
       "expression",
       "va_arg_expression"
-    ],
-    [
-      "_declarator",
-      "attributed_declarator",
-      "expression",
-      "macro_specifier"
     ],
     [
       "_declarator",
@@ -51146,15 +51161,6 @@
     [
       "expression",
       "_lambda_capture"
-    ],
-    [
-      "expression",
-      "structured_binding_declarator",
-      "_lambda_capture_identifier"
-    ],
-    [
-      "structured_binding_declarator",
-      "_lambda_capture_identifier"
     ],
     [
       "parameter_list",
