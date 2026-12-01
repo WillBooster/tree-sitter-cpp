@@ -222,7 +222,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         $._single_attributed_statement,
       ],
       [$._initialized_declarator, $.condition_declaration],
-      [$._declarator, $.condition_declaration],
       [$._non_pack_sized_type],
       [$._declaration_modifiers, $._non_pack_sized_type],
       [$.primitive_type, $._non_pack_unnamed_parameter, $._non_pack_sized_type],

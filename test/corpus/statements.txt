@@ -753,39 +753,39 @@ void f() {
 
 (translation_unit
   (function_definition
-    (primitive_type)
-    (function_declarator
-      (identifier)
-      (parameter_list))
-    (compound_statement
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
       (for_statement
-        (declaration
-          (primitive_type)
-          (identifier)
-          (call_expression
-            (identifier)
-            (argument_list)))
-        (compound_statement))
+        condition: (declaration
+          type: (primitive_type)
+          declarator: (identifier)
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list)))
+        body: (compound_statement))
       (for_statement
-        (declaration
-          (primitive_type)
-          (init_declarator
-            (identifier)
-            (number_literal)))
-        (declaration
-          (primitive_type)
-          (identifier)
-          (initializer_list
+        initializer: (declaration
+          type: (primitive_type)
+          declarator: (init_declarator
+            declarator: (identifier)
+            value: (number_literal)))
+        condition: (declaration
+          type: (primitive_type)
+          declarator: (identifier)
+          value: (initializer_list
             (identifier)))
-        (update_expression
-          (identifier))
-        (compound_statement))
+        update: (update_expression
+          argument: (identifier))
+        body: (compound_statement))
       (for_statement
-        (declaration
-          (primitive_type)
-          (identifier)
-          (initializer_list
+        condition: (declaration
+          type: (primitive_type)
+          declarator: (identifier)
+          value: (initializer_list
             (call_expression
-              (identifier)
-              (argument_list))))
-        (compound_statement)))))
+              function: (identifier)
+              arguments: (argument_list))))
+        body: (compound_statement)))))
