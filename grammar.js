@@ -1587,7 +1587,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           $.expression,
           $.preproc_include,
-          seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer_binding'))
+          prec.right(repeat1(seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer_binding'))))
         ),
 
       preproc_if_without_initializer: () => initializerIf(emptyInitializerBody()),

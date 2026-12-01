@@ -35270,25 +35270,32 @@
           "name": "preproc_include"
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "CHOICE",
+          "type": "PREC_RIGHT",
+          "value": 0,
+          "content": {
+            "type": "REPEAT1",
+            "content": {
+              "type": "SEQ",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "_empty_initializer_start"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_empty_initializer_start"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
                 },
                 {
-                  "type": "BLANK"
+                  "type": "SYMBOL",
+                  "name": "_conditional_initializer_binding"
                 }
               ]
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_conditional_initializer_binding"
             }
-          ]
+          }
         }
       ]
     },
