@@ -23586,15 +23586,6 @@
                       {
                         "type": "SYMBOL",
                         "name": "raw_string_literal"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_suffixed_string_literal"
-                        },
-                        "named": true,
-                        "value": "user_defined_literal"
                       }
                     ]
                   }
@@ -23613,15 +23604,6 @@
                       {
                         "type": "SYMBOL",
                         "name": "raw_string_literal"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_suffixed_string_literal"
-                        },
-                        "named": true,
-                        "value": "user_defined_literal"
                       }
                     ]
                   },
@@ -23642,15 +23624,6 @@
                           {
                             "type": "SYMBOL",
                             "name": "raw_string_literal"
-                          },
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_suffixed_string_literal"
-                            },
-                            "named": true,
-                            "value": "user_defined_literal"
                           }
                         ]
                       }
@@ -23679,15 +23652,6 @@
                     {
                       "type": "SYMBOL",
                       "name": "raw_string_literal"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_suffixed_string_literal"
-                      },
-                      "named": true,
-                      "value": "user_defined_literal"
                     }
                   ]
                 }
@@ -47636,7 +47600,14 @@
       "type": "IMMEDIATE_TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "(\\p{XID_Start}|\\$|_|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8})(\\p{XID_Continue}|\\$|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8})*",
+        "value": "[a-zA-Z_]\\w*"
+      }
+    },
+    "_numeric_or_character_literal_suffix": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[\\p{XID_Start}_]\\p{XID_Continue}*",
         "flags": "u"
       }
     },
@@ -47660,36 +47631,28 @@
               ]
             },
             {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_numeric_or_character_literal_suffix"
+              },
+              "named": true,
+              "value": "literal_suffix"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_string"
+            },
+            {
               "type": "SYMBOL",
               "name": "literal_suffix"
             }
           ]
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_suffixed_string_literal"
-        }
-      ]
-    },
-    "_suffixed_string_literal": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "string_literal"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "raw_string_literal"
-            }
-          ]
-        },
-        {
-          "type": "SYMBOL",
-          "name": "literal_suffix"
         }
       ]
     },
