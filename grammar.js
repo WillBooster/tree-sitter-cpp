@@ -221,6 +221,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         $._single_attributed_statement,
       ],
       [$._initialized_declarator, $.condition_declaration],
+      [$._declarator, $.condition_declaration],
+      [$._declarator, sym('_condition_ordinary_reference')],
       [$._non_pack_sized_type],
       [$._declaration_modifiers, $._non_pack_sized_type],
       [$.primitive_type, $._non_pack_unnamed_parameter, $._non_pack_sized_type],
@@ -519,7 +521,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.type_specifier, $._type_name_specifier, $.call_expression],
     ],
 
-    inline: ($, original) => [...original, $._namespace_identifier, $._contextual_identifier, $._block_statement_item],
+    inline: ($, original) => [
+      ...original,
+      $._namespace_identifier,
+      $._contextual_identifier,
+      $._block_statement_item,
+      sym('_ordinary_declarator'),
+      sym('_condition_ordinary_declarator'),
+    ],
 
     precedences: ($) => [
       [$.argument_list, $.type_qualifier],
@@ -2005,17 +2014,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       access_specifier: () => choice('public', 'private', 'protected'),
 
-      _unattributed_declarator: ($, original = missingOriginalRule()) =>
+      _unattributed_declarator: ($) =>
+        choice(sym('_ordinary_declarator'), $.reference_declarator, $.structured_binding_declarator),
+
+      _ordinary_declarator: ($) =>
         choice(
-          original,
+          C.grammar.rules._unattributed_declarator,
           alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
-          $.reference_declarator,
           alias($.qualified_pointer_declarator, $.qualified_identifier),
           $.qualified_identifier,
           $.template_function,
           $.operator_name,
-          $.destructor_name,
-          $.structured_binding_declarator
+          $.destructor_name
         ),
 
       _unattributed_field_declarator: ($, original = missingOriginalRule()) =>
@@ -2582,7 +2592,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       condition_declaration: ($) =>
         choice(
-          seq($._declaration_specifiers, field('declarator', $._declarator), sym('_condition_initializer')),
+          seq(
+            $._declaration_specifiers,
+            field('declarator', sym('_condition_ordinary_declarator')),
+            sym('_condition_initializer')
+          ),
           prec(
             1,
             seq(
@@ -2594,7 +2608,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                   alias(sym('_condition_binding_reference'), $.reference_declarator)
                 )
               ),
-              field('value', alias(sym('_condition_binding_initializer'), $.parenthesized_expression))
+              choice(
+                seq('=', field('value', $.expression)),
+                field('value', alias(sym('_condition_binding_initializer'), $.parenthesized_expression)),
+                field('value', alias(sym('_condition_binding_braced_initializer'), $.initializer_list))
+              )
             )
           ),
           // See the built-in alternative of `declaration`: `if (int (*p)() = f())` declares `p`.
@@ -2607,6 +2625,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             )
           )
         ),
+
+      _condition_ordinary_declarator: ($) =>
+        choice(
+          sym('_ordinary_declarator'),
+          $.attributed_declarator,
+          alias(sym('_condition_ordinary_reference'), $.reference_declarator)
+        ),
+
+      _condition_ordinary_reference: ($) =>
+        prec.dynamic(1, prec.right(withReferenceDeclarator($, sym('_condition_ordinary_declarator')))),
+
+      _condition_binding_braced_initializer: ($) => seq('{', $.expression, '}'),
 
       _condition_binding_initializer: ($) => seq('(', $.expression, ')'),
 
