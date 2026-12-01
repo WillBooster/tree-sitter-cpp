@@ -147,6 +147,7 @@ static bool scan_extras(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
 static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
 static bool scan_preprocessor_token(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close);
+static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer);
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline);
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
@@ -381,15 +382,7 @@ static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *vali
 }
 
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline) {
-    if (valid_symbols[ANNOTATION_CLOSE] && lexer->lookahead == ')') {
-        advance(lexer);
-        lexer->mark_end(lexer);
-        bool line_break = false;
-        if (!skip_cpp_trivia(lexer, &line_break, &scanner->directives, NULL) || line_break ||
-            !preproc_word(lexer->lookahead, false)) return false;
-        lexer->result_symbol = ANNOTATION_CLOSE;
-        return true;
-    }
+    if (valid_symbols[ANNOTATION_CLOSE] && lexer->lookahead == ')') return scan_annotation_close(scanner, lexer);
     if (lexer->lookahead == '#') return scan_cpp_hash_directive(scanner, lexer, valid_symbols, false);
     if (valid_symbols[PACK_INDEX_OPERATOR] && lexer->lookahead == '.') return scan_pack_index_operator(scanner, lexer);
     if ((valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE]) && lexer->lookahead == '>') {
@@ -399,6 +392,23 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
         return scan_declarator_macro_name(scanner, lexer, valid_symbols, newline);
     }
     return scan_declaration_attribute(scanner, lexer, valid_symbols, false);
+}
+
+static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer) {
+    advance(lexer);
+    lexer->mark_end(lexer);
+    bool line_break = false;
+    if (!skip_cpp_trivia(lexer, &line_break, &scanner->directives, NULL) || line_break) return false;
+    if (lexer->lookahead == ':' || lexer->lookahead == '[') {
+        int32_t first = lexer->lookahead;
+        advance(lexer);
+        if (first == '[' && !skip_cpp_trivia(lexer, &line_break, &scanner->directives, NULL)) return false;
+        if (lexer->lookahead != first) return false;
+    } else if (!preproc_word(lexer->lookahead, false)) {
+        return false;
+    }
+    lexer->result_symbol = ANNOTATION_CLOSE;
+    return true;
 }
 
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols) {

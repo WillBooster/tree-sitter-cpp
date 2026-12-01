@@ -157,6 +157,127 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_declaration_modifiers'), sym('_case_body_attributed_statement'), sym('_object_annotation_prefix')],
+      [
+        sym('_declaration_modifiers'),
+        sym('_statement_declaration_modifiers'),
+        sym('_single_case_statement'),
+        sym('_single_attributed_statement'),
+        sym('_object_annotation_prefix'),
+      ],
+      [
+        sym('_declaration_modifiers'),
+        sym('_statement_declaration_modifiers'),
+        sym('_object_annotation_prefix'),
+        sym('_type_definition_head'),
+      ],
+      [
+        sym('_declaration_modifiers'),
+        sym('_statement_declaration_modifiers'),
+        sym('_object_annotation_prefix'),
+        sym('_statement_type_definition_head'),
+      ],
+      [
+        sym('_declaration_modifiers'),
+        sym('_statement_declaration_modifiers'),
+        sym('_case_body_attributed_statement'),
+        sym('_case_label_attributes'),
+        sym('_object_annotation_prefix'),
+      ],
+      [sym('_declaration_modifiers'), sym('_statement_declaration_modifiers'), sym('_object_annotation_prefix')],
+      [
+        sym('_declaration_modifiers'),
+        sym('_single_case_statement'),
+        sym('_single_attributed_statement'),
+        sym('_object_annotation_prefix'),
+        sym('using_declaration'),
+      ],
+      [sym('_declaration_modifiers'), sym('_object_annotation_prefix'), sym('_type_definition_head')],
+      [
+        sym('_declaration_modifiers'),
+        sym('_object_annotation_prefix'),
+        sym('friend_declaration'),
+        sym('using_declaration'),
+      ],
+      [sym('_declaration_modifiers'), sym('_object_annotation_prefix'), sym('friend_declaration')],
+      [
+        sym('_declaration_modifiers'),
+        sym('attributed_statement'),
+        sym('case_statement'),
+        sym('_object_annotation_prefix'),
+      ],
+      [
+        sym('_declaration_modifiers'),
+        sym('_statement_empty_declaration'),
+        sym('_object_annotation_prefix'),
+        sym('_type_definition_head'),
+      ],
+      [
+        sym('_declaration_modifiers'),
+        sym('_empty_declaration'),
+        sym('_statement_empty_declaration'),
+        sym('_object_annotation_prefix'),
+      ],
+      [sym('_declaration_modifiers'), sym('_statement_empty_declaration'), sym('_object_annotation_prefix')],
+      [
+        sym('_declaration_modifiers'),
+        sym('attributed_statement'),
+        sym('case_statement'),
+        sym('_object_annotation_prefix'),
+        sym('using_declaration'),
+      ],
+      [sym('_declaration_modifiers'), sym('_object_annotation_prefix')],
+      [
+        sym('_macro_only_declaration'),
+        sym('_macro_declaration_specifiers'),
+        sym('_declaration_modifiers'),
+        sym('_statement_empty_declaration'),
+        sym('_object_annotation_prefix'),
+        sym('_type_definition_head'),
+      ],
+      [
+        sym('_macro_declaration_specifiers'),
+        sym('_declaration_modifiers'),
+        sym('_statement_empty_declaration'),
+        sym('_object_annotation_prefix'),
+      ],
+      [
+        sym('_macro_declaration_specifiers'),
+        sym('_declaration_modifiers'),
+        sym('_empty_declaration'),
+        sym('_statement_empty_declaration'),
+        sym('_object_annotation_prefix'),
+      ],
+      [
+        sym('_macro_only_declaration'),
+        sym('_macro_declaration_specifiers'),
+        sym('_declaration_modifiers'),
+        sym('_empty_declaration'),
+        sym('_statement_empty_declaration'),
+        sym('_object_annotation_prefix'),
+      ],
+      [
+        sym('_macro_only_declaration'),
+        sym('_macro_declaration_specifiers'),
+        sym('_declaration_modifiers'),
+        sym('_statement_empty_declaration'),
+        sym('_object_annotation_prefix'),
+      ],
+      [
+        sym('_macro_only_declaration'),
+        sym('_macro_declaration_specifiers'),
+        sym('_declaration_modifiers'),
+        sym('_object_annotation_prefix'),
+      ],
+      [
+        sym('_macro_declaration_specifiers'),
+        sym('_declaration_modifiers'),
+        sym('attributed_statement'),
+        sym('case_statement'),
+        sym('_object_annotation_prefix'),
+        sym('using_declaration'),
+      ],
+      [sym('_macro_declaration_specifiers'), sym('_declaration_modifiers'), sym('_object_annotation_prefix')],
       [sym('_declarator'), sym('type_specifier'), sym('macro_specifier'), sym('_leading_call_annotation')],
       [sym('type_specifier'), sym('expression'), sym('_leading_call_annotation')],
       [
@@ -567,10 +688,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _annotation_arguments: ($) => callArgumentList($, undefined, alias(sym('_annotation_close'), ')')),
+      _object_annotation_prefix: ($) =>
+        seq(repeat($._non_macro_declaration_modifiers), alias(sym('_leading_call_annotation'), $.attribute_specifier)),
+
+      _annotation_arguments: ($) =>
+        callArgumentList($, prec.dynamic(-2, $.type_descriptor), alias(sym('_annotation_close'), ')')),
 
       _leading_call_annotation: ($) =>
-        seq(field('name', $.identifier), field('arguments', alias(sym('_annotation_arguments'), $.argument_list))),
+        prec.dynamic(
+          -2,
+          seq(field('name', $.identifier), field('arguments', alias(sym('_annotation_arguments'), $.argument_list)))
+        ),
 
       // A function-like macro alone on its line is a statement in C++ (see `_macro_call_end`), so the C readings of
       // `MACRO(T)` as the macro-annotated type of a declaration, as in `REGISTER(Item)` followed by
@@ -1923,7 +2051,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       field_declaration: ($) =>
         seq(
-          $._declaration_specifiers,
+          objectDeclarationSpecifiers($),
           commaSep(
             seq(
               field('declarator', $._field_declarator),
@@ -2583,7 +2711,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _for_range_loop_body: ($) =>
         seq(
           field('initializer', optional($.init_statement)),
-          $._declaration_specifiers,
+          objectDeclarationSpecifiers($),
           field('declarator', $._declarator),
           ':',
           field('right', choice($.expression, $.initializer_list))
@@ -2602,7 +2730,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       condition_declaration: ($) =>
         choice(
           seq(
-            $._declaration_specifiers,
+            objectDeclarationSpecifiers($),
             field('declarator', $._declarator),
             choice(seq('=', field('value', $.expression)), field('value', $.initializer_list))
           ),
@@ -3615,8 +3743,7 @@ function fieldExpressionMember($) {
 function cppDeclaration($) {
   return choice(
     seq(
-      repeat(alias(sym('_leading_call_annotation'), sym('attribute_specifier'))),
-      $._declaration_specifiers,
+      objectDeclarationSpecifiers($),
       field('declarator', declarationItem($)),
       repeat(
         seq(
@@ -3802,6 +3929,11 @@ function emptyInitializerBody() {
     repeat(field('alternative', sym('_empty_initializer_elif'))),
     optional(field('alternative', alias(sym('preproc_else_without_initializer'), sym('preproc_else'))))
   );
+}
+
+/** @param {NoInfer<GrammarSymbols<'_declaration_specifiers'>>} $ */
+function objectDeclarationSpecifiers($) {
+  return seq(repeat(sym('_object_annotation_prefix')), $._declaration_specifiers);
 }
 
 /**
