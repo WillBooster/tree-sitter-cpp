@@ -12993,7 +12993,7 @@
               "name": "value",
               "content": {
                 "type": "SYMBOL",
-                "name": "_initializer_value"
+                "name": "_initializer_branch_value"
               }
             }
           ]
@@ -13024,7 +13024,7 @@
                       "name": "value",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_initializer_value"
+                        "name": "_initializer_branch_value"
                       }
                     }
                   ]
@@ -15895,7 +15895,7 @@
                                   "name": "default_value",
                                   "content": {
                                     "type": "SYMBOL",
-                                    "name": "_initializer_value"
+                                    "name": "_initializer_branch_value"
                                   }
                                 }
                               ]
@@ -15959,7 +15959,7 @@
                                         "name": "default_value",
                                         "content": {
                                           "type": "SYMBOL",
-                                          "name": "_initializer_value"
+                                          "name": "_initializer_branch_value"
                                         }
                                       }
                                     ]
@@ -40261,7 +40261,7 @@
                       "name": "value",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_initializer_value"
+                        "name": "_initializer_branch_value"
                       }
                     }
                   ]
@@ -42335,7 +42335,7 @@
                         "name": "value",
                         "content": {
                           "type": "SYMBOL",
-                          "name": "_initializer_value_binding"
+                          "name": "_initializer_branch_value_binding"
                         }
                       }
                     ]
@@ -42511,7 +42511,7 @@
               "name": "value",
               "content": {
                 "type": "SYMBOL",
-                "name": "_initializer_value"
+                "name": "_initializer_branch_value"
               }
             }
           ]

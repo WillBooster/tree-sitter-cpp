@@ -1549,11 +1549,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       init_declarator: ($, original = missingOriginalRule()) =>
         choice(
-          withDeclarator(replaceRuleField(original, 'value', $._initializer_value), $._declarator),
+          withDeclarator(replaceRuleField(original, 'value', sym('_initializer_branch_value')), $._declarator),
           seq(
             field('declarator', sym('_binding_declarator')),
             choice(
-              seq('=', field('value', $._initializer_value)),
+              seq('=', field('value', sym('_initializer_branch_value'))),
               field(
                 'value',
                 choice(
@@ -1909,7 +1909,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 choice(
                   $.bitfield_clause,
                   field('default_value', $.initializer_list),
-                  seq('=', field('default_value', $._initializer_value))
+                  seq('=', field('default_value', sym('_initializer_branch_value')))
                 )
               )
             )
@@ -2243,7 +2243,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           seq(
             field('declarator', $._built_in_parenthesized_declarator),
-            choice(seq('=', field('value', $._initializer_value)), field('value', $.initializer_list))
+            choice(seq('=', field('value', sym('_initializer_branch_value'))), field('value', $.initializer_list))
           ),
           seq(field('declarator', $._direct_initialized_declarator), field('value', $.argument_list))
         ),
@@ -2581,7 +2581,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               $._declaration_specifiers,
               field('declarator', sym('_binding_declarator')),
               choice(
-                seq('=', field('value', sym('_initializer_value_binding'))),
+                seq('=', field('value', sym('_initializer_branch_value_binding'))),
                 field('value', alias(sym('_condition_binding_initializer'), $.parenthesized_expression)),
                 field('value', alias(sym('_condition_binding_braced_initializer'), $.initializer_list))
               )
@@ -2608,7 +2608,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _binding_reference: ($) => prec(1, withReferenceDeclarator($, $.structured_binding_declarator)),
 
       _condition_initializer: ($) =>
-        choice(seq('=', field('value', $._initializer_value)), field('value', $.initializer_list)),
+        choice(seq('=', field('value', sym('_initializer_branch_value'))), field('value', $.initializer_list)),
 
       return_statement: ($, original = missingOriginalRule()) =>
         seq(choice(original, seq('return', $.initializer_list, ';'))),
