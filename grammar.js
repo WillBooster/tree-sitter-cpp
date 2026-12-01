@@ -479,7 +479,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, $._function_definition_declarator],
       [$._declarator, $.type_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
       [$._annotation_type_specifier, $._declarator, $.attributed_declarator, $.type_specifier, $.expression],
+      [$._annotation_type_specifier, $._declarator, $.attributed_declarator, $.type_specifier],
+      [$._annotation_type_specifier, $._declarator, $.attributed_declarator, $.type_specifier, $.macro_specifier],
       [$._declarator, $.type_specifier, $.expression, $.macro_specifier, $.macro_type_specifier],
+      [$._declarator, $.type_specifier, $.macro_specifier, $._top_level_macro_call],
       [
         $._annotation_type_specifier,
         $._declarator,
@@ -556,14 +559,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _top_level_expression_statement: ($, original = missingOriginalRule()) =>
+      _top_level_expression_statement: ($) =>
         choice(
-          original,
+          ';',
+          seq(alias($._declaration_asm, $.gnu_asm_expression), ';'),
           prec.dynamic(
             -1,
-            choice(seq($.call_expression, sym('_macro_call_end')), seq($.identifier, sym('_macro_identifier_end')))
+            choice(
+              seq(alias($._top_level_macro_call, $.call_expression), choice(';', sym('_macro_call_end'))),
+              seq($.identifier, choice(';', sym('_macro_identifier_end')))
+            )
           )
         ),
+
+      _declaration_asm: ($) => seq(choice('asm', '__asm', '__asm__'), '(', field('assembly_code', $._string), ')'),
+
+      _top_level_macro_call: ($) => seq(field('function', $.identifier), field('arguments', $.argument_list)),
 
       // A function-like macro alone on its line is a statement in C++ (see `_macro_call_end`), so the C readings of
       // `MACRO(T)` as the macro-annotated type of a declaration, as in `REGISTER(Item)` followed by
@@ -3078,8 +3089,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       cast_expression: (_, original = missingOriginalRule()) => prec.left(PREC.CAST, original),
 
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
-      // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
-      argument_list: ($) => callArgumentList($),
+      // Macros and attributes may take a requires-clause token sequence as a complete argument.
+      argument_list: ($) => callArgumentList($, $.requires_clause),
 
       operator_argument: () =>
         choice(

@@ -1577,6 +1577,8 @@ Contract assertion keyword as a preprocessing token
 #endif
 #define STRINGIFY(token) #token
 const char *name = STRINGIFY(contract_assert);
+const char *condition = STRINGIFY(requires Sortable<T>);
+[[vendor::describe(requires (sizeof(int) > 0))]] int x;
 
 --------------------------------------------------------------------------------
 
@@ -1600,7 +1602,36 @@ const char *name = STRINGIFY(contract_assert);
       (call_expression
         (identifier)
         (argument_list
-          (identifier))))))
+          (identifier)))))
+  (declaration
+    (type_qualifier)
+    (primitive_type)
+    (init_declarator
+      (pointer_declarator
+        (identifier))
+      (call_expression
+        (identifier)
+        (argument_list
+          (requires_clause
+            (template_type
+              (type_identifier)
+              (template_argument_list
+                (type_descriptor
+                  (type_identifier)))))))))
+  (declaration
+    (attribute_declaration
+      (attribute
+        (identifier)
+        (identifier)
+        (argument_list
+          (requires_clause
+            (binary_expression
+              (sizeof_expression
+                (type_descriptor
+                  (primitive_type)))
+              (number_literal))))))
+    (primitive_type)
+    (identifier)))
 
 ================================================================================
 Reject a contract assertion at namespace scope
@@ -1622,6 +1653,19 @@ Reject a bare requires clause in a contract assertion
 
 void check(bool active) {
   contract_assert [[vendor::attr]] (active ? requires true : false);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit)
+
+================================================================================
+Reject a standalone lambda with a contract assertion at namespace scope
+:error
+================================================================================
+
+namespace N {
+  [] { contract_assert [[vendor::attr]] (true || false); }();
 }
 
 --------------------------------------------------------------------------------

@@ -876,6 +876,10 @@
           "named": true
         },
         {
+          "type": "requires_clause",
+          "named": true
+        },
+        {
           "type": "system_lib_string",
           "named": true
         },

@@ -487,7 +487,9 @@ constexpr auto g = typename [:^^int:](42);
 constexpr auto h = typename [:^^int:]{42};
 constexpr auto j = e<([:^^h:])>;
 
-[:^^A::f:](3, 4);
+void spliced_call() {
+  [:^^A::f:](3, 4);
+}
 T* p4 = template [:r:]<200>();
 S<[:r:] + 1> s3;
 
@@ -497,7 +499,9 @@ void fn() {
   static_assert([:NS:]::template TCls<1>::v == a::v);
 }
 
-fn<^^N::TCls, ^^N>();
+void instantiate_call() {
+  fn<^^N::TCls, ^^N>();
+}
 
 int v1 = base_.[:fields[I]:];
 int v2 = base_->[:fields[I]:];
@@ -601,18 +605,24 @@ int v2 = base_->[:fields[I]:];
               (splice_specifier
                 (reflect_expression
                   (identifier)))))))))
-  (expression_statement
-    (call_expression
-      (splice_expression
-        (splice_specifier
-          (reflect_expression
-            (type_descriptor
-              (qualified_identifier
-                (namespace_identifier)
-                (type_identifier))))))
-      (argument_list
-        (number_literal)
-        (number_literal))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (expression_statement
+        (call_expression
+          (splice_expression
+            (splice_specifier
+              (reflect_expression
+                (type_descriptor
+                  (qualified_identifier
+                    (namespace_identifier)
+                    (type_identifier))))))
+          (argument_list
+            (number_literal)
+            (number_literal))))))
   (declaration
     (type_identifier)
     (init_declarator
@@ -674,19 +684,25 @@ int v2 = base_->[:fields[I]:];
             (qualified_identifier
               (namespace_identifier)
               (identifier)))))))
-  (expression_statement
-    (call_expression
-      (template_function
-        (identifier)
-        (template_argument_list
-          (reflect_expression
-            (type_descriptor
-              (qualified_identifier
-                (namespace_identifier)
-                (type_identifier))))
-          (reflect_expression
-            (identifier))))
-      (argument_list)))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (expression_statement
+        (call_expression
+          (template_function
+            (identifier)
+            (template_argument_list
+              (reflect_expression
+                (type_descriptor
+                  (qualified_identifier
+                    (namespace_identifier)
+                    (type_identifier))))
+              (reflect_expression
+                (identifier))))
+          (argument_list)))))
   (declaration
     (primitive_type)
     (init_declarator
