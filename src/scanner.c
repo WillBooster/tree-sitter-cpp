@@ -52,6 +52,7 @@ enum TokenType {
     MACRO_IDENTIFIER_END,
     EMPTY_INITIALIZER_START,
     DECLARATOR_MACRO_NAME,
+    ANNOTATION_CLOSE,
     TOKEN_COUNT
 };
 
@@ -266,6 +267,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
 }
 
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {
+    if (c == ')') return valid_symbols[ANNOTATION_CLOSE];
     if (c == '#') return scanner->directives.directive_starts.count > 0;
     if (c == '.') return valid_symbols[PACK_INDEX_OPERATOR];
     if (c == '>') return valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE];
@@ -379,6 +381,15 @@ static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *vali
 }
 
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline) {
+    if (valid_symbols[ANNOTATION_CLOSE] && lexer->lookahead == ')') {
+        advance(lexer);
+        lexer->mark_end(lexer);
+        bool line_break = false;
+        if (!skip_cpp_trivia(lexer, &line_break, &scanner->directives, NULL) || line_break ||
+            !preproc_word(lexer->lookahead, false)) return false;
+        lexer->result_symbol = ANNOTATION_CLOSE;
+        return true;
+    }
     if (lexer->lookahead == '#') return scan_cpp_hash_directive(scanner, lexer, valid_symbols, false);
     if (valid_symbols[PACK_INDEX_OPERATOR] && lexer->lookahead == '.') return scan_pack_index_operator(scanner, lexer);
     if ((valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE]) && lexer->lookahead == '>') {
@@ -392,6 +403,7 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
 
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols) {
     if (peeked < 0) return true;
+    if (peeked == ')') return valid_symbols[ANNOTATION_CLOSE];
     if (peeked == '#') return empty_directives_has_directives(&scanner->directives);
     if (peeked == '.') return valid_symbols[PACK_INDEX_OPERATOR];
     if (peeked == '>') return valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE];
@@ -504,11 +516,11 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 24 && PREPROC_DIRECTIVE == 37 &&
-        MACRO_CALL_END == 38 && TOKEN_COUNT == 42, "extras layout");
+        MACRO_CALL_END == 38 && ANNOTATION_CLOSE == 42 && TOKEN_COUNT == 43, "extras layout");
     if (!state->ready) return false;
     uint32_t tail = 0;
     memcpy(&tail, valid_symbols + MACRO_CALL_END, sizeof tail);
-    return !tail && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+    return !tail && !valid_symbols[ANNOTATION_CLOSE] && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since

@@ -153,9 +153,19 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_macro_identifier_end'),
       sym('_empty_initializer_start'),
       sym('_declarator_macro_name'),
+      sym('_annotation_close'),
     ],
 
     conflicts: ($, original) => [
+      [sym('_declarator'), sym('type_specifier'), sym('macro_specifier'), sym('_leading_call_annotation')],
+      [sym('type_specifier'), sym('expression'), sym('_leading_call_annotation')],
+      [
+        sym('_declarator'),
+        sym('type_specifier'),
+        sym('expression'),
+        sym('macro_specifier'),
+        sym('_leading_call_annotation'),
+      ],
       [$.macro_specifier, $.built_in_attributed_name],
       [$.attributed_declarator, $.built_in_attributed_name],
       [$._declarator, $.attributed_declarator, $.built_in_attributed_name],
@@ -556,6 +566,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             choice(seq($.call_expression, sym('_macro_call_end')), seq($.identifier, sym('_macro_identifier_end')))
           )
         ),
+
+      _annotation_arguments: ($) => callArgumentList($, undefined, alias(sym('_annotation_close'), ')')),
+
+      _leading_call_annotation: ($) =>
+        seq(field('name', $.identifier), field('arguments', alias(sym('_annotation_arguments'), $.argument_list))),
 
       // A function-like macro alone on its line is a statement in C++ (see `_macro_call_end`), so the C readings of
       // `MACRO(T)` as the macro-annotated type of a declaration, as in `REGISTER(Item)` followed by
@@ -3495,8 +3510,9 @@ function leadingMacroCallRule($, precedence, name) {
  * The arguments of a call, and `extra` as a further argument form.
  * @param {NoInfer<GrammarSymbols<'expression' | 'parameter_pack_expansion' | 'initializer_list' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier'>>} $
  * @param {Rule} [extra]
+ * @param {RuleOrLiteral} [close]
  */
-function callArgumentList($, extra) {
+function callArgumentList($, extra, close = ')') {
   const argument = choice(
     $.expression,
     $.parameter_pack_expansion,
@@ -3511,7 +3527,7 @@ function callArgumentList($, extra) {
     optional(
       choice(argument, alias(choice('and', 'bitand'), $.identifier), seq(anyArgument, repeat1(seq(',', anyArgument))))
     ),
-    ')'
+    close
   );
 }
 
@@ -3599,6 +3615,7 @@ function fieldExpressionMember($) {
 function cppDeclaration($) {
   return choice(
     seq(
+      repeat(alias(sym('_leading_call_annotation'), sym('attribute_specifier'))),
       $._declaration_specifiers,
       field('declarator', declarationItem($)),
       repeat(
