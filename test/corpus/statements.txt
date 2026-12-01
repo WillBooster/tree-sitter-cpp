@@ -746,6 +746,7 @@ Declarations in for conditions
 void f() {
   for (; int a = next(); ) {}
   for (int i = 0; int b{i}; ++i) {}
+  for (; int c = {next()}; ) {}
 }
 
 ---
@@ -778,4 +779,13 @@ void f() {
             (identifier)))
         (update_expression
           (identifier))
+        (compound_statement))
+      (for_statement
+        (declaration
+          (primitive_type)
+          (identifier)
+          (initializer_list
+            (call_expression
+              (identifier)
+              (argument_list))))
         (compound_statement)))))

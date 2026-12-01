@@ -2582,21 +2582,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       condition_declaration: ($) =>
         choice(
-          seq(
-            $._declaration_specifiers,
-            field('declarator', $._declarator),
-            choice(seq('=', field('value', $.expression)), field('value', $.initializer_list))
-          ),
+          seq($._declaration_specifiers, field('declarator', $._declarator), sym('_condition_initializer')),
           // See the built-in alternative of `declaration`: `if (int (*p)() = f())` declares `p`.
           prec.dynamic(
             PREC.CERTAIN_DECLARATION,
             seq(
               $._built_in_declaration_specifiers,
               field('declarator', $._built_in_parenthesized_declarator),
-              choice(seq('=', field('value', $.expression)), field('value', $.initializer_list))
+              sym('_condition_initializer')
             )
           )
         ),
+
+      _condition_initializer: ($) =>
+        choice(seq('=', field('value', choice($.expression, $.initializer_list))), field('value', $.initializer_list)),
 
       return_statement: ($, original = missingOriginalRule()) =>
         seq(choice(original, seq('return', $.initializer_list, ';'))),
