@@ -12,7 +12,7 @@
 /** @import {GrammarSymbols, Rule, RuleOrLiteral, SymbolRule} from '@willbooster/web-tree-sitter/dsl' */
 
 // The CLI injects the DSL before loading this CommonJS grammar.
-const { grammar, alias, blank, choice, field, optional, prec, repeat, repeat1, seq, sym, token } =
+const { grammar, alias, blank, choice, field, optional, prec, repeat, repeat1, reserved, seq, sym, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
@@ -526,7 +526,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._expression_not_binary, $._class_name],
     ],
 
-    reserved: { global: () => [], marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type] },
+    reserved: {
+      global: () => ['contract_assert'],
+      attribute_tokens: () => [],
+      marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type],
+    },
 
     rules: {
       ...inheritedPreprocIfdefRules(),
@@ -805,7 +809,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      attribute: (_, original = missingOriginalRule()) => prec(1, original),
+      attribute: (_, original = missingOriginalRule()) => prec(1, reserved('attribute_tokens', original)),
 
       annotation: ($) => seq('=', choice($.expression, $.parameter_pack_expansion)),
 
@@ -816,7 +820,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           seq(
             '[',
-            optional(seq('using', field('namespace', $._contextual_identifier), ':')),
+            optional(seq('using', field('namespace', reserved('attribute_tokens', $._contextual_identifier)), ':')),
             optional($.attribute),
             repeat(seq(',', optional($.attribute))),
             ']'
@@ -2176,6 +2180,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             field('condition', $.expression),
             ')'
           )
+        ),
+
+      assertion_statement: ($) =>
+        seq(
+          'contract_assert',
+          repeat($.attribute_declaration),
+          '(',
+          field('condition', choice($._assignment_left_expression, $.conditional_expression)),
+          ')',
+          ';'
         ),
 
       parenthesized_declarator: ($) => prec.dynamic(PREC.PAREN_DECLARATOR, parenthesizedDeclarator($, $._declarator)),
@@ -3954,13 +3968,14 @@ function packIndex($, pack) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'co_return_statement' | 'co_yield_statement' | 'for_range_loop' | 'expansion_statement' | 'try_statement' | 'throw_statement'>>} $
+ * @param {NoInfer<GrammarSymbols<'assertion_statement' | 'co_return_statement' | 'co_yield_statement' | 'for_range_loop' | 'expansion_statement' | 'try_statement' | 'throw_statement'>>} $
  * @param {Rule} original
  */
 function withCppStatements($, original) {
   return choice(
     // C2y's `_Defer` is a reserved identifier in C++, where implementations may define it as a macro.
     withoutAlternativesNeeding(original, ['defer_statement']),
+    $.assertion_statement,
     $.co_return_statement,
     $.co_yield_statement,
     $.for_range_loop,

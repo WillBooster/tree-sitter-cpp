@@ -1489,3 +1489,62 @@ auto pointer_array_definition() -> int*[3] { return {}; }
     (compound_statement
       (return_statement
         (initializer_list)))))
+================================================================================
+Contract assertion statements
+================================================================================
+
+void check(int value, bool ready) {
+  contract_assert(value > 0);
+  if (ready)
+    contract_assert [[contract_assert]] (value ? ready : false);
+  contract_assert((value = 1));
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (assertion_statement
+        (binary_expression
+          (identifier)
+          (number_literal)))
+      (if_statement
+        (condition_clause
+          (identifier))
+        (assertion_statement
+          (attribute_declaration
+            (attribute
+              (identifier)))
+          (conditional_expression
+            (identifier)
+            (identifier)
+            (false))))
+      (assertion_statement
+        (parenthesized_expression
+          (assignment_expression
+            (identifier)
+            (number_literal)))))))
+
+================================================================================
+Reject a top-level assignment in a contract assertion
+:error
+================================================================================
+
+void check(int value) {
+  contract_assert(value = 1);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit)
