@@ -2583,6 +2583,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       condition_declaration: ($) =>
         choice(
           seq($._declaration_specifiers, field('declarator', $._declarator), sym('_condition_initializer')),
+          prec(
+            1,
+            seq(
+              $._declaration_specifiers,
+              field(
+                'declarator',
+                choice(
+                  $.structured_binding_declarator,
+                  alias(sym('_condition_binding_reference'), $.reference_declarator)
+                )
+              ),
+              field('value', $.parenthesized_expression)
+            )
+          ),
           // See the built-in alternative of `declaration`: `if (int (*p)() = f())` declares `p`.
           prec.dynamic(
             PREC.CERTAIN_DECLARATION,
@@ -2593,6 +2607,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             )
           )
         ),
+
+      _condition_binding_reference: ($) => prec(1, withReferenceDeclarator($, $.structured_binding_declarator)),
 
       _condition_initializer: ($) =>
         choice(seq('=', field('value', choice($.expression, $.initializer_list))), field('value', $.initializer_list)),
