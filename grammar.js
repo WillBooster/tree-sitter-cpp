@@ -3787,8 +3787,8 @@ function guardedElseRules(suffix, item) {
     const key = kind + suffix;
     const ordinary = sym('_guarded_statement_ordinary');
     const prefix = kind === 'ordinary' ? ordinary : choice(ordinary, sym('_guarded_statement_consteval'));
-    const empty = repeat(item ? sym(item) : guardedNonStatementDirective());
-    const branch = seq(empty, choice(prefix, guardedDirectives(key)));
+    const empty = repeat(item ? sym(item) : sym('_empty_initializer_content'));
+    const branch = seq(empty, choice(prefix, guardedDirectives(key)), repeat(sym('_empty_initializer_content')));
     const arm = (/** @type {string} */ directive, /** @type {string} */ ending = '') =>
       field('alternative', alias(sym('_guarded_' + directive + '_' + key + ending), sym('preproc_' + directive)));
     const elif = (/** @type {string} */ ending) => choice(arm('elif', ending), arm('elifdef', ending));
@@ -3797,16 +3797,9 @@ function guardedElseRules(suffix, item) {
       seq(branch, following),
       seq(empty, repeat(elif('_complete')), choice(seq(elif(''), following), arm('else')))
     );
-    rules['_guarded_if_' + key] = () => seamIf(content);
-    rules['_guarded_ifdef_' + key] = () =>
-      suffix === '_in_if_block'
-        ? initializerIfdef(content)
-        : seq(
-            choice(preprocessor('ifdef'), preprocessor('ifndef')),
-            field('name', sym('_preproc_ifdef_name')),
-            content,
-            preprocessor('endif')
-          );
+    rules['_guarded_if_' + key] = () =>
+      suffix === '_single' ? choice(seamIf(content), initializerIf(content)) : seamIf(content);
+    rules['_guarded_ifdef_' + key] = () => guardedIfdef(suffix, content);
     for (const [ending, body] of /** @type {const} */ ([
       ['', branch],
       ['_either', choice(branch, empty)],
@@ -3828,7 +3821,7 @@ function guardedElseRules(suffix, item) {
  * @param {string} kind
  */
 function guardedSharedStatement(suffix, kind) {
-  const directive = guardedNonStatementDirective();
+  const directive = sym('_empty_initializer_content');
   const body =
     kind === 'consteval' ? sym('compound_statement') : choice(sym('_single_statement'), guardedDeclaration());
   return seq(guardedDirectives(kind + suffix), repeat(directive), field('body', body));
@@ -3839,8 +3832,19 @@ function guardedDirectives(key) {
   return choice(...['if', 'ifdef'].map((d) => alias(sym('_guarded_' + d + '_' + key), sym('preproc_' + d))));
 }
 
-function guardedNonStatementDirective() {
-  return choice(sym('preproc_include'), sym('preproc_def'), sym('preproc_function_def'), sym('preproc_call'));
+/**
+ * @param {string} suffix
+ * @param {RuleOrLiteral} content
+ */
+function guardedIfdef(suffix, content) {
+  if (suffix === '_in_if_block') return initializerIfdef(content);
+  const ordinary = seq(
+    choice(preprocessor('ifdef'), preprocessor('ifndef')),
+    field('name', sym('_preproc_ifdef_name')),
+    content,
+    preprocessor('endif')
+  );
+  return suffix === '_single' ? choice(initializerIfdef(content), ordinary) : ordinary;
 }
 
 function guardedDeclaration() {
