@@ -74,10 +74,6 @@
         "named": true
       },
       {
-        "type": "structured_binding_declarator",
-        "named": true
-      },
-      {
         "type": "template_function",
         "named": true
       }
@@ -1373,10 +1369,6 @@
           "named": true
         },
         {
-          "type": "structured_binding_declarator",
-          "named": true
-        },
-        {
           "type": "template_function",
           "named": true
         },
@@ -2587,6 +2579,10 @@
           {
             "type": "operator_cast",
             "named": true
+          },
+          {
+            "type": "structured_binding_declarator",
+            "named": true
           }
         ]
       },
@@ -3235,6 +3231,10 @@
         "types": [
           {
             "type": "_declarator",
+            "named": true
+          },
+          {
+            "type": "structured_binding_declarator",
             "named": true
           }
         ]
@@ -4015,6 +4015,10 @@
           {
             "type": "_declarator",
             "named": true
+          },
+          {
+            "type": "structured_binding_declarator",
+            "named": true
           }
         ]
       },
@@ -4774,6 +4778,10 @@
         "types": [
           {
             "type": "_declarator",
+            "named": true
+          },
+          {
+            "type": "structured_binding_declarator",
             "named": true
           }
         ]
@@ -5929,6 +5937,10 @@
           {
             "type": "_declarator",
             "named": true
+          },
+          {
+            "type": "structured_binding_declarator",
+            "named": true
           }
         ]
       },
@@ -6204,6 +6216,10 @@
           },
           {
             "type": "_type_declarator",
+            "named": true
+          },
+          {
+            "type": "structured_binding_declarator",
             "named": true
           },
           {
@@ -7894,6 +7910,10 @@
         },
         {
           "type": "ms_call_modifier",
+          "named": true
+        },
+        {
+          "type": "structured_binding_declarator",
           "named": true
         },
         {
