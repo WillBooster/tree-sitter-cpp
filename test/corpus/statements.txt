@@ -738,3 +738,44 @@ void f() { _Defer(g()); _Bool(h()); }
             (call_expression
               (identifier)
               (argument_list))))))))
+
+================================================================================
+Declarations in for conditions
+================================================================================
+
+void f() {
+  for (; int a = next(); ) {}
+  for (int i = 0; int b{i}; ++i) {}
+}
+
+---
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (for_statement
+        (declaration
+          (primitive_type)
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list)))
+        (compound_statement))
+      (for_statement
+        (declaration
+          (primitive_type)
+          (init_declarator
+            (identifier)
+            (number_literal)))
+        (declaration
+          (primitive_type)
+          (identifier)
+          (initializer_list
+            (identifier)))
+        (update_expression
+          (identifier))
+        (compound_statement)))))

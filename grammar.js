@@ -2563,7 +2563,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // Using prec(1) instead of prec.dynamic(1) causes issues with the
       // range loop's declaration specifiers if `int` is passed in, it'll
       // always prefer the standard for loop and give us a parse error.
-      _for_statement_body: ($, original = missingOriginalRule()) => prec.dynamic(1, original),
+      _for_statement_body: ($, original = missingOriginalRule()) =>
+        prec.dynamic(1, replaceRuleField(original, 'condition', optional(conditionValue($)))),
       for_range_loop: ($) => seq('for', '(', $._for_range_loop_body, ')', field('body', $._single_statement)),
       _for_range_loop_body: ($) =>
         seq(
@@ -2577,12 +2578,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       init_statement: ($) => choice($.alias_declaration, $.type_definition, $.declaration, $.expression_statement),
 
       condition_clause: ($) =>
-        seq(
-          '(',
-          field('initializer', optional($.init_statement)),
-          field('value', choice($.expression, $.comma_expression, alias($.condition_declaration, $.declaration))),
-          ')'
-        ),
+        seq('(', field('initializer', optional($.init_statement)), field('value', conditionValue($)), ')'),
 
       condition_declaration: ($) =>
         choice(
@@ -3685,6 +3681,11 @@ function seamIf(body) {
     body,
     preprocessor('endif')
   );
+}
+
+/** @param {NoInfer<GrammarSymbols<'expression' | 'comma_expression' | 'condition_declaration' | 'declaration'>>} $ */
+function conditionValue($) {
+  return choice($.expression, $.comma_expression, alias($.condition_declaration, $.declaration));
 }
 
 /** @param {NoInfer<GrammarSymbols<'condition_clause'>>} $ */
