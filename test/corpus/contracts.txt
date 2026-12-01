@@ -1489,3 +1489,185 @@ auto pointer_array_definition() -> int*[3] { return {}; }
     (compound_statement
       (return_statement
         (initializer_list)))))
+================================================================================
+Contract assertion statements
+================================================================================
+
+void check(int value, bool ready) {
+  contract_assert(value > 0);
+  if (ready)
+    [[vendor::outer]] contract_assert [[contract_assert(contract_assert)]] (value ? ready : false);
+  contract_assert((value = 1));
+  contract_assert(requires { requires (sizeof(int) > 0); });
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (assertion_statement
+        (binary_expression
+          (identifier)
+          (number_literal)))
+      (if_statement
+        (condition_clause
+          (identifier))
+        (attributed_statement
+          (attribute_declaration
+            (attribute
+              (identifier)
+              (identifier)))
+          (assertion_statement
+            (attribute_declaration
+              (attribute
+                (identifier)
+                (argument_list
+                  (identifier))))
+            (conditional_expression
+              (identifier)
+              (identifier)
+              (false)))))
+      (assertion_statement
+        (parenthesized_expression
+          (assignment_expression
+            (identifier)
+            (number_literal))))
+      (assertion_statement
+        (requires_expression
+          (requirement_seq
+            (simple_requirement
+              (requires_clause
+                (binary_expression
+                  (sizeof_expression
+                    (type_descriptor
+                      (primitive_type)))
+                  (number_literal))))))))))
+
+================================================================================
+Reject a top-level assignment in a contract assertion
+:error
+================================================================================
+
+void check(int value) {
+  contract_assert(value = 1);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit)
+
+================================================================================
+Contract assertion keyword as a preprocessing token
+================================================================================
+
+#ifndef contract_assert
+#if defined(contract_assert)
+#endif
+#endif
+#define STRINGIFY(token) #token
+const char *name = STRINGIFY(contract_assert);
+const char *condition = STRINGIFY(requires Sortable<T>);
+[[vendor::describe(requires (sizeof(int) > 0))]] int x;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_ifdef
+    (identifier)
+    (preproc_if
+      (preproc_defined
+        (identifier))))
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier))
+    (preproc_arg))
+  (declaration
+    (type_qualifier)
+    (primitive_type)
+    (init_declarator
+      (pointer_declarator
+        (identifier))
+      (call_expression
+        (identifier)
+        (argument_list
+          (identifier)))))
+  (declaration
+    (type_qualifier)
+    (primitive_type)
+    (init_declarator
+      (pointer_declarator
+        (identifier))
+      (call_expression
+        (identifier)
+        (argument_list
+          (requires_clause
+            (template_type
+              (type_identifier)
+              (template_argument_list
+                (type_descriptor
+                  (type_identifier)))))))))
+  (declaration
+    (attribute_declaration
+      (attribute
+        (identifier)
+        (identifier)
+        (argument_list
+          (requires_clause
+            (binary_expression
+              (sizeof_expression
+                (type_descriptor
+                  (primitive_type)))
+              (number_literal))))))
+    (primitive_type)
+    (identifier)))
+
+================================================================================
+Reject a contract assertion at namespace scope
+:error
+================================================================================
+
+namespace N {
+  [[vendor::outer]] contract_assert [[vendor::inner]] (true || false);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit)
+
+================================================================================
+Reject a bare requires clause in a contract assertion
+:error
+================================================================================
+
+void check(bool active) {
+  contract_assert [[vendor::attr]] (active ? requires true : false);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit)
+
+================================================================================
+Reject a standalone lambda with a contract assertion at namespace scope
+:error
+================================================================================
+
+namespace N {
+  [] { contract_assert [[vendor::attr]] (true || false); }();
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit)

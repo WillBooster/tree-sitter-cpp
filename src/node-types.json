@@ -300,10 +300,6 @@
         "named": true
       },
       {
-        "type": "requires_clause",
-        "named": true
-      },
-      {
         "type": "requires_expression",
         "named": true
       },
@@ -361,6 +357,10 @@
     "type": "statement",
     "named": true,
     "subtypes": [
+      {
+        "type": "assertion_statement",
+        "named": true
+      },
       {
         "type": "attributed_statement",
         "named": true
@@ -876,6 +876,10 @@
           "named": true
         },
         {
+          "type": "requires_clause",
+          "named": true
+        },
+        {
           "type": "system_lib_string",
           "named": true
         },
@@ -933,6 +937,200 @@
       "types": [
         {
           "type": "type_qualifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "assertion_statement",
+    "named": true,
+    "fields": {
+      "condition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "alignof_expression",
+            "named": true
+          },
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "builtin_available_expression",
+            "named": true
+          },
+          {
+            "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "cast_expression",
+            "named": true
+          },
+          {
+            "type": "char_literal",
+            "named": true
+          },
+          {
+            "type": "co_await_expression",
+            "named": true
+          },
+          {
+            "type": "compound_literal_expression",
+            "named": true
+          },
+          {
+            "type": "concatenated_string",
+            "named": true
+          },
+          {
+            "type": "conditional_expression",
+            "named": true
+          },
+          {
+            "type": "delete_expression",
+            "named": true
+          },
+          {
+            "type": "extension_expression",
+            "named": true
+          },
+          {
+            "type": "false",
+            "named": true
+          },
+          {
+            "type": "field_expression",
+            "named": true
+          },
+          {
+            "type": "fold_expression",
+            "named": true
+          },
+          {
+            "type": "generic_expression",
+            "named": true
+          },
+          {
+            "type": "gnu_asm_expression",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "named_cast_expression",
+            "named": true
+          },
+          {
+            "type": "new_expression",
+            "named": true
+          },
+          {
+            "type": "null",
+            "named": true
+          },
+          {
+            "type": "number_literal",
+            "named": true
+          },
+          {
+            "type": "offsetof_expression",
+            "named": true
+          },
+          {
+            "type": "pack_index_expression",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "pointer_expression",
+            "named": true
+          },
+          {
+            "type": "qualified_identifier",
+            "named": true
+          },
+          {
+            "type": "raw_string_literal",
+            "named": true
+          },
+          {
+            "type": "reflect_expression",
+            "named": true
+          },
+          {
+            "type": "requires_expression",
+            "named": true
+          },
+          {
+            "type": "sizeof_expression",
+            "named": true
+          },
+          {
+            "type": "splice_expression",
+            "named": true
+          },
+          {
+            "type": "string_literal",
+            "named": true
+          },
+          {
+            "type": "subscript_expression",
+            "named": true
+          },
+          {
+            "type": "template_function",
+            "named": true
+          },
+          {
+            "type": "this",
+            "named": true
+          },
+          {
+            "type": "true",
+            "named": true
+          },
+          {
+            "type": "typeid_expression",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "update_expression",
+            "named": true
+          },
+          {
+            "type": "user_defined_literal",
+            "named": true
+          },
+          {
+            "type": "va_arg_expression",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "attribute_declaration",
           "named": true
         }
       ]
@@ -1060,10 +1258,6 @@
           },
           {
             "type": "reflect_expression",
-            "named": true
-          },
-          {
-            "type": "requires_clause",
             "named": true
           },
           {
@@ -2681,26 +2875,6 @@
           "named": true
         },
         {
-          "type": "break_statement",
-          "named": true
-        },
-        {
-          "type": "case_statement",
-          "named": true
-        },
-        {
-          "type": "co_return_statement",
-          "named": true
-        },
-        {
-          "type": "co_yield_statement",
-          "named": true
-        },
-        {
-          "type": "compound_statement",
-          "named": true
-        },
-        {
           "type": "concept_definition",
           "named": true
         },
@@ -2709,19 +2883,7 @@
           "named": true
         },
         {
-          "type": "continue_statement",
-          "named": true
-        },
-        {
           "type": "declaration",
-          "named": true
-        },
-        {
-          "type": "do_statement",
-          "named": true
-        },
-        {
-          "type": "expansion_statement",
           "named": true
         },
         {
@@ -2733,14 +2895,6 @@
           "named": true
         },
         {
-          "type": "for_range_loop",
-          "named": true
-        },
-        {
-          "type": "for_statement",
-          "named": true
-        },
-        {
           "type": "function_definition",
           "named": true
         },
@@ -2749,19 +2903,7 @@
           "named": true
         },
         {
-          "type": "goto_statement",
-          "named": true
-        },
-        {
-          "type": "if_statement",
-          "named": true
-        },
-        {
           "type": "import_declaration",
-          "named": true
-        },
-        {
-          "type": "labeled_statement",
           "named": true
         },
         {
@@ -2817,10 +2959,6 @@
           "named": true
         },
         {
-          "type": "return_statement",
-          "named": true
-        },
-        {
           "type": "static_assert_declaration",
           "named": true
         },
@@ -2829,23 +2967,11 @@
           "named": true
         },
         {
-          "type": "switch_statement",
-          "named": true
-        },
-        {
           "type": "template_declaration",
           "named": true
         },
         {
           "type": "template_instantiation",
-          "named": true
-        },
-        {
-          "type": "throw_statement",
-          "named": true
-        },
-        {
-          "type": "try_statement",
           "named": true
         },
         {
@@ -2862,10 +2988,6 @@
         },
         {
           "type": "using_declaration",
-          "named": true
-        },
-        {
-          "type": "while_statement",
           "named": true
         }
       ]
@@ -3356,6 +3478,10 @@
           "named": true
         },
         {
+          "type": "attributed_statement",
+          "named": true
+        },
+        {
           "type": "concept_definition",
           "named": true
         },
@@ -3372,7 +3498,7 @@
           "named": true
         },
         {
-          "type": "export_declaration",
+          "type": "expression_statement",
           "named": true
         },
         {
@@ -3425,10 +3551,6 @@
         },
         {
           "type": "preproc_include",
-          "named": true
-        },
-        {
-          "type": "statement",
           "named": true
         },
         {
@@ -8126,6 +8248,10 @@
         {
           "type": "expression",
           "named": true
+        },
+        {
+          "type": "requires_clause",
+          "named": true
         }
       ]
     }
@@ -8943,26 +9069,6 @@
           "named": true
         },
         {
-          "type": "break_statement",
-          "named": true
-        },
-        {
-          "type": "case_statement",
-          "named": true
-        },
-        {
-          "type": "co_return_statement",
-          "named": true
-        },
-        {
-          "type": "co_yield_statement",
-          "named": true
-        },
-        {
-          "type": "compound_statement",
-          "named": true
-        },
-        {
           "type": "concept_definition",
           "named": true
         },
@@ -8971,19 +9077,7 @@
           "named": true
         },
         {
-          "type": "continue_statement",
-          "named": true
-        },
-        {
           "type": "declaration",
-          "named": true
-        },
-        {
-          "type": "do_statement",
-          "named": true
-        },
-        {
-          "type": "expansion_statement",
           "named": true
         },
         {
@@ -8995,14 +9089,6 @@
           "named": true
         },
         {
-          "type": "for_range_loop",
-          "named": true
-        },
-        {
-          "type": "for_statement",
-          "named": true
-        },
-        {
           "type": "function_definition",
           "named": true
         },
@@ -9011,19 +9097,7 @@
           "named": true
         },
         {
-          "type": "goto_statement",
-          "named": true
-        },
-        {
-          "type": "if_statement",
-          "named": true
-        },
-        {
           "type": "import_declaration",
-          "named": true
-        },
-        {
-          "type": "labeled_statement",
           "named": true
         },
         {
@@ -9079,10 +9153,6 @@
           "named": true
         },
         {
-          "type": "return_statement",
-          "named": true
-        },
-        {
           "type": "static_assert_declaration",
           "named": true
         },
@@ -9091,23 +9161,11 @@
           "named": true
         },
         {
-          "type": "switch_statement",
-          "named": true
-        },
-        {
           "type": "template_declaration",
           "named": true
         },
         {
           "type": "template_instantiation",
-          "named": true
-        },
-        {
-          "type": "throw_statement",
-          "named": true
-        },
-        {
-          "type": "try_statement",
           "named": true
         },
         {
@@ -9124,10 +9182,6 @@
         },
         {
           "type": "using_declaration",
-          "named": true
-        },
-        {
-          "type": "while_statement",
           "named": true
         }
       ]
@@ -10466,6 +10520,10 @@
   },
   {
     "type": "continue",
+    "named": false
+  },
+  {
+    "type": "contract_assert",
     "named": false
   },
   {
