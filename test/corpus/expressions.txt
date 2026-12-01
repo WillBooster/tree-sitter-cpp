@@ -1356,6 +1356,9 @@ User-defined literals
 
 1.2_km;
 "foo" "bar"_baz;
+2_距離;
+'x'_π;
+"c"_\u00E9;
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -1370,6 +1373,20 @@ User-defined literals
           (string_content))
         (string_literal
           (string_content)))
+      (literal_suffix)))
+  (expression_statement
+    (user_defined_literal
+      (number_literal)
+      (literal_suffix)))
+  (expression_statement
+    (user_defined_literal
+      (char_literal
+        (character))
+      (literal_suffix)))
+  (expression_statement
+    (user_defined_literal
+      (string_literal
+        (string_content))
       (literal_suffix))))
 
 ================================================================================

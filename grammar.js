@@ -18,6 +18,9 @@ const { grammar, alias, blank, choice, field, optional, prec, repeat, repeat1, s
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
 const C = require('@willbooster/tree-sitter-c/grammar');
 
+const IDENTIFIER =
+  /(\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})(\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})*/u;
+
 const PREC = Object.assign(C.PREC, {
   LAMBDA: 18,
   NEW: C.PREC.CALL + 1,
@@ -532,8 +535,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...inheritedPreprocIfdefRules(),
 
       // C++ ([lex.name]) admits only XID characters, while the C grammar also admits C17 Annex D ranges such as U+200B.
-      identifier: () =>
-        /(\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})(\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})*/u,
+      identifier: () => IDENTIFIER,
 
       _preproc_ifdef_name: ($) => choice($.identifier, alias($._spliced_preproc_identifier, $.identifier)),
 
@@ -3430,7 +3432,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         );
       },
 
-      literal_suffix: () => token.immediate(/[a-zA-Z_]\w*/),
+      literal_suffix: () => token.immediate(IDENTIFIER),
 
       user_defined_literal: ($) => seq(choice($.number_literal, $.char_literal, $._string), $.literal_suffix),
 
