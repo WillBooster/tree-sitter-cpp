@@ -159,6 +159,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_declaration_modifiers'), sym('_leading_parameter_annotation'), sym('_non_pack_sized_type')],
       [sym('type_specifier'), sym('_annotated_type_name'), sym('_leading_declaration_annotation')],
       [sym('_declarator'), sym('type_specifier'), sym('macro_specifier'), sym('_leading_declaration_annotation')],
       [sym('_declaration_modifiers'), sym('_leading_parameter_annotation')],
@@ -721,7 +722,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _leading_parameter_annotation: ($) =>
         seq(
-          repeat($.attribute_declaration),
+          repeat($._non_macro_declaration_modifiers),
           sym('_parameter_annotation_start'),
           alias(sym('_leading_declaration_annotation'), $.attribute_specifier)
         ),
@@ -1446,6 +1447,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _non_pack_unnamed_parameter: ($) =>
         seq(
+          repeat(sym('_leading_parameter_annotation')),
           replaceRuleField(
             C.grammar.rules._declaration_specifiers,
             'type',
@@ -1488,21 +1490,23 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // A named parameter may end with annotations, such as `UNUSED` and `ATTR(1)` in
       // `int (*callback)(int) UNUSED ATTR(1)`; an unnamed one takes only attributes.
       parameter_declaration: ($) =>
-        choice(
-          seq(
-            repeat(sym('_leading_parameter_annotation')),
-            $._declaration_specifiers,
-            choice(
-              seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
-              seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
-            )
-          ),
-          prec.dynamic(
-            PREC.CERTAIN_DECLARATION,
+        seq(
+          repeat(sym('_leading_parameter_annotation')),
+          choice(
             seq(
-              $._built_in_declaration_specifiers,
-              field('declarator', $._parameter_parenthesized_declarator),
-              repeat($._parameter_annotation)
+              $._declaration_specifiers,
+              choice(
+                seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
+                seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
+              )
+            ),
+            prec.dynamic(
+              PREC.CERTAIN_DECLARATION,
+              seq(
+                $._built_in_declaration_specifiers,
+                field('declarator', $._parameter_parenthesized_declarator),
+                repeat($._parameter_annotation)
+              )
             )
           )
         ),
@@ -1629,32 +1633,34 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       optional_parameter_declaration: ($) =>
-        choice(
-          seq(
-            repeat(sym('_leading_parameter_annotation')),
-            $._declaration_specifiers,
-            choice(
-              seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
-              seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
-            ),
-            '=',
-            field('default_value', choice($.expression, $.initializer_list))
-          ),
-          prec.dynamic(
-            PREC.CERTAIN_DECLARATION,
+        seq(
+          repeat(sym('_leading_parameter_annotation')),
+          choice(
             seq(
-              $._built_in_declaration_specifiers,
-              field(
-                'declarator',
-                choice(
-                  $._parameter_parenthesized_declarator,
-                  $._built_in_parenthesized_name_declarator,
-                  alias($.single_builtin_abstract_function_declarator, $.abstract_function_declarator)
-                )
+              $._declaration_specifiers,
+              choice(
+                seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
+                seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
               ),
-              repeat($._parameter_annotation),
               '=',
               field('default_value', choice($.expression, $.initializer_list))
+            ),
+            prec.dynamic(
+              PREC.CERTAIN_DECLARATION,
+              seq(
+                $._built_in_declaration_specifiers,
+                field(
+                  'declarator',
+                  choice(
+                    $._parameter_parenthesized_declarator,
+                    $._built_in_parenthesized_name_declarator,
+                    alias($.single_builtin_abstract_function_declarator, $.abstract_function_declarator)
+                  )
+                ),
+                repeat($._parameter_annotation),
+                '=',
+                field('default_value', choice($.expression, $.initializer_list))
+              )
             )
           )
         ),
