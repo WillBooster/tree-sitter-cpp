@@ -156,6 +156,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_open_if_consteval'), sym('_guarded_if_consteval_single')],
+      [sym('_open_if_ordinary'), sym('_guarded_if_ordinary_single'), sym('_guarded_if_consteval_single')],
+      [sym('_open_ifdef_consteval'), sym('_guarded_ifdef_consteval_single')],
+      [sym('_open_ifdef_ordinary'), sym('_guarded_ifdef_ordinary_single'), sym('_guarded_ifdef_consteval_single')],
       [sym('_single_non_case_statement'), sym('_do_statement_item')],
       [sym('_single_statement'), sym('_do_statement_item')],
       [sym('_non_case_statement'), sym('_top_level_statement'), sym('_do_statement_item')],
@@ -3912,7 +3916,12 @@ function guardedDoRules(kind) {
 
 /** @param {string} kind */
 function guardedStatementRules(kind) {
-  const prefix = sym('_guarded_statement_' + kind);
+  const open = sym('_guarded_statement_' + kind);
+  const prefix = choice(
+    open,
+    alias(sym('_open_if_' + kind), sym('preproc_if')),
+    alias(sym('_open_ifdef_' + kind), sym('preproc_ifdef'))
+  );
   const body = field('body', prefix);
   const normalHead = seq('if', optional('constexpr'), field('condition', sym('condition_clause')));
   const nested = seq(normalHead, field('consequence', prefix));
@@ -3920,6 +3929,8 @@ function guardedStatementRules(kind) {
   const alternative = field('alternative', alias(sym('_guarded_alternative_' + kind), sym('else_clause')));
   const end = seq(normalHead, consequence, alternative);
   return {
+    ['_open_if_' + kind]: () => choice(seamIf(prefix), initializerIf(prefix)),
+    ['_open_ifdef_' + kind]: () => guardedIfdef('_single', prefix),
     ['_guarded_statement_' + kind]: () =>
       choice(
         ...[
