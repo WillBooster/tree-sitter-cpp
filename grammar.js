@@ -156,6 +156,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_initializer_value'), sym('_initializer_value_binding')],
+      [sym('_initializer_element'), sym('_initializer_value_binding')],
+      [sym('_initializer_directive'), sym('_initializer_value_binding'), sym('_initializer_nonconditional_directive')],
+      [sym('_initializer_directive'), sym('_initializer_value_binding')],
+      [sym('_initializer_directive'), sym('_initializer_nonconditional_directive')],
+      [sym('argument_list'), sym('_initializer_value_binding')],
       [sym('_initializer_value_binding')],
       [sym('_empty_initializer_conditional'), sym('_nested_empty_initializer_content')],
       [sym('preproc_elifdef_without_initializer'), sym('preproc_elifdef_without_value')],
@@ -1549,9 +1555,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             field('declarator', sym('_binding_declarator')),
             choice(
-              seq('=', field('value', sym('_initializer_value_binding'))),
-              field('value', alias(sym('_condition_binding_initializer'), $.argument_list)),
-              field('value', alias(sym('_condition_binding_braced_initializer'), $.initializer_list))
+              seq('=', field('value', $._initializer_value)),
+              field('value', choice($.argument_list, $.initializer_list))
             )
           ),
           seq(field('declarator', $._declarator), field('value', choice($.argument_list, $.initializer_list))),
