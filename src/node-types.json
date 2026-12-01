@@ -386,6 +386,10 @@
         "named": true
       },
       {
+        "type": "conditional_if_statement",
+        "named": true
+      },
+      {
         "type": "continue_statement",
         "named": true
       },
@@ -2312,6 +2316,36 @@
     }
   },
   {
+    "type": "conditional_if_statement",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "statement",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "consteval_block_declaration",
     "named": true,
     "fields": {
@@ -2702,6 +2736,10 @@
         },
         {
           "type": "concept_definition",
+          "named": true
+        },
+        {
+          "type": "conditional_if_statement",
           "named": true
         },
         {
@@ -7133,7 +7171,7 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -7146,6 +7184,10 @@
           },
           {
             "type": "char_literal",
+            "named": true
+          },
+          {
+            "type": "condition_clause",
             "named": true
           },
           {
@@ -7166,6 +7208,16 @@
           },
           {
             "type": "unary_expression",
+            "named": true
+          }
+        ]
+      },
+      "consequence": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "statement",
             "named": true
           }
         ]
@@ -7388,6 +7440,26 @@
           },
           {
             "type": "preproc_else",
+            "named": true
+          }
+        ]
+      },
+      "condition": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "condition_clause",
+            "named": true
+          }
+        ]
+      },
+      "consequence": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "statement",
             "named": true
           }
         ]
@@ -8964,6 +9036,10 @@
         },
         {
           "type": "concept_definition",
+          "named": true
+        },
+        {
+          "type": "conditional_if_statement",
           "named": true
         },
         {

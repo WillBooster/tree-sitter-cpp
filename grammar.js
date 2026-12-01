@@ -2531,23 +2531,50 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       while_statement: ($) => seq('while', field('condition', $.condition_clause), field('body', $._single_statement)),
 
+      conditional_if_statement: ($) =>
+        seq(
+          choice(
+            alias($._if_guarded_else_prefix, sym('preproc_if')),
+            alias($._ifdef_guarded_else_prefix, sym('preproc_ifdef'))
+          ),
+          field('body', $._single_statement)
+        ),
+
+      _if_guarded_else_prefix: () =>
+        seq(
+          preprocessor('if'),
+          field('condition', sym('_preproc_expression')),
+          preprocExpressionNewline(),
+          sym('_guarded_else_prefix'),
+          preprocessor('endif')
+        ),
+
+      _ifdef_guarded_else_prefix: () =>
+        seq(
+          choice(preprocessor('ifdef'), preprocessor('ifndef')),
+          field('name', sym('_preproc_ifdef_name')),
+          sym('_guarded_else_prefix'),
+          preprocessor('endif')
+        ),
+
+      _guarded_else_prefix: ($) => seq('if', ifConditionHead($), sym('_if_consequence'), 'else'),
+
+      _if_consequence: ($) =>
+        field(
+          'consequence',
+          choice(
+            alias($._if_block, $.compound_statement),
+            alias($._attributed_if_block, $.attributed_statement),
+            alias(sym('_single_noncompound_statement'), sym('statement'))
+          )
+        ),
+
       if_statement: ($) =>
         prec.right(
           seq(
             'if',
             choice(
-              seq(
-                ifConditionHead($),
-                field(
-                  'consequence',
-                  choice(
-                    alias($._if_block, $.compound_statement),
-                    alias($._attributed_if_block, $.attributed_statement),
-                    alias(sym('_single_noncompound_statement'), sym('statement'))
-                  )
-                ),
-                optional(field('alternative', $.else_clause))
-              ),
+              seq(ifConditionHead($), sym('_if_consequence'), optional(field('alternative', $.else_clause))),
               seq(
                 constevalHead(),
                 // Seams stay out of consteval blocks, whose only alternative is a braced `else` ([stmt.if]).
@@ -3966,7 +3993,8 @@ function withCppStatements($, original) {
     $.for_range_loop,
     $.expansion_statement,
     $.try_statement,
-    $.throw_statement
+    $.throw_statement,
+    sym('conditional_if_statement')
   );
 }
 
