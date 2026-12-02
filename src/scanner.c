@@ -448,6 +448,7 @@ static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivi
         return lexer->lookahead == ':' ? ANNOTATION_TYPE : ANNOTATION_REJECT;
     }
     int32_t c = lexer->lookahead;
+    if (c == '~' && allow_final_name) return ANNOTATION_TYPE;
     if (c == '[') {
         if (function_macro_bracket_attribute(lexer, trivia)) return ANNOTATION_ATTRIBUTE;
         return preceding_name ? ANNOTATION_TYPE : ANNOTATION_REJECT;

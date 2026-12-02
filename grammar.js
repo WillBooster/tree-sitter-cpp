@@ -159,6 +159,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('macro_specifier'), sym('_leading_call_annotation')],
+      [sym('_declarator'), sym('macro_specifier'), sym('_leading_call_annotation')],
+      [sym('_object_annotation_prefix'), sym('_constructor_specifiers')],
       [
         sym('_declarator'),
         sym('type_specifier'),
@@ -607,7 +610,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     reserved: {
       global: () => [],
       marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type],
-      memberMacro: ($) => [
+      macroName: ($) => [
         $._non_pack_builtin_type,
         'alignas',
         'alignof',
@@ -1089,7 +1092,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // valid code such as attributed case bodies past the runtime's version limit, so definitions take only the
       // ordinary declaration specifiers.
       function_definition: ($) => {
-        const head = [optional($.ms_call_modifier), $._declaration_specifiers, optional($.ms_call_modifier)];
+        const head = [optional($.ms_call_modifier), objectDeclarationSpecifiers($), optional($.ms_call_modifier)];
         return choice(
           seq(
             ...head,
@@ -2116,7 +2119,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec.dynamic(-5, seq(alias(sym('_member_macro_call'), $.call_expression), choice(';', sym('_macro_call_end')))),
       _member_macro_call: ($) =>
         seq(
-          field('function', reserved('memberMacro', $.identifier)),
+          field('function', reserved('macroName', $.identifier)),
           field('arguments', alias(sym('_member_macro_arguments'), $.argument_list))
         ),
       _member_macro_arguments: () => seq('(', optional(sym('_common_call_arguments')), ')'),
@@ -2145,7 +2148,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       inline_method_definition: ($) =>
         seq(
-          $._declaration_specifiers,
+          objectDeclarationSpecifiers($),
           field('declarator', $._field_declarator),
           choice(
             field('body', choice($.compound_statement, $.try_statement)),
@@ -2155,7 +2158,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _constructor_specifiers: ($) => choice($._declaration_modifiers, $.explicit_function_specifier),
+      _constructor_specifiers: ($) =>
+        choice(
+          $._declaration_modifiers,
+          $.explicit_function_specifier,
+          alias(sym('_leading_call_annotation'), $.attribute_specifier)
+        ),
 
       operator_cast_definition: ($) =>
         seq(
@@ -3947,7 +3955,7 @@ function seamIf(body) {
 /** @param {NoInfer<GrammarSymbols<'condition_clause'>>} $ */
 function ifConditionHead($) {
   return seq(
-    optional(choice('constexpr', alias(sym('identifier'), sym('macro_specifier')))),
+    optional(choice('constexpr', alias(reserved('macroName', sym('identifier')), sym('macro_specifier')))),
     field('condition', $.condition_clause)
   );
 }
