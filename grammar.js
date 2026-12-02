@@ -156,6 +156,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_declaration_modifiers'), sym('_attributed_for_type_definition')],
+      [sym('_declaration_modifiers'), sym('_statement_declaration_modifiers'), sym('_attributed_for_type_definition')],
       [sym('_initializer_value')],
       [sym('_initializer_value'), sym('_initializer_value_binding')],
       [sym('_initializer_element'), sym('_initializer_value_binding')],
@@ -2563,9 +2565,23 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         if (initializer?.type !== 'CHOICE') throw new Error('Expected inherited for-loop initializer alternatives.');
         return prec.dynamic(
           1,
-          seq(choice(initializer, field('initializer', choice($.alias_declaration, $.type_definition))), ...rest)
+          seq(
+            choice(
+              initializer,
+              field(
+                'initializer',
+                choice(
+                  $.alias_declaration,
+                  $.type_definition,
+                  alias(sym('_attributed_for_type_definition'), $.type_definition)
+                )
+              )
+            ),
+            ...rest
+          )
         );
       },
+      _attributed_for_type_definition: ($) => seq(repeat1($.attribute_declaration), $._type_definition_head, ';'),
       for_range_loop: ($) => seq('for', '(', $._for_range_loop_body, ')', field('body', $._single_statement)),
       _for_range_loop_body: ($) =>
         seq(

@@ -17971,6 +17971,15 @@
                     {
                       "type": "SYMBOL",
                       "name": "type_definition"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_attributed_for_type_definition"
+                      },
+                      "named": true,
+                      "value": "type_definition"
                     }
                   ]
                 }
@@ -42132,6 +42141,26 @@
         }
       ]
     },
+    "_attributed_for_type_definition": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute_declaration"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_type_definition_head"
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    },
     "for_range_loop": {
       "type": "SEQ",
       "members": [
@@ -49344,6 +49373,15 @@
     }
   ],
   "conflicts": [
+    [
+      "_declaration_modifiers",
+      "_attributed_for_type_definition"
+    ],
+    [
+      "_declaration_modifiers",
+      "_statement_declaration_modifiers",
+      "_attributed_for_type_definition"
+    ],
     [
       "_initializer_value"
     ],
