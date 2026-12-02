@@ -156,6 +156,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_guarded_postfix_operand'), sym('_binding_value_group')],
       [sym('_initializer_value_binary')],
       [sym('_initializer_value'), sym('_guarded_binary_initializer'), sym('_initializer_value_binding')],
       [sym('_guarded_binary_initializer'), sym('_initializer_value_binding')],
@@ -1606,9 +1607,29 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             $.expression,
             $.initializer_list,
             $.preproc_include,
-            alias(sym('_guarded_binary_initializer'), $.binary_expression)
+            alias(sym('_guarded_binary_initializer'), $.binary_expression),
+            sym('_guarded_postfix_initializer')
           ),
           seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer'))
+        ),
+
+      _guarded_postfix_initializer: ($) =>
+        choice(
+          alias(sym('_guarded_initializer_call'), $.call_expression),
+          alias(sym('_guarded_initializer_subscript'), $.subscript_expression),
+          alias(sym('_guarded_initializer_member'), $.field_expression)
+        ),
+      _guarded_postfix_operand: () =>
+        choice(sym('_conditional_initializer_binding'), sym('_guarded_postfix_initializer')),
+      _guarded_initializer_call: ($) =>
+        prec.dynamic(2, seq(field('function', sym('_guarded_postfix_operand')), field('arguments', $.argument_list))),
+      _guarded_initializer_subscript: ($) =>
+        seq(field('argument', sym('_guarded_postfix_operand')), field('indices', $.subscript_argument_list)),
+      _guarded_initializer_member: ($) =>
+        seq(
+          field('argument', sym('_guarded_postfix_operand')),
+          field('operator', choice('.', '->')),
+          field('field', fieldExpressionMember($))
         ),
 
       _guarded_binary_initializer: ($) =>
@@ -1648,7 +1669,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _initializer_value_binding: ($) =>
         initializerValues(
-          choice($.expression, $.preproc_include, alias(sym('_guarded_binary_initializer'), $.binary_expression)),
+          choice(
+            $.expression,
+            $.preproc_include,
+            alias(sym('_guarded_binary_initializer'), $.binary_expression),
+            sym('_guarded_postfix_initializer')
+          ),
           sym('_binding_value_group')
         ),
 
@@ -2647,6 +2673,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       condition_clause: ($) =>
         seq('(', field('initializer', optional($.init_statement)), field('value', conditionValue($)), ')'),
+
+      _guarded_condition_assignment: ($) =>
+        prec.dynamic(
+          3,
+          seq(
+            field('left', $._assignment_left_expression),
+            field('operator', choice(...ASSIGNMENT_OPERATORS)),
+            field('right', sym('_conditional_initializer_binding'))
+          )
+        ),
 
       condition_declaration: ($) =>
         choice(
@@ -3801,7 +3837,12 @@ function seamIf(body) {
 
 /** @param {NoInfer<GrammarSymbols<'expression' | 'comma_expression' | 'condition_declaration' | 'declaration'>>} $ */
 function conditionValue($) {
-  return choice($.expression, $.comma_expression, alias($.condition_declaration, $.declaration));
+  return choice(
+    $.expression,
+    $.comma_expression,
+    alias(sym('_guarded_condition_assignment'), sym('assignment_expression')),
+    alias($.condition_declaration, $.declaration)
+  );
 }
 
 /** @param {NoInfer<GrammarSymbols<'condition_clause'>>} $ */
