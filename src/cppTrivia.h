@@ -7,6 +7,39 @@
 
 #include <wctype.h>
 
+static bool scan_cpp_splice_tail(TSLexer *lexer, bool skip) {
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\v' || lexer->lookahead == '\f') lexer->advance(lexer, skip);
+    if (lexer->lookahead == '\r') {
+        lexer->advance(lexer, skip);
+        if (lexer->lookahead == '\n') lexer->advance(lexer, skip);
+        return true;
+    }
+    if (lexer->lookahead != '\n') return false;
+    lexer->advance(lexer, skip);
+    return true;
+}
+
+static bool skip_cpp_splices(TSLexer *lexer, bool skip) {
+    while (lexer->lookahead == '\\') {
+        lexer->advance(lexer, skip);
+        if (!scan_cpp_splice_tail(lexer, skip)) return false;
+    }
+    return true;
+}
+
+static bool scan_cpp_spliced_ucn(TSLexer *lexer) {
+    if (!skip_cpp_splices(lexer, false)) return false;
+    unsigned digits = lexer->lookahead == 'u' ? 4 : lexer->lookahead == 'U' ? 8 : 0;
+    if (!digits) return false;
+    lexer->advance(lexer, false);
+    for (unsigned i = 0; i < digits; ++i) {
+        if (!skip_cpp_splices(lexer, false)) return false;
+        if (directive_hex_digit(lexer->lookahead) < 0) return false;
+        lexer->advance(lexer, false);
+    }
+    return true;
+}
+
 typedef struct {
     char keyword[10];
     uint32_t keyword_end;
@@ -286,7 +319,7 @@ static bool scan_cpp_ifdef_word(TSLexer *lexer, char *word, unsigned capacity, b
     unsigned length = 0;
     *ascii = !escaped;
     if (escaped) {
-        if (!scan_macro_name_ucn(lexer)) return false;
+        if (!scan_cpp_spliced_ucn(lexer)) return false;
     } else if (lexer->lookahead == '\\' || !preproc_identifier_character(lexer->lookahead, false)) {
         return false;
     } else {
@@ -307,12 +340,13 @@ static bool scan_cpp_ifdef_word_tail(TSLexer *lexer, char *word, unsigned capaci
             continue;
         }
         lexer->advance(lexer, false);
-        if (scan_preproc_newline(lexer, false)) {
+        if (pragma_space(lexer->lookahead)) {
+            if (!scan_cpp_splice_tail(lexer, false)) return false;
             spliced = true;
             continue;
         }
         *ascii = false;
-        if (!scan_macro_name_ucn(lexer)) return false;
+        if (!scan_cpp_spliced_ucn(lexer)) return false;
     }
 }
 
@@ -351,10 +385,11 @@ static bool skip_cpp_ifdef_trivia(TSLexer *lexer, bool allow_line_comment, bool 
         if (!skip_cpp_inline_spacing(lexer, false, allow_line_comment)) return false;
         if (lexer->lookahead != '\\') return true;
         lexer->advance(lexer, false);
-        if (!scan_preproc_newline(lexer, false)) {
+        if (!pragma_space(lexer->lookahead)) {
             *escaped = true;
             return true;
         }
+        if (!scan_cpp_splice_tail(lexer, false)) return false;
     }
 }
 

@@ -148,7 +148,6 @@ static bool scan_cpp_function_macro_name(TSLexer *lexer, bool allow_pragma);
 static bool scan_cpp_macro_name(TSLexer *lexer, bool *pragma);
 static MacroNameCharacter scan_cpp_macro_unit(TSLexer *lexer, bool continuation);
 static MacroNameCharacter scan_cpp_macro_escape(TSLexer *lexer, bool leading);
-static bool scan_cpp_splice_tail(TSLexer *lexer, bool skip);
 static bool scan_preprocessor_token(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close);
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline);
@@ -167,7 +166,6 @@ static bool scan_conditional_macro_at_line_end(TSLexer *lexer, bool ifdef, const
 static bool scan_pack_index_operator(Scanner *scanner, TSLexer *lexer);
 static bool is_cpp_space(int32_t c);
 static bool scan_template_close(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close);
-static bool skip_cpp_splices(TSLexer *lexer, bool skip);
 static bool after_later_line_comment(const Scanner *scanner, TSLexer *lexer);
 static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
@@ -408,29 +406,9 @@ static MacroNameCharacter scan_cpp_macro_unit(TSLexer *lexer, bool continuation)
 static MacroNameCharacter scan_cpp_macro_escape(TSLexer *lexer, bool leading) {
     advance(lexer);
     if (pragma_space(lexer->lookahead)) return scan_cpp_splice_tail(lexer, leading) ? MACRO_NAME_SPLICE : MACRO_NAME_INVALID;
-    if (!skip_cpp_splices(lexer, false)) return MACRO_NAME_INVALID;
-    unsigned digits = lexer->lookahead == 'u' ? 4 : lexer->lookahead == 'U' ? 8 : 0;
-    if (!digits) return MACRO_NAME_INVALID;
-    advance(lexer);
-    for (unsigned i = 0; i < digits; ++i) {
-        if (!skip_cpp_splices(lexer, false)) return MACRO_NAME_INVALID;
-        if (directive_hex_digit(lexer->lookahead) < 0) return MACRO_NAME_INVALID;
-        advance(lexer);
-    }
-    return MACRO_NAME_CHARACTER;
+    return scan_cpp_spliced_ucn(lexer) ? MACRO_NAME_CHARACTER : MACRO_NAME_INVALID;
 }
 
-static bool scan_cpp_splice_tail(TSLexer *lexer, bool skip) {
-    while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\v' || lexer->lookahead == '\f') lexer->advance(lexer, skip);
-    if (lexer->lookahead == '\r') {
-        lexer->advance(lexer, skip);
-        if (lexer->lookahead == '\n') lexer->advance(lexer, skip);
-        return true;
-    }
-    if (lexer->lookahead != '\n') return false;
-    lexer->advance(lexer, skip);
-    return true;
-}
 
 static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close) {
     if (pending_close) {
@@ -1001,13 +979,6 @@ static bool scan_template_close(Scanner *scanner, TSLexer *lexer, const bool *va
     return true;
 }
 
-static bool skip_cpp_splices(TSLexer *lexer, bool skip) {
-    while (lexer->lookahead == '\\') {
-        lexer->advance(lexer, skip);
-        if (!scan_cpp_splice_tail(lexer, skip)) return false;
-    }
-    return true;
-}
 
 static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash) {
     if (!starts_macro_scan(lexer->lookahead, consumed_backslash)) return false;
