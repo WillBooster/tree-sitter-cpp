@@ -1219,7 +1219,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _terminal_guarded_else: () => 'else',
       ...guardedStatementRules('do_ordinary'),
       ...guardedStatementRules('do_consteval'),
-      _do_closing_condition: () => seq('while', field('condition', sym('parenthesized_expression')), ';'),
+      _do_closing_condition: () =>
+        seq(
+          repeat(sym('_empty_initializer_content')),
+          'while',
+          field('condition', sym('parenthesized_expression')),
+          ';'
+        ),
 
       _try_opening_if: () => seamIf(tryOpening()),
       _try_opening_ifdef: ($) =>
