@@ -87,6 +87,7 @@ typedef struct {
 typedef struct {
     EmptyDirectives directives;
     InitializerConditionals initializer_conditionals;
+    MacroProofMemo annotation_followers;
     bool pending_template_close;
     uint32_t pending_macro_identifiers;
     /// The byte after the last null directive scanned, which ends a line like a newline; zero when none.
@@ -152,7 +153,9 @@ static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *vali
 static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, bool multiline);
 typedef enum { ANNOTATION_REJECT, ANNOTATION_TYPE, ANNOTATION_MODIFIER } AnnotationWord;
 static int32_t skip_annotation_space(TSLexer *lexer, EmptyDirectives *directives, bool multiline);
-static AnnotationWord annotation_bare_follower(int32_t next, bool attribute, const MacroName *name);
+static AnnotationWord annotation_bare_follower(int32_t next, bool attribute, bool conventional);
+static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool consumed_backslash, bool *conventional);
+static bool scan_annotation_followers(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name, const PragmaTrivia *trivia);
 static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name);
 static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name);
 static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols);
@@ -200,6 +203,7 @@ void tree_sitter_cpp_external_scanner_destroy(void *payload) {
     Scanner *scanner = (Scanner *)payload;
     empty_directives_release(&scanner->directives);
     delete_initializer_conditionals(&scanner->initializer_conditionals);
+    macro_proof_destroy(&scanner->annotation_followers);
     ts_free(scanner);
 }
 
@@ -411,7 +415,17 @@ static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, bool multili
 
 static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name) {
     const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
+    MacroProofMemo *memo = &scanner->annotation_followers;
+    macro_proof_begin(memo, NULL, 0, &trivia);
+    bool result = scan_annotation_followers(scanner, lexer, multiline, allow_final_name, &trivia);
+    macro_proof_finish(memo, result);
+    return result;
+}
+
+static bool scan_annotation_followers(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name, const PragmaTrivia *trivia) {
     for (;;) {
+        unsigned cached = macro_proof_step(&scanner->annotation_followers, lexer, (multiline << 1) | allow_final_name);
+        if (cached) return cached == 2;
         int32_t stopped_at = skip_annotation_space(lexer, &scanner->directives, multiline);
         multiline = true;
         if (stopped_at) return stopped_at == '\\' && scan_macro_name_ucn(lexer);
@@ -420,10 +434,10 @@ static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multi
             return lexer->lookahead == ':';
         }
         if (lexer->lookahead == '[') {
-            if (!function_macro_bracket_attribute(lexer, &trivia)) return false;
+            if (!function_macro_bracket_attribute(lexer, trivia)) return false;
             continue;
         }
-        AnnotationWord word = scan_annotation_word(lexer, &trivia, allow_final_name);
+        AnnotationWord word = scan_annotation_word(lexer, trivia, allow_final_name);
         if (word != ANNOTATION_MODIFIER) return word == ANNOTATION_TYPE;
     }
 }
@@ -438,34 +452,48 @@ static int32_t skip_annotation_space(TSLexer *lexer, EmptyDirectives *directives
     return 0;
 }
 
-static bool conventional_macro_name(const MacroName *name) {
-    return name->ascii &&
-        strpbrk(name->word, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") != NULL &&
-        strpbrk(name->word, "abcdefghijklmnopqrstuvwxyz") == NULL;
+static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool consumed_backslash, bool *conventional) {
+    *conventional = false;
+    if (consumed_backslash || !ascii_identifier_unit((uint32_t)lexer->lookahead, false))
+        return scan_macro_name_from(lexer, name, consumed_backslash);
+    scan_macro_name_start(lexer, name);
+    bool upper = false, lower = false;
+    do {
+        int32_t c = lexer->lookahead;
+        upper |= c >= 'A' && c <= 'Z';
+        lower |= c >= 'a' && c <= 'z';
+        if (name->length < name->capacity) name->word[name->length++] = (char)c;
+        else name->ascii = false;
+        advance(lexer);
+    } while (ascii_identifier_unit((uint32_t)lexer->lookahead, true));
+    if (lexer->lookahead == '\\' || (uint32_t)lexer->lookahead >= 128) return scan_macro_name_tail(lexer, name, true);
+    *conventional = upper && !lower;
+    return true;
 }
 
 static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name) {
     static const char *const operators[] = {"and", "and_eq", "bitand", "bitor", "compl", "noexcept", "not", "not_eq", "or", "or_eq", "requires", "throw", "xor", "xor_eq"};
-    static const char *const qualifiers[] = {"const", "restrict", "volatile"};
+    static const char *const qualifiers[] = {"_Atomic", "_Nonnull", "_Noreturn", "__extension__", "__restrict__", "const", "constexpr", "noreturn", "restrict", "volatile"};
     if (!preproc_word(lexer->lookahead, false)) return ANNOTATION_REJECT;
-    char word[sizeof "__attribute__"] = {0};
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
-    if (!scan_macro_name_from(lexer, &name, false)) return ANNOTATION_REJECT;
-    if (!name.ascii) return ANNOTATION_TYPE;
+    bool conventional;
+    if (!scan_annotation_name(lexer, &name, false, &conventional)) return ANNOTATION_REJECT;
+    if (!name.ascii && !conventional) return ANNOTATION_TYPE;
     if (function_macro_word_in(word, operators, sizeof operators / sizeof *operators)) return ANNOTATION_REJECT;
     if (function_macro_word_in(word, qualifiers, sizeof qualifiers / sizeof *qualifiers)) return ANNOTATION_MODIFIER;
     bool attribute = strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0 ||
         strcmp(word, "alignas") == 0 || strcmp(word, "__declspec") == 0;
     if (!attribute && (allow_final_name || function_macro_keyword(word))) return ANNOTATION_TYPE;
     if (!scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_REJECT;
-    if (lexer->lookahead != '(') return annotation_bare_follower(lexer->lookahead, attribute, &name);
+    if (lexer->lookahead != '(') return annotation_bare_follower(lexer->lookahead, attribute, conventional);
     if (!function_macro_modifier_balanced(lexer, '(', ')', trivia)) return ANNOTATION_REJECT;
     return ANNOTATION_MODIFIER;
 }
 
-static AnnotationWord annotation_bare_follower(int32_t next, bool attribute, const MacroName *name) {
+static AnnotationWord annotation_bare_follower(int32_t next, bool attribute, bool conventional) {
     if (attribute) return ANNOTATION_REJECT;
-    if (conventional_macro_name(name)) return ANNOTATION_MODIFIER;
+    if (conventional) return ANNOTATION_MODIFIER;
     return next == ',' || next == ')' || next == '=' ? ANNOTATION_REJECT : ANNOTATION_TYPE;
 }
 
@@ -1029,17 +1057,20 @@ static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bo
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true};
     lexer->result_symbol = PARAMETER_ANNOTATION_START;
-    if (!scan_macro_name_from(lexer, &name, consumed_backslash)) return false;
+    bool conventional;
+    if (!scan_annotation_name(lexer, &name, consumed_backslash, &conventional)) return false;
     bool handled;
     bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
     if (handled) return accepted;
     static const char *const cpp_operators[] = {"alignas", "alignof", "decltype", "noexcept", "requires", "typeid"};
     if (name.ascii && (function_macro_keyword(word) || function_macro_word_in(word, cpp_operators, sizeof cpp_operators / sizeof *cpp_operators))) return false;
     if (!scan_pragma_spacing_with(lexer, &symbols->trivia) || lexer->lookahead != '(') return false;
-    bool literal = false;
     advance(lexer);
-    return function_macro_group_contents(lexer, '(', ')', &literal, NULL, false, true, &symbols->trivia) == MACRO_GROUP_BALANCED &&
-        annotation_type_follows(scanner, lexer, true, literal || conventional_macro_name(&name));
+    if (!scan_pragma_spacing_with(lexer, &symbols->trivia)) return false;
+    int32_t first = lexer->lookahead;
+    bool literal = (first >= '0' && first <= '9') || first == '"' || first == '\'';
+    return function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, &symbols->trivia) == MACRO_GROUP_BALANCED &&
+        annotation_type_follows(scanner, lexer, true, literal || conventional);
 }
 
 static bool starts_macro_scan(int32_t c, bool consumed_backslash) {
