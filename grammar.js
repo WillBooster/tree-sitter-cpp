@@ -159,6 +159,31 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_sized_type_name'), sym('sized_type_specifier'), sym('_built_in_declaration_specifiers')],
+      [
+        sym('type_specifier'),
+        sym('_type_name_specifier'),
+        sym('_sized_type_name'),
+        sym('sized_type_specifier'),
+        sym('_built_in_declaration_specifiers'),
+      ],
+      [
+        sym('type_specifier'),
+        sym('_type_name_specifier'),
+        sym('call_expression'),
+        sym('_built_in_declaration_specifiers'),
+      ],
+      [sym('type_specifier'), sym('_type_name_specifier'), sym('_built_in_declaration_specifiers')],
+      [sym('_declaration_modifiers'), sym('type_descriptor'), sym('_non_pack_sized_type')],
+      [sym('_sized_type_name'), sym('sized_type_specifier'), sym('_non_pack_sized_type')],
+      [
+        sym('_sized_type_name'),
+        sym('sized_type_specifier'),
+        sym('expression'),
+        sym('call_expression'),
+        sym('_non_pack_sized_type'),
+      ],
+      [sym('_sized_type_name'), sym('sized_type_specifier'), sym('expression'), sym('_non_pack_sized_type')],
       [sym('_declaration_annotation_arguments'), sym('_member_macro_arguments')],
       [
         sym('_declarator'),
@@ -608,8 +633,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _object_annotation_prefix: ($) =>
         seq(repeat($._declaration_modifiers), alias(sym('_leading_call_annotation'), $.attribute_specifier)),
 
-      _annotation_arguments: ($) =>
-        callArgumentList($, prec.dynamic(-2, $.type_descriptor), alias(sym('_annotation_close'), ')')),
+      attribute_specifier: ($) =>
+        seq(choice('__attribute__', '__attribute'), '(', alias(sym('_gnu_attribute_arguments'), $.argument_list), ')'),
+
+      _gnu_attribute_arguments: ($) => callArgumentList($),
+
+      _annotation_arguments: () =>
+        seq('(', optional(sym('_common_call_arguments')), alias(sym('_annotation_close'), ')')),
 
       _leading_parameter_annotation: ($) =>
         seq(
@@ -623,8 +653,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _member_annotation_prefix: ($) =>
         seq(repeat($._declaration_modifiers), alias(sym('_leading_declaration_annotation'), $.attribute_specifier)),
 
-      _declaration_annotation_arguments: ($) =>
-        callArgumentList($, prec.dynamic(-2, $.type_descriptor), alias(sym('_declaration_annotation_close'), ')')),
+      _declaration_annotation_arguments: () =>
+        seq('(', optional(sym('_common_call_arguments')), alias(sym('_declaration_annotation_close'), ')')),
 
       _leading_declaration_annotation: ($) => leadingCallAnnotation($, '_declaration_annotation_arguments'),
 
@@ -1991,14 +2021,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('function', $.identifier),
           field('arguments', alias(sym('_member_macro_arguments'), $.argument_list))
         ),
-      _member_macro_arguments: ($) =>
-        callArgumentList(
-          $,
-          choice(
-            prec.dynamic(-2, $.type_descriptor),
-            prec.dynamic(-3, alias(sym('_member_macro_types'), $.argument_list))
-          )
-        ),
+      _member_macro_arguments: () => seq('(', optional(sym('_common_call_arguments')), ')'),
 
       _member_macro_types: ($) => seq('(', commaSep($.type_descriptor), ')'),
 
@@ -3152,7 +3175,25 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
-      argument_list: ($) => callArgumentList($),
+      argument_list: () => seq('(', optional(sym('_common_call_arguments')), ')'),
+
+      _common_call_arguments: ($) => {
+        const argument = choice(
+          $.expression,
+          $.parameter_pack_expansion,
+          $.initializer_list,
+          $.compound_statement,
+          $.operator_argument,
+          prec.dynamic(-2, $.type_descriptor),
+          prec.dynamic(-3, alias(sym('_member_macro_types'), $.argument_list))
+        );
+        const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
+        return choice(
+          argument,
+          alias(choice('and', 'bitand'), $.identifier),
+          seq(anyArgument, repeat1(seq(',', anyArgument)))
+        );
+      },
 
       operator_argument: () =>
         choice(

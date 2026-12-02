@@ -12,7 +12,6 @@ examples/fmt/src/fmt-c.cc
 examples/fmt/src/fmt.cc
 examples/fmt/src/os.cc
 examples/fmt/test/chrono-test.cc
-examples/fmt/test/core-test.cc
 examples/fmt/test/format-test.cc
 examples/fmt/test/gtest-extra-test.cc
 examples/fmt/test/gtest/gmock-gtest-all.cc
