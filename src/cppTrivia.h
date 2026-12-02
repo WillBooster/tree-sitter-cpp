@@ -102,7 +102,7 @@ static bool skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure) {
         }
         if (c == '\\') {
             lexer->advance(lexer, false);
-            if (!scan_preproc_newline(lexer, false)) return false;
+            if (!scan_cpp_splice_tail(lexer, false)) return false;
         } else if (!skip_cpp_comment(lexer, newline)) {
             return false;
         }
