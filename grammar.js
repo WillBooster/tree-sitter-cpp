@@ -1616,7 +1616,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           1,
           seq(
             field('left', $.expression),
-            repeat(seq(repeat1(sym('_empty_initializer_content')), sym('_initializer_binary_operand'))),
+            repeat(
+              choice(
+                seq(repeat1(sym('_empty_initializer_content')), sym('_initializer_binary_operand')),
+                sym('_interrupted_initializer_operand')
+              )
+            ),
             repeat(sym('_empty_initializer_content')),
             sym('_conditional_initializer_binary'),
             repeat(sym('_initializer_binary_tail'))
@@ -1634,46 +1639,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(sym('_initializer_binary_operand'), sym('_conditional_initializer_binary'))
         ),
 
-      _initializer_binary_operand: ($) =>
-        prec(
-          PREC.UNARY + 1,
-          seq(
-            field(
-              'operator',
-              choice(
-                '+',
-                '-',
-                '*',
-                '/',
-                '%',
-                '<<',
-                '>>',
-                '<=>',
-                '<',
-                '>',
-                '<=',
-                '>=',
-                '==',
-                '!=',
-                '&',
-                '^',
-                '|',
-                '&&',
-                '||',
-                'and',
-                'or',
-                'bitand',
-                'bitor',
-                'xor',
-                'not_eq',
-                '.*',
-                '->*'
-              )
-            ),
-            repeat(sym('_empty_initializer_content')),
-            field('right', $.expression)
-          )
-        ),
+      _initializer_binary_operand: ($) => initializerBinaryOperand($, false),
+      _interrupted_initializer_operand: ($) => initializerBinaryOperand($, true),
 
       ...conditionalInitializerRules(''),
       ...conditionalInitializerRules('_binding'),
@@ -3903,6 +3870,50 @@ function initializerValues(value, group) {
   const laterGroup = seq(directives, group);
   const groups = seq(group, repeat(laterGroup));
   return choice(groups, seq(optional(seq(groups, directives)), value, repeat(laterGroup)));
+}
+
+/** @param {GrammarSymbols<'expression'>} $ @param {boolean} interrupted */
+function initializerBinaryOperand($, interrupted) {
+  const directive = sym('_empty_initializer_content');
+  return prec(
+    PREC.UNARY + 1,
+    seq(
+      field(
+        'operator',
+        choice(
+          '+',
+          '-',
+          '*',
+          '/',
+          '%',
+          '<<',
+          '>>',
+          '<=>',
+          '<',
+          '>',
+          '<=',
+          '>=',
+          '==',
+          '!=',
+          '&',
+          '^',
+          '|',
+          '&&',
+          '||',
+          'and',
+          'or',
+          'bitand',
+          'bitor',
+          'xor',
+          'not_eq',
+          '.*',
+          '->*'
+        )
+      ),
+      interrupted ? repeat1(directive) : repeat(directive),
+      field('right', $.expression)
+    )
+  );
 }
 
 /** @param {string} suffix */
