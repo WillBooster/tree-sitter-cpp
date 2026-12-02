@@ -22,7 +22,7 @@ typedef struct {
 } CppDirectiveScanState;
 
 static bool skip_cpp_comment(TSLexer *lexer, bool *newline);
-static int32_t skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure);
+static int32_t skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure, bool count_comment_lines);
 static void skip_cpp_whitespace_run(TSLexer *lexer, bool *newline);
 static inline bool is_unicode_whitespace(int32_t c);
 static inline bool at_eof(const TSLexer *lexer);
@@ -47,20 +47,21 @@ static bool skip_cpp_block_comment_body(TSLexer *lexer, bool spaced_splices);
 
 /// Skips the trivia a lookahead crosses, null directives included, which end a line like the newline they contain.
 /// Returns zero after trivia. A consumed slash or backslash that starts no trivia is returned with its byte offset in *failure when supplied.
-static int32_t cpp_trivia_stop(TSLexer *lexer, bool *newline, EmptyDirectives *directives, uint32_t *failure) {
+static int32_t cpp_trivia_stop(TSLexer *lexer, bool *newline, EmptyDirectives *directives, uint32_t *failure, bool count_comment_lines) {
     for (;;) {
-        int32_t stopped = skip_cpp_space(lexer, newline, failure);
+        int32_t stopped = skip_cpp_space(lexer, newline, failure, count_comment_lines);
         if (stopped) return stopped;
         if (!empty_directives_consume(lexer, directives, false)) return 0;
         *newline = true;
     }
 }
 
-static bool skip_cpp_trivia(TSLexer *lexer, bool *newline, EmptyDirectives *directives, uint32_t *failure) {
-    return cpp_trivia_stop(lexer, newline, directives, failure) == 0;
+static bool skip_cpp_trivia(TSLexer *lexer, bool *newline, EmptyDirectives *directives) {
+    return cpp_trivia_stop(lexer, newline, directives, NULL, true) == 0;
 }
 
-static int32_t skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure) {
+static int32_t skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure, bool count_comment_lines) {
+    bool comment_newline = false;
     if (lexer->lookahead == ' ') lexer->advance(lexer, false);
     if (!is_unicode_whitespace(lexer->lookahead) && lexer->lookahead != '\\' && lexer->lookahead != '/') return 0;
     for (;;) {
@@ -75,7 +76,7 @@ static int32_t skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure) 
         if (c == '\\') {
             lexer->advance(lexer, false);
             if (!scan_preproc_newline(lexer, false)) return c;
-        } else if (!skip_cpp_comment(lexer, newline)) {
+        } else if (!skip_cpp_comment(lexer, count_comment_lines ? newline : &comment_newline)) {
             return c;
         }
     }

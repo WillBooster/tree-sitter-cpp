@@ -157,7 +157,7 @@ typedef enum { ANNOTATION_REJECT, ANNOTATION_TYPE, ANNOTATION_MODIFIER, ANNOTATI
 static int32_t skip_annotation_space(TSLexer *lexer, EmptyDirectives *directives, bool multiline);
 static AnnotationWord classify_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional);
 static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional);
-static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool consumed_backslash, bool *conventional);
+static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool *conventional);
 static bool scan_annotation_followers(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name, const PragmaTrivia *trivia);
 static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name, bool preceding_name);
 static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name);
@@ -470,17 +470,16 @@ static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivi
 static int32_t skip_annotation_space(TSLexer *lexer, EmptyDirectives *directives, bool multiline) {
     do {
         bool line_break = false;
-        int32_t stopped_at = skip_cpp_space(lexer, &line_break, NULL);
+        int32_t stopped_at = skip_cpp_space(lexer, &line_break, NULL, false);
         if (!multiline && line_break) return -1;
         if (stopped_at) return stopped_at;
     } while (multiline && empty_directives_consume(lexer, directives, false));
     return 0;
 }
 
-static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool consumed_backslash, bool *conventional) {
+static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool *conventional) {
     *conventional = false;
-    if (consumed_backslash || !ascii_identifier_unit((uint32_t)lexer->lookahead, false))
-        return scan_macro_name_from(lexer, name, consumed_backslash);
+    if (!ascii_identifier_unit((uint32_t)lexer->lookahead, false)) return scan_macro_name_from(lexer, name, false);
     scan_macro_name_start(lexer, name);
     bool upper = false, lower = false;
     do {
@@ -512,7 +511,7 @@ static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *t
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     bool conventional;
-    if (!scan_annotation_name(lexer, &name, false, &conventional)) return ANNOTATION_REJECT;
+    if (!scan_annotation_name(lexer, &name, &conventional)) return ANNOTATION_REJECT;
     if (!name.ascii && !conventional) return ANNOTATION_TYPE;
     if (cpp_annotation_operator(word)) return ANNOTATION_REJECT;
     if (function_macro_word_in(word, qualifiers, sizeof qualifiers / sizeof *qualifiers)) return ANNOTATION_QUALIFIER;
@@ -600,7 +599,7 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     lexer->mark_end(lexer);
     lexer->result_symbol = DECLARATOR_MACRO_NAME;
     bool line_end = false;
-    return skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) && scan_declarator_continuation(scanner, lexer, newline);
+    return skip_cpp_trivia(lexer, &line_end, &scanner->directives) && scan_declarator_continuation(scanner, lexer, newline);
 }
 
 /// A macro name's first character, or the start of a comment that may put the name on a later line.
@@ -650,9 +649,9 @@ static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool 
 static bool scan_function_clause(Scanner *scanner, TSLexer *lexer) {
     bool line_end = false;
     AsciiWord word = {0};
-    if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) || !scan_ascii_word(lexer, &word)) return false;
+    if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives) || !scan_ascii_word(lexer, &word)) return false;
     if (ascii_word_is(&word, "default") || ascii_word_is(&word, "delete")) return true;
-    return ascii_word_is(&word, "0") && skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) &&
+    return ascii_word_is(&word, "0") && skip_cpp_trivia(lexer, &line_end, &scanner->directives) &&
         lexer->lookahead == ';';
 }
 
@@ -773,7 +772,7 @@ static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const boo
 static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, uint32_t *end) {
     bool newline = scanner->null_directive_end && start == scanner->null_directive_end;
     lexer->mark_end(lexer);
-    int32_t stopped = cpp_trivia_stop(lexer, &newline, &scanner->directives, end);
+    int32_t stopped = cpp_trivia_stop(lexer, &newline, &scanner->directives, end, false);
     if (stopped) {
         if (!valid_symbols[MEMBER_MACRO_END] || !newline || stopped != '\\' || !scan_macro_name_ucn(lexer)) return false;
         lexer->result_symbol = MEMBER_MACRO_END;
@@ -829,7 +828,7 @@ static bool scan_macro_identifier_boundary(Scanner *scanner, TSLexer *lexer) {
         static const char *const starters[] = {"class", "concept", "decltype", "enum", "export", "namespace", "struct", "template", "union", "using"};
         if (name.ascii && function_macro_word_in(word, starters, sizeof(starters) / sizeof(starters[0]))) break;
         bool newline = false;
-        if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) || (!newline && !at_eof(lexer))) return false;
+        if (!skip_cpp_trivia(lexer, &newline, &scanner->directives) || (!newline && !at_eof(lexer))) return false;
         remaining++;
     }
     scanner->pending_macro_identifiers = remaining;
@@ -1039,9 +1038,9 @@ static bool scan_pack_index_operator(Scanner *scanner, TSLexer *lexer) {
         advance(lexer);
     }
     lexer->mark_end(lexer);
-    if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) || lexer->lookahead != '[') return false;
+    if (!skip_cpp_trivia(lexer, &newline, &scanner->directives) || lexer->lookahead != '[') return false;
     advance(lexer);
-    if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) || lexer->lookahead == ']' || at_eof(lexer)) return false;
+    if (!skip_cpp_trivia(lexer, &newline, &scanner->directives) || lexer->lookahead == ']' || at_eof(lexer)) return false;
     lexer->result_symbol = PACK_INDEX_OPERATOR;
     return true;
 }
