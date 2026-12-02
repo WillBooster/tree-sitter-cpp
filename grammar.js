@@ -562,6 +562,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
       comment: () => token(choice(lineComment, blockComment)),
       // C++ ([lex.name]) admits only XID characters, while the C grammar also admits C17 Annex D ranges such as U+200B.
       identifier: () => token(identifierSpelling()),
+      _macro_case_identifier: ($, original = missingOriginalRule()) => splicedMacroIdentifier(original),
 
       _top_level_expression_statement: ($, original = missingOriginalRule()) =>
         choice(
@@ -4118,6 +4119,45 @@ function commaSep(rule) {
 /** @param {Rule} rule */
 function commaSep1(rule) {
   return seq(rule, repeat(seq(',', rule)));
+}
+
+/**
+ * C's macro-name pattern is a trie of literal characters and classes with keyword spellings removed.
+ * @param {Rule} original
+ */
+function splicedMacroIdentifier(original) {
+  if (original.type !== 'PATTERN') throw new Error('Expected the inherited macro-name pattern.');
+  const starts = [true];
+  let initial = true;
+  const source = original.value.replaceAll(/\(\?:|\||\)|\[[A-Za-z0-9_]+\]|[A-Za-z0-9_]|[?*]|./gu, (part) => {
+    switch (part) {
+      case '(?:': {
+        starts.push(initial);
+        break;
+      }
+      case '|': {
+        initial = starts.at(-1) ?? true;
+        break;
+      }
+      case ')': {
+        starts.pop();
+        break;
+      }
+      case '?':
+      case '*': {
+        break;
+      }
+      default: {
+        if (!/^(?:\[[A-Za-z0-9_]+\]|[A-Za-z0-9_])$/u.test(part))
+          throw new Error('Unsupported macro-name pattern: ' + part);
+        const atom = initial ? part : `(?:${OPTIONAL_SPLICES}${part})`;
+        initial = false;
+        return atom;
+      }
+    }
+    return part;
+  });
+  return token(new RegExp(source, 'u'));
 }
 
 function identifierSpelling() {
