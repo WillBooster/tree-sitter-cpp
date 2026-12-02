@@ -156,6 +156,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_initializer_value_binary')],
+      [sym('_initializer_value'), sym('_guarded_binary_initializer'), sym('_initializer_value_binding')],
+      [sym('_guarded_binary_initializer'), sym('_initializer_value_binding')],
+      [sym('_initializer_value'), sym('_guarded_binary_initializer')],
       [sym('_initializer_value'), sym('_initializer_value_binding'), sym('_initializer_nonconditional_directive')],
       [sym('_guarded_binary_initializer')],
       [sym('_initializer_element'), sym('_guarded_binary_initializer'), sym('_initializer_value_binding')],
@@ -1612,12 +1616,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           1,
           seq(
             field('left', $.expression),
+            repeat(sym('_empty_initializer_content')),
             sym('_conditional_initializer_binary'),
-            repeat(choice(sym('_initializer_binary_operand'), sym('_conditional_initializer_binary')))
+            repeat(sym('_initializer_binary_tail'))
           )
         ),
       _initializer_value_binary: () =>
-        repeat1(choice(sym('_initializer_binary_operand'), sym('_conditional_initializer_binary'))),
+        seq(
+          choice(sym('_initializer_binary_operand'), sym('_conditional_initializer_binary')),
+          repeat(sym('_initializer_binary_tail'))
+        ),
+
+      _initializer_binary_tail: () =>
+        seq(
+          repeat(sym('_empty_initializer_content')),
+          choice(sym('_initializer_binary_operand'), sym('_conditional_initializer_binary'))
+        ),
 
       _initializer_binary_operand: ($) =>
         prec(
