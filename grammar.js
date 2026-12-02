@@ -195,7 +195,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         sym('_non_pack_sized_type'),
       ],
       [sym('_sized_type_name'), sym('sized_type_specifier'), sym('expression'), sym('_non_pack_sized_type')],
-      [sym('_declaration_annotation_arguments'), sym('_member_macro_arguments')],
       [
         sym('_declarator'),
         sym('type_specifier'),
@@ -736,7 +735,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       attribute_specifier: ($) =>
         seq(choice('__attribute__', '__attribute'), '(', alias(sym('_gnu_attribute_arguments'), $.argument_list), ')'),
 
-      _gnu_attribute_arguments: ($) => callArgumentList($),
+      _if_macro_specifier: () => field('name', reserved('macroName', sym('identifier'))),
+      _gnu_attribute_arguments: ($) => seq('(', optional(callArguments($)), ')'),
 
       _annotation_arguments: () =>
         seq('(', optional(sym('_common_call_arguments')), alias(sym('_annotation_close'), ')')),
@@ -2121,11 +2121,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(alias(sym('_member_macro_call'), $.call_expression), choice(';', sym('_member_macro_end')))
         ),
       _member_macro_call: ($) =>
-        seq(
-          field('function', reserved('macroName', $.identifier)),
-          field('arguments', alias(sym('_member_macro_arguments'), $.argument_list))
-        ),
-      _member_macro_arguments: () => seq('(', optional(sym('_common_call_arguments')), ')'),
+        seq(field('function', reserved('macroName', $.identifier)), field('arguments', $.argument_list)),
 
       _member_macro_types: ($) =>
         seq('(', commaSep(choice($.type_descriptor, alias(sym('_member_macro_types'), $.argument_list))), ')'),
@@ -3287,23 +3283,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
       argument_list: () => seq('(', optional(sym('_common_call_arguments')), ')'),
 
-      _common_call_arguments: ($) => {
-        const argument = choice(
-          $.expression,
-          $.parameter_pack_expansion,
-          $.initializer_list,
-          $.compound_statement,
-          $.operator_argument,
+      _common_call_arguments: ($) =>
+        callArguments(
+          $,
           prec.dynamic(-2, $.type_descriptor),
           prec.dynamic(-3, alias(sym('_member_macro_types'), $.argument_list))
-        );
-        const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
-        return choice(
-          argument,
-          alias(choice('and', 'bitand'), $.identifier),
-          seq(anyArgument, repeat1(seq(',', anyArgument)))
-        );
-      },
+        ),
 
       operator_argument: () =>
         choice(
@@ -3732,12 +3717,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // alone, as `long` in `ATTR(int, long)`, ranks one below instead, since `long` also reads as an identifier at two
       // below; so a sized type alone does not decide for the function declarator.
       _trailing_macro_argument_list: ($) =>
-        callArgumentList(
-          $,
-          choice(
-            prec.dynamic(-2, $.type_descriptor),
-            prec.dynamic(-1, alias($._sized_type_descriptor, $.type_descriptor))
-          )
+        seq(
+          '(',
+          optional(
+            callArguments(
+              $,
+              prec.dynamic(-2, $.type_descriptor),
+              prec.dynamic(-1, alias($._sized_type_descriptor, $.type_descriptor))
+            )
+          ),
+          ')'
         ),
 
       _sized_type_descriptor: ($) => field('type', $.sized_type_specifier),
@@ -3759,27 +3748,23 @@ function leadingMacroCallRule($, precedence, name) {
 }
 
 /**
- * The arguments of a call, and `extra` as a further argument form.
  * @param {NoInfer<GrammarSymbols<'expression' | 'parameter_pack_expansion' | 'initializer_list' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier'>>} $
- * @param {Rule} [extra]
- * @param {RuleOrLiteral} [close]
+ * @param {...Rule} extra
  */
-function callArgumentList($, extra, close = ')') {
+function callArguments($, ...extra) {
   const argument = choice(
     $.expression,
     $.parameter_pack_expansion,
     $.initializer_list,
     $.compound_statement,
     $.operator_argument,
-    ...(extra ? [extra] : [])
+    ...extra
   );
   const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
-  return seq(
-    '(',
-    optional(
-      choice(argument, alias(choice('and', 'bitand'), $.identifier), seq(anyArgument, repeat1(seq(',', anyArgument))))
-    ),
-    close
+  return choice(
+    argument,
+    alias(choice('and', 'bitand'), $.identifier),
+    seq(anyArgument, repeat1(seq(',', anyArgument)))
   );
 }
 
@@ -3959,7 +3944,7 @@ function seamIf(body) {
 /** @param {NoInfer<GrammarSymbols<'condition_clause'>>} $ */
 function ifConditionHead($) {
   return seq(
-    optional(choice('constexpr', alias(reserved('macroName', sym('identifier')), sym('macro_specifier')))),
+    optional(choice('constexpr', alias(sym('_if_macro_specifier'), sym('macro_specifier')))),
     field('condition', $.condition_clause)
   );
 }
