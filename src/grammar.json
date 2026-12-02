@@ -19143,6 +19143,26 @@
                 {
                   "type": "SYMBOL",
                   "name": "_guarded_assignment_value"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_guarded_postfix_initializer"
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "REPEAT1",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_empty_initializer_content"
+                      }
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "expression"
+                    }
+                  ]
                 }
               ]
             }
@@ -33914,6 +33934,24 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
+            "name": "_guarded_initializer_pointer_expression"
+          },
+          "named": true,
+          "value": "pointer_expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_guarded_initializer_conditional_expression"
+          },
+          "named": true,
+          "value": "conditional_expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
             "name": "_guarded_initializer_parentheses"
           },
           "named": true,
@@ -33941,7 +33979,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -33974,7 +34012,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34007,7 +34045,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34040,7 +34078,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34073,7 +34111,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34106,7 +34144,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34132,37 +34170,33 @@
                 "type": "PREC_LEFT",
                 "value": 2,
                 "content": {
-                  "type": "PREC_DYNAMIC",
-                  "value": 1,
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "FIELD",
-                        "name": "left",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_guarded_postfix_initializer"
-                        }
-                      },
-                      {
-                        "type": "FIELD",
-                        "name": "operator",
-                        "content": {
-                          "type": "STRING",
-                          "value": "&&"
-                        }
-                      },
-                      {
-                        "type": "FIELD",
-                        "name": "right",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "expression"
-                        }
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "&&"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    }
+                  ]
                 }
               },
               {
@@ -34176,7 +34210,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34209,7 +34243,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34242,7 +34276,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34275,7 +34309,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34308,7 +34342,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34341,15 +34375,29 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
                       "type": "FIELD",
                       "name": "operator",
                       "content": {
-                        "type": "STRING",
-                        "value": ">"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": ">"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_split_template_close"
+                            },
+                            "named": false,
+                            "value": ">"
+                          }
+                        ]
                       }
                     },
                     {
@@ -34374,7 +34422,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34407,7 +34455,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34440,7 +34488,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34473,7 +34521,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34506,7 +34554,7 @@
                       "name": "left",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     },
                     {
@@ -34515,6 +34563,237 @@
                       "content": {
                         "type": "STRING",
                         "value": ">>"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 8,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "<=>"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 1,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "or"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 2,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "and"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 3,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "bitor"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 4,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "xor"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 5,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "bitand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 6,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "not_eq"
                       }
                     },
                     {
@@ -34560,7 +34839,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -34593,7 +34872,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -34626,7 +34905,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -34659,7 +34938,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -34692,7 +34971,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -34725,7 +35004,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -34735,37 +35014,33 @@
                 "type": "PREC_LEFT",
                 "value": 2,
                 "content": {
-                  "type": "PREC_DYNAMIC",
-                  "value": 1,
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "FIELD",
-                        "name": "left",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "expression"
-                        }
-                      },
-                      {
-                        "type": "FIELD",
-                        "name": "operator",
-                        "content": {
-                          "type": "STRING",
-                          "value": "&&"
-                        }
-                      },
-                      {
-                        "type": "FIELD",
-                        "name": "right",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_guarded_postfix_initializer"
-                        }
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
                       }
-                    ]
-                  }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "&&"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
                 }
               },
               {
@@ -34795,7 +35070,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -34828,7 +35103,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -34861,7 +35136,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -34894,7 +35169,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -34927,7 +35202,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -34951,8 +35226,22 @@
                       "type": "FIELD",
                       "name": "operator",
                       "content": {
-                        "type": "STRING",
-                        "value": ">"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": ">"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_split_template_close"
+                            },
+                            "named": false,
+                            "value": ">"
+                          }
+                        ]
                       }
                     },
                     {
@@ -34960,7 +35249,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -34993,7 +35282,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -35026,7 +35315,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -35059,7 +35348,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -35092,7 +35381,7 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -35125,7 +35414,1082 @@
                       "name": "right",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_postfix_initializer"
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 8,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "<=>"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 1,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "or"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 2,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "and"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 3,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "bitor"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 4,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "xor"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 5,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "bitand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 6,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "not_eq"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PREC_LEFT",
+                "value": 10,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "+"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 10,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "-"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 11,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "*"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 11,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "/"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 11,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "%"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 1,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "||"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 2,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "&&"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 3,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "|"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 4,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "^"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 5,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "&"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 6,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "=="
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 6,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "!="
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 7,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": ">"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_split_template_close"
+                            },
+                            "named": false,
+                            "value": ">"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 7,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": ">="
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 7,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "<="
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 7,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "<"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 9,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "<<"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 9,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": ">>"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 8,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "<=>"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 1,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "or"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 2,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "and"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 3,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "bitor"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 4,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "xor"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 5,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "bitand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "PREC_LEFT",
+                "value": 6,
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "left",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "operator",
+                      "content": {
+                        "type": "STRING",
+                        "value": "not_eq"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "right",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_guarded_postfix_operand"
                       }
                     }
                   ]
@@ -35136,9 +36500,148 @@
         ]
       }
     },
+    "_guarded_initializer_conditional_expression": {
+      "type": "PREC_RIGHT",
+      "value": -1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "condition",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_guarded_postfix_operand"
+            }
+          },
+          {
+            "type": "STRING",
+            "value": "?"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "consequence",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "expression"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "comma_expression"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "STRING",
+            "value": ":"
+          },
+          {
+            "type": "FIELD",
+            "name": "alternative",
+            "content": {
+              "type": "SYMBOL",
+              "name": "expression"
+            }
+          }
+        ]
+      }
+    },
     "_guarded_initializer_unary_expression": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "PREC_LEFT",
+          "value": 14,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "!"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "~"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "-"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "+"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "argument",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_guarded_postfix_operand"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "PREC_LEFT",
+          "value": 14,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "operator",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "not"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "compl"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "argument",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_guarded_postfix_operand"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_guarded_initializer_pointer_expression": {
       "type": "PREC_LEFT",
-      "value": 14,
+      "value": 12,
       "content": {
         "type": "SEQ",
         "members": [
@@ -35150,19 +36653,11 @@
               "members": [
                 {
                   "type": "STRING",
-                  "value": "!"
+                  "value": "*"
                 },
                 {
                   "type": "STRING",
-                  "value": "~"
-                },
-                {
-                  "type": "STRING",
-                  "value": "-"
-                },
-                {
-                  "type": "STRING",
-                  "value": "+"
+                  "value": "&"
                 }
               ]
             }
@@ -35172,7 +36667,7 @@
             "name": "argument",
             "content": {
               "type": "SYMBOL",
-              "name": "_guarded_postfix_initializer"
+              "name": "_guarded_postfix_operand"
             }
           }
         ]
@@ -35209,7 +36704,7 @@
                 "name": "argument",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_guarded_postfix_initializer"
+                  "name": "_guarded_postfix_operand"
                 }
               }
             ]
@@ -35226,7 +36721,7 @@
                 "name": "argument",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_guarded_postfix_initializer"
+                  "name": "_guarded_postfix_operand"
                 }
               },
               {
@@ -35260,7 +36755,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_guarded_postfix_initializer"
+          "name": "_guarded_postfix_operand"
         },
         {
           "type": "STRING",
@@ -35281,27 +36776,159 @@
         }
       ]
     },
+    "_guarded_callee_operand": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_conditional_initializer_binding"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_guarded_initializer_parentheses"
+          },
+          "named": true,
+          "value": "parenthesized_expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_guarded_initializer_call"
+          },
+          "named": true,
+          "value": "call_expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_guarded_initializer_subscript"
+          },
+          "named": true,
+          "value": "subscript_expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_guarded_initializer_member"
+          },
+          "named": true,
+          "value": "field_expression"
+        }
+      ]
+    },
+    "_guarded_initializer_arguments": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "expression"
+              },
+              {
+                "type": "STRING",
+                "value": ","
+              }
+            ]
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_guarded_postfix_operand"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ","
+              },
+              {
+                "type": "SYMBOL",
+                "name": "expression"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
     "_guarded_initializer_call": {
       "type": "PREC_DYNAMIC",
       "value": 2,
       "content": {
-        "type": "SEQ",
+        "type": "CHOICE",
         "members": [
           {
-            "type": "FIELD",
-            "name": "function",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_guarded_postfix_operand"
-            }
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "function",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_guarded_callee_operand"
+                }
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_empty_initializer_content"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "arguments",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "argument_list"
+                }
+              }
+            ]
           },
           {
-            "type": "FIELD",
-            "name": "arguments",
-            "content": {
-              "type": "SYMBOL",
-              "name": "argument_list"
-            }
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "function",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "expression"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "arguments",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_guarded_initializer_arguments"
+                  },
+                  "named": true,
+                  "value": "argument_list"
+                }
+              }
+            ]
           }
         ]
       }
@@ -35314,7 +36941,7 @@
           "name": "argument",
           "content": {
             "type": "SYMBOL",
-            "name": "_guarded_postfix_operand"
+            "name": "_guarded_callee_operand"
           }
         },
         {
@@ -35335,7 +36962,7 @@
           "name": "argument",
           "content": {
             "type": "SYMBOL",
-            "name": "_guarded_postfix_operand"
+            "name": "_guarded_callee_operand"
           }
         },
         {
@@ -35426,6 +37053,18 @@
             "type": "SYMBOL",
             "name": "_empty_initializer_content"
           }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_empty_initializer_start"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -52762,6 +54401,60 @@
     }
   ],
   "conflicts": [
+    [
+      "_guarded_callee_operand",
+      "_binding_value_group"
+    ],
+    [
+      "_guarded_postfix_operand",
+      "_guarded_callee_operand"
+    ],
+    [
+      "_guarded_postfix_initializer",
+      "_guarded_callee_operand"
+    ],
+    [
+      "argument_list",
+      "_guarded_initializer_arguments"
+    ],
+    [
+      "call_expression",
+      "_guarded_initializer_binary_expression",
+      "_guarded_initializer_call"
+    ],
+    [
+      "binary_expression",
+      "call_expression",
+      "_guarded_initializer_call"
+    ],
+    [
+      "update_expression",
+      "call_expression",
+      "_guarded_initializer_call"
+    ],
+    [
+      "pointer_expression",
+      "call_expression",
+      "_guarded_initializer_call"
+    ],
+    [
+      "unary_expression",
+      "call_expression",
+      "_guarded_initializer_call"
+    ],
+    [
+      "_initializer_value",
+      "_guarded_postfix_operand",
+      "_initializer_value_binding"
+    ],
+    [
+      "_guarded_postfix_operand",
+      "_initializer_value_binding"
+    ],
+    [
+      "_initializer_value",
+      "_guarded_postfix_operand"
+    ],
     [
       "_guarded_initializer_member",
       "template_method"

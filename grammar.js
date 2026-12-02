@@ -156,6 +156,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_guarded_callee_operand'), sym('_binding_value_group')],
+      [sym('_guarded_postfix_operand'), sym('_guarded_callee_operand')],
+      [sym('_guarded_postfix_initializer'), sym('_guarded_callee_operand')],
+      [sym('argument_list'), sym('_guarded_initializer_arguments')],
+      [sym('call_expression'), sym('_guarded_initializer_binary_expression'), sym('_guarded_initializer_call')],
+      [sym('binary_expression'), sym('call_expression'), sym('_guarded_initializer_call')],
+      [sym('update_expression'), sym('call_expression'), sym('_guarded_initializer_call')],
+      [sym('pointer_expression'), sym('call_expression'), sym('_guarded_initializer_call')],
+      [sym('unary_expression'), sym('call_expression'), sym('_guarded_initializer_call')],
+      [sym('_initializer_value'), sym('_guarded_postfix_operand'), sym('_initializer_value_binding')],
+      [sym('_guarded_postfix_operand'), sym('_initializer_value_binding')],
+      [sym('_initializer_value'), sym('_guarded_postfix_operand')],
       [sym('_guarded_initializer_member'), sym('template_method')],
       [sym('_guarded_initializer_member'), sym('template_type'), sym('template_method')],
       [sym('preproc_elifdef_in_if_block'), sym('preproc_elifdef_without_value')],
@@ -1626,31 +1638,67 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias(sym('_guarded_initializer_binary_expression'), $.binary_expression),
           alias(sym('_guarded_initializer_unary_expression'), $.unary_expression),
           alias(sym('_guarded_initializer_update_expression'), $.update_expression),
+          alias(sym('_guarded_initializer_pointer_expression'), $.pointer_expression),
+          alias(sym('_guarded_initializer_conditional_expression'), $.conditional_expression),
           alias(sym('_guarded_initializer_parentheses'), $.parenthesized_expression)
         ),
-      _guarded_initializer_binary_expression: () =>
+      _guarded_initializer_binary_expression: ($) => {
+        const binary = cppBinaryExpression($, C.grammar.rules.binary_expression);
+        const operand = sym('_guarded_postfix_operand');
+        return prec.dynamic(
+          2,
+          choice(
+            replaceRuleField(binary, 'left', operand),
+            replaceRuleField(binary, 'right', operand),
+            replaceRuleField(replaceRuleField(binary, 'left', operand), 'right', operand)
+          )
+        );
+      },
+      _guarded_initializer_conditional_expression: () =>
+        replaceRuleField(C.grammar.rules.conditional_expression, 'condition', sym('_guarded_postfix_operand')),
+      _guarded_initializer_unary_expression: ($) =>
+        replaceRuleField(
+          cppUnaryExpression($, C.grammar.rules.unary_expression),
+          'argument',
+          sym('_guarded_postfix_operand')
+        ),
+      _guarded_initializer_pointer_expression: () =>
+        replaceRuleField(C.grammar.rules.pointer_expression, 'argument', sym('_guarded_postfix_operand')),
+      _guarded_initializer_update_expression: () =>
+        replaceRuleField(C.grammar.rules.update_expression, 'argument', sym('_guarded_postfix_operand')),
+      _guarded_initializer_parentheses: () => seq('(', sym('_guarded_postfix_operand'), ')'),
+      _guarded_postfix_operand: () =>
+        choice(sym('_conditional_initializer_binding'), sym('_guarded_postfix_initializer')),
+      _guarded_callee_operand: ($) =>
+        choice(
+          sym('_conditional_initializer_binding'),
+          alias(sym('_guarded_initializer_parentheses'), $.parenthesized_expression),
+          alias(sym('_guarded_initializer_call'), $.call_expression),
+          alias(sym('_guarded_initializer_subscript'), $.subscript_expression),
+          alias(sym('_guarded_initializer_member'), $.field_expression)
+        ),
+      _guarded_initializer_arguments: ($) =>
+        seq('(', repeat(seq($.expression, ',')), sym('_guarded_postfix_operand'), repeat(seq(',', $.expression)), ')'),
+      _guarded_initializer_call: ($) =>
         prec.dynamic(
           2,
           choice(
-            ...['left', 'right'].map((side) =>
-              replaceRuleField(C.grammar.rules.binary_expression, side, sym('_guarded_postfix_initializer'))
+            seq(
+              field('function', sym('_guarded_callee_operand')),
+              repeat(sym('_empty_initializer_content')),
+              field('arguments', $.argument_list)
+            ),
+            seq(
+              field('function', $.expression),
+              field('arguments', alias(sym('_guarded_initializer_arguments'), $.argument_list))
             )
           )
         ),
-      _guarded_initializer_unary_expression: () =>
-        replaceRuleField(C.grammar.rules.unary_expression, 'argument', sym('_guarded_postfix_initializer')),
-      _guarded_initializer_update_expression: () =>
-        replaceRuleField(C.grammar.rules.update_expression, 'argument', sym('_guarded_postfix_initializer')),
-      _guarded_initializer_parentheses: () => seq('(', sym('_guarded_postfix_initializer'), ')'),
-      _guarded_postfix_operand: () =>
-        choice(sym('_conditional_initializer_binding'), sym('_guarded_postfix_initializer')),
-      _guarded_initializer_call: ($) =>
-        prec.dynamic(2, seq(field('function', sym('_guarded_postfix_operand')), field('arguments', $.argument_list))),
       _guarded_initializer_subscript: ($) =>
-        seq(field('argument', sym('_guarded_postfix_operand')), field('indices', $.subscript_argument_list)),
+        seq(field('argument', sym('_guarded_callee_operand')), field('indices', $.subscript_argument_list)),
       _guarded_initializer_member: ($) =>
         seq(
-          field('argument', sym('_guarded_postfix_operand')),
+          field('argument', sym('_guarded_callee_operand')),
           field('operator', choice('.', '->')),
           field('field', fieldExpressionMember($))
         ),
@@ -1658,6 +1706,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _guarded_assignment_value: () =>
         seq(
           repeat(sym('_empty_initializer_content')),
+          optional(sym('_empty_initializer_start')),
           sym('_conditional_initializer'),
           repeat(seq(repeat(sym('_empty_initializer_content')), sym('_conditional_initializer'))),
           repeat(sym('_empty_initializer_content'))
@@ -3182,44 +3231,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       qualified_type_descriptor: ($) =>
         prec(1, field('type', alias($.qualified_type_identifier, $.qualified_identifier))),
 
-      unary_expression: ($, original = missingOriginalRule()) =>
-        choice(
-          original,
-          prec.left(PREC.UNARY, seq(field('operator', choice('not', 'compl')), field('argument', $.expression)))
-        ),
+      unary_expression: ($, original = missingOriginalRule()) => cppUnaryExpression($, original),
 
-      binary_expression: ($, original = missingOriginalRule()) => {
-        /** @type {[string, number][]} */
-        const table = [['<=>', PREC.THREE_WAY], ...ALTERNATIVE_BINARY_OPERATORS];
-
-        const inherited = ruleMembers(original, 'CHOICE').map((rule) => {
-          if (rule.type !== 'PREC_LEFT') return rule;
-          const body = rule.content.type === 'PREC_DYNAMIC' ? rule.content.content : rule.content;
-          if (body.type !== 'SEQ') return { ...rule, content: body };
-          return {
-            ...rule,
-            content: seq(
-              ...body.members.map((member) =>
-                member.type === 'FIELD' &&
-                member.name === 'operator' &&
-                member.content.type === 'STRING' &&
-                member.content.value === '>'
-                  ? field('operator', choice('>', alias(sym('_split_template_close'), '>')))
-                  : member
-              )
-            ),
-          };
-        });
-        return choice(
-          ...inherited,
-          ...table.map(([operator, precedence]) => {
-            return prec.left(
-              precedence,
-              seq(field('left', $.expression), field('operator', operator), field('right', $.expression))
-            );
-          })
-        );
-      },
+      binary_expression: ($, original = missingOriginalRule()) => cppBinaryExpression($, original),
 
       cast_expression: (_, original = missingOriginalRule()) => prec.left(PREC.CAST, original),
 
@@ -3450,7 +3464,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             field('left', $._assignment_left_expression),
             field('operator', choice(...ASSIGNMENT_OPERATORS)),
-            field('right', choice($.expression, $.initializer_list, sym('_guarded_assignment_value')))
+            field(
+              'right',
+              choice(
+                $.expression,
+                $.initializer_list,
+                sym('_guarded_assignment_value'),
+                sym('_guarded_postfix_initializer'),
+                seq(repeat1(sym('_empty_initializer_content')), $.expression)
+              )
+            )
           )
         ),
 
@@ -4418,5 +4441,47 @@ function inheritedPreprocIfdefRules() {
         name,
         () => replaceRuleField(/** @type {Rule} */ (rule), 'name', sym('_preproc_ifdef_name')),
       ])
+  );
+}
+
+/** @param {GrammarSymbols<'expression'>} $ @param {Rule} original */
+function cppUnaryExpression($, original) {
+  return choice(
+    original,
+    prec.left(PREC.UNARY, seq(field('operator', choice('not', 'compl')), field('argument', $.expression)))
+  );
+}
+
+/** @param {GrammarSymbols<'expression'>} $ @param {Rule} original */
+function cppBinaryExpression($, original) {
+  /** @type {[string, number][]} */
+  const table = [['<=>', PREC.THREE_WAY], ...ALTERNATIVE_BINARY_OPERATORS];
+
+  const inherited = ruleMembers(original, 'CHOICE').map((rule) => {
+    if (rule.type !== 'PREC_LEFT') return rule;
+    const body = rule.content.type === 'PREC_DYNAMIC' ? rule.content.content : rule.content;
+    if (body.type !== 'SEQ') return { ...rule, content: body };
+    return {
+      ...rule,
+      content: seq(
+        ...body.members.map((member) =>
+          member.type === 'FIELD' &&
+          member.name === 'operator' &&
+          member.content.type === 'STRING' &&
+          member.content.value === '>'
+            ? field('operator', choice('>', alias(sym('_split_template_close'), '>')))
+            : member
+        )
+      ),
+    };
+  });
+  return choice(
+    ...inherited,
+    ...table.map(([operator, precedence]) => {
+      return prec.left(
+        precedence,
+        seq(field('left', $.expression), field('operator', operator), field('right', $.expression))
+      );
+    })
   );
 }
