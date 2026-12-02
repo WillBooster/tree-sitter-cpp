@@ -2668,11 +2668,39 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             PREC.CERTAIN_DECLARATION,
             seq(
               $._built_in_declaration_specifiers,
-              field('declarator', $._built_in_parenthesized_declarator),
+              field(
+                'declarator',
+                choice(
+                  $._built_in_parenthesized_declarator,
+                  alias(sym('_condition_function_declarator'), $.function_declarator)
+                )
+              ),
               sym('_condition_initializer')
             )
           )
         ),
+
+      _condition_function_declarator: ($) =>
+        seq(
+          field('declarator', alias(sym('_condition_indirect_declarator'), $.parenthesized_declarator)),
+          $._function_declarator_seq
+        ),
+      _condition_indirect_declarator: ($) =>
+        seq(
+          '(',
+          field(
+            'declarator',
+            choice(
+              alias(sym('_condition_pointer_name'), $.pointer_declarator),
+              alias(sym('_condition_reference_name'), $.reference_declarator)
+            )
+          ),
+          ')'
+        ),
+      _condition_pointer_name: ($) =>
+        withPointerDeclarator($, alias($.built_in_parenthesized_declarator, $.parenthesized_declarator)),
+      _condition_reference_name: ($) =>
+        withReferenceDeclarator($, alias($.built_in_parenthesized_declarator, $.parenthesized_declarator)),
 
       _binding_declarator: ($) =>
         choice($.structured_binding_declarator, alias(sym('_binding_reference'), $.reference_declarator)),
