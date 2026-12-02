@@ -156,6 +156,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_guarded_initializer_indices'), sym('subscript_argument_list')],
+      [sym('_guarded_initializer_binary_expression')],
+      [sym('conditional_expression'), sym('_guarded_initializer_conditional_expression')],
+      [sym('binary_expression'), sym('_guarded_initializer_binary_expression')],
       [sym('_guarded_conditional_operand'), sym('_binding_value_group')],
       [sym('_declarator'), sym('_condition_indirect_declarator')],
       [sym('_guarded_postfix_operand'), sym('_guarded_callee_operand'), sym('_initializer_nonconditional_directive')],
@@ -1664,7 +1668,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias(sym('_guarded_initializer_update_expression'), $.update_expression),
           alias(sym('_guarded_initializer_pointer_expression'), $.pointer_expression),
           alias(sym('_guarded_initializer_conditional_expression'), $.conditional_expression),
-          alias(sym('_guarded_initializer_parentheses'), $.parenthesized_expression)
+          alias(sym('_guarded_initializer_parentheses'), $.parenthesized_expression),
+          alias(sym('_guarded_initializer_cast'), $.cast_expression),
+          alias(sym('_guarded_initializer_named_cast'), $.named_cast_expression),
+          alias(sym('_guarded_initializer_sizeof'), $.sizeof_expression)
         ),
       _guarded_initializer_binary_expression: ($) => {
         const binary = cppBinaryExpression($, C.grammar.rules.binary_expression);
@@ -1674,12 +1681,24 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(
             replaceRuleField(binary, 'left', operand),
             replaceRuleField(binary, 'right', operand),
-            replaceRuleField(replaceRuleField(binary, 'left', operand), 'right', operand)
+            replaceRuleField(replaceRuleField(binary, 'left', operand), 'right', operand),
+            ...ruleMembers(binary, 'CHOICE').flatMap((rule) => initializerOperatorGaps(rule))
           )
         );
       },
-      _guarded_initializer_conditional_expression: () =>
-        replaceRuleField(C.grammar.rules.conditional_expression, 'condition', sym('_guarded_postfix_operand')),
+      _guarded_initializer_conditional_expression: ($) => {
+        const operand = sym('_guarded_postfix_operand');
+        const conditional = C.grammar.rules.conditional_expression;
+        return choice(
+          ...['condition', 'consequence', 'alternative'].map((required) => {
+            let rule = replaceRuleField(conditional, required, operand);
+            for (const fieldName of ['condition', 'consequence', 'alternative']) {
+              if (fieldName !== required) rule = replaceRuleField(rule, fieldName, choice($.expression, operand));
+            }
+            return rule;
+          })
+        );
+      },
       _guarded_initializer_unary_expression: ($) =>
         replaceRuleField(
           cppUnaryExpression($, C.grammar.rules.unary_expression),
@@ -1690,7 +1709,38 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         replaceRuleField(C.grammar.rules.pointer_expression, 'argument', sym('_guarded_postfix_operand')),
       _guarded_initializer_update_expression: () =>
         replaceRuleField(C.grammar.rules.update_expression, 'argument', sym('_guarded_postfix_operand')),
-      _guarded_initializer_parentheses: () => seq('(', sym('_guarded_postfix_operand'), ')'),
+      _guarded_initializer_parentheses: ($) =>
+        seq(
+          '(',
+          choice(sym('_guarded_postfix_operand'), alias(sym('_guarded_initializer_comma'), $.comma_expression)),
+          ')'
+        ),
+      _guarded_initializer_comma: ($) =>
+        prec.left(
+          choice(
+            seq(
+              field('left', choice($.expression, alias(sym('_parenthesized_comma'), $.comma_expression))),
+              ',',
+              field('right', sym('_guarded_postfix_operand'))
+            ),
+            seq(
+              field(
+                'left',
+                choice(sym('_guarded_postfix_operand'), alias(sym('_guarded_initializer_comma'), $.comma_expression))
+              ),
+              ',',
+              field('right', choice($.expression, sym('_guarded_postfix_operand')))
+            )
+          )
+        ),
+      _guarded_initializer_cast: () =>
+        prec.left(
+          PREC.CAST,
+          replaceRuleField(C.grammar.rules.cast_expression, 'value', sym('_guarded_postfix_operand'))
+        ),
+      _guarded_initializer_named_cast: ($) => namedCastExpression($, sym('_guarded_postfix_operand')),
+      _guarded_initializer_sizeof: () =>
+        prec.right(PREC.SIZEOF, seq('sizeof', field('value', sym('_guarded_postfix_operand')))),
       _guarded_conditional_operand: () =>
         seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer_binding')),
       _guarded_postfix_operand: () =>
@@ -1704,28 +1754,46 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias(sym('_guarded_initializer_subscript'), $.subscript_expression),
           alias(sym('_guarded_initializer_member'), $.field_expression)
         ),
-      _guarded_initializer_arguments: ($) =>
-        seq('(', repeat(seq($.expression, ',')), sym('_guarded_postfix_operand'), repeat(seq(',', $.expression)), ')'),
+      _guarded_initializer_arguments: ($) => guardedInitializerArguments($, '(', ')'),
       _guarded_initializer_call: ($) =>
         prec.dynamic(
           2,
-          choice(
-            seq(
-              field('function', sym('_guarded_callee_operand')),
-              repeat(sym('_empty_initializer_content')),
-              field('arguments', $.argument_list)
-            ),
-            seq(
-              field('function', $.expression),
-              field('arguments', alias(sym('_guarded_initializer_arguments'), $.argument_list))
+          prec(
+            PREC.CALL,
+            choice(
+              seq(
+                field('function', sym('_guarded_callee_operand')),
+                repeat(sym('_empty_initializer_content')),
+                field(
+                  'arguments',
+                  choice($.argument_list, alias(sym('_guarded_initializer_arguments'), $.argument_list))
+                )
+              ),
+              seq(
+                field('function', $.expression),
+                field('arguments', alias(sym('_guarded_initializer_arguments'), $.argument_list))
+              )
             )
           )
         ),
+      _guarded_initializer_indices: ($) => guardedInitializerArguments($, '[', ']'),
       _guarded_initializer_subscript: ($) =>
-        seq(
-          field('argument', sym('_guarded_callee_operand')),
-          repeat(sym('_empty_initializer_content')),
-          field('indices', $.subscript_argument_list)
+        prec(
+          PREC.SUBSCRIPT,
+          choice(
+            seq(
+              field('argument', sym('_guarded_callee_operand')),
+              repeat(sym('_empty_initializer_content')),
+              field(
+                'indices',
+                choice($.subscript_argument_list, alias(sym('_guarded_initializer_indices'), $.subscript_argument_list))
+              )
+            ),
+            seq(
+              field('argument', $.expression),
+              field('indices', alias(sym('_guarded_initializer_indices'), $.subscript_argument_list))
+            )
+          )
         ),
       _guarded_initializer_member: ($) =>
         seq(
@@ -3457,22 +3525,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.typeid_expression
         ),
 
-      named_cast_expression: ($) =>
-        prec.dynamic(
-          1,
-          prec(
-            PREC.CALL,
-            seq(
-              field('operator', choice('static_cast', 'dynamic_cast', 'const_cast', 'reinterpret_cast')),
-              '<',
-              field('type', $.type_descriptor),
-              '>',
-              '(',
-              field('value', choice($.expression, $.comma_expression)),
-              ')'
-            )
-          )
-        ),
+      named_cast_expression: ($) => namedCastExpression($, choice($.expression, $.comma_expression)),
 
       typeid_expression: ($) =>
         prec.dynamic(
@@ -4040,6 +4093,34 @@ function initializerValues(value, group) {
   return choice(groups, seq(optional(seq(groups, directives)), value, repeat(laterGroup)));
 }
 
+/**
+ * @param {GrammarSymbols<'expression' | 'initializer_list' | 'parameter_pack_expansion'>} $
+ * @param {string} open
+ * @param {string} close
+ */
+function guardedInitializerArguments($, open, close) {
+  const normal = choice($.expression, $.initializer_list, $.parameter_pack_expansion);
+  const guarded = sym('_guarded_postfix_operand');
+  return seq(open, repeat(seq(normal, ',')), guarded, repeat(seq(',', choice(normal, guarded))), close);
+}
+
+/**
+ * @param {Rule} rule
+ * @returns {Rule[]}
+ */
+function initializerOperatorGaps(rule) {
+  if (rule.type === 'CHOICE') return rule.members.flatMap(initializerOperatorGaps);
+  if (rule.type !== 'PREC_LEFT' || rule.content.type !== 'SEQ') return [];
+  const items = rule.content.members;
+  const operator = items.findIndex((item) => item.type === 'FIELD' && item.name === 'operator');
+  if (operator === -1) return [];
+  const gap = repeat1(sym('_empty_initializer_content'));
+  return [operator, operator + 1].map((index) => ({
+    ...rule,
+    content: seq(...items.slice(0, index), gap, ...items.slice(index)),
+  }));
+}
+
 /** @param {GrammarSymbols<'expression'>} $ @param {boolean} interrupted */
 function initializerBinaryOperand($, interrupted) {
   const directive = sym('_empty_initializer_content');
@@ -4481,6 +4562,25 @@ function inheritedPreprocIfdefRules() {
         name,
         () => replaceRuleField(/** @type {Rule} */ (rule), 'name', sym('_preproc_ifdef_name')),
       ])
+  );
+}
+
+/** @param {GrammarSymbols<'type_descriptor'>} $ @param {Rule} value */
+function namedCastExpression($, value) {
+  return prec.dynamic(
+    1,
+    prec(
+      PREC.CALL,
+      seq(
+        field('operator', choice('static_cast', 'dynamic_cast', 'const_cast', 'reinterpret_cast')),
+        '<',
+        field('type', $.type_descriptor),
+        '>',
+        '(',
+        field('value', value),
+        ')'
+      )
+    )
   );
 }
 
