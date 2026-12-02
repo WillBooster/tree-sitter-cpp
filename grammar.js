@@ -1088,10 +1088,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      // The C grammar also starts definitions with macro-annotated specifiers and declarators that its scanner guards; in
-      // C++ those readings compete with braced initializers and attributes, and the extra parse versions they add push
-      // valid code such as attributed case bodies past the runtime's version limit, so definitions take only the
-      // ordinary declaration specifiers.
+      // The scanner-guarded C alternatives compete with braced initializers and attributes in C++.
+      // Reusing them here exceeds the runtime's parse-version limit on attributed case bodies.
+      // The C++ specifier head handles leading call annotations separately.
       function_definition: ($) => {
         const head = [optional($.ms_call_modifier), objectDeclarationSpecifiers($), optional($.ms_call_modifier)];
         return choice(
