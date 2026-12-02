@@ -1128,8 +1128,7 @@ static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bo
     int32_t first = lexer->lookahead;
     bool literal = first == '"' || first == '\'' || (first >= '0' && first <= '9');
     if (first == '"' || first == '\'') {
-        advance(lexer);
-        if (!scan_preproc_quote(lexer, first, false, false)) return false;
+        if (!function_macro_argument_quote(lexer, first, false, NULL)) return false;
     } else if (literal) {
         do { advance(lexer); } while (preproc_word(lexer->lookahead, true) || lexer->lookahead == '.');
     } else if (first != ')') {
