@@ -156,8 +156,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
-      [sym('_condition_pointer_name')],
+      [sym('preproc_elifdef_in_if_block'), sym('preproc_elifdef_without_value')],
+      [sym('_guarded_assignment_value')],
       [sym('_guarded_postfix_operand'), sym('_binding_value_group')],
+      [sym('_condition_pointer_name')],
       [sym('_initializer_value_binary')],
       [sym('_initializer_value'), sym('_guarded_binary_initializer'), sym('_initializer_value_binding')],
       [sym('_guarded_binary_initializer'), sym('_initializer_value_binding')],
@@ -1633,6 +1635,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('field', fieldExpressionMember($))
         ),
 
+      _guarded_assignment_value: () =>
+        seq(
+          repeat(sym('_empty_initializer_content')),
+          sym('_conditional_initializer'),
+          repeat(seq(repeat(sym('_empty_initializer_content')), sym('_conditional_initializer'))),
+          repeat(sym('_empty_initializer_content'))
+        ),
+
       _guarded_binary_initializer: ($) =>
         prec.dynamic(
           1,
@@ -2675,16 +2685,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       condition_clause: ($) =>
         seq('(', field('initializer', optional($.init_statement)), field('value', conditionValue($)), ')'),
 
-      _guarded_condition_assignment: ($) =>
-        prec.dynamic(
-          3,
-          seq(
-            field('left', $._assignment_left_expression),
-            field('operator', choice(...ASSIGNMENT_OPERATORS)),
-            field('right', sym('_conditional_initializer_binding'))
-          )
-        ),
-
       condition_declaration: ($) =>
         choice(
           seq($._declaration_specifiers, field('declarator', $._declarator), sym('_condition_initializer')),
@@ -3424,7 +3424,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             field('left', $._assignment_left_expression),
             field('operator', choice(...ASSIGNMENT_OPERATORS)),
-            field('right', choice($.expression, $.initializer_list))
+            field('right', choice($.expression, $.initializer_list, sym('_guarded_assignment_value')))
           )
         ),
 
@@ -3852,12 +3852,7 @@ function seamIf(body) {
 
 /** @param {NoInfer<GrammarSymbols<'expression' | 'comma_expression' | 'condition_declaration' | 'declaration'>>} $ */
 function conditionValue($) {
-  return choice(
-    $.expression,
-    $.comma_expression,
-    alias(sym('_guarded_condition_assignment'), sym('assignment_expression')),
-    alias($.condition_declaration, $.declaration)
-  );
+  return choice($.expression, $.comma_expression, alias($.condition_declaration, $.declaration));
 }
 
 /** @param {NoInfer<GrammarSymbols<'condition_clause'>>} $ */

@@ -18007,15 +18007,6 @@
                       "type": "ALIAS",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_guarded_condition_assignment"
-                      },
-                      "named": true,
-                      "value": "assignment_expression"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
                         "name": "condition_declaration"
                       },
                       "named": true,
@@ -19148,6 +19139,10 @@
                 {
                   "type": "SYMBOL",
                   "name": "initializer_list"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_guarded_assignment_value"
                 }
               ]
             }
@@ -34039,6 +34034,48 @@
         }
       ]
     },
+    "_guarded_assignment_value": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_empty_initializer_content"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_conditional_initializer"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_empty_initializer_content"
+                }
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_conditional_initializer"
+              }
+            ]
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_empty_initializer_content"
+          }
+        }
+      ]
+    },
     "_guarded_binary_initializer": {
       "type": "PREC_DYNAMIC",
       "value": 1,
@@ -43845,15 +43882,6 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_guarded_condition_assignment"
-                },
-                "named": true,
-                "value": "assignment_expression"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
                   "name": "condition_declaration"
                 },
                 "named": true,
@@ -43867,96 +43895,6 @@
           "value": ")"
         }
       ]
-    },
-    "_guarded_condition_assignment": {
-      "type": "PREC_DYNAMIC",
-      "value": 3,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "left",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_assignment_left_expression"
-            }
-          },
-          {
-            "type": "FIELD",
-            "name": "operator",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "="
-                },
-                {
-                  "type": "STRING",
-                  "value": "*="
-                },
-                {
-                  "type": "STRING",
-                  "value": "/="
-                },
-                {
-                  "type": "STRING",
-                  "value": "%="
-                },
-                {
-                  "type": "STRING",
-                  "value": "+="
-                },
-                {
-                  "type": "STRING",
-                  "value": "-="
-                },
-                {
-                  "type": "STRING",
-                  "value": "<<="
-                },
-                {
-                  "type": "STRING",
-                  "value": ">>="
-                },
-                {
-                  "type": "STRING",
-                  "value": "&="
-                },
-                {
-                  "type": "STRING",
-                  "value": "^="
-                },
-                {
-                  "type": "STRING",
-                  "value": "|="
-                },
-                {
-                  "type": "STRING",
-                  "value": "and_eq"
-                },
-                {
-                  "type": "STRING",
-                  "value": "or_eq"
-                },
-                {
-                  "type": "STRING",
-                  "value": "xor_eq"
-                }
-              ]
-            }
-          },
-          {
-            "type": "FIELD",
-            "name": "right",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_conditional_initializer_binding"
-            }
-          }
-        ]
-      }
     },
     "condition_declaration": {
       "type": "CHOICE",
@@ -51415,11 +51353,18 @@
   ],
   "conflicts": [
     [
-      "_condition_pointer_name"
+      "preproc_elifdef_in_if_block",
+      "preproc_elifdef_without_value"
+    ],
+    [
+      "_guarded_assignment_value"
     ],
     [
       "_guarded_postfix_operand",
       "_binding_value_group"
+    ],
+    [
+      "_condition_pointer_name"
     ],
     [
       "_initializer_value_binary"
