@@ -3441,14 +3441,27 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
     },
   })
 );
-Object.assign(
+/** @type {Record<string, Rule>} */
+const compoundSpellings = {};
+const composedRules = Object.fromEntries(
+  Object.entries(cppGrammar.grammar.rules).map(([name, rule]) => [
+    name,
+    rule.type === 'STRING' && rule.value === name ? token(spliceWord(name)) : spliceTerminals(rule),
+  ])
+);
+const start = composedRules.translation_unit;
+if (!start) throw new Error('Expected a translation unit start rule.');
+const namedKeywords = Object.fromEntries(
+  Object.entries(cppGrammar.grammar.rules)
+    .filter(([name, rule]) => rule.type === 'STRING' && rule.value === name)
+    .map(([name]) => [name, composedRules[name]])
+);
+cppGrammar.grammar.rules = Object.assign(
+  { translation_unit: start },
+  namedKeywords,
+  compoundSpellings,
   cppGrammar.grammar.rules,
-  Object.fromEntries(
-    Object.entries(cppGrammar.grammar.rules).map(([name, rule]) => [
-      name,
-      rule.type === 'STRING' && rule.value === name ? token(prec(1, spliceWord(name))) : spliceTerminals(rule),
-    ])
-  )
+  composedRules
 );
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
 module.exports = cppGrammar;
@@ -3471,7 +3484,9 @@ function spliceTerminals(rule, aliased = false) {
           OPTIONAL_SPLICES +
           letters.slice(pivot + 1).join(OPTIONAL_SPLICES)
       );
-    const spliced = token(prec(1, new RegExp(variants.join('|'), 'u')));
+    const name = '_splice_' + Array.from(rule.value, (letter) => letter.codePointAt(0)?.toString(16)).join('_');
+    compoundSpellings[name] ??= token(new RegExp(variants.join('|'), 'u'));
+    const spliced = sym(name);
     return choice(rule, aliased ? spliced : alias(spliced, rule.value));
   }
   if ('members' in rule) return { ...rule, members: rule.members.map((member) => spliceTerminals(member, aliased)) };

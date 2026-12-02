@@ -148,7 +148,6 @@ static bool scan_cpp_function_macro_name(TSLexer *lexer, bool allow_pragma);
 static bool scan_cpp_macro_name(TSLexer *lexer, bool *pragma);
 static MacroNameCharacter scan_cpp_macro_unit(TSLexer *lexer, bool continuation);
 static MacroNameCharacter scan_cpp_macro_escape(TSLexer *lexer, bool leading);
-static bool skip_cpp_macro_splices(TSLexer *lexer);
 static bool scan_cpp_splice_tail(TSLexer *lexer, bool skip);
 static bool scan_preprocessor_token(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close);
@@ -168,7 +167,7 @@ static bool scan_conditional_macro_at_line_end(TSLexer *lexer, bool ifdef, const
 static bool scan_pack_index_operator(Scanner *scanner, TSLexer *lexer);
 static bool is_cpp_space(int32_t c);
 static bool scan_template_close(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close);
-static bool skip_template_splices(TSLexer *lexer, bool skip);
+static bool skip_cpp_splices(TSLexer *lexer, bool skip);
 static bool after_later_line_comment(const Scanner *scanner, TSLexer *lexer);
 static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
@@ -409,24 +408,16 @@ static MacroNameCharacter scan_cpp_macro_unit(TSLexer *lexer, bool continuation)
 static MacroNameCharacter scan_cpp_macro_escape(TSLexer *lexer, bool leading) {
     advance(lexer);
     if (pragma_space(lexer->lookahead)) return scan_cpp_splice_tail(lexer, leading) ? MACRO_NAME_SPLICE : MACRO_NAME_INVALID;
-    if (!skip_cpp_macro_splices(lexer)) return MACRO_NAME_INVALID;
+    if (!skip_cpp_splices(lexer, false)) return MACRO_NAME_INVALID;
     unsigned digits = lexer->lookahead == 'u' ? 4 : lexer->lookahead == 'U' ? 8 : 0;
     if (!digits) return MACRO_NAME_INVALID;
     advance(lexer);
     for (unsigned i = 0; i < digits; ++i) {
-        if (!skip_cpp_macro_splices(lexer)) return MACRO_NAME_INVALID;
+        if (!skip_cpp_splices(lexer, false)) return MACRO_NAME_INVALID;
         if (directive_hex_digit(lexer->lookahead) < 0) return MACRO_NAME_INVALID;
         advance(lexer);
     }
     return MACRO_NAME_CHARACTER;
-}
-
-static bool skip_cpp_macro_splices(TSLexer *lexer) {
-    while (lexer->lookahead == '\\') {
-        advance(lexer);
-        if (!scan_cpp_splice_tail(lexer, false)) return false;
-    }
-    return true;
 }
 
 static bool scan_cpp_splice_tail(TSLexer *lexer, bool skip) {
@@ -443,7 +434,7 @@ static bool scan_cpp_splice_tail(TSLexer *lexer, bool skip) {
 
 static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close) {
     if (pending_close) {
-        if (!skip_template_splices(lexer, true)) return false;
+        if (!skip_cpp_splices(lexer, true)) return false;
         pending_close = lexer->lookahead == '>';
     } else if (!can_start_peeked_spaced_token(peek_after_ascii_spaces(lexer), scanner, valid_symbols)) {
         return false;
@@ -776,9 +767,12 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
                 lexer->advance(lexer, true);
             }
             if (lexer->lookahead != '\\') break;
+            TSLexerCheckpoint backslash;
+            lexer->get_checkpoint(lexer, &backslash);
             lexer->advance(lexer, false);
             lexer->mark_end(lexer);
             if (!scan_cpp_splice_tail(lexer, true)) {
+                lexer->mark_start(lexer, &backslash);
                 lexer->result_symbol = argument_symbol;
                 return argument_valid && scan_preproc_arg(lexer, true, argument_mode);
             }
@@ -977,13 +971,13 @@ static bool scan_template_close(Scanner *scanner, TSLexer *lexer, const bool *va
     if (!valid_symbols[TEMPLATE_CLOSE]) return false;
     advance(lexer);
     lexer->mark_end(lexer);
-    bool splice_lookahead = skip_template_splices(lexer, false);
+    bool splice_lookahead = skip_cpp_splices(lexer, false);
     // [temp.names] splits >>, but [lex.pptoken] keeps >= and >>= intact.
     // The second half of >> must survive even when the next preprocessing token is >=.
     bool split = splice_lookahead && lexer->lookahead == '>';
     if (split) {
         advance(lexer);
-        splice_lookahead = skip_template_splices(lexer, false);
+        splice_lookahead = skip_cpp_splices(lexer, false);
     }
     if (splice_lookahead && lexer->lookahead == '=') return false;
     scanner->pending_template_close = split;
@@ -991,7 +985,7 @@ static bool scan_template_close(Scanner *scanner, TSLexer *lexer, const bool *va
     return true;
 }
 
-static bool skip_template_splices(TSLexer *lexer, bool skip) {
+static bool skip_cpp_splices(TSLexer *lexer, bool skip) {
     while (lexer->lookahead == '\\') {
         lexer->advance(lexer, skip);
         if (!scan_cpp_splice_tail(lexer, skip)) return false;
