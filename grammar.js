@@ -159,6 +159,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_declaration_annotation_arguments'), sym('_member_macro_arguments')],
+      [
+        sym('_declarator'),
+        sym('type_specifier'),
+        sym('macro_specifier'),
+        sym('_leading_declaration_annotation'),
+        sym('_member_macro_call'),
+      ],
       [sym('type_specifier'), sym('expression'), sym('_leading_declaration_annotation')],
       [
         sym('type_specifier'),
@@ -1975,7 +1983,24 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _field_declaration_list_item: ($, original = missingOriginalRule()) => choice(original, ...cppClassMembers($)),
+      _field_declaration_list_item: ($, original = missingOriginalRule()) =>
+        choice(original, ...cppClassMembers($), sym('_member_macro_statement')),
+      _member_macro_statement: ($) => prec.dynamic(-5, seq(alias(sym('_member_macro_call'), $.call_expression), ';')),
+      _member_macro_call: ($) =>
+        seq(
+          field('function', $.identifier),
+          field('arguments', alias(sym('_member_macro_arguments'), $.argument_list))
+        ),
+      _member_macro_arguments: ($) =>
+        callArgumentList(
+          $,
+          choice(
+            prec.dynamic(-2, $.type_descriptor),
+            prec.dynamic(-3, alias(sym('_member_macro_types'), $.argument_list))
+          )
+        ),
+
+      _member_macro_types: ($) => seq('(', commaSep($.type_descriptor), ')'),
 
       field_declaration: ($) =>
         seq(
@@ -3781,7 +3806,10 @@ function seamIf(body) {
 
 /** @param {NoInfer<GrammarSymbols<'condition_clause'>>} $ */
 function ifConditionHead($) {
-  return seq(optional('constexpr'), field('condition', $.condition_clause));
+  return seq(
+    optional(choice('constexpr', alias(sym('identifier'), sym('macro_specifier')))),
+    field('condition', $.condition_clause)
+  );
 }
 
 /** The line end after a directive's expression, as the inherited conditionals spell it. */

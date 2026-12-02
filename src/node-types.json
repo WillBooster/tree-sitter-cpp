@@ -844,6 +844,10 @@
       "required": false,
       "types": [
         {
+          "type": "argument_list",
+          "named": true
+        },
+        {
           "type": "compound_statement",
           "named": true
         },
@@ -3062,6 +3066,10 @@
         {
           "type": "attribute_declaration",
           "named": true
+        },
+        {
+          "type": "macro_specifier",
+          "named": true
         }
       ]
     }
@@ -3600,6 +3608,10 @@
         },
         {
           "type": "alias_declaration",
+          "named": true
+        },
+        {
+          "type": "call_expression",
           "named": true
         },
         {
@@ -4708,6 +4720,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "macro_specifier",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -5189,7 +5211,7 @@
     "fields": {
       "name": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "identifier",

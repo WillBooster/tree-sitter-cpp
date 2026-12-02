@@ -465,7 +465,14 @@ static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivi
         if (function_macro_bracket_attribute(lexer, trivia)) return ANNOTATION_ATTRIBUTE;
         return preceding_name ? ANNOTATION_TYPE : ANNOTATION_REJECT;
     }
-    if (preceding_name && (c == '(' || c == '*' || c == '&' || c == '.')) return ANNOTATION_TYPE;
+    if (preceding_name && c == '.') {
+        for (unsigned i = 0; i < 3; i++) {
+            if (lexer->lookahead != '.') return ANNOTATION_REJECT;
+            advance(lexer);
+        }
+        return scan_pragma_spacing_with(lexer, trivia) && preproc_word(lexer->lookahead, false) ? ANNOTATION_TYPE : ANNOTATION_REJECT;
+    }
+    if (preceding_name && (c == '(' || c == '*' || c == '&')) return ANNOTATION_TYPE;
     return scan_annotation_word(lexer, trivia, allow_final_name);
 }
 
@@ -546,7 +553,7 @@ static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivi
     if (attribute) return ANNOTATION_REJECT;
     int32_t next = lexer->lookahead;
     if (next == '*' || next == '&' || next == '.') return ANNOTATION_TYPE;
-    if (next == '[' && !function_macro_bracket_attribute(lexer, trivia)) return ANNOTATION_TYPE;
+    if (next == '[') return function_macro_bracket_attribute(lexer, trivia) ? ANNOTATION_POSSIBLE_TYPE : ANNOTATION_TYPE;
     if (!conventional) return ANNOTATION_TYPE;
     return preproc_word(next, false) ? ANNOTATION_POSSIBLE_TYPE : ANNOTATION_MODIFIER;
 }
