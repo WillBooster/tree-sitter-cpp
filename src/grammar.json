@@ -17894,64 +17894,86 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "FIELD",
-                "name": "initializer",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_statement_declaration"
-                  },
-                  "named": true,
-                  "value": "declaration"
-                }
-              },
-              {
-                "type": "FIELD",
-                "name": "initializer",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_for_empty_declaration"
-                  },
-                  "named": true,
-                  "value": "declaration"
-                }
-              },
-              {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
                     "type": "FIELD",
                     "name": "initializer",
                     "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "SYMBOL",
-                              "name": "expression"
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "comma_expression"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_statement_declaration"
+                      },
+                      "named": true,
+                      "value": "declaration"
                     }
                   },
                   {
-                    "type": "STRING",
-                    "value": ";"
+                    "type": "FIELD",
+                    "name": "initializer",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_for_empty_declaration"
+                      },
+                      "named": true,
+                      "value": "declaration"
+                    }
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "FIELD",
+                        "name": "initializer",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "expression"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "comma_expression"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "STRING",
+                        "value": ";"
+                      }
+                    ]
                   }
                 ]
+              },
+              {
+                "type": "FIELD",
+                "name": "initializer",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "alias_declaration"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "type_definition"
+                    }
+                  ]
+                }
               }
             ]
           },

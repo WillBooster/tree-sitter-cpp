@@ -2555,8 +2555,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // Using prec(1) instead of prec.dynamic(1) causes issues with the
       // range loop's declaration specifiers if `int` is passed in, it'll
       // always prefer the standard for loop and give us a parse error.
-      _for_statement_body: ($, original = missingOriginalRule()) =>
-        prec.dynamic(1, replaceRuleField(original, 'condition', optional(conditionValue($)))),
+      _for_statement_body: ($, original = missingOriginalRule()) => {
+        const [initializer, ...rest] = ruleMembers(
+          replaceRuleField(original, 'condition', optional(conditionValue($))),
+          'SEQ'
+        );
+        if (initializer?.type !== 'CHOICE') throw new Error('Expected inherited for-loop initializer alternatives.');
+        return prec.dynamic(
+          1,
+          seq(choice(initializer, field('initializer', choice($.alias_declaration, $.type_definition))), ...rest)
+        );
+      },
       for_range_loop: ($) => seq('for', '(', $._for_range_loop_body, ')', field('body', $._single_statement)),
       _for_range_loop_body: ($) =>
         seq(

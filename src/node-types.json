@@ -4193,6 +4193,10 @@
         "required": false,
         "types": [
           {
+            "type": "alias_declaration",
+            "named": true
+          },
+          {
             "type": "comma_expression",
             "named": true
           },
@@ -4202,6 +4206,10 @@
           },
           {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "type_definition",
             "named": true
           }
         ]
