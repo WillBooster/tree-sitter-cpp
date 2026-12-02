@@ -23586,6 +23586,15 @@
                       {
                         "type": "SYMBOL",
                         "name": "raw_string_literal"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_suffixed_string"
+                        },
+                        "named": true,
+                        "value": "user_defined_literal"
                       }
                     ]
                   }
@@ -23604,6 +23613,15 @@
                       {
                         "type": "SYMBOL",
                         "name": "raw_string_literal"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_suffixed_string"
+                        },
+                        "named": true,
+                        "value": "user_defined_literal"
                       }
                     ]
                   },
@@ -23624,6 +23642,15 @@
                           {
                             "type": "SYMBOL",
                             "name": "raw_string_literal"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_suffixed_string"
+                            },
+                            "named": true,
+                            "value": "user_defined_literal"
                           }
                         ]
                       }
@@ -23652,6 +23679,15 @@
                     {
                       "type": "SYMBOL",
                       "name": "raw_string_literal"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_suffixed_string"
+                      },
+                      "named": true,
+                      "value": "user_defined_literal"
                     }
                   ]
                 }
@@ -47603,7 +47639,15 @@
         "value": "[a-zA-Z_]\\w*"
       }
     },
-    "user_defined_literal": {
+    "_string_suffix": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "(\\p{XID_Start}|\\$|_|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8})(\\p{XID_Continue}|\\$|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8})*",
+        "flags": "u"
+      }
+    },
+    "_suffixed_string": {
       "type": "SEQ",
       "members": [
         {
@@ -47611,21 +47655,53 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "number_literal"
+              "name": "string_literal"
             },
             {
               "type": "SYMBOL",
-              "name": "char_literal"
+              "name": "raw_string_literal"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_string_suffix"
+          },
+          "named": true,
+          "value": "literal_suffix"
+        }
+      ]
+    },
+    "user_defined_literal": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "number_literal"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "char_literal"
+                }
+              ]
             },
             {
               "type": "SYMBOL",
-              "name": "_string"
+              "name": "literal_suffix"
             }
           ]
         },
         {
           "type": "SYMBOL",
-          "name": "literal_suffix"
+          "name": "_suffixed_string"
         }
       ]
     },

@@ -2207,6 +2207,10 @@
         {
           "type": "string_literal",
           "named": true
+        },
+        {
+          "type": "user_defined_literal",
+          "named": true
         }
       ]
     }
@@ -9675,10 +9679,6 @@
       "types": [
         {
           "type": "char_literal",
-          "named": true
-        },
-        {
-          "type": "concatenated_string",
           "named": true
         },
         {

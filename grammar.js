@@ -18,6 +18,9 @@ const { grammar, alias, blank, choice, field, optional, prec, repeat, repeat1, s
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
 const C = require('@willbooster/tree-sitter-c/grammar');
 
+const IDENTIFIER =
+  /(\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})(\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})*/u;
+
 const PREC = Object.assign(C.PREC, {
   LAMBDA: 18,
   NEW: C.PREC.CALL + 1,
@@ -532,8 +535,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...inheritedPreprocIfdefRules(),
 
       // C++ ([lex.name]) admits only XID characters, while the C grammar also admits C17 Annex D ranges such as U+200B.
-      identifier: () =>
-        /(\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})(\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})*/u,
+      identifier: () => IDENTIFIER,
 
       _preproc_ifdef_name: ($) => choice($.identifier, alias($._spliced_preproc_identifier, $.identifier)),
 
@@ -3376,7 +3378,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       this: () => 'this',
 
       concatenated_string: ($) => {
-        const literal = choice($.string_literal, $.raw_string_literal);
+        const literal = choice(
+          $.string_literal,
+          $.raw_string_literal,
+          alias($._suffixed_string, $.user_defined_literal)
+        );
         const part = choice($._contextual_identifier, literal);
         return prec.right(seq(choice(seq($._contextual_identifier, literal), seq(literal, part)), repeat(part)));
       },
@@ -3432,7 +3438,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       literal_suffix: () => token.immediate(/[a-zA-Z_]\w*/),
 
-      user_defined_literal: ($) => seq(choice($.number_literal, $.char_literal, $._string), $.literal_suffix),
+      _string_suffix: () => token.immediate(IDENTIFIER),
+
+      _suffixed_string: ($) =>
+        seq(choice($.string_literal, $.raw_string_literal), alias($._string_suffix, $.literal_suffix)),
+
+      user_defined_literal: ($) =>
+        choice(seq(choice($.number_literal, $.char_literal), $.literal_suffix), $._suffixed_string),
 
       _type_identifier: ($, original = missingOriginalRule()) =>
         choice(original, alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))),
