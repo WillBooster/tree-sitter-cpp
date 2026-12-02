@@ -160,6 +160,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('init_declarator'), sym('_built_in_parenthesized_name_declarator')],
       [sym('macro_specifier'), sym('_leading_call_annotation')],
       [sym('_declarator'), sym('macro_specifier'), sym('_leading_call_annotation')],
       [sym('_object_annotation_prefix'), sym('_constructor_specifiers')],
@@ -1741,6 +1742,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       init_declarator: ($, original = missingOriginalRule()) =>
         choice(
           withDeclarator(replaceRuleField(original, 'value', $._initializer_value), $._declarator),
+          prec.dynamic(
+            PREC.CERTAIN_DECLARATION,
+            seq(
+              field('declarator', alias($.built_in_parenthesized_declarator, $.parenthesized_declarator)),
+              field('value', $.initializer_list)
+            )
+          ),
           seq(field('declarator', $._declarator), field('value', choice($.argument_list, $.initializer_list))),
           // A pointer or reference declarator takes the parameter list that follows its name, so `Foo* p(nullptr);`
           // would otherwise read only as a function taking a parameter of type `nullptr`. These alternatives reduce the

@@ -13184,6 +13184,36 @@
           ]
         },
         {
+          "type": "PREC_DYNAMIC",
+          "value": 10,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "declarator",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "built_in_parenthesized_declarator"
+                  },
+                  "named": true,
+                  "value": "parenthesized_declarator"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "value",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "initializer_list"
+                }
+              }
+            ]
+          }
+        },
+        {
           "type": "SEQ",
           "members": [
             {
@@ -49301,6 +49331,10 @@
     }
   ],
   "conflicts": [
+    [
+      "init_declarator",
+      "_built_in_parenthesized_name_declarator"
+    ],
     [
       "macro_specifier",
       "_leading_call_annotation"
