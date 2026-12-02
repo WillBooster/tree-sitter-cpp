@@ -534,7 +534,9 @@ static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool 
     if (newline) return false;
     if (c == ':' || c == '-') {
         advance(lexer);
-        return skip_cpp_splices(lexer, false) && (c == '-' ? lexer->lookahead == '>' : lexer->lookahead != c);
+        bool spliced = skip_cpp_splices(lexer, false);
+        if (c == ':') return !spliced || lexer->lookahead != ':';
+        return spliced && lexer->lookahead == '>';
     }
     if (c == '=') {
         advance(lexer);
