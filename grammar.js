@@ -4211,7 +4211,6 @@ function guardedConflicts() {
 
 /** @param {string} directive */
 // code-gauge-allow functionCognitiveComplexity -- Each nested builder enumerates the conflicts for one parsing context using the same directive symbols.
-// code-gauge-allow functionNcss -- Keeping the context combinations together makes matching the alternatives to their grammar rules possible.
 function guardedDirectiveConflicts(directive) {
   const elif = directive.startsWith('elif');
   const arm = elif || directive === 'else';
