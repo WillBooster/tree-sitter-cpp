@@ -24,17 +24,12 @@ examples/fmt/test/ranges-test.cc
 examples/fmt/test/scan.h
 examples/fmt/test/std-test.cc
 examples/fmt/test/xchar-test.cc
-examples/json/docs/mkdocs/docs/examples/nlohmann_define_derived_type_intrusive_macro.cpp
-examples/json/docs/mkdocs/docs/examples/nlohmann_define_type_intrusive_macro.cpp
-examples/json/docs/mkdocs/docs/examples/nlohmann_define_type_intrusive_only_serialize_macro.cpp
-examples/json/docs/mkdocs/docs/examples/nlohmann_define_type_intrusive_with_default_macro.cpp
 examples/json/include/nlohmann/detail/conversions/from_json.hpp
 examples/json/include/nlohmann/detail/conversions/to_chars.hpp
 examples/json/include/nlohmann/detail/conversions/to_json.hpp
 examples/json/include/nlohmann/detail/exceptions.hpp
 examples/json/include/nlohmann/detail/input/binary_reader.hpp
 examples/json/include/nlohmann/detail/input/input_adapters.hpp
-examples/json/include/nlohmann/detail/input/lexer.hpp
 examples/json/include/nlohmann/detail/input/parser.hpp
 examples/json/include/nlohmann/detail/iterators/iter_impl.hpp
 examples/json/include/nlohmann/detail/iterators/iteration_proxy.hpp
@@ -42,7 +37,6 @@ examples/json/include/nlohmann/detail/iterators/primitive_iterator.hpp
 examples/json/include/nlohmann/detail/json_pointer.hpp
 examples/json/include/nlohmann/detail/meta/type_traits.hpp
 examples/json/include/nlohmann/detail/output/binary_writer.hpp
-examples/json/include/nlohmann/detail/output/output_adapters.hpp
 examples/json/include/nlohmann/detail/output/serializer.hpp
 examples/json/include/nlohmann/detail/value_t.hpp
 examples/json/include/nlohmann/json.hpp

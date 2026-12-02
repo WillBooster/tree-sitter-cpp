@@ -159,6 +159,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [
+        sym('_declarator'),
+        sym('type_specifier'),
+        sym('macro_specifier'),
+        sym('_leading_call_annotation'),
+        sym('_member_macro_call'),
+      ],
       [sym('_sized_type_name'), sym('sized_type_specifier'), sym('_built_in_declaration_specifiers')],
       [
         sym('type_specifier'),
@@ -2105,7 +2112,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _field_declaration_list_item: ($, original = missingOriginalRule()) =>
         choice(original, ...cppClassMembers($), sym('_member_macro_statement')),
       _contract_assert_keyword: () => token('contract_assert'),
-      _member_macro_statement: ($) => prec.dynamic(-5, seq(alias(sym('_member_macro_call'), $.call_expression), ';')),
+      _member_macro_statement: ($) =>
+        prec.dynamic(-5, seq(alias(sym('_member_macro_call'), $.call_expression), choice(';', sym('_macro_call_end')))),
       _member_macro_call: ($) =>
         seq(
           field('function', reserved('memberMacro', $.identifier)),
@@ -2118,7 +2126,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       field_declaration: ($) =>
         seq(
-          objectDeclarationSpecifiers($, '_member_annotation_prefix'),
+          objectDeclarationSpecifiers($),
           commaSep(
             seq(
               field('declarator', $._field_declarator),
