@@ -466,7 +466,7 @@ static bool after_later_line_comment(const Scanner *scanner, TSLexer *lexer) {
 /// The parser lexes a comment as a token of its own and scans again after it, so a line break before or inside the
 /// comment is recorded for that scan, which would otherwise take a name after the comment to be on the declarator's line.
 static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newline) {
-    if (!skip_cpp_comment(lexer, &newline) || !newline) return;
+    if (!skip_cpp_comment(lexer, true, &newline) || !newline) return;
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
     scanner->later_line_comment_end = position.bytes;

@@ -54,7 +54,7 @@ typedef struct {
     bool trailing_splice;
 } CppDirectiveScanState;
 
-static bool skip_cpp_comment(TSLexer *lexer, bool *newline);
+static bool skip_cpp_comment(TSLexer *lexer, bool allow_line_comment, bool *newline);
 static bool skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure);
 static void skip_cpp_whitespace_run(TSLexer *lexer, bool *newline);
 static inline bool is_unicode_whitespace(int32_t c);
@@ -75,8 +75,7 @@ static bool scan_cpp_directive_line_end(EmptyDirectives *state, TSLexer *lexer, 
 static bool scan_cpp_directive_pragma_args(TSLexer *lexer);
 static bool skip_cpp_ifdef_trivia(TSLexer *lexer, bool allow_line_comment, bool *escaped);
 static bool skip_cpp_inline_spacing(TSLexer *lexer, bool allow_line_comment);
-static bool skip_cpp_inline_comment(TSLexer *lexer, bool allow_line_comment);
-static bool skip_cpp_block_comment_body(TSLexer *lexer);
+static bool skip_cpp_block_comment_body(TSLexer *lexer, bool *newline);
 
 /// Skips the trivia a lookahead crosses, null directives included, which end a line like the newline they contain.
 /// Returns false at a `\\` or `/` that starts no trivia, setting `*failure` (when given) to its byte.
@@ -103,7 +102,7 @@ static bool skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure) {
         if (c == '\\') {
             lexer->advance(lexer, false);
             if (!scan_cpp_splice_tail(lexer, false)) return false;
-        } else if (!skip_cpp_comment(lexer, newline)) {
+        } else if (!skip_cpp_comment(lexer, true, newline)) {
             return false;
         }
     }
@@ -116,29 +115,6 @@ static void skip_cpp_whitespace_run(TSLexer *lexer, bool *newline) {
         *newline |= lexer->lookahead == '\n' || lexer->lookahead == '\r';
         lexer->advance(lexer, false);
     }
-}
-
-static bool skip_cpp_comment(TSLexer *lexer, bool *newline) {
-    lexer->advance(lexer, false);
-    if (lexer->lookahead == '/') {
-        int32_t previous = 0;
-        while (!at_eof(lexer) && (lexer->lookahead != '\n' || previous == '\\')) {
-            if (lexer->lookahead != '\r') previous = lexer->lookahead;
-            lexer->advance(lexer, false);
-        }
-        return true;
-    }
-    if (lexer->lookahead != '*') return false;
-    lexer->advance(lexer, false);
-    bool star = false;
-    while (!at_eof(lexer)) {
-        int32_t c = lexer->lookahead;
-        *newline |= c == '\n' || c == '\r';
-        lexer->advance(lexer, false);
-        if (star && c == '/') return true;
-        star = c == '*';
-    }
-    return false;
 }
 
 static inline bool is_unicode_whitespace(int32_t c) {
@@ -398,17 +374,18 @@ static bool skip_cpp_inline_spacing(TSLexer *lexer, bool allow_line_comment) {
         if (directive_horizontal(lexer->lookahead)) {
             lexer->advance(lexer, false);
         } else if (lexer->lookahead == '/') {
-            if (!skip_cpp_inline_comment(lexer, allow_line_comment)) return false;
+            bool newline = false;
+            if (!skip_cpp_comment(lexer, allow_line_comment, &newline)) return false;
         } else {
             return true;
         }
     }
 }
 
-static bool skip_cpp_inline_comment(TSLexer *lexer, bool allow_line_comment) {
+static bool skip_cpp_comment(TSLexer *lexer, bool allow_line_comment, bool *newline) {
     lexer->advance(lexer, false);
     if (!skip_cpp_splices(lexer, false)) return false;
-    if (lexer->lookahead == '*') return skip_cpp_block_comment_body(lexer);
+    if (lexer->lookahead == '*') return skip_cpp_block_comment_body(lexer, newline);
     if (!allow_line_comment || lexer->lookahead != '/') return false;
     while (!pragma_eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
         int32_t c = lexer->lookahead;
@@ -418,13 +395,14 @@ static bool skip_cpp_inline_comment(TSLexer *lexer, bool allow_line_comment) {
     return true;
 }
 
-static bool skip_cpp_block_comment_body(TSLexer *lexer) {
+static bool skip_cpp_block_comment_body(TSLexer *lexer, bool *newline) {
     lexer->advance(lexer, false);
     bool star = false;
     while (!pragma_eof(lexer)) {
         int32_t c = lexer->lookahead;
         lexer->advance(lexer, false);
         if (c == '\\' && scan_cpp_splice_tail(lexer, false)) continue;
+        *newline |= c == '\n' || c == '\r';
         if (star && c == '/') return true;
         star = c == '*';
     }

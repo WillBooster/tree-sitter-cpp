@@ -262,7 +262,7 @@ static bool initializer_conditional_header(TSLexer *lexer, InitializerHeaderMode
             content |= !initializer_conditional_splice(lexer);
         } else if (lexer->lookahead == '/') {
             bool newline = false;
-            if (!skip_cpp_comment(lexer, &newline)) {
+            if (!skip_cpp_comment(lexer, true, &newline)) {
                 content = true;
                 initializer_conditional_header_punctuation(&context, '/');
             }
