@@ -19159,10 +19159,23 @@
                       }
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "expression"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "expression"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_guarded_postfix_initializer"
+                        }
+                      ]
                     }
                   ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "preproc_include"
                 }
               ]
             }
@@ -36763,12 +36776,37 @@
         }
       ]
     },
+    "_guarded_conditional_operand": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_empty_initializer_start"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_conditional_initializer_binding"
+        }
+      ]
+    },
     "_guarded_postfix_operand": {
       "type": "CHOICE",
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_conditional_initializer_binding"
+          "name": "preproc_include"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_guarded_conditional_operand"
         },
         {
           "type": "SYMBOL",
@@ -36781,7 +36819,11 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_conditional_initializer_binding"
+          "name": "preproc_include"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_guarded_conditional_operand"
         },
         {
           "type": "ALIAS",
@@ -36945,6 +36987,13 @@
           }
         },
         {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_empty_initializer_content"
+          }
+        },
+        {
           "type": "FIELD",
           "name": "indices",
           "content": {
@@ -36963,6 +37012,13 @@
           "content": {
             "type": "SYMBOL",
             "name": "_guarded_callee_operand"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_empty_initializer_content"
           }
         },
         {
@@ -47035,6 +47091,15 @@
                       "type": "ALIAS",
                       "content": {
                         "type": "SYMBOL",
+                        "name": "_condition_indirect_declarator"
+                      },
+                      "named": true,
+                      "value": "parenthesized_declarator"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
                         "name": "_condition_function_declarator"
                       },
                       "named": true,
@@ -47183,7 +47248,29 @@
             "members": [
               {
                 "type": "SYMBOL",
+                "name": "_contextual_identifier"
+              },
+              {
+                "type": "SYMBOL",
                 "name": "_condition_indirect_name"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_condition_function_declarator"
+                },
+                "named": true,
+                "value": "function_declarator"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_condition_array_declarator"
+                },
+                "named": true,
+                "value": "array_declarator"
               },
               {
                 "type": "ALIAS",
@@ -47230,13 +47317,8 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "built_in_parenthesized_declarator"
-          },
-          "named": true,
-          "value": "parenthesized_declarator"
+          "type": "SYMBOL",
+          "name": "_contextual_identifier"
         },
         {
           "type": "SYMBOL",
@@ -54401,6 +54483,71 @@
     }
   ],
   "conflicts": [
+    [
+      "_guarded_conditional_operand",
+      "_binding_value_group"
+    ],
+    [
+      "_declarator",
+      "_condition_indirect_declarator"
+    ],
+    [
+      "_guarded_postfix_operand",
+      "_guarded_callee_operand",
+      "_initializer_nonconditional_directive"
+    ],
+    [
+      "built_in_parenthesized_declarator",
+      "_condition_indirect_declarator"
+    ],
+    [
+      "_declarator",
+      "_condition_redundant_name"
+    ],
+    [
+      "_initializer_value",
+      "_guarded_callee_operand",
+      "_initializer_value_binding",
+      "_initializer_nonconditional_directive"
+    ],
+    [
+      "_initializer_directive",
+      "_guarded_callee_operand",
+      "_initializer_value_binding",
+      "_initializer_nonconditional_directive"
+    ],
+    [
+      "_initializer_directive",
+      "_guarded_callee_operand"
+    ],
+    [
+      "_initializer_directive",
+      "_guarded_callee_operand",
+      "_initializer_nonconditional_directive"
+    ],
+    [
+      "_initializer_directive",
+      "_guarded_postfix_operand",
+      "_initializer_nonconditional_directive"
+    ],
+    [
+      "_guarded_callee_operand",
+      "_initializer_value_binding",
+      "_initializer_nonconditional_directive"
+    ],
+    [
+      "_initializer_value",
+      "_guarded_callee_operand",
+      "_initializer_nonconditional_directive"
+    ],
+    [
+      "_guarded_callee_operand",
+      "_initializer_nonconditional_directive"
+    ],
+    [
+      "_guarded_postfix_operand",
+      "_initializer_nonconditional_directive"
+    ],
     [
       "_guarded_callee_operand",
       "_binding_value_group"

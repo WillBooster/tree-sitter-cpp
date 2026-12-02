@@ -156,6 +156,30 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_guarded_conditional_operand'), sym('_binding_value_group')],
+      [sym('_declarator'), sym('_condition_indirect_declarator')],
+      [sym('_guarded_postfix_operand'), sym('_guarded_callee_operand'), sym('_initializer_nonconditional_directive')],
+      [sym('built_in_parenthesized_declarator'), sym('_condition_indirect_declarator')],
+      [sym('_declarator'), sym('_condition_redundant_name')],
+      [
+        sym('_initializer_value'),
+        sym('_guarded_callee_operand'),
+        sym('_initializer_value_binding'),
+        sym('_initializer_nonconditional_directive'),
+      ],
+      [
+        sym('_initializer_directive'),
+        sym('_guarded_callee_operand'),
+        sym('_initializer_value_binding'),
+        sym('_initializer_nonconditional_directive'),
+      ],
+      [sym('_initializer_directive'), sym('_guarded_callee_operand')],
+      [sym('_initializer_directive'), sym('_guarded_callee_operand'), sym('_initializer_nonconditional_directive')],
+      [sym('_initializer_directive'), sym('_guarded_postfix_operand'), sym('_initializer_nonconditional_directive')],
+      [sym('_guarded_callee_operand'), sym('_initializer_value_binding'), sym('_initializer_nonconditional_directive')],
+      [sym('_initializer_value'), sym('_guarded_callee_operand'), sym('_initializer_nonconditional_directive')],
+      [sym('_guarded_callee_operand'), sym('_initializer_nonconditional_directive')],
+      [sym('_guarded_postfix_operand'), sym('_initializer_nonconditional_directive')],
       [sym('_guarded_callee_operand'), sym('_binding_value_group')],
       [sym('_guarded_postfix_operand'), sym('_guarded_callee_operand')],
       [sym('_guarded_postfix_initializer'), sym('_guarded_callee_operand')],
@@ -1667,11 +1691,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _guarded_initializer_update_expression: () =>
         replaceRuleField(C.grammar.rules.update_expression, 'argument', sym('_guarded_postfix_operand')),
       _guarded_initializer_parentheses: () => seq('(', sym('_guarded_postfix_operand'), ')'),
+      _guarded_conditional_operand: () =>
+        seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer_binding')),
       _guarded_postfix_operand: () =>
-        choice(sym('_conditional_initializer_binding'), sym('_guarded_postfix_initializer')),
+        choice(sym('preproc_include'), sym('_guarded_conditional_operand'), sym('_guarded_postfix_initializer')),
       _guarded_callee_operand: ($) =>
         choice(
-          sym('_conditional_initializer_binding'),
+          sym('preproc_include'),
+          sym('_guarded_conditional_operand'),
           alias(sym('_guarded_initializer_parentheses'), $.parenthesized_expression),
           alias(sym('_guarded_initializer_call'), $.call_expression),
           alias(sym('_guarded_initializer_subscript'), $.subscript_expression),
@@ -1695,10 +1722,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
       _guarded_initializer_subscript: ($) =>
-        seq(field('argument', sym('_guarded_callee_operand')), field('indices', $.subscript_argument_list)),
+        seq(
+          field('argument', sym('_guarded_callee_operand')),
+          repeat(sym('_empty_initializer_content')),
+          field('indices', $.subscript_argument_list)
+        ),
       _guarded_initializer_member: ($) =>
         seq(
           field('argument', sym('_guarded_callee_operand')),
+          repeat(sym('_empty_initializer_content')),
           field('operator', choice('.', '->')),
           field('field', fieldExpressionMember($))
         ),
@@ -2778,6 +2810,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 'declarator',
                 choice(
                   $._built_in_parenthesized_declarator,
+                  alias(sym('_condition_indirect_declarator'), $.parenthesized_declarator),
                   alias(sym('_condition_function_declarator'), $.function_declarator),
                   alias(sym('_condition_array_declarator'), $.array_declarator)
                 )
@@ -2806,7 +2839,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field(
             'declarator',
             choice(
+              $._contextual_identifier,
               sym('_condition_indirect_name'),
+              alias(sym('_condition_function_declarator'), $.function_declarator),
+              alias(sym('_condition_array_declarator'), $.array_declarator),
               alias(sym('_condition_indirect_declarator'), $.parenthesized_declarator)
             )
           ),
@@ -2819,7 +2855,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       _condition_redundant_name: ($) =>
         choice(
-          alias($.built_in_parenthesized_declarator, $.parenthesized_declarator),
+          $._contextual_identifier,
           sym('_condition_indirect_name'),
           alias(sym('_condition_indirect_declarator'), $.parenthesized_declarator),
           alias(sym('_condition_function_declarator'), $.function_declarator),
@@ -3471,7 +3507,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 $.initializer_list,
                 sym('_guarded_assignment_value'),
                 sym('_guarded_postfix_initializer'),
-                seq(repeat1(sym('_empty_initializer_content')), $.expression)
+                seq(
+                  repeat1(sym('_empty_initializer_content')),
+                  choice($.expression, sym('_guarded_postfix_initializer'))
+                ),
+                $.preproc_include
               )
             )
           )
