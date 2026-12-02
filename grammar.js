@@ -2060,9 +2060,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.template_function,
           $.number_literal,
           $.user_defined_literal,
-          $.string_literal,
-          $.raw_string_literal,
-          $.concatenated_string,
+          $._string,
           $.char_literal,
           $._keyword_primary_expression,
           $.parenthesized_expression,
@@ -2979,7 +2977,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _expression_not_binary: ($, original = missingOriginalRule()) => choice(...nonBinaryExpressions($, original)),
 
-      _string: ($) => choice($.string_literal, $.raw_string_literal, $.concatenated_string),
+      _string: ($) => choice(stringComponent($), $.concatenated_string),
 
       raw_string_literal: () =>
         seq(
@@ -3684,7 +3682,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       this: () => 'this',
 
       concatenated_string: ($) => {
-        const literal = choice($.string_literal, $.raw_string_literal);
+        const literal = stringComponent($);
         const part = choice($._contextual_identifier, literal);
         return prec.right(seq(choice(seq($._contextual_identifier, literal), seq(literal, part)), repeat(part)));
       },
@@ -3740,7 +3738,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       literal_suffix: () => token.immediate(/[a-zA-Z_]\w*/),
 
-      user_defined_literal: ($) => seq(choice($.number_literal, $.char_literal, $._string), $.literal_suffix),
+      _string_suffix: () => token.immediate(stringLiteralSuffix()),
+
+      _suffixed_string: ($) =>
+        seq(choice($.string_literal, $.raw_string_literal), alias($._string_suffix, $.literal_suffix)),
+
+      user_defined_literal: ($) => seq(choice($.number_literal, $.char_literal), $.literal_suffix),
 
       _type_identifier: ($, original = missingOriginalRule()) =>
         choice(original, alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))),
@@ -3785,6 +3788,30 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     },
   })
 );
+
+/** @param {GrammarSymbols<'string_literal' | 'raw_string_literal' | '_suffixed_string' | 'user_defined_literal'>} $ */
+function stringComponent($) {
+  return choice($.string_literal, $.raw_string_literal, alias($._suffixed_string, $.user_defined_literal));
+}
+
+function stringLiteralSuffix() {
+  const splices = repeat(/\\[ \t\v\f]*(?:\r\n?|\n)/);
+  const hex = seq(splices, /[0-9A-Fa-f]/);
+  const fourHex = seq(hex, hex, hex, hex);
+  const universalCharacter = seq(
+    '\\',
+    splices,
+    choice(
+      seq('u', fourHex),
+      seq('U', fourHex, fourHex),
+      seq('u', splices, '{', repeat1(hex), splices, '}'),
+      seq('N', splices, '{', repeat1(seq(splices, /[A-Za-z0-9 -]/)), splices, '}')
+    )
+  );
+  const first = choice(/[\p{XID_Start}_$]/u, universalCharacter);
+  const rest = choice(/[\p{XID_Continue}$]/u, universalCharacter);
+  return seq(splices, first, repeat(seq(splices, rest)));
+}
 
 /**
  * A leading marker with arguments in a parameter's pointer declarator.
