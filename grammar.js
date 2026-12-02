@@ -12,7 +12,7 @@
 /** @import {GrammarSymbols, Rule, RuleOrLiteral, SymbolRule} from '@willbooster/web-tree-sitter/dsl' */
 
 // The CLI injects the DSL before loading this CommonJS grammar.
-const { grammar, alias, blank, choice, field, optional, prec, repeat, repeat1, seq, sym, token } =
+const { grammar, alias, blank, choice, field, optional, prec, repeat, repeat1, reserved, seq, sym, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
@@ -597,7 +597,30 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._expression_not_binary, $._class_name],
     ],
 
-    reserved: { global: () => [], marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type] },
+    reserved: {
+      global: () => [],
+      marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type],
+      memberMacro: () => [
+        'break',
+        'case',
+        'catch',
+        'continue',
+        'co_return',
+        'co_yield',
+        'default',
+        'do',
+        'else',
+        'for',
+        'goto',
+        'if',
+        'requires',
+        'return',
+        'switch',
+        'throw',
+        'try',
+        'while',
+      ],
+    },
 
     rules: {
       ...inheritedPreprocIfdefRules(),
@@ -2018,12 +2041,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _member_macro_statement: ($) => prec.dynamic(-5, seq(alias(sym('_member_macro_call'), $.call_expression), ';')),
       _member_macro_call: ($) =>
         seq(
-          field('function', $.identifier),
+          field('function', reserved('memberMacro', $.identifier)),
           field('arguments', alias(sym('_member_macro_arguments'), $.argument_list))
         ),
       _member_macro_arguments: () => seq('(', optional(sym('_common_call_arguments')), ')'),
 
-      _member_macro_types: ($) => seq('(', commaSep($.type_descriptor), ')'),
+      _member_macro_types: ($) =>
+        seq('(', commaSep(choice($.type_descriptor, alias(sym('_member_macro_types'), $.argument_list))), ')'),
 
       field_declaration: ($) =>
         seq(
