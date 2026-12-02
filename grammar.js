@@ -3257,7 +3257,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec.right(
           PREC.ASSIGNMENT,
           seq(
-            field('left', choice($._assignment_left_expression, alias($._typedef_primitive_type, $.identifier))),
+            field('left', assignmentTarget($)),
             field('operator', choice(...ASSIGNMENT_OPERATORS)),
             field('right', choice($.expression, $.initializer_list))
           )
@@ -3989,11 +3989,14 @@ function withCppStatements($, original) {
   );
 }
 
-/** @param {GrammarSymbols<'_assignment_left_expression' | 'expression'>} $ @param {string} operator */
+/** @param {GrammarSymbols<'_assignment_left_expression' | '_typedef_primitive_type' | 'identifier' | 'expression'>} $ @param {string} operator */
 function assignmentFoldOperand($, operator) {
-  return ASSIGNMENT_OPERATORS.some((assignment) => assignment === operator)
-    ? $._assignment_left_expression
-    : $.expression;
+  return ASSIGNMENT_OPERATORS.some((assignment) => assignment === operator) ? assignmentTarget($) : $.expression;
+}
+
+/** @param {GrammarSymbols<'_assignment_left_expression' | '_typedef_primitive_type' | 'identifier'>} $ */
+function assignmentTarget($) {
+  return choice($._assignment_left_expression, alias($._typedef_primitive_type, $.identifier));
 }
 
 /** @returns {never} */
