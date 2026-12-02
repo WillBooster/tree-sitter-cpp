@@ -58938,27 +58938,10 @@
       "_initializer_branch_value_binding"
     ],
     [
-      "_initializer_branch_content_condition",
-      "_initializer_branch_value_condition",
-      "_initializer_value_condition"
-    ],
-    [
       "_initializer_branch_value_binding"
     ],
     [
       "_initializer_branch_value"
-    ],
-    [
-      "_initializer_branch_value_condition",
-      "_initializer_value_condition"
-    ],
-    [
-      "_initializer_branch_value_condition",
-      "_initializer_conditional_body_condition",
-      "_initializer_value_condition"
-    ],
-    [
-      "_initializer_value_condition"
     ],
     [
       "_guarded_initializer_indices",
@@ -59041,10 +59024,6 @@
       "_initializer_nonconditional_directive"
     ],
     [
-      "_guarded_callee_operand",
-      "_binding_value_group"
-    ],
-    [
       "_guarded_postfix_operand",
       "_guarded_callee_operand"
     ],
@@ -59057,44 +59036,6 @@
       "_guarded_initializer_arguments"
     ],
     [
-      "call_expression",
-      "_guarded_initializer_binary_expression",
-      "_guarded_initializer_call"
-    ],
-    [
-      "binary_expression",
-      "call_expression",
-      "_guarded_initializer_call"
-    ],
-    [
-      "update_expression",
-      "call_expression",
-      "_guarded_initializer_call"
-    ],
-    [
-      "pointer_expression",
-      "call_expression",
-      "_guarded_initializer_call"
-    ],
-    [
-      "unary_expression",
-      "call_expression",
-      "_guarded_initializer_call"
-    ],
-    [
-      "_initializer_value",
-      "_guarded_postfix_operand",
-      "_initializer_value_binding"
-    ],
-    [
-      "_guarded_postfix_operand",
-      "_initializer_value_binding"
-    ],
-    [
-      "_initializer_value",
-      "_guarded_postfix_operand"
-    ],
-    [
       "_guarded_initializer_member",
       "template_method"
     ],
@@ -59104,34 +59045,13 @@
       "template_method"
     ],
     [
-      "preproc_elifdef_in_if_block",
-      "preproc_elifdef_without_value"
-    ],
-    [
       "_guarded_assignment_value"
-    ],
-    [
-      "_guarded_postfix_operand",
-      "_binding_value_group"
     ],
     [
       "_condition_pointer_name"
     ],
     [
       "_initializer_value_binary"
-    ],
-    [
-      "_initializer_value",
-      "_guarded_binary_initializer",
-      "_initializer_value_binding"
-    ],
-    [
-      "_guarded_binary_initializer",
-      "_initializer_value_binding"
-    ],
-    [
-      "_initializer_value",
-      "_guarded_binary_initializer"
     ],
     [
       "_initializer_value",
