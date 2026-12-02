@@ -158,13 +158,13 @@ static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_preprocessor_token(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close);
 static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, bool multiline);
-typedef enum { ANNOTATION_REJECT, ANNOTATION_TYPE, ANNOTATION_MODIFIER, ANNOTATION_POSSIBLE_TYPE, ANNOTATION_QUALIFIER } AnnotationWord;
+typedef enum { ANNOTATION_REJECT, ANNOTATION_TYPE, ANNOTATION_MODIFIER, ANNOTATION_POSSIBLE_TYPE, ANNOTATION_QUALIFIER, ANNOTATION_ATTRIBUTE } AnnotationWord;
 static int32_t skip_annotation_space(TSLexer *lexer, EmptyDirectives *directives, bool multiline);
 static AnnotationWord classify_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional);
 static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional);
 static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool consumed_backslash, bool *conventional);
 static bool scan_annotation_followers(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name, const PragmaTrivia *trivia);
-static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name);
+static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name, bool preceding_name);
 static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name);
 static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name);
 static bool scan_parameter_annotation_group(Scanner *scanner, TSLexer *lexer, const PragmaTrivia *trivia);
@@ -443,19 +443,25 @@ static bool scan_annotation_followers(Scanner *scanner, TSLexer *lexer, bool mul
         int32_t stopped_at = skip_annotation_space(lexer, &scanner->directives, multiline);
         multiline = true;
         if (stopped_at) return stopped_at == '\\' && scan_macro_name_ucn(lexer);
-        AnnotationWord word = scan_annotation_follower(lexer, trivia, allow_final_name);
+        AnnotationWord word = scan_annotation_follower(lexer, trivia, allow_final_name, preceding_name);
+        if (word == ANNOTATION_ATTRIBUTE) continue;
         if (word == ANNOTATION_TYPE || (word == ANNOTATION_QUALIFIER && preceding_name)) return true;
         if (word == ANNOTATION_REJECT) return false;
         preceding_name = word == ANNOTATION_POSSIBLE_TYPE;
     }
 }
 
-static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name) {
+static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name, bool preceding_name) {
     if (lexer->lookahead == ':') {
         advance(lexer);
         return lexer->lookahead == ':' ? ANNOTATION_TYPE : ANNOTATION_REJECT;
     }
-    if (lexer->lookahead == '[') return function_macro_bracket_attribute(lexer, trivia) ? ANNOTATION_MODIFIER : ANNOTATION_REJECT;
+    int32_t c = lexer->lookahead;
+    if (c == '[') {
+        if (function_macro_bracket_attribute(lexer, trivia)) return ANNOTATION_ATTRIBUTE;
+        return preceding_name ? ANNOTATION_TYPE : ANNOTATION_REJECT;
+    }
+    if (preceding_name && (c == '(' || c == '*' || c == '&' || c == '.')) return ANNOTATION_TYPE;
     return scan_annotation_word(lexer, trivia, allow_final_name);
 }
 
@@ -524,7 +530,8 @@ static AnnotationWord classify_annotation_follower(TSLexer *lexer, const PragmaT
     if (function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, trivia) != MACRO_GROUP_BALANCED) return ANNOTATION_REJECT;
     if (declarator) return ANNOTATION_TYPE;
     if (!scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_REJECT;
-    return !attribute && lexer->lookahead == '(' ? ANNOTATION_TYPE : ANNOTATION_MODIFIER;
+    if (attribute) return ANNOTATION_ATTRIBUTE;
+    return lexer->lookahead == '(' ? ANNOTATION_TYPE : ANNOTATION_MODIFIER;
 }
 
 static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional) {
