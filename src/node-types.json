@@ -5630,6 +5630,11 @@
     "fields": {}
   },
   {
+    "type": "number_literal",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "offsetof_expression",
     "named": true,
     "fields": {
@@ -10096,6 +10101,10 @@
     "named": false
   },
   {
+    "type": "0",
+    "named": false
+  },
+  {
     "type": ":",
     "named": false
   },
@@ -10659,10 +10668,6 @@
   {
     "type": "nullptr",
     "named": false
-  },
-  {
-    "type": "number_literal",
-    "named": true
   },
   {
     "type": "offsetof",

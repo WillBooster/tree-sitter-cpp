@@ -162,6 +162,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('pure_virtual_clause'), sym('_integer_literal')],
       [sym('primitive_type'), sym('expression')],
       [$.macro_specifier, $.built_in_attributed_name],
       [$.attributed_declarator, $.built_in_attributed_name],
@@ -1981,7 +1982,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // a parse state and against the assignment reading of `A::A() = delete("reason");`.
       delete_method_clause: ($) =>
         prec.dynamic(1, prec(1, seq('=', 'delete', optional(seq('(', field('message', $._string), ')')), ';'))),
-      pure_virtual_clause: () => seq('=', /0/, ';'),
+      pure_virtual_clause: () => prec.dynamic(-1, seq('=', '0', ';')),
 
       friend_declaration: ($) =>
         seq(
@@ -3375,30 +3376,25 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
         return prec.right(seq(choice(seq($._contextual_identifier, literal), seq(literal, part)), repeat(part)));
       },
 
-      number_literal: () => {
-        const gap = OPTIONAL_SPLICES;
-        const digits = (/** @type {string} */ digit, first = digit) => `${first}(?:${gap}(?:'${gap})?${digit})*`;
-        const decimal = digits('[0-9]');
-        const hex = digits('[0-9a-fA-F]');
-        const exponent = (/** @type {string} */ marker) => `${marker}(?:${gap}[-+])?${gap}${decimal}`;
-        const decimalExponent = exponent('[eE]');
-        const point = `${gap}[.]`;
-        const fraction = (/** @type {string} */ digit) => `(?:${digit}${point}(?:${gap}${digit})?|[.]${gap}${digit})`;
-        const hexPrefix = `0${gap}[xX]${gap}`;
-        const integer = `(?:0${gap}[bB]${gap}${digits('[01]')}|${hexPrefix}${hex}|${digits('[0-9]', '[1-9]')}|${digits('[0-7]', '0')})`;
-        const long = `(?:l${gap}l|L${gap}L|[lLzZ])`;
-        const intSuffix = `(?:[uU](?:${gap}${long})?|${long}(?:${gap}[uU])?)`;
-        const float = `(?:${decimal}${gap}${decimalExponent}|${fraction(decimal)}(?:${gap}${decimalExponent})?|${hexPrefix}(?:${hex}|${fraction(hex)})${gap}${exponent('[pP]')})`;
-        const floatWidth = ['16', '32', '64', '128'].map((width) => [...width].join(gap)).join('|');
-        const floatSuffix = `(?:[fF](?:${gap}(?:${floatWidth}))?|[lL]|b${gap}f${gap}1${gap}6|B${gap}F${gap}1${gap}6)`;
-        return token(
-          new RegExp(`(?:[-+]${gap})?(?:${integer}(?:${gap}${intSuffix})?|${float}(?:${gap}${floatSuffix})?)`, 'u')
-        );
-      },
+      ...numericLiteralRules(),
+      number_literal: () =>
+        choice(
+          seq(sym('_integer_literal'), optional(sym('_integer_suffix'))),
+          seq(sym('_floating_literal'), optional(sym('_floating_suffix')))
+        ),
 
       literal_suffix: () => token.immediate(seq(repeat(LINE_SPLICE), identifierSpelling())),
 
-      user_defined_literal: ($) => seq(choice($.number_literal, $.char_literal, $._string), $.literal_suffix),
+      user_defined_literal: ($) =>
+        seq(
+          choice(
+            alias(sym('_integer_literal'), $.number_literal),
+            alias(sym('_floating_literal'), $.number_literal),
+            $.char_literal,
+            $._string
+          ),
+          $.literal_suffix
+        ),
 
       _type_identifier: ($, original = missingOriginalRule()) =>
         choice(original, alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))),
@@ -3445,15 +3441,17 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
 );
 Object.assign(
   cppGrammar.grammar.rules,
-  Object.fromEntries(Object.entries(cppGrammar.grammar.rules).map(([name, rule]) => [name, spliceKeywords(rule)]))
+  Object.fromEntries(Object.entries(cppGrammar.grammar.rules).map(([name, rule]) => [name, spliceTerminals(rule)]))
 );
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
 module.exports = cppGrammar;
 
 /** @param {Rule} rule @param {boolean} [aliased] @returns {Rule} */
-function spliceKeywords(rule, aliased = false) {
-  if (rule.type === 'STRING' && /^[a-zA-Z_][a-zA-Z_0-9]+$/.test(rule.value)) {
-    const letters = rule.value.split('');
+function spliceTerminals(rule, aliased = false) {
+  if (rule.type === 'STRING' && /^(?:[a-zA-Z_][a-zA-Z_0-9]+|[+*/%&|^!~=<>.?:-]{2,})$/.test(rule.value)) {
+    const letters = Array.from(rule.value, (letter) =>
+      /\w/.test(letter) ? letter : `\\x${letter.codePointAt(0)?.toString(16)}`
+    );
     const variants = letters
       .slice(1)
       .map(
@@ -3466,9 +3464,9 @@ function spliceKeywords(rule, aliased = false) {
     const spliced = token(prec(1, new RegExp(variants.join('|'), 'u')));
     return choice(rule, aliased ? spliced : alias(spliced, rule.value));
   }
-  if ('members' in rule) return { ...rule, members: rule.members.map((member) => spliceKeywords(member, aliased)) };
+  if ('members' in rule) return { ...rule, members: rule.members.map((member) => spliceTerminals(member, aliased)) };
   if ('content' in rule && rule.type !== 'TOKEN' && rule.type !== 'IMMEDIATE_TOKEN') {
-    return { ...rule, content: spliceKeywords(rule.content, aliased || rule.type === 'ALIAS') };
+    return { ...rule, content: spliceTerminals(rule.content, aliased || rule.type === 'ALIAS') };
   }
   return rule;
 }
@@ -4077,4 +4075,28 @@ function identifierSpelling() {
 /** @param {string} word */
 function spliceWord(word) {
   return choice(word, new RegExp(word.split('').join(OPTIONAL_SPLICES), 'u'));
+}
+
+function numericLiteralRules() {
+  const gap = OPTIONAL_SPLICES;
+  const digits = (/** @type {string} */ digit, first = digit) => `${first}(?:${gap}(?:'${gap})?${digit})*`;
+  const decimal = digits('[0-9]');
+  const hex = digits('[0-9a-fA-F]');
+  const exponent = (/** @type {string} */ marker) => `${marker}(?:${gap}[-+])?${gap}${decimal}`;
+  const decimalExponent = exponent('[eE]');
+  const point = `${gap}[.]`;
+  const fraction = (/** @type {string} */ digit) => `(?:${digit}${point}(?:${gap}${digit})?|[.]${gap}${digit})`;
+  const hexPrefix = `0${gap}[xX]${gap}`;
+  const integer = `(?:0${gap}[bB]${gap}${digits('[01]')}|${hexPrefix}${hex}|${digits('[0-9]', '[1-9]')}|${digits('[0-7]', '0')})`;
+  const long = `(?:l${gap}l|L${gap}L|[lLzZ])`;
+  const intSuffix = `(?:[uU](?:${gap}${long})?|${long}(?:${gap}[uU])?)`;
+  const float = `(?:${decimal}${gap}${decimalExponent}|${fraction(decimal)}(?:${gap}${decimalExponent})?|${hexPrefix}(?:${hex}|${fraction(hex)})${gap}${exponent('[pP]')})`;
+  const floatWidth = ['16', '32', '64', '128'].map((width) => width.split('').join(gap)).join('|');
+  const floatSuffix = `(?:[fF](?:${gap}(?:${floatWidth}))?|[lL]|b${gap}f${gap}1${gap}6|B${gap}F${gap}1${gap}6)`;
+  return {
+    _integer_literal: () => choice('0', token(new RegExp(`(?:[-+]${gap})?${integer}`, 'u'))),
+    _floating_literal: () => token(new RegExp(`(?:[-+]${gap})?${float}`, 'u')),
+    _integer_suffix: () => token.immediate(new RegExp(`${gap}${intSuffix}`, 'u')),
+    _floating_suffix: () => token.immediate(new RegExp(`${gap}${floatSuffix}`, 'u')),
+  };
 }
