@@ -3485,7 +3485,7 @@ function spliceKeywords(rule, aliased = false) {
           OPTIONAL_SPLICES +
           letters.slice(pivot + 1).join(OPTIONAL_SPLICES)
       );
-    const spliced = token(new RegExp(variants.join('|'), 'u'));
+    const spliced = token(prec(1, new RegExp(variants.join('|'), 'u')));
     return choice(rule, aliased ? spliced : alias(spliced, rule.value));
   }
   if ('members' in rule) return { ...rule, members: rule.members.map((member) => spliceKeywords(member, aliased)) };
