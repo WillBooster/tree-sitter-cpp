@@ -18,9 +18,6 @@ const { grammar, alias, blank, choice, field, optional, prec, repeat, repeat1, s
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
 const C = require('@willbooster/tree-sitter-c/grammar');
 
-const IDENTIFIER =
-  /(\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})(\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})*/u;
-
 const PREC = Object.assign(C.PREC, {
   LAMBDA: 18,
   NEW: C.PREC.CALL + 1,
@@ -535,7 +532,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...inheritedPreprocIfdefRules(),
 
       // C++ ([lex.name]) admits only XID characters, while the C grammar also admits C17 Annex D ranges such as U+200B.
-      identifier: () => IDENTIFIER,
+      identifier: () =>
+        /(\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})(\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})*/u,
 
       _preproc_ifdef_name: ($) => choice($.identifier, alias($._spliced_preproc_identifier, $.identifier)),
 
@@ -3438,7 +3436,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       literal_suffix: () => token.immediate(/[a-zA-Z_]\w*/),
 
-      _string_suffix: () => token.immediate(IDENTIFIER),
+      _string_suffix: () => token.immediate(stringLiteralSuffix()),
 
       _suffixed_string: ($) =>
         seq(choice($.string_literal, $.raw_string_literal), alias($._string_suffix, $.literal_suffix)),
@@ -3489,6 +3487,25 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     },
   })
 );
+
+function stringLiteralSuffix() {
+  const splices = repeat(/\\[ \t\v\f]*(?:\r\n?|\n)/);
+  const hex = seq(splices, /[0-9A-Fa-f]/);
+  const fourHex = seq(hex, hex, hex, hex);
+  const universalCharacter = seq(
+    '\\',
+    splices,
+    choice(
+      seq('u', fourHex),
+      seq('U', fourHex, fourHex),
+      seq('u', splices, '{', repeat1(hex), splices, '}'),
+      seq('N', splices, '{', repeat1(seq(splices, /[A-Za-z0-9 -]/)), splices, '}')
+    )
+  );
+  const first = choice(/[\p{XID_Start}_$]/u, universalCharacter);
+  const rest = choice(/[\p{XID_Continue}$]/u, universalCharacter);
+  return seq(splices, first, repeat(seq(splices, rest)));
+}
 
 /**
  * A leading marker with arguments in a parameter's pointer declarator.
