@@ -771,10 +771,13 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
             lexer->get_checkpoint(lexer, &backslash);
             lexer->advance(lexer, false);
             lexer->mark_end(lexer);
+            bool separated = pragma_space(lexer->lookahead);
             if (!scan_cpp_splice_tail(lexer, true)) {
+                if (!argument_valid) return false;
+                scan_preproc_arg(lexer, !separated, argument_mode);
                 lexer->mark_start(lexer, &backslash);
                 lexer->result_symbol = argument_symbol;
-                return argument_valid && scan_preproc_arg(lexer, true, argument_mode);
+                return true;
             }
         }
         if (pragma_eof(lexer) || scan_preproc_newline(lexer, false)) {
