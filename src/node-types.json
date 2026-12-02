@@ -10491,6 +10491,10 @@
     "named": false
   },
   {
+    "type": "contract_assert",
+    "named": false
+  },
+  {
     "type": "decltype",
     "named": false
   },

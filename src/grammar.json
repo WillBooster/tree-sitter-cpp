@@ -37459,6 +37459,13 @@
         ]
       }
     },
+    "_contract_assert_keyword": {
+      "type": "TOKEN",
+      "content": {
+        "type": "STRING",
+        "value": "contract_assert"
+      }
+    },
     "_member_macro_statement": {
       "type": "PREC_DYNAMIC",
       "value": -5,
@@ -51672,6 +51679,42 @@
     ],
     "memberMacro": [
       {
+        "type": "SYMBOL",
+        "name": "_non_pack_builtin_type"
+      },
+      {
+        "type": "STRING",
+        "value": "alignas"
+      },
+      {
+        "type": "STRING",
+        "value": "alignof"
+      },
+      {
+        "type": "STRING",
+        "value": "and"
+      },
+      {
+        "type": "STRING",
+        "value": "and_eq"
+      },
+      {
+        "type": "STRING",
+        "value": "asm"
+      },
+      {
+        "type": "STRING",
+        "value": "auto"
+      },
+      {
+        "type": "STRING",
+        "value": "bitand"
+      },
+      {
+        "type": "STRING",
+        "value": "bitor"
+      },
+      {
         "type": "STRING",
         "value": "break"
       },
@@ -51685,7 +51728,11 @@
       },
       {
         "type": "STRING",
-        "value": "continue"
+        "value": "class"
+      },
+      {
+        "type": "STRING",
+        "value": "co_await"
       },
       {
         "type": "STRING",
@@ -51697,7 +51744,51 @@
       },
       {
         "type": "STRING",
+        "value": "compl"
+      },
+      {
+        "type": "STRING",
+        "value": "concept"
+      },
+      {
+        "type": "STRING",
+        "value": "const"
+      },
+      {
+        "type": "STRING",
+        "value": "const_cast"
+      },
+      {
+        "type": "STRING",
+        "value": "consteval"
+      },
+      {
+        "type": "STRING",
+        "value": "constexpr"
+      },
+      {
+        "type": "STRING",
+        "value": "constinit"
+      },
+      {
+        "type": "STRING",
+        "value": "continue"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "_contract_assert_keyword"
+      },
+      {
+        "type": "STRING",
+        "value": "decltype"
+      },
+      {
+        "type": "STRING",
         "value": "default"
+      },
+      {
+        "type": "STRING",
+        "value": "delete"
       },
       {
         "type": "STRING",
@@ -51705,11 +51796,39 @@
       },
       {
         "type": "STRING",
+        "value": "dynamic_cast"
+      },
+      {
+        "type": "STRING",
         "value": "else"
       },
       {
         "type": "STRING",
+        "value": "enum"
+      },
+      {
+        "type": "STRING",
+        "value": "explicit"
+      },
+      {
+        "type": "STRING",
+        "value": "export"
+      },
+      {
+        "type": "STRING",
+        "value": "extern"
+      },
+      {
+        "type": "STRING",
+        "value": "false"
+      },
+      {
+        "type": "STRING",
         "value": "for"
+      },
+      {
+        "type": "STRING",
+        "value": "friend"
       },
       {
         "type": "STRING",
@@ -51721,6 +51840,74 @@
       },
       {
         "type": "STRING",
+        "value": "inline"
+      },
+      {
+        "type": "STRING",
+        "value": "long"
+      },
+      {
+        "type": "STRING",
+        "value": "mutable"
+      },
+      {
+        "type": "STRING",
+        "value": "namespace"
+      },
+      {
+        "type": "STRING",
+        "value": "new"
+      },
+      {
+        "type": "STRING",
+        "value": "noexcept"
+      },
+      {
+        "type": "STRING",
+        "value": "not"
+      },
+      {
+        "type": "STRING",
+        "value": "not_eq"
+      },
+      {
+        "type": "STRING",
+        "value": "nullptr"
+      },
+      {
+        "type": "STRING",
+        "value": "operator"
+      },
+      {
+        "type": "STRING",
+        "value": "or"
+      },
+      {
+        "type": "STRING",
+        "value": "or_eq"
+      },
+      {
+        "type": "STRING",
+        "value": "private"
+      },
+      {
+        "type": "STRING",
+        "value": "protected"
+      },
+      {
+        "type": "STRING",
+        "value": "public"
+      },
+      {
+        "type": "STRING",
+        "value": "register"
+      },
+      {
+        "type": "STRING",
+        "value": "reinterpret_cast"
+      },
+      {
+        "type": "STRING",
         "value": "requires"
       },
       {
@@ -51729,7 +51916,47 @@
       },
       {
         "type": "STRING",
+        "value": "short"
+      },
+      {
+        "type": "STRING",
+        "value": "signed"
+      },
+      {
+        "type": "STRING",
+        "value": "sizeof"
+      },
+      {
+        "type": "STRING",
+        "value": "static"
+      },
+      {
+        "type": "STRING",
+        "value": "static_assert"
+      },
+      {
+        "type": "STRING",
+        "value": "static_cast"
+      },
+      {
+        "type": "STRING",
+        "value": "struct"
+      },
+      {
+        "type": "STRING",
         "value": "switch"
+      },
+      {
+        "type": "STRING",
+        "value": "template"
+      },
+      {
+        "type": "STRING",
+        "value": "this"
+      },
+      {
+        "type": "STRING",
+        "value": "thread_local"
       },
       {
         "type": "STRING",
@@ -51737,11 +51964,55 @@
       },
       {
         "type": "STRING",
+        "value": "true"
+      },
+      {
+        "type": "STRING",
         "value": "try"
       },
       {
         "type": "STRING",
+        "value": "typedef"
+      },
+      {
+        "type": "STRING",
+        "value": "typeid"
+      },
+      {
+        "type": "STRING",
+        "value": "typename"
+      },
+      {
+        "type": "STRING",
+        "value": "union"
+      },
+      {
+        "type": "STRING",
+        "value": "unsigned"
+      },
+      {
+        "type": "STRING",
+        "value": "using"
+      },
+      {
+        "type": "STRING",
+        "value": "virtual"
+      },
+      {
+        "type": "STRING",
+        "value": "volatile"
+      },
+      {
+        "type": "STRING",
         "value": "while"
+      },
+      {
+        "type": "STRING",
+        "value": "xor"
+      },
+      {
+        "type": "STRING",
+        "value": "xor_eq"
       }
     ]
   }
