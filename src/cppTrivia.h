@@ -74,9 +74,9 @@ static void append_cpp_ifdef_character(TSLexer *lexer, char *word, unsigned capa
 static bool scan_cpp_directive_line_end(EmptyDirectives *state, TSLexer *lexer, bool *had_pragma);
 static bool scan_cpp_directive_pragma_args(TSLexer *lexer);
 static bool skip_cpp_ifdef_trivia(TSLexer *lexer, bool allow_line_comment, bool *escaped);
-static bool skip_cpp_inline_spacing(TSLexer *lexer, bool spaced_splices, bool allow_line_comment);
-static bool skip_cpp_inline_comment(TSLexer *lexer, bool spaced_splices, bool allow_line_comment);
-static bool skip_cpp_block_comment_body(TSLexer *lexer, bool spaced_splices);
+static bool skip_cpp_inline_spacing(TSLexer *lexer, bool allow_line_comment);
+static bool skip_cpp_inline_comment(TSLexer *lexer, bool allow_line_comment);
+static bool skip_cpp_block_comment_body(TSLexer *lexer);
 
 /// Skips the trivia a lookahead crosses, null directives included, which end a line like the newline they contain.
 /// Returns false at a `\\` or `/` that starts no trivia, setting `*failure` (when given) to its byte.
@@ -195,7 +195,7 @@ static bool scan_cpp_extended_directive_word(TSLexer *lexer, CppDirectiveWord *o
 static bool skip_cpp_directive_prefix(TSLexer *lexer, bool *starts_with_ucn) {
     *starts_with_ucn = false;
     for (;;) {
-        if (!skip_cpp_inline_spacing(lexer, true, false)) return false;
+        if (!skip_cpp_inline_spacing(lexer, false)) return false;
         if (lexer->lookahead != '\\') return true;
         bool spliced = false;
         if (!scan_cpp_directive_backslash(lexer, false, &spliced)) return false;
@@ -382,7 +382,7 @@ static bool scan_cpp_directive_pragma_args(TSLexer *lexer) {
 static bool skip_cpp_ifdef_trivia(TSLexer *lexer, bool allow_line_comment, bool *escaped) {
     *escaped = false;
     for (;;) {
-        if (!skip_cpp_inline_spacing(lexer, false, allow_line_comment)) return false;
+        if (!skip_cpp_inline_spacing(lexer, allow_line_comment)) return false;
         if (lexer->lookahead != '\\') return true;
         lexer->advance(lexer, false);
         if (!pragma_space(lexer->lookahead)) {
@@ -393,32 +393,38 @@ static bool skip_cpp_ifdef_trivia(TSLexer *lexer, bool allow_line_comment, bool 
     }
 }
 
-static bool skip_cpp_inline_spacing(TSLexer *lexer, bool spaced_splices, bool allow_line_comment) {
+static bool skip_cpp_inline_spacing(TSLexer *lexer, bool allow_line_comment) {
     for (;;) {
         if (directive_horizontal(lexer->lookahead)) {
             lexer->advance(lexer, false);
         } else if (lexer->lookahead == '/') {
-            if (!skip_cpp_inline_comment(lexer, spaced_splices, allow_line_comment)) return false;
+            if (!skip_cpp_inline_comment(lexer, allow_line_comment)) return false;
         } else {
             return true;
         }
     }
 }
 
-static bool skip_cpp_inline_comment(TSLexer *lexer, bool spaced_splices, bool allow_line_comment) {
+static bool skip_cpp_inline_comment(TSLexer *lexer, bool allow_line_comment) {
     lexer->advance(lexer, false);
-    if (!empty_directives_skip_splices(lexer, spaced_splices)) return false;
-    if (lexer->lookahead == '*') return skip_cpp_block_comment_body(lexer, spaced_splices);
-    return allow_line_comment && lexer->lookahead == '/' && scan_preproc_line_comment(lexer);
+    if (!skip_cpp_splices(lexer, false)) return false;
+    if (lexer->lookahead == '*') return skip_cpp_block_comment_body(lexer);
+    if (!allow_line_comment || lexer->lookahead != '/') return false;
+    while (!pragma_eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
+        int32_t c = lexer->lookahead;
+        lexer->advance(lexer, false);
+        if (c == '\\') scan_cpp_splice_tail(lexer, false);
+    }
+    return true;
 }
 
-static bool skip_cpp_block_comment_body(TSLexer *lexer, bool spaced_splices) {
+static bool skip_cpp_block_comment_body(TSLexer *lexer) {
     lexer->advance(lexer, false);
     bool star = false;
     while (!pragma_eof(lexer)) {
         int32_t c = lexer->lookahead;
         lexer->advance(lexer, false);
-        if (c == '\\' && empty_directives_skip_line_splice(lexer, spaced_splices)) continue;
+        if (c == '\\' && scan_cpp_splice_tail(lexer, false)) continue;
         if (star && c == '/') return true;
         star = c == '*';
     }

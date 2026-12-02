@@ -135,6 +135,19 @@ const BUILTIN_TYPE_KEYWORDS = [
 ];
 
 const LINE_SPLICE = /\\[ \t\v\f]*(?:\r\n?|\n)/;
+const commentSplices = repeat(LINE_SPLICE);
+const commentBackslash = seq('\\', /[ \t\v\f]*/);
+const commentStars = seq('*', repeat(seq(commentSplices, choice('*', seq(commentBackslash, '*')))), commentSplices);
+const blockComment = seq(
+  '/',
+  commentSplices,
+  '*',
+  /[^*]*/,
+  repeat(seq(commentStars, choice(/[^/*\\]/, seq(commentBackslash, /[^*\r\n \t\v\f]/)), /[^*]*/)),
+  commentStars,
+  '/'
+);
+const lineComment = seq('/', commentSplices, '/', repeat(choice(/[^\\\r\n]/, '\\', LINE_SPLICE)));
 const OPTIONAL_SPLICES = `(?:${LINE_SPLICE.source})*`;
 const UCN_PREFIX = String.raw`\\${OPTIONAL_SPLICES}`;
 const HEX = `${OPTIONAL_SPLICES}[0-9a-fA-F]`;
@@ -540,6 +553,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
     reserved: { global: () => [], marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type] },
 
     rules: {
+      comment: () => token(choice(lineComment, blockComment)),
       // C++ ([lex.name]) admits only XID characters, while the C grammar also admits C17 Annex D ranges such as U+200B.
       identifier: () => token(identifierSpelling()),
 
