@@ -55,6 +55,7 @@ enum TokenType {
     ANNOTATION_CLOSE,
     PARAMETER_ANNOTATION_START,
     DECLARATION_ANNOTATION_CLOSE,
+    MEMBER_MACRO_END,
     TOKEN_COUNT
 };
 
@@ -280,7 +281,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
     memcpy(&v7, valid_symbols + PREPROC_NEWLINE, sizeof v7);
     memcpy(&v20, valid_symbols + GNU_RAW_STRING_BODY, sizeof v20);
     memcpy(&v38, valid_symbols + MACRO_CALL_END, sizeof v38);
-    return (v0 | v6 | v7 | v20 | v38) != 0;
+    return (v0 | v6 | v7 | v20 | v38) != 0 || valid_symbols[MEMBER_MACRO_END];
 }
 
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {
@@ -327,7 +328,7 @@ static bool scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbo
     if (valid_symbols[RAW_STRING_DELIMITER] || valid_symbols[RAW_STRING_CONTENT]) {
         return scan_raw_string_token(scanner, lexer, valid_symbols);
     }
-    if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END]) {
+    if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || valid_symbols[MEMBER_MACRO_END]) {
         return scan_macro_statement_end(scanner, lexer, valid_symbols);
     }
     bool pending_close = scanner->pending_template_close;
@@ -663,11 +664,11 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 24 && PREPROC_DIRECTIVE == 37 &&
-        MACRO_CALL_END == 38 && ANNOTATION_CLOSE == 42 && PARAMETER_ANNOTATION_START == 43 && DECLARATION_ANNOTATION_CLOSE == 44 && TOKEN_COUNT == 45, "extras layout");
+        MACRO_CALL_END == 38 && ANNOTATION_CLOSE == 42 && PARAMETER_ANNOTATION_START == 43 && DECLARATION_ANNOTATION_CLOSE == 44 && MEMBER_MACRO_END == 45 && TOKEN_COUNT == 46, "extras layout");
     if (!state->ready) return false;
     uint32_t tail = 0;
     memcpy(&tail, valid_symbols + MACRO_CALL_END, sizeof tail);
-    return !tail && !valid_symbols[PARAMETER_ANNOTATION_START] && !valid_symbols[ANNOTATION_CLOSE] && !valid_symbols[DECLARATION_ANNOTATION_CLOSE] && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+    return !tail && !valid_symbols[MEMBER_MACRO_END] && !valid_symbols[PARAMETER_ANNOTATION_START] && !valid_symbols[ANNOTATION_CLOSE] && !valid_symbols[DECLARATION_ANNOTATION_CLOSE] && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
@@ -758,7 +759,7 @@ static bool scan_raw_string_content(Scanner *scanner, TSLexer *lexer) {
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
-    uint8_t valid = (valid_symbols[MACRO_CALL_END] ? 1 : 0) | (valid_symbols[MACRO_IDENTIFIER_END] ? 2 : 0);
+    uint8_t valid = (valid_symbols[MACRO_CALL_END] ? 1 : 0) | (valid_symbols[MACRO_IDENTIFIER_END] ? 2 : 0) | (valid_symbols[MEMBER_MACRO_END] ? 4 : 0);
     MacroLineMiss *miss = &scanner->macro_line_miss;
     bool counted = scanner->pending_macro_identifiers != 0;
     if (!counted && miss->valid == valid && miss->start <= position.bytes && position.bytes <= miss->end) return false;
@@ -776,6 +777,10 @@ static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *va
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
     *end = position.bytes;
+    if (valid_symbols[MEMBER_MACRO_END] && (at_eof(lexer) || (newline && lexer->lookahead != ';'))) {
+        lexer->result_symbol = MEMBER_MACRO_END;
+        return true;
+    }
     if (at_eof(lexer)) {
         scanner->pending_macro_identifiers = 0;
         lexer->result_symbol = valid_symbols[MACRO_CALL_END] ? MACRO_CALL_END : MACRO_IDENTIFIER_END;

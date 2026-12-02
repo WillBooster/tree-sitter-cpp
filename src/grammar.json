@@ -37586,7 +37586,7 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "_macro_call_end"
+                "name": "_member_macro_end"
               }
             ]
           }
@@ -51780,6 +51780,10 @@
     {
       "type": "SYMBOL",
       "name": "_declaration_annotation_close"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_member_macro_end"
     }
   ],
   "inline": [

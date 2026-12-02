@@ -156,6 +156,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_annotation_close'),
       sym('_parameter_annotation_start'),
       sym('_declaration_annotation_close'),
+      sym('_member_macro_end'),
     ],
 
     conflicts: ($, original) => [
@@ -2116,7 +2117,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(original, ...cppClassMembers($), sym('_member_macro_statement')),
       _contract_assert_keyword: () => token('contract_assert'),
       _member_macro_statement: ($) =>
-        prec.dynamic(-5, seq(alias(sym('_member_macro_call'), $.call_expression), choice(';', sym('_macro_call_end')))),
+        prec.dynamic(
+          -5,
+          seq(alias(sym('_member_macro_call'), $.call_expression), choice(';', sym('_member_macro_end')))
+        ),
       _member_macro_call: ($) =>
         seq(
           field('function', reserved('macroName', $.identifier)),
