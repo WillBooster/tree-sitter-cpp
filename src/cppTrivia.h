@@ -46,7 +46,7 @@ static bool skip_cpp_inline_comment(TSLexer *lexer, bool spaced_splices, bool al
 static bool skip_cpp_block_comment_body(TSLexer *lexer, bool spaced_splices);
 
 /// Skips the trivia a lookahead crosses, null directives included, which end a line like the newline they contain.
-/// Returns false at a `\\` or `/` that starts no trivia, setting `*failure` (when given) to its byte.
+/// Returns zero after trivia. A consumed slash or backslash that starts no trivia is returned with its byte offset in *failure when supplied.
 static int32_t cpp_trivia_stop(TSLexer *lexer, bool *newline, EmptyDirectives *directives, uint32_t *failure) {
     for (;;) {
         int32_t stopped = skip_cpp_space(lexer, newline, failure);
