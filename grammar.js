@@ -156,6 +156,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('preproc_elifdef_without_value'), sym('_guarded_elifdef_ordinary_single_complete')],
+      [sym('preproc_elif_without_value'), sym('_guarded_elif_ordinary_single_complete')],
       [
         sym('preproc_elifdef_in_if_block'),
         sym('_guarded_elifdef_ordinary_in_if_block'),
@@ -4353,19 +4355,21 @@ function guardedArmRules(suffix, key, ending, body) {
     body
   );
   const ifBlock = suffix === '_in_if_block';
-  rules['_guarded_elif_' + key + ending] = () => (ifBlock ? prec(1, elifBody) : elifBody);
-  rules['_guarded_elifdef_' + key + ending] = () =>
-    ifBlock
-      ? initializerElifdef(body)
-      : seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), field('name', sym('_preproc_ifdef_name')), body);
+  const single = suffix === '_single';
+  rules['_guarded_elif_' + key + ending] = () =>
+    ifBlock ? prec(1, elifBody) : single ? choice(elifBody, initializerElif(body)) : elifBody;
+  rules['_guarded_elifdef_' + key + ending] = () => {
+    const ordinary = seq(
+      choice(preprocessor('elifdef'), preprocessor('elifndef')),
+      field('name', sym('_preproc_ifdef_name')),
+      body
+    );
+    return ifBlock ? initializerElifdef(body) : single ? choice(ordinary, initializerElifdef(body)) : ordinary;
+  };
   if (ending !== '_complete')
     rules['_guarded_else_' + key + ending] = () => {
       const ordinary = seq(preprocessor('else'), body);
-      return ifBlock
-        ? initializerElse(body)
-        : suffix === '_single'
-          ? choice(initializerElse(body), ordinary)
-          : ordinary;
+      return ifBlock ? initializerElse(body) : single ? choice(ordinary, initializerElse(body)) : ordinary;
     };
   return rules;
 }
