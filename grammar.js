@@ -177,9 +177,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('conditional_expression'), sym('_guarded_initializer_conditional_expression')],
       [sym('binary_expression'), sym('_guarded_initializer_binary_expression')],
       [sym('_guarded_conditional_operand'), sym('_binding_value_group')],
-      [sym('_declarator'), sym('_condition_indirect_declarator')],
       [sym('_guarded_postfix_operand'), sym('_guarded_callee_operand'), sym('_initializer_nonconditional_directive')],
-      [sym('built_in_parenthesized_declarator'), sym('_condition_indirect_declarator')],
+      [sym('built_in_parenthesized_declarator'), sym('_condition_redundant_name')],
       [sym('_declarator'), sym('_condition_redundant_name')],
       [
         sym('_initializer_value'),
@@ -2929,21 +2928,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             alias(sym('_condition_array_declarator'), $.array_declarator)
           )
         ),
-      _condition_indirect_declarator: ($) =>
-        seq(
-          '(',
-          field(
-            'declarator',
-            choice(
-              $._contextual_identifier,
-              sym('_condition_indirect_name'),
-              alias(sym('_condition_function_declarator'), $.function_declarator),
-              alias(sym('_condition_array_declarator'), $.array_declarator),
-              alias(sym('_condition_indirect_declarator'), $.parenthesized_declarator)
-            )
-          ),
-          ')'
-        ),
+      _condition_indirect_declarator: () => seq('(', field('declarator', sym('_condition_redundant_name')), ')'),
       _condition_indirect_name: ($) =>
         choice(
           alias(sym('_condition_pointer_name'), $.pointer_declarator),

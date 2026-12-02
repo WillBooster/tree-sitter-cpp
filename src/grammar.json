@@ -51785,44 +51785,8 @@
           "type": "FIELD",
           "name": "declarator",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_contextual_identifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_condition_indirect_name"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_condition_function_declarator"
-                },
-                "named": true,
-                "value": "function_declarator"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_condition_array_declarator"
-                },
-                "named": true,
-                "value": "array_declarator"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_condition_indirect_declarator"
-                },
-                "named": true,
-                "value": "parenthesized_declarator"
-              }
-            ]
+            "type": "SYMBOL",
+            "name": "_condition_redundant_name"
           }
         },
         {
@@ -59207,17 +59171,13 @@
       "_binding_value_group"
     ],
     [
-      "_declarator",
-      "_condition_indirect_declarator"
-    ],
-    [
       "_guarded_postfix_operand",
       "_guarded_callee_operand",
       "_initializer_nonconditional_directive"
     ],
     [
       "built_in_parenthesized_declarator",
-      "_condition_indirect_declarator"
+      "_condition_redundant_name"
     ],
     [
       "_declarator",
