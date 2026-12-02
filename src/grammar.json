@@ -17981,19 +17981,6 @@
                       "type": "ALIAS",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "_statement_declaration"
-                      },
-                      "named": true,
-                      "value": "declaration"
-                    }
-                  },
-                  {
-                    "type": "FIELD",
-                    "name": "initializer",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
                         "name": "_for_empty_declaration"
                       },
                       "named": true,
@@ -49093,10 +49080,6 @@
     }
   ],
   "conflicts": [
-    [
-      "_statement_declaration",
-      "_header_declaration"
-    ],
     [
       "type_specifier",
       "expression",

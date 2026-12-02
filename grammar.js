@@ -159,7 +159,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
-      [sym('_statement_declaration'), sym('_header_declaration')],
       [sym('type_specifier'), sym('expression'), sym('_leading_declaration_annotation')],
       [
         sym('type_specifier'),
@@ -2640,7 +2639,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         if (!initializer) throw new Error('Expected an inherited for initializer.');
         return prec.dynamic(
           1,
-          seq(choice(initializer, field('initializer', alias(sym('_header_declaration'), $.declaration))), ...rest)
+          seq(
+            choice(
+              withoutAlternativesNeeding(initializer, ['_statement_declaration']),
+              field('initializer', alias(sym('_header_declaration'), $.declaration))
+            ),
+            ...rest
+          )
         );
       },
       _header_declaration: ($) => cppDeclaration($, '_member_annotation_prefix'),

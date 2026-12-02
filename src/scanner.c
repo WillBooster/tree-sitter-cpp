@@ -477,6 +477,16 @@ static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool consumed_
     return true;
 }
 
+static bool cpp_annotation_type_word(const char *word) {
+    static const char *const words[] = {"__builtin_va_list", "bool", "char16_t", "char32_t", "char8_t", "class", "decltype", "enum", "struct", "typename", "union", "wchar_t"};
+    return function_macro_word_in(word, words, sizeof words / sizeof *words);
+}
+
+static bool cpp_annotation_reserved_word(const char *word) {
+    static const char *const words[] = {"alignas", "alignof", "and", "and_eq", "bitand", "bitor", "catch", "co_await", "co_return", "co_yield", "compl", "concept", "const_cast", "consteval", "constexpr", "constinit", "delete", "dynamic_cast", "explicit", "export", "false", "friend", "mutable", "namespace", "new", "noexcept", "not", "not_eq", "nullptr", "operator", "or", "or_eq", "private", "protected", "public", "reinterpret_cast", "requires", "static_assert", "static_cast", "template", "this", "thread_local", "throw", "true", "try", "typeid", "using", "virtual", "xor", "xor_eq"};
+    return function_macro_keyword(word) || cpp_annotation_type_word(word) || function_macro_word_in(word, words, sizeof words / sizeof *words);
+}
+
 static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name) {
     static const char *const operators[] = {"and", "and_eq", "bitand", "bitor", "compl", "noexcept", "not", "not_eq", "or", "or_eq", "requires", "throw", "xor", "xor_eq"};
     static const char *const qualifiers[] = {"_Atomic", "_Nonnull", "_Noreturn", "__extension__", "__restrict__", "const", "constexpr", "noreturn", "restrict", "volatile"};
@@ -490,7 +500,7 @@ static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *t
     if (function_macro_word_in(word, qualifiers, sizeof qualifiers / sizeof *qualifiers)) return ANNOTATION_QUALIFIER;
     bool attribute = strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0 ||
         strcmp(word, "alignas") == 0 || strcmp(word, "__declspec") == 0;
-    if (!attribute && (allow_final_name || function_macro_keyword(word))) return ANNOTATION_TYPE;
+    if (!attribute && (allow_final_name || function_macro_keyword(word) || cpp_annotation_type_word(word))) return ANNOTATION_TYPE;
     return classify_annotation_follower(lexer, trivia, attribute, conventional);
 }
 
@@ -1079,8 +1089,7 @@ static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bo
     bool handled;
     bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
     if (handled) return accepted;
-    static const char *const cpp_operators[] = {"alignas", "alignof", "decltype", "noexcept", "requires", "typeid"};
-    if (name.ascii && (function_macro_keyword(word) || function_macro_word_in(word, cpp_operators, sizeof cpp_operators / sizeof *cpp_operators))) return false;
+    if (name.ascii && cpp_annotation_reserved_word(word)) return false;
     if (!scan_pragma_spacing_with(lexer, &symbols->trivia) || lexer->lookahead != '(') return false;
     advance(lexer);
     if (!scan_pragma_spacing_with(lexer, &symbols->trivia)) return false;
