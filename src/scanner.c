@@ -147,9 +147,9 @@ static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_cpp_function_macro_name(TSLexer *lexer, bool allow_pragma);
 static bool scan_cpp_macro_name(TSLexer *lexer, bool *pragma);
 static MacroNameCharacter scan_cpp_macro_unit(TSLexer *lexer, bool continuation);
-static MacroNameCharacter scan_cpp_macro_escape(TSLexer *lexer);
+static MacroNameCharacter scan_cpp_macro_escape(TSLexer *lexer, bool leading);
 static bool skip_cpp_macro_splices(TSLexer *lexer);
-static bool scan_cpp_splice_tail(TSLexer *lexer);
+static bool scan_cpp_splice_tail(TSLexer *lexer, bool skip);
 static bool scan_preprocessor_token(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close);
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline);
@@ -384,8 +384,8 @@ static bool scan_cpp_function_macro_name(TSLexer *lexer, bool allow_pragma) {
 static bool scan_cpp_macro_name(TSLexer *lexer, bool *pragma) {
     const char *remaining = pragma_word;
     bool has_name = false;
-    while (pragma_space(lexer->lookahead)) lexer->advance(lexer, true);
     for (;;) {
+        while (!has_name && pragma_space(lexer->lookahead)) lexer->advance(lexer, true);
         int32_t c = lexer->lookahead;
         MacroNameCharacter unit = scan_cpp_macro_unit(lexer, has_name);
         if (unit == MACRO_NAME_INVALID) return false;
@@ -400,15 +400,15 @@ static bool scan_cpp_macro_name(TSLexer *lexer, bool *pragma) {
 }
 
 static MacroNameCharacter scan_cpp_macro_unit(TSLexer *lexer, bool continuation) {
-    if (lexer->lookahead == '\\') return scan_cpp_macro_escape(lexer);
+    if (lexer->lookahead == '\\') return scan_cpp_macro_escape(lexer, !continuation);
     if (!preproc_identifier_character(lexer->lookahead, continuation)) return MACRO_NAME_END;
     advance(lexer);
     return MACRO_NAME_CHARACTER;
 }
 
-static MacroNameCharacter scan_cpp_macro_escape(TSLexer *lexer) {
+static MacroNameCharacter scan_cpp_macro_escape(TSLexer *lexer, bool leading) {
     advance(lexer);
-    if (pragma_space(lexer->lookahead)) return scan_cpp_splice_tail(lexer) ? MACRO_NAME_SPLICE : MACRO_NAME_INVALID;
+    if (pragma_space(lexer->lookahead)) return scan_cpp_splice_tail(lexer, leading) ? MACRO_NAME_SPLICE : MACRO_NAME_INVALID;
     if (!skip_cpp_macro_splices(lexer)) return MACRO_NAME_INVALID;
     unsigned digits = lexer->lookahead == 'u' ? 4 : lexer->lookahead == 'U' ? 8 : 0;
     if (!digits) return MACRO_NAME_INVALID;
@@ -424,20 +424,20 @@ static MacroNameCharacter scan_cpp_macro_escape(TSLexer *lexer) {
 static bool skip_cpp_macro_splices(TSLexer *lexer) {
     while (lexer->lookahead == '\\') {
         advance(lexer);
-        if (!scan_cpp_splice_tail(lexer)) return false;
+        if (!scan_cpp_splice_tail(lexer, false)) return false;
     }
     return true;
 }
 
-static bool scan_cpp_splice_tail(TSLexer *lexer) {
-    while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\v' || lexer->lookahead == '\f') advance(lexer);
+static bool scan_cpp_splice_tail(TSLexer *lexer, bool skip) {
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\v' || lexer->lookahead == '\f') lexer->advance(lexer, skip);
     if (lexer->lookahead == '\r') {
-        advance(lexer);
-        if (lexer->lookahead == '\n') advance(lexer);
+        lexer->advance(lexer, skip);
+        if (lexer->lookahead == '\n') lexer->advance(lexer, skip);
         return true;
     }
     if (lexer->lookahead != '\n') return false;
-    advance(lexer);
+    lexer->advance(lexer, skip);
     return true;
 }
 
@@ -754,7 +754,7 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
     bool argument_valid = valid_symbols[PREPROC_ARG] || directive_text;
     while (valid_symbols[PREPROC_LPAREN] && lexer->lookahead == '\\') {
         lexer->advance(lexer, true);
-        if (!scan_preproc_newline(lexer, true)) return false;
+        if (!scan_cpp_splice_tail(lexer, true)) return false;
     }
     if (valid_symbols[PREPROC_LPAREN] && lexer->lookahead == '(') {
         lexer->advance(lexer, false);

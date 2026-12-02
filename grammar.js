@@ -146,6 +146,8 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
   grammar(C, {
     name: 'cpp',
 
+    extras: ($, original) => [...original, LINE_SPLICE],
+
     externals: (_, original) => [
       sym('raw_string_delimiter'),
       sym('raw_string_content'),
@@ -3370,51 +3372,23 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
       },
 
       number_literal: () => {
-        const sign = /[-+]/;
-        const separator = "'";
-        const binary = /[01]/;
-        const binaryDigits = seq(repeat1(binary), repeat(seq(separator, repeat1(binary))));
-        const decimal = /[0-9]/;
-        const firstDecimal = /[1-9]/;
-        const intDecimalDigits = seq(firstDecimal, repeat(decimal), repeat(seq(separator, repeat1(decimal))));
-        const floatDecimalDigits = seq(repeat1(decimal), repeat(seq(separator, repeat1(decimal))));
-        const hex = /[0-9a-fA-F]/;
-        const hexDigits = seq(repeat1(hex), repeat(seq(separator, repeat1(hex))));
-        const octal = /[0-7]/;
-        const octalDigits = seq('0', repeat(octal), repeat(seq(separator, repeat1(octal))));
-        const hexExponent = seq(/[pP]/, optional(sign), floatDecimalDigits);
-        const decimalExponent = seq(/[eE]/, optional(sign), floatDecimalDigits);
-        const intSuffix = /(ll|LL)[uU]?|[uU](ll|LL)?|[uU][lL]?|[uU][zZ]?|[lL][uU]?|[zZ][uU]?/;
-        const floatSuffix = /([fF](16|32|64|128)?)|[lL]|(bf16|BF16)/;
-
+        const gap = OPTIONAL_SPLICES;
+        const digits = (/** @type {string} */ digit, first = digit) => `${first}(?:${gap}(?:'${gap})?${digit})*`;
+        const decimal = digits('[0-9]');
+        const hex = digits('[0-9a-fA-F]');
+        const exponent = (/** @type {string} */ marker) => `${marker}(?:${gap}[-+])?${gap}${decimal}`;
+        const decimalExponent = exponent('[eE]');
+        const point = `${gap}[.]`;
+        const fraction = (/** @type {string} */ digit) => `(?:${digit}${point}(?:${gap}${digit})?|[.]${gap}${digit})`;
+        const hexPrefix = `0${gap}[xX]${gap}`;
+        const integer = `(?:0${gap}[bB]${gap}${digits('[01]')}|${hexPrefix}${hex}|${digits('[0-9]', '[1-9]')}|${digits('[0-7]', '0')})`;
+        const long = `(?:l${gap}l|L${gap}L|[lLzZ])`;
+        const intSuffix = `(?:[uU](?:${gap}${long})?|${long}(?:${gap}[uU])?)`;
+        const float = `(?:${decimal}${gap}${decimalExponent}|${fraction(decimal)}(?:${gap}${decimalExponent})?|${hexPrefix}(?:${hex}|${fraction(hex)})${gap}${exponent('[pP]')})`;
+        const floatWidth = ['16', '32', '64', '128'].map((width) => [...width].join(gap)).join('|');
+        const floatSuffix = `(?:[fF](?:${gap}(?:${floatWidth}))?|[lL]|b${gap}f${gap}1${gap}6|B${gap}F${gap}1${gap}6)`;
         return token(
-          seq(
-            optional(sign),
-            choice(
-              seq(
-                choice(
-                  seq(choice('0b', '0B'), binaryDigits),
-                  intDecimalDigits,
-                  seq(choice('0x', '0X'), hexDigits),
-                  octalDigits
-                ),
-                optional(intSuffix)
-              ),
-              seq(
-                choice(
-                  seq(floatDecimalDigits, decimalExponent),
-                  seq(floatDecimalDigits, '.', optional(floatDecimalDigits), optional(decimalExponent)),
-                  seq('.', floatDecimalDigits, optional(decimalExponent)),
-                  seq(
-                    choice('0x', '0X'),
-                    choice(hexDigits, seq(hexDigits, '.', optional(hexDigits)), seq('.', hexDigits)),
-                    hexExponent
-                  )
-                ),
-                optional(floatSuffix)
-              )
-            )
-          )
+          new RegExp(`(?:[-+]${gap})?(?:${integer}(?:${gap}${intSuffix})?|${float}(?:${gap}${floatSuffix})?)`, 'u')
         );
       },
 
