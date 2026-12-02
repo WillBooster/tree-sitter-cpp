@@ -172,7 +172,7 @@ static bool after_later_line_comment(const Scanner *scanner, TSLexer *lexer);
 static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static inline bool starts_declarator_macro_scan(int32_t c);
-static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word);
+static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word, bool mark_word);
 static bool ascii_word_is(const AsciiWord *word, const char *text);
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_function_clause(Scanner *scanner, TSLexer *lexer);
@@ -505,7 +505,7 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
         return false;
     }
     AsciiWord name = {0};
-    if (!scan_ascii_word(lexer, &name)) return false;
+    if (!scan_ascii_word(lexer, &name, true)) return false;
     // This scan consumed the word that the pragma operator starts with, so it finishes that token itself.
     if (name.lower) {
         lexer->result_symbol = PRAGMA_OPERATOR;
@@ -513,7 +513,6 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
             scan_pragma_suffix_end_with(lexer, true, &(PragmaTrivia){empty_directives_skip, &scanner->directives});
     }
     if (!name.upper) return false;
-    lexer->mark_end(lexer);
     lexer->result_symbol = DECLARATOR_MACRO_NAME;
     bool line_end = false;
     return skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) && scan_declarator_continuation(scanner, lexer, newline);
@@ -525,12 +524,20 @@ static inline bool starts_declarator_macro_scan(int32_t c) {
 }
 
 /// Scans a word of ASCII letters, digits, and underscores; false when another identifier character continues it.
-static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word) {
+static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word, bool mark_word) {
     for (;;) {
+        bool splice = lexer->lookahead == '\\';
+        if (splice) {
+            if (mark_word) lexer->mark_end(lexer);
+            if (!skip_cpp_splices(lexer, false)) return false;
+        }
         int32_t c = lexer->lookahead;
         bool upper = c >= 'A' && c <= 'Z';
         bool lower = c >= 'a' && c <= 'z';
-        if (!upper && !lower && c != '_' && !(c >= '0' && c <= '9')) return !preproc_identifier_character(c, true);
+        if (!upper && !lower && c != '_' && !(c >= '0' && c <= '9')) {
+            if (mark_word && !splice) lexer->mark_end(lexer);
+            return !preproc_identifier_character(c, true);
+        }
         if (word->length < sizeof(word->start) - 1) word->start[word->length] = (char)c;
         word->length++;
         word->upper |= upper;
@@ -556,7 +563,7 @@ static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool 
         return scan_function_clause(scanner, lexer);
     }
     AsciiWord word = {0};
-    return scan_ascii_word(lexer, &word) &&
+    return scan_ascii_word(lexer, &word, false) &&
         (ascii_word_is(&word, "final") || ascii_word_is(&word, "override") || ascii_word_is(&word, "try"));
 }
 
@@ -566,7 +573,7 @@ static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool 
 static bool scan_function_clause(Scanner *scanner, TSLexer *lexer) {
     bool line_end = false;
     AsciiWord word = {0};
-    if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) || !scan_ascii_word(lexer, &word)) return false;
+    if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) || !scan_ascii_word(lexer, &word, false)) return false;
     if (ascii_word_is(&word, "default") || ascii_word_is(&word, "delete")) return true;
     return ascii_word_is(&word, "0") && skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) &&
         lexer->lookahead == ';';
