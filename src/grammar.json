@@ -18482,12 +18482,26 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "string_literal"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "raw_string_literal"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "string_literal"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "raw_string_literal"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_suffixed_string"
+              },
+              "named": true,
+              "value": "user_defined_literal"
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -36294,15 +36308,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "string_literal"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "raw_string_literal"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "concatenated_string"
+          "name": "_string"
         },
         {
           "type": "SYMBOL",
@@ -48409,33 +48415,24 @@
       ]
     },
     "user_defined_literal": {
-      "type": "CHOICE",
+      "type": "SEQ",
       "members": [
         {
-          "type": "SEQ",
+          "type": "CHOICE",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "number_literal"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "char_literal"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "number_literal"
             },
             {
               "type": "SYMBOL",
-              "name": "literal_suffix"
+              "name": "char_literal"
             }
           ]
         },
         {
           "type": "SYMBOL",
-          "name": "_suffixed_string"
+          "name": "literal_suffix"
         }
       ]
     },
