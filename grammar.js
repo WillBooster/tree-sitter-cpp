@@ -137,14 +137,20 @@ const BUILTIN_TYPE_KEYWORDS = [
 const LINE_SPLICE = /\\[ \t\v\f]*(?:\r\n?|\n)/;
 const commentSplices = repeat(LINE_SPLICE);
 const commentBackslash = seq('\\', /[ \t\v\f]*/);
-const commentStars = seq('*', repeat(seq(commentSplices, choice('*', seq(commentBackslash, '*')))), commentSplices);
+const commentStars = seq('*', repeat(seq(commentSplices, choice('*', seq(commentBackslash, '*')))));
+const commentNonclosing = choice(
+  /[^/*\\]/,
+  seq(commentSplices, choice(/[^/*\\\n]/, seq(commentBackslash, /[^*\r\n \t\v\f]/))),
+  seq(commentSplices, commentBackslash, choice('\n', '\r\n'), '\n')
+);
 const blockComment = seq(
   '/',
   commentSplices,
   '*',
   /[^*]*/,
-  repeat(seq(commentStars, choice(/[^/*\\]/, seq(commentBackslash, /[^*\r\n \t\v\f]/)), /[^*]*/)),
+  repeat(seq(commentStars, commentNonclosing, /[^*]*/)),
   commentStars,
+  commentSplices,
   '/'
 );
 const lineComment = seq('/', commentSplices, '/', repeat(choice(/[^\\\r\n]/, '\\', LINE_SPLICE)));

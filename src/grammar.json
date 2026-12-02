@@ -31345,13 +31345,6 @@
                               }
                             ]
                           }
-                        },
-                        {
-                          "type": "REPEAT",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)"
-                          }
                         }
                       ]
                     },
@@ -31366,6 +31359,56 @@
                           "type": "SEQ",
                           "members": [
                             {
+                              "type": "REPEAT",
+                              "content": {
+                                "type": "PATTERN",
+                                "value": "\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)"
+                              }
+                            },
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "PATTERN",
+                                  "value": "[^/*\\\\\\n]"
+                                },
+                                {
+                                  "type": "SEQ",
+                                  "members": [
+                                    {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "STRING",
+                                          "value": "\\"
+                                        },
+                                        {
+                                          "type": "PATTERN",
+                                          "value": "[ \\t\\v\\f]*"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "PATTERN",
+                                      "value": "[^*\\r\\n \\t\\v\\f]"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "REPEAT",
+                              "content": {
+                                "type": "PATTERN",
+                                "value": "\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)"
+                              }
+                            },
+                            {
                               "type": "SEQ",
                               "members": [
                                 {
@@ -31379,8 +31422,21 @@
                               ]
                             },
                             {
-                              "type": "PATTERN",
-                              "value": "[^*\\r\\n \\t\\v\\f]"
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "STRING",
+                                  "value": "\n"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": "\r\n"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "\n"
                             }
                           ]
                         }
@@ -31445,15 +31501,15 @@
                         }
                       ]
                     }
-                  },
-                  {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)"
-                    }
                   }
                 ]
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)"
+                }
               },
               {
                 "type": "STRING",
