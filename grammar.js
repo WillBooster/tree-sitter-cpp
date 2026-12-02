@@ -156,6 +156,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_guarded_initializer_member'), sym('template_method')],
+      [sym('_guarded_initializer_member'), sym('template_type'), sym('template_method')],
       [sym('preproc_elifdef_in_if_block'), sym('preproc_elifdef_without_value')],
       [sym('_guarded_assignment_value')],
       [sym('_guarded_postfix_operand'), sym('_binding_value_group')],
@@ -1620,8 +1622,26 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           alias(sym('_guarded_initializer_call'), $.call_expression),
           alias(sym('_guarded_initializer_subscript'), $.subscript_expression),
-          alias(sym('_guarded_initializer_member'), $.field_expression)
+          alias(sym('_guarded_initializer_member'), $.field_expression),
+          alias(sym('_guarded_initializer_binary_expression'), $.binary_expression),
+          alias(sym('_guarded_initializer_unary_expression'), $.unary_expression),
+          alias(sym('_guarded_initializer_update_expression'), $.update_expression),
+          alias(sym('_guarded_initializer_parentheses'), $.parenthesized_expression)
         ),
+      _guarded_initializer_binary_expression: () =>
+        prec.dynamic(
+          2,
+          choice(
+            ...['left', 'right'].map((side) =>
+              replaceRuleField(C.grammar.rules.binary_expression, side, sym('_guarded_postfix_initializer'))
+            )
+          )
+        ),
+      _guarded_initializer_unary_expression: () =>
+        replaceRuleField(C.grammar.rules.unary_expression, 'argument', sym('_guarded_postfix_initializer')),
+      _guarded_initializer_update_expression: () =>
+        replaceRuleField(C.grammar.rules.update_expression, 'argument', sym('_guarded_postfix_initializer')),
+      _guarded_initializer_parentheses: () => seq('(', sym('_guarded_postfix_initializer'), ')'),
       _guarded_postfix_operand: () =>
         choice(sym('_conditional_initializer_binding'), sym('_guarded_postfix_initializer')),
       _guarded_initializer_call: ($) =>
