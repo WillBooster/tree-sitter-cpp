@@ -162,6 +162,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('primitive_type'), sym('expression')],
       [$.macro_specifier, $.built_in_attributed_name],
       [$.attributed_declarator, $.built_in_attributed_name],
       [$._declarator, $.attributed_declarator, $.built_in_attributed_name],
@@ -1277,7 +1278,9 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
         const typedefNames = ruleMembers(original.content, 'CHOICE').filter(
           (rule) => rule.type !== 'STRING' || ![...BUILTIN_TYPE_KEYWORDS, '_Bool'].includes(rule.value)
         );
-        return token(prec(1, choice(...typedefNames)));
+        return token(
+          prec(1, choice(...typedefNames.map((rule) => (rule.type === 'STRING' ? spliceWord(rule.value) : rule))))
+        );
       },
 
       _non_pack_builtin_type: () => token(prec(1, choice(...BUILTIN_TYPE_KEYWORDS.map(spliceWord)))),
@@ -3203,6 +3206,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
       expression: ($, original = missingOriginalRule()) =>
         choice(
           original,
+          prec.dynamic(-1, alias($._typedef_primitive_type, $.identifier)),
           alias($.pointer_to_member_expression, $.binary_expression),
           $.named_cast_expression,
           $.typeid_expression

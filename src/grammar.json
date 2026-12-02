@@ -24251,6 +24251,19 @@
           ]
         },
         {
+          "type": "PREC_DYNAMIC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_typedef_primitive_type"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
@@ -40608,72 +40621,242 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "STRING",
-              "value": "size_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "size_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "s(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*z(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*e(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "ssize_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "ssize_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "s(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*s(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*z(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*e(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "ptrdiff_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "ptrdiff_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "p(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*r(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*d(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*f(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*f(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "intptr_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "intptr_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*n(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*p(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*r(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "uintptr_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "uintptr_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "u(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*n(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*p(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*r(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "charptr_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "charptr_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "c(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*h(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*a(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*r(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*p(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*r(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "nullptr_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "nullptr_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "n(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*u(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*l(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*l(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*p(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*r(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "max_align_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "max_align_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "m(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*a(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*x(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*a(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*l(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*g(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*n(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "int8_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "int8_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*n(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*8(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "int16_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "int16_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*n(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*1(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*6(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "int32_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "int32_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*n(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*3(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*2(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "int64_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "int64_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*n(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*6(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*4(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "uint8_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "uint8_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "u(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*n(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*8(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "uint16_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "uint16_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "u(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*n(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*1(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*6(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "uint32_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "uint32_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "u(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*n(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*3(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*2(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "uint64_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "uint64_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "u(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*n(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*6(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*4(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             },
             {
-              "type": "STRING",
-              "value": "char64_t"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "char64_t"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "c(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*h(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*a(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*r(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*6(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*4(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*_(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t",
+                  "flags": "u"
+                }
+              ]
             }
           ]
         }
@@ -61740,6 +61923,10 @@
     }
   ],
   "conflicts": [
+    [
+      "primitive_type",
+      "expression"
+    ],
     [
       "macro_specifier",
       "built_in_attributed_name"
