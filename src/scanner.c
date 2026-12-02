@@ -773,7 +773,12 @@ static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const boo
 static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, uint32_t *end) {
     bool newline = scanner->null_directive_end && start == scanner->null_directive_end;
     lexer->mark_end(lexer);
-    if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, end)) return false;
+    int32_t stopped = cpp_trivia_stop(lexer, &newline, &scanner->directives, end);
+    if (stopped) {
+        if (!valid_symbols[MEMBER_MACRO_END] || !newline || stopped != '\\' || !scan_macro_name_ucn(lexer)) return false;
+        lexer->result_symbol = MEMBER_MACRO_END;
+        return true;
+    }
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
     *end = position.bytes;

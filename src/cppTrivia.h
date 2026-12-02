@@ -47,12 +47,17 @@ static bool skip_cpp_block_comment_body(TSLexer *lexer, bool spaced_splices);
 
 /// Skips the trivia a lookahead crosses, null directives included, which end a line like the newline they contain.
 /// Returns false at a `\\` or `/` that starts no trivia, setting `*failure` (when given) to its byte.
-static bool skip_cpp_trivia(TSLexer *lexer, bool *newline, EmptyDirectives *directives, uint32_t *failure) {
+static int32_t cpp_trivia_stop(TSLexer *lexer, bool *newline, EmptyDirectives *directives, uint32_t *failure) {
     for (;;) {
-        if (skip_cpp_space(lexer, newline, failure)) return false;
-        if (!empty_directives_consume(lexer, directives, false)) return true;
+        int32_t stopped = skip_cpp_space(lexer, newline, failure);
+        if (stopped) return stopped;
+        if (!empty_directives_consume(lexer, directives, false)) return 0;
         *newline = true;
     }
+}
+
+static bool skip_cpp_trivia(TSLexer *lexer, bool *newline, EmptyDirectives *directives, uint32_t *failure) {
+    return cpp_trivia_stop(lexer, newline, directives, failure) == 0;
 }
 
 static int32_t skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure) {
