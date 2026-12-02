@@ -1484,7 +1484,7 @@
         ]
       },
       "operator": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -1598,7 +1598,7 @@
         ]
       },
       "right": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -6584,7 +6584,7 @@
         ]
       },
       "operator": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -6698,7 +6698,7 @@
         ]
       },
       "right": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -6936,7 +6936,7 @@
         ]
       },
       "operator": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -7050,7 +7050,7 @@
         ]
       },
       "right": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -7260,7 +7260,7 @@
     "named": true,
     "fields": {
       "operator": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -7374,7 +7374,7 @@
         ]
       },
       "right": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -7690,7 +7690,7 @@
         ]
       },
       "operator": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -7804,7 +7804,7 @@
         ]
       },
       "right": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -8046,7 +8046,7 @@
         ]
       },
       "operator": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -8160,7 +8160,7 @@
         ]
       },
       "right": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {

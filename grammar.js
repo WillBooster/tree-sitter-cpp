@@ -1608,8 +1608,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _guarded_binary_initializer: ($) =>
-        prec.dynamic(1, seq(field('left', $.expression), repeat1(sym('_conditional_initializer_binary')))),
-      _initializer_value_binary: ($) =>
+        prec.dynamic(
+          1,
+          seq(
+            field('left', $.expression),
+            sym('_conditional_initializer_binary'),
+            repeat(choice(sym('_initializer_binary_operand'), sym('_conditional_initializer_binary')))
+          )
+        ),
+      _initializer_value_binary: () =>
+        repeat1(choice(sym('_initializer_binary_operand'), sym('_conditional_initializer_binary'))),
+
+      _initializer_binary_operand: ($) =>
         prec(
           PREC.UNARY + 1,
           seq(
@@ -3882,11 +3892,13 @@ function initializerValues(value, group) {
 /** @param {string} suffix */
 function conditionalInitializerRules(suffix) {
   return {
-    ['_conditional_initializer' + suffix]: () =>
-      choice(
+    ['_conditional_initializer' + suffix]: () => {
+      const group = choice(
         alias(sym('preproc_if_in_initializer' + suffix), sym('preproc_if')),
         alias(sym('preproc_ifdef_in_initializer' + suffix), sym('preproc_ifdef'))
-      ),
+      );
+      return suffix === '_binary' ? prec.dynamic(1, group) : group;
+    },
 
     ['preproc_if_in_initializer' + suffix]: () => initializerIf(sym('_initializer_conditional_body' + suffix)),
 
