@@ -3441,7 +3441,12 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
 );
 Object.assign(
   cppGrammar.grammar.rules,
-  Object.fromEntries(Object.entries(cppGrammar.grammar.rules).map(([name, rule]) => [name, spliceTerminals(rule)]))
+  Object.fromEntries(
+    Object.entries(cppGrammar.grammar.rules).map(([name, rule]) => [
+      name,
+      rule.type === 'STRING' && rule.value === name ? token(prec(1, spliceWord(name))) : spliceTerminals(rule),
+    ])
+  )
 );
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
 module.exports = cppGrammar;

@@ -770,7 +770,7 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
             if (lexer->lookahead != '\\') break;
             lexer->advance(lexer, false);
             lexer->mark_end(lexer);
-            if (!scan_preproc_newline(lexer, true)) {
+            if (!scan_cpp_splice_tail(lexer, true)) {
                 lexer->result_symbol = argument_symbol;
                 return argument_valid && scan_preproc_arg(lexer, true, argument_mode);
             }

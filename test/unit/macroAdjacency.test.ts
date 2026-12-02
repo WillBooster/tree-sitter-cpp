@@ -21,7 +21,7 @@ test('preserves macro name adjacency across comments and line splices', () => {
       String.raw`\u00e9`,
       String.raw`\U000000e9`,
     ]) {
-      for (const splice of ['', '\\\n', '\\\r\n', '\\\r', '\\\n\r', '\\\n\\\n', '\\\r\n\\\n']) {
+      for (const splice of ['', '\\\n', '\\\r\n', '\\\r', '\\\n\\\n', '\\\r\n\\\n']) {
         for (const separator of ['', ' ', '/**/', '/*one\ntwo*/', '/**/\t/**/']) {
           const source = `#define ${name}${splice}${separator}(x) x\nint after;\n`;
           const tree = parser.parse(source)!;
@@ -45,6 +45,15 @@ test('preserves macro name adjacency across comments and line splices', () => {
         }
       }
     }
+    const tree = parser.parse('#define M\\\n\rint following;\n')!;
+    try {
+      expect(tree.rootNode.namedChildren.map((node) => [node?.type, node?.text.trimEnd()])).toEqual([
+        ['preproc_def', '#define M\\'],
+        ['declaration', 'int following;'],
+      ]);
+    } finally {
+      tree.delete();
+    }
   } finally {
     parser.delete();
   }
@@ -53,7 +62,7 @@ test('preserves macro name adjacency across comments and line splices', () => {
 test('retains function-like names after leading splices and comments', () => {
   const parser = new Parser().setLanguage(language);
   try {
-    for (const newline of ['\n', '\r\n', '\r', '\n\r']) {
+    for (const newline of ['\n', '\r\n', '\r']) {
       const splice = `\\${newline}`;
       for (const prefix of [splice, `/**/${splice}`, `${splice} ${splice}\t`, `${splice}/**/`]) {
         for (const name of ['M', String.raw`\u00e9`, String.raw`\U000000e9`]) {
@@ -120,7 +129,7 @@ test('preserves pragma extras before macro names without reserving identifier pr
   const parser = new Parser().setLanguage(language);
   try {
     const pragmas = ['_Pragma("once")', '_Pragma /* gap */ (L"once")'];
-    for (const newline of ['\n', '\r\n', '\r', '\n\r']) {
+    for (const newline of ['\n', '\r\n', '\r']) {
       const splice = `\\${newline}`;
       pragmas.push(
         `_Pragma${splice}("once")`,
@@ -153,7 +162,7 @@ test('preserves pragma extras before macro names without reserving identifier pr
         }
       }
     }
-    for (const newline of ['\n', '\r\n', '\r', '\n\r']) {
+    for (const newline of ['\n', '\r\n', '\r']) {
       const pragma = `_Pragma("a${newline}b")`;
       for (const source of [`${pragma} int after;`, `#define ${pragma} M(x) x\n`]) {
         const tree = parser.parse(source)!;

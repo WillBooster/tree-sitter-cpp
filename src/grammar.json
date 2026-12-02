@@ -31750,56 +31750,46 @@
       }
     },
     "true": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "true"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "TOKEN",
-            "content": {
-              "type": "PREC",
-              "value": 1,
-              "content": {
-                "type": "PATTERN",
-                "value": "t\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*r(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*u(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*e|tr\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*u(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*e|tru\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*e",
-                "flags": "u"
-              }
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "true"
+            },
+            {
+              "type": "PATTERN",
+              "value": "t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*r(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*u(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*e",
+              "flags": "u"
             }
-          },
-          "named": false,
-          "value": "true"
+          ]
         }
-      ]
+      }
     },
     "false": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "false"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "TOKEN",
-            "content": {
-              "type": "PREC",
-              "value": 1,
-              "content": {
-                "type": "PATTERN",
-                "value": "f\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*a(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*l(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*s(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*e|fa\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*l(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*s(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*e|fal\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*s(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*e|fals\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*e",
-                "flags": "u"
-              }
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "false"
+            },
+            {
+              "type": "PATTERN",
+              "value": "f(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*a(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*l(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*s(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*e",
+              "flags": "u"
             }
-          },
-          "named": false,
-          "value": "false"
+          ]
         }
-      ]
+      }
     },
     "null": {
       "type": "CHOICE",
@@ -36245,30 +36235,25 @@
       }
     },
     "auto": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "auto"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "TOKEN",
-            "content": {
-              "type": "PREC",
-              "value": 1,
-              "content": {
-                "type": "PATTERN",
-                "value": "a\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*u(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*o|au\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*o|aut\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*o",
-                "flags": "u"
-              }
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "auto"
+            },
+            {
+              "type": "PATTERN",
+              "value": "a(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*u(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*o",
+              "flags": "u"
             }
-          },
-          "named": false,
-          "value": "auto"
+          ]
         }
-      ]
+      }
     },
     "decltype_auto": {
       "type": "SEQ",
@@ -67671,30 +67656,25 @@
       }
     },
     "this": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "this"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "TOKEN",
-            "content": {
-              "type": "PREC",
-              "value": 1,
-              "content": {
-                "type": "PATTERN",
-                "value": "t\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*h(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*s|th\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*s|thi\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n)(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*s",
-                "flags": "u"
-              }
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "this"
+            },
+            {
+              "type": "PATTERN",
+              "value": "t(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*h(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*i(?:\\\\[ \\t\\v\\f]*(?:\\r\\n?|\\n))*s",
+              "flags": "u"
             }
-          },
-          "named": false,
-          "value": "this"
+          ]
         }
-      ]
+      }
     },
     "_integer_literal": {
       "type": "CHOICE",
