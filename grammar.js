@@ -156,6 +156,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_condition_pointer_name')],
       [sym('_guarded_postfix_operand'), sym('_binding_value_group')],
       [sym('_initializer_value_binary')],
       [sym('_initializer_value'), sym('_guarded_binary_initializer'), sym('_initializer_value_binding')],
@@ -2708,7 +2709,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 'declarator',
                 choice(
                   $._built_in_parenthesized_declarator,
-                  alias(sym('_condition_function_declarator'), $.function_declarator)
+                  alias(sym('_condition_function_declarator'), $.function_declarator),
+                  alias(sym('_condition_array_declarator'), $.array_declarator)
                 )
               ),
               sym('_condition_initializer')
@@ -2721,22 +2723,35 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('declarator', alias(sym('_condition_indirect_declarator'), $.parenthesized_declarator)),
           $._function_declarator_seq
         ),
+      _condition_array_declarator: ($) =>
+        withDeclarator(
+          C.grammar.rules.array_declarator,
+          choice(
+            alias(sym('_condition_indirect_declarator'), $.parenthesized_declarator),
+            alias(sym('_condition_array_declarator'), $.array_declarator)
+          )
+        ),
       _condition_indirect_declarator: ($) =>
         seq(
           '(',
           field(
             'declarator',
             choice(
-              alias(sym('_condition_pointer_name'), $.pointer_declarator),
-              alias(sym('_condition_reference_name'), $.reference_declarator)
+              sym('_condition_indirect_name'),
+              alias(sym('_condition_indirect_declarator'), $.parenthesized_declarator)
             )
           ),
           ')'
         ),
-      _condition_pointer_name: ($) =>
-        withPointerDeclarator($, alias($.built_in_parenthesized_declarator, $.parenthesized_declarator)),
-      _condition_reference_name: ($) =>
-        withReferenceDeclarator($, alias($.built_in_parenthesized_declarator, $.parenthesized_declarator)),
+      _condition_indirect_name: ($) =>
+        choice(
+          alias(sym('_condition_pointer_name'), $.pointer_declarator),
+          alias(sym('_condition_reference_name'), $.reference_declarator)
+        ),
+      _condition_redundant_name: ($) =>
+        choice(alias($.built_in_parenthesized_declarator, $.parenthesized_declarator), sym('_condition_indirect_name')),
+      _condition_pointer_name: ($) => withPointerDeclarator($, sym('_condition_redundant_name')),
+      _condition_reference_name: ($) => withReferenceDeclarator($, sym('_condition_redundant_name')),
 
       _binding_declarator: ($) =>
         choice($.structured_binding_declarator, alias(sym('_binding_reference'), $.reference_declarator)),
