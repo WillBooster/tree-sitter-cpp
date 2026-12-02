@@ -2113,8 +2113,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _field_declaration_list_item: ($, original = missingOriginalRule()) =>
-        choice(original, ...cppClassMembers($), sym('_member_macro_statement')),
+      _field_declaration_list_item: ($, original = missingOriginalRule()) => choice(original, ...cppClassMembers($)),
       _contract_assert_keyword: () => token('contract_assert'),
       _member_macro_statement: ($) =>
         prec.dynamic(
@@ -3801,6 +3800,7 @@ function trailingAnnotationRule($, annotation) {
  */
 function cppClassMembers($) {
   return [
+    sym('_member_macro_statement'),
     $.template_declaration,
     alias($.inline_method_definition, $.function_definition),
     alias($.constructor_or_destructor_definition, $.function_definition),

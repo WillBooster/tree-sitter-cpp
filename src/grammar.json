@@ -15866,6 +15866,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "_member_macro_statement"
+        },
+        {
+          "type": "SYMBOL",
           "name": "template_declaration"
         },
         {
@@ -15953,10 +15957,6 @@
         {
           "type": "STRING",
           "value": ";"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_member_macro_statement"
         }
       ]
     },
@@ -28493,6 +28493,10 @@
               {
                 "type": "SYMBOL",
                 "name": "field_declaration"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_member_macro_statement"
               },
               {
                 "type": "SYMBOL",
