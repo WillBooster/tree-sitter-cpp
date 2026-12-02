@@ -263,33 +263,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         sym('_guarded_attributed_statement_consteval'),
       ],
       [
-        sym('_guarded_attributed_statement_do_ordinary'),
-        sym('_guarded_attributed_statement_ordinary'),
-        sym('_guarded_attributed_statement_consteval'),
-      ],
-      [
-        sym('_guarded_alternative_do_ordinary'),
-        sym('_guarded_alternative_ordinary'),
-        sym('_guarded_alternative_consteval'),
-      ],
-      [
-        sym('attributed_statement'),
-        sym('case_statement'),
-        sym('_guarded_attributed_statement_do_ordinary'),
-        sym('_guarded_attributed_statement_ordinary'),
-        sym('_guarded_attributed_statement_consteval'),
-      ],
-      [
-        sym('_guarded_elif_ordinary_in_block_either'),
-        sym('_guarded_elif_consteval_in_block_either'),
-        sym('_guarded_elif_ordinary_single_either'),
-      ],
-      [
-        sym('_guarded_elif_ordinary_in_block'),
-        sym('_guarded_elif_consteval_in_block'),
-        sym('_guarded_elif_ordinary_single'),
-      ],
-      [
         sym('_guarded_elif_ordinary_in_block_either'),
         sym('_guarded_elif_consteval_in_block_either'),
         sym('_guarded_elif_consteval_single_either'),
@@ -311,17 +284,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [
         sym('_guarded_elifdef_ordinary_in_block_either'),
         sym('_guarded_elifdef_consteval_in_block_either'),
-        sym('_guarded_elifdef_ordinary_single_either'),
-      ],
-      [
-        sym('_guarded_elifdef_ordinary_in_block'),
-        sym('_guarded_elifdef_consteval_in_block'),
-        sym('_guarded_elifdef_ordinary_single'),
-      ],
-      [sym('_guarded_if_ordinary_in_block'), sym('_guarded_if_consteval_in_block'), sym('_guarded_if_ordinary_single')],
-      [
-        sym('_guarded_elifdef_ordinary_in_block_either'),
-        sym('_guarded_elifdef_consteval_in_block_either'),
         sym('_guarded_elifdef_consteval_single_either'),
       ],
       [
@@ -333,20 +295,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         sym('_guarded_if_ordinary_in_block'),
         sym('_guarded_if_consteval_in_block'),
         sym('_guarded_if_consteval_single'),
-      ],
-      [
-        sym('attributed_statement'),
-        sym('case_statement'),
-        sym('_guarded_attributed_statement_do_ordinary'),
-        sym('using_declaration'),
-        sym('_guarded_attributed_statement_ordinary'),
-        sym('_guarded_attributed_statement_consteval'),
-      ],
-      [
-        sym('case_statement'),
-        sym('_guarded_case_statement_do_ordinary'),
-        sym('_guarded_case_statement_ordinary'),
-        sym('_guarded_case_statement_consteval'),
       ],
       [sym('_guarded_attributed_statement_do_ordinary')],
       [sym('comma_expression'), sym('_parenthesized_comma')],
@@ -361,21 +309,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         sym('_guarded_elifdef_ordinary_single_complete'),
       ],
       [sym('preproc_if_in_single_case'), sym('preproc_if_in_block')],
-      [
-        sym('_guarded_ifdef_ordinary_in_block'),
-        sym('_guarded_ifdef_consteval_in_block'),
-        sym('_guarded_ifdef_ordinary_single'),
-      ],
-      [
-        sym('_guarded_else_ordinary_in_block_either'),
-        sym('_guarded_else_consteval_in_block_either'),
-        sym('_guarded_else_ordinary_single_either'),
-      ],
-      [
-        sym('_guarded_else_ordinary_in_block'),
-        sym('_guarded_else_consteval_in_block'),
-        sym('_guarded_else_ordinary_single'),
-      ],
       [
         sym('_guarded_ifdef_ordinary_in_block'),
         sym('_guarded_ifdef_consteval_in_block'),
@@ -720,10 +653,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_guarded_else_do_ordinary_in_block'), sym('_guarded_else_do_consteval_in_block')],
       [sym('_guarded_alternative_ordinary')],
       [sym('_guarded_alternative_ordinary'), sym('_guarded_alternative_consteval')],
-      [sym('_declaration_modifiers'), sym('_guarded_if_statement_ordinary'), sym('_guarded_if_statement_consteval')],
       ...guardedConflicts(),
       [sym('conditional_if_statement'), sym('_guard_in_block')],
-      [sym('_guard_in_block'), sym('_guard_in_if_block')],
       [$.macro_specifier, $.built_in_attributed_name],
       [$.attributed_declarator, $.built_in_attributed_name],
       [$._declarator, $.attributed_declarator, $.built_in_attributed_name],
@@ -1325,7 +1256,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _terminal_guarded_else: () => 'else',
       ...guardedStatementRules('do_ordinary'),
       ...guardedStatementRules('do_consteval'),
-      _do_closing_condition: () =>
+      do_while_clause: () =>
         seq(
           repeat(sym('_empty_initializer_content')),
           'while',
@@ -4293,40 +4224,26 @@ function guardedDirectiveConflicts(directive) {
       )
     );
   const inherited = (/** @type {string} */ context) => sym('preproc_' + directive + context);
-  return [
-    ...['', '_in_block', '_in_if_block', '_single'].flatMap(singleContext),
-    ...[
-      ['', '_in_block'],
-      ['_in_block', '_in_if_block'],
-    ].flatMap(overlappingContexts),
-  ];
+  return [...['', '_in_block', '_in_if_block', '_single'].flatMap(singleContext), ...overlappingContexts()];
 
   /** @param {string} context */
   function singleContext(context) {
     const conflicts = [variants([context])];
-    if (context === '_single') conflicts.push([sym('_block_item'), ...variants([context])]);
     if (arm) conflicts.push(variants([context], '_either'));
     if (elif) {
       const complete = variants([context], '_complete');
       if (context !== '_single') conflicts.push([inherited(context), ...complete]);
-      else conflicts.push(complete);
       if (context === '_in_block') conflicts.push([inherited('_in_initializer_list'), inherited(context), ...complete]);
-      if (context === '_single') conflicts.push([inherited('_in_single_case'), ...complete]);
     }
     return conflicts;
   }
 
-  /** @param {string[]} contexts */
-  function overlappingContexts(contexts) {
-    const conflicts = [];
-    if (directive === 'ifdef' && contexts[0] === '_in_block') return [];
-    conflicts.push(variants(contexts), variants(contexts, '', ['consteval']));
+  function overlappingContexts() {
+    const contexts = ['', '_in_block'];
+    const conflicts = [variants(contexts), variants(contexts, '', ['consteval'])];
     if (arm) conflicts.push(variants(contexts, '_either'), variants(contexts, '_either', ['consteval']));
     else conflicts.push(variants(contexts, '', ['ordinary']));
-    if (elif && (contexts[0] === '' || directive === 'elifdef')) {
-      const regular = contexts.filter((context) => context !== '_in_if_block').map(inherited);
-      conflicts.push([...regular, ...variants(contexts, '_complete')]);
-    }
+    if (elif) conflicts.push([...contexts.map(inherited), ...variants(contexts, '_complete')]);
     return conflicts;
   }
 }
@@ -4362,7 +4279,7 @@ function guardedFragmentRules(suffix, item, kind) {
   const normal = kind.replace('consteval', 'ordinary');
   const prefix =
     kind === 'do_close'
-      ? sym('_do_closing_condition')
+      ? sym('do_while_clause')
       : kind === normal
         ? open
         : choice(sym('_guarded_statement_' + normal), open);

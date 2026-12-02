@@ -29272,7 +29272,7 @@
         }
       ]
     },
-    "_do_closing_condition": {
+    "do_while_clause": {
       "type": "SEQ",
       "members": [
         {
@@ -54570,7 +54570,7 @@
                       "members": [
                         {
                           "type": "SYMBOL",
-                          "name": "_do_closing_condition"
+                          "name": "do_while_clause"
                         },
                         {
                           "type": "CHOICE",
@@ -54949,7 +54949,7 @@
                       "members": [
                         {
                           "type": "SYMBOL",
-                          "name": "_do_closing_condition"
+                          "name": "do_while_clause"
                         },
                         {
                           "type": "CHOICE",
@@ -55296,7 +55296,7 @@
                       "members": [
                         {
                           "type": "SYMBOL",
-                          "name": "_do_closing_condition"
+                          "name": "do_while_clause"
                         },
                         {
                           "type": "CHOICE",
@@ -55615,7 +55615,7 @@
                       "members": [
                         {
                           "type": "SYMBOL",
-                          "name": "_do_closing_condition"
+                          "name": "do_while_clause"
                         },
                         {
                           "type": "CHOICE",
@@ -55926,7 +55926,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_do_closing_condition"
+                  "name": "do_while_clause"
                 },
                 {
                   "type": "CHOICE",
@@ -56006,7 +56006,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_do_closing_condition"
+                  "name": "do_while_clause"
                 },
                 {
                   "type": "CHOICE",
@@ -56064,7 +56064,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_do_closing_condition"
+                  "name": "do_while_clause"
                 },
                 {
                   "type": "CHOICE",
@@ -56145,7 +56145,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_do_closing_condition"
+                      "name": "do_while_clause"
                     },
                     {
                       "type": "CHOICE",
@@ -56237,7 +56237,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_do_closing_condition"
+                      "name": "do_while_clause"
                     },
                     {
                       "type": "CHOICE",
@@ -56307,7 +56307,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_do_closing_condition"
+                      "name": "do_while_clause"
                     },
                     {
                       "type": "CHOICE",
@@ -64114,7 +64114,7 @@
                         "members": [
                           {
                             "type": "SYMBOL",
-                            "name": "_do_closing_condition"
+                            "name": "do_while_clause"
                           },
                           {
                             "type": "CHOICE",
@@ -64528,7 +64528,7 @@
                       "members": [
                         {
                           "type": "SYMBOL",
-                          "name": "_do_closing_condition"
+                          "name": "do_while_clause"
                         },
                         {
                           "type": "CHOICE",
@@ -64936,7 +64936,7 @@
                 "members": [
                   {
                     "type": "SYMBOL",
-                    "name": "_do_closing_condition"
+                    "name": "do_while_clause"
                   },
                   {
                     "type": "CHOICE",
@@ -65079,7 +65079,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_do_closing_condition"
+                  "name": "do_while_clause"
                 },
                 {
                   "type": "CHOICE",
@@ -65199,7 +65199,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_do_closing_condition"
+                  "name": "do_while_clause"
                 },
                 {
                   "type": "CHOICE",
@@ -65315,7 +65315,7 @@
                     "members": [
                       {
                         "type": "SYMBOL",
-                        "name": "_do_closing_condition"
+                        "name": "do_while_clause"
                       },
                       {
                         "type": "CHOICE",
@@ -65502,7 +65502,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_do_closing_condition"
+                      "name": "do_while_clause"
                     },
                     {
                       "type": "CHOICE",
@@ -65666,7 +65666,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_do_closing_condition"
+                      "name": "do_while_clause"
                     },
                     {
                       "type": "CHOICE",
@@ -77888,33 +77888,6 @@
       "_guarded_attributed_statement_consteval"
     ],
     [
-      "_guarded_attributed_statement_do_ordinary",
-      "_guarded_attributed_statement_ordinary",
-      "_guarded_attributed_statement_consteval"
-    ],
-    [
-      "_guarded_alternative_do_ordinary",
-      "_guarded_alternative_ordinary",
-      "_guarded_alternative_consteval"
-    ],
-    [
-      "attributed_statement",
-      "case_statement",
-      "_guarded_attributed_statement_do_ordinary",
-      "_guarded_attributed_statement_ordinary",
-      "_guarded_attributed_statement_consteval"
-    ],
-    [
-      "_guarded_elif_ordinary_in_block_either",
-      "_guarded_elif_consteval_in_block_either",
-      "_guarded_elif_ordinary_single_either"
-    ],
-    [
-      "_guarded_elif_ordinary_in_block",
-      "_guarded_elif_consteval_in_block",
-      "_guarded_elif_ordinary_single"
-    ],
-    [
       "_guarded_elif_ordinary_in_block_either",
       "_guarded_elif_consteval_in_block_either",
       "_guarded_elif_consteval_single_either"
@@ -77945,21 +77918,6 @@
     [
       "_guarded_elifdef_ordinary_in_block_either",
       "_guarded_elifdef_consteval_in_block_either",
-      "_guarded_elifdef_ordinary_single_either"
-    ],
-    [
-      "_guarded_elifdef_ordinary_in_block",
-      "_guarded_elifdef_consteval_in_block",
-      "_guarded_elifdef_ordinary_single"
-    ],
-    [
-      "_guarded_if_ordinary_in_block",
-      "_guarded_if_consteval_in_block",
-      "_guarded_if_ordinary_single"
-    ],
-    [
-      "_guarded_elifdef_ordinary_in_block_either",
-      "_guarded_elifdef_consteval_in_block_either",
       "_guarded_elifdef_consteval_single_either"
     ],
     [
@@ -77971,20 +77929,6 @@
       "_guarded_if_ordinary_in_block",
       "_guarded_if_consteval_in_block",
       "_guarded_if_consteval_single"
-    ],
-    [
-      "attributed_statement",
-      "case_statement",
-      "_guarded_attributed_statement_do_ordinary",
-      "using_declaration",
-      "_guarded_attributed_statement_ordinary",
-      "_guarded_attributed_statement_consteval"
-    ],
-    [
-      "case_statement",
-      "_guarded_case_statement_do_ordinary",
-      "_guarded_case_statement_ordinary",
-      "_guarded_case_statement_consteval"
     ],
     [
       "_guarded_attributed_statement_do_ordinary"
@@ -78018,21 +77962,6 @@
     [
       "preproc_if_in_single_case",
       "preproc_if_in_block"
-    ],
-    [
-      "_guarded_ifdef_ordinary_in_block",
-      "_guarded_ifdef_consteval_in_block",
-      "_guarded_ifdef_ordinary_single"
-    ],
-    [
-      "_guarded_else_ordinary_in_block_either",
-      "_guarded_else_consteval_in_block_either",
-      "_guarded_else_ordinary_single_either"
-    ],
-    [
-      "_guarded_else_ordinary_in_block",
-      "_guarded_else_consteval_in_block",
-      "_guarded_else_ordinary_single"
     ],
     [
       "_guarded_ifdef_ordinary_in_block",
@@ -78684,11 +78613,6 @@
       "_guarded_alternative_consteval"
     ],
     [
-      "_declaration_modifiers",
-      "_guarded_if_statement_ordinary",
-      "_guarded_if_statement_consteval"
-    ],
-    [
       "_guarded_if_ordinary",
       "_guarded_if_consteval"
     ],
@@ -78701,11 +78625,6 @@
       "_guarded_if_consteval_in_if_block"
     ],
     [
-      "_guarded_if_ordinary_single",
-      "_guarded_if_consteval_single"
-    ],
-    [
-      "_block_item",
       "_guarded_if_ordinary_single",
       "_guarded_if_consteval_single"
     ],
@@ -78724,20 +78643,6 @@
       "_guarded_if_ordinary_in_block"
     ],
     [
-      "_guarded_if_ordinary_in_block",
-      "_guarded_if_consteval_in_block",
-      "_guarded_if_ordinary_in_if_block",
-      "_guarded_if_consteval_in_if_block"
-    ],
-    [
-      "_guarded_if_consteval_in_block",
-      "_guarded_if_consteval_in_if_block"
-    ],
-    [
-      "_guarded_if_ordinary_in_block",
-      "_guarded_if_ordinary_in_if_block"
-    ],
-    [
       "_guarded_ifdef_ordinary",
       "_guarded_ifdef_consteval"
     ],
@@ -78750,11 +78655,6 @@
       "_guarded_ifdef_consteval_in_if_block"
     ],
     [
-      "_guarded_ifdef_ordinary_single",
-      "_guarded_ifdef_consteval_single"
-    ],
-    [
-      "_block_item",
       "_guarded_ifdef_ordinary_single",
       "_guarded_ifdef_consteval_single"
     ],
@@ -78818,20 +78718,8 @@
       "_guarded_elif_consteval_single"
     ],
     [
-      "_block_item",
-      "_guarded_elif_ordinary_single",
-      "_guarded_elif_consteval_single"
-    ],
-    [
       "_guarded_elif_ordinary_single_either",
       "_guarded_elif_consteval_single_either"
-    ],
-    [
-      "_guarded_elif_ordinary_single_complete"
-    ],
-    [
-      "preproc_elif_in_single_case",
-      "_guarded_elif_ordinary_single_complete"
     ],
     [
       "_guarded_elif_ordinary",
@@ -78858,26 +78746,6 @@
       "preproc_elif_in_block",
       "_guarded_elif_ordinary_complete",
       "_guarded_elif_ordinary_in_block_complete"
-    ],
-    [
-      "_guarded_elif_ordinary_in_block",
-      "_guarded_elif_consteval_in_block",
-      "_guarded_elif_ordinary_in_if_block",
-      "_guarded_elif_consteval_in_if_block"
-    ],
-    [
-      "_guarded_elif_consteval_in_block",
-      "_guarded_elif_consteval_in_if_block"
-    ],
-    [
-      "_guarded_elif_ordinary_in_block_either",
-      "_guarded_elif_consteval_in_block_either",
-      "_guarded_elif_ordinary_in_if_block_either",
-      "_guarded_elif_consteval_in_if_block_either"
-    ],
-    [
-      "_guarded_elif_consteval_in_block_either",
-      "_guarded_elif_consteval_in_if_block_either"
     ],
     [
       "_guarded_elifdef_ordinary",
@@ -78925,20 +78793,8 @@
       "_guarded_elifdef_consteval_single"
     ],
     [
-      "_block_item",
-      "_guarded_elifdef_ordinary_single",
-      "_guarded_elifdef_consteval_single"
-    ],
-    [
       "_guarded_elifdef_ordinary_single_either",
       "_guarded_elifdef_consteval_single_either"
-    ],
-    [
-      "_guarded_elifdef_ordinary_single_complete"
-    ],
-    [
-      "preproc_elifdef_in_single_case",
-      "_guarded_elifdef_ordinary_single_complete"
     ],
     [
       "_guarded_elifdef_ordinary",
@@ -78965,31 +78821,6 @@
       "preproc_elifdef_in_block",
       "_guarded_elifdef_ordinary_complete",
       "_guarded_elifdef_ordinary_in_block_complete"
-    ],
-    [
-      "_guarded_elifdef_ordinary_in_block",
-      "_guarded_elifdef_consteval_in_block",
-      "_guarded_elifdef_ordinary_in_if_block",
-      "_guarded_elifdef_consteval_in_if_block"
-    ],
-    [
-      "_guarded_elifdef_consteval_in_block",
-      "_guarded_elifdef_consteval_in_if_block"
-    ],
-    [
-      "_guarded_elifdef_ordinary_in_block_either",
-      "_guarded_elifdef_consteval_in_block_either",
-      "_guarded_elifdef_ordinary_in_if_block_either",
-      "_guarded_elifdef_consteval_in_if_block_either"
-    ],
-    [
-      "_guarded_elifdef_consteval_in_block_either",
-      "_guarded_elifdef_consteval_in_if_block_either"
-    ],
-    [
-      "preproc_elifdef_in_block",
-      "_guarded_elifdef_ordinary_in_block_complete",
-      "_guarded_elifdef_ordinary_in_if_block_complete"
     ],
     [
       "_guarded_else_ordinary",
@@ -79020,11 +78851,6 @@
       "_guarded_else_consteval_single"
     ],
     [
-      "_block_item",
-      "_guarded_else_ordinary_single",
-      "_guarded_else_consteval_single"
-    ],
-    [
       "_guarded_else_ordinary_single_either",
       "_guarded_else_consteval_single_either"
     ],
@@ -79049,32 +78875,8 @@
       "_guarded_else_consteval_in_block_either"
     ],
     [
-      "_guarded_else_ordinary_in_block",
-      "_guarded_else_consteval_in_block",
-      "_guarded_else_ordinary_in_if_block",
-      "_guarded_else_consteval_in_if_block"
-    ],
-    [
-      "_guarded_else_consteval_in_block",
-      "_guarded_else_consteval_in_if_block"
-    ],
-    [
-      "_guarded_else_ordinary_in_block_either",
-      "_guarded_else_consteval_in_block_either",
-      "_guarded_else_ordinary_in_if_block_either",
-      "_guarded_else_consteval_in_if_block_either"
-    ],
-    [
-      "_guarded_else_consteval_in_block_either",
-      "_guarded_else_consteval_in_if_block_either"
-    ],
-    [
       "conditional_if_statement",
       "_guard_in_block"
-    ],
-    [
-      "_guard_in_block",
-      "_guard_in_if_block"
     ],
     [
       "macro_specifier",

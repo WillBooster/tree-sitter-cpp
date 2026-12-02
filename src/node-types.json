@@ -3180,6 +3180,52 @@
     }
   },
   {
+    "type": "do_while_clause",
+    "named": true,
+    "fields": {
+      "condition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "else_clause",
     "named": true,
     "fields": {},
@@ -6746,7 +6792,7 @@
         ]
       },
       "condition": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
@@ -6810,6 +6856,10 @@
         },
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "do_while_clause",
           "named": true
         },
         {
@@ -7001,16 +7051,6 @@
           }
         ]
       },
-      "condition": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "parenthesized_expression",
-            "named": true
-          }
-        ]
-      },
       "name": {
         "multiple": false,
         "required": true,
@@ -7048,6 +7088,10 @@
         },
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "do_while_clause",
           "named": true
         },
         {
@@ -7220,18 +7264,7 @@
   {
     "type": "preproc_else",
     "named": true,
-    "fields": {
-      "condition": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "parenthesized_expression",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
       "multiple": true,
       "required": false,
@@ -7258,6 +7291,10 @@
         },
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "do_while_clause",
           "named": true
         },
         {
@@ -7500,7 +7537,7 @@
         ]
       },
       "condition": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {
@@ -7568,6 +7605,10 @@
         },
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "do_while_clause",
           "named": true
         },
         {
@@ -7759,16 +7800,6 @@
           }
         ]
       },
-      "condition": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "parenthesized_expression",
-            "named": true
-          }
-        ]
-      },
       "name": {
         "multiple": false,
         "required": true,
@@ -7810,6 +7841,10 @@
         },
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "do_while_clause",
           "named": true
         },
         {
