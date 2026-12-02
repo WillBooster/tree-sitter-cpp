@@ -134,12 +134,12 @@ const BUILTIN_TYPE_KEYWORDS = [
   'void',
 ];
 
-const LINE_SPLICE = /\\(?:\r\n?|\n\r?)/;
+const LINE_SPLICE = /\\[ \t\v\f]*(?:\r\n?|\n)/;
 const OPTIONAL_SPLICES = `(?:${LINE_SPLICE.source})*`;
 const UCN_PREFIX = String.raw`\\${OPTIONAL_SPLICES}`;
 const HEX = `${OPTIONAL_SPLICES}[0-9a-fA-F]`;
 const UCN = new RegExp(`${UCN_PREFIX}(?:u(?:${HEX}){4}|U(?:${HEX}){8})`, 'u');
-const preprocIf = cppPreprocIf;
+const preprocIf = C.preprocIf;
 const preprocessor = C.preprocessor;
 
 const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
@@ -533,15 +533,8 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
     reserved: { global: () => [], marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type] },
 
     rules: {
-      ...inheritedPreprocIfdefRules(),
-
       // C++ ([lex.name]) admits only XID characters, while the C grammar also admits C17 Annex D ranges such as U+200B.
-      identifier: () =>
-        token(
-          seq(choice(/[\p{XID_Start}$_]/u, UCN), repeat(seq(repeat(LINE_SPLICE), choice(/[\p{XID_Continue}$]/u, UCN))))
-        ),
-
-      _preproc_ifdef_name: ($) => $.identifier,
+      identifier: () => token(identifierSpelling()),
 
       _top_level_expression_statement: ($, original = missingOriginalRule()) =>
         choice(
@@ -750,7 +743,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _try_opening_ifdef: ($) =>
         seq(
           choice(preprocessor('ifdef'), preprocessor('ifndef')),
-          field('name', $._preproc_ifdef_name),
+          field('name', $.identifier),
           tryOpening(),
           preprocessor('endif')
         ),
@@ -1282,9 +1275,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
         const typedefNames = ruleMembers(original.content, 'CHOICE').filter(
           (rule) => rule.type !== 'STRING' || ![...BUILTIN_TYPE_KEYWORDS, '_Bool'].includes(rule.value)
         );
-        return token(
-          prec(1, choice(...typedefNames.map((rule) => (rule.type === 'STRING' ? spliceWord(rule.value) : rule))))
-        );
+        return token(prec(1, choice(...typedefNames)));
       },
 
       _non_pack_builtin_type: () => token(prec(1, choice(...BUILTIN_TYPE_KEYWORDS.map(spliceWord)))),
@@ -3427,7 +3418,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
         );
       },
 
-      literal_suffix: () => token.immediate(/[a-zA-Z_]\w*/),
+      literal_suffix: () => token.immediate(seq(repeat(LINE_SPLICE), identifierSpelling())),
 
       user_defined_literal: ($) => seq(choice($.number_literal, $.char_literal, $._string), $.literal_suffix),
 
@@ -3766,7 +3757,7 @@ function initializerIf(body) {
 function initializerIfdef(body) {
   return seq(
     choice(preprocessor('ifdef'), preprocessor('ifndef')),
-    field('name', sym('_preproc_ifdef_name')),
+    field('name', sym('identifier')),
     initializerDirectiveNewline(),
     body,
     preprocessor('endif'),
@@ -3788,7 +3779,7 @@ function initializerElif(body) {
 function initializerElifdef(body) {
   return seq(
     choice(preprocessor('elifdef'), preprocessor('elifndef')),
-    field('name', sym('_preproc_ifdef_name')),
+    field('name', sym('identifier')),
     initializerDirectiveNewline(),
     body
   );
@@ -4101,33 +4092,8 @@ function commaSep1(rule) {
   return seq(rule, repeat(seq(',', rule)));
 }
 
-/**
- * @param {string} suffix
- * @param {Parameters<typeof C.preprocIf>[1]} content
- * @param {number} [precedence]
- * @param {boolean} [repeatContent]
- * @returns {Record<string, ($: GrammarSymbols<string>) => Rule>}
- */
-function cppPreprocIf(suffix, content, precedence = 0, repeatContent = true) {
-  const generated = /** @type {Record<string, ($: GrammarSymbols<string>) => Rule>} */ (
-    C.preprocIf(suffix, content, precedence, repeatContent)
-  );
-  for (const prefix of ['preproc_ifdef', 'preproc_elifdef']) {
-    const original = generated[prefix + suffix];
-    if (original) generated[prefix + suffix] = ($) => replaceRuleField(original($), 'name', sym('_preproc_ifdef_name'));
-  }
-  return generated;
-}
-
-function inheritedPreprocIfdefRules() {
-  return Object.fromEntries(
-    Object.entries(C.grammar.rules)
-      .filter(([name]) => /^(?:_(?:leading_)?marker_)?preproc_(?:ifdef|elifdef)/.test(name))
-      .map(([name, rule]) => [
-        name,
-        () => replaceRuleField(/** @type {Rule} */ (rule), 'name', sym('_preproc_ifdef_name')),
-      ])
-  );
+function identifierSpelling() {
+  return seq(choice(/[\p{XID_Start}$_]/u, UCN), repeat(seq(repeat(LINE_SPLICE), choice(/[\p{XID_Continue}$]/u, UCN))));
 }
 
 /** @param {string} word */
