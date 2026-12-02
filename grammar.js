@@ -156,6 +156,77 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_initializer_value_binding'), sym('_initializer_value_condition')],
+      [
+        sym('_guarded_initializer_binary_expression'),
+        sym('_guarded_binary_initializer'),
+        sym('_initializer_branch_value_binding'),
+        sym('_initializer_value_binding'),
+      ],
+      [
+        sym('_initializer_value'),
+        sym('_guarded_initializer_binary_expression'),
+        sym('_guarded_binary_initializer'),
+        sym('_initializer_branch_value'),
+      ],
+      [sym('_initializer_branch_value'), sym('_initializer_branch_value_binding')],
+      [sym('_initializer_branch_value_binding')],
+      [sym('_initializer_branch_value')],
+      [sym('_guarded_initializer_indices'), sym('subscript_argument_list')],
+      [sym('_guarded_initializer_binary_expression')],
+      [sym('conditional_expression'), sym('_guarded_initializer_conditional_expression')],
+      [sym('binary_expression'), sym('_guarded_initializer_binary_expression')],
+      [sym('_guarded_conditional_operand'), sym('_binding_value_group')],
+      [sym('_guarded_postfix_operand'), sym('_guarded_callee_operand'), sym('_initializer_nonconditional_directive')],
+      [sym('built_in_parenthesized_declarator'), sym('_condition_redundant_name')],
+      [sym('_declarator'), sym('_condition_redundant_name')],
+      [
+        sym('_initializer_value'),
+        sym('_guarded_callee_operand'),
+        sym('_initializer_value_binding'),
+        sym('_initializer_nonconditional_directive'),
+      ],
+      [
+        sym('_initializer_directive'),
+        sym('_guarded_callee_operand'),
+        sym('_initializer_value_binding'),
+        sym('_initializer_nonconditional_directive'),
+      ],
+      [sym('_initializer_directive'), sym('_guarded_callee_operand')],
+      [sym('_initializer_directive'), sym('_guarded_callee_operand'), sym('_initializer_nonconditional_directive')],
+      [sym('_initializer_directive'), sym('_guarded_postfix_operand'), sym('_initializer_nonconditional_directive')],
+      [sym('_guarded_callee_operand'), sym('_initializer_value_binding'), sym('_initializer_nonconditional_directive')],
+      [sym('_initializer_value'), sym('_guarded_callee_operand'), sym('_initializer_nonconditional_directive')],
+      [sym('_guarded_callee_operand'), sym('_initializer_nonconditional_directive')],
+      [sym('_guarded_postfix_operand'), sym('_initializer_nonconditional_directive')],
+      [sym('_guarded_postfix_operand'), sym('_guarded_callee_operand')],
+      [sym('_guarded_postfix_initializer'), sym('_guarded_callee_operand')],
+      [sym('argument_list'), sym('_guarded_initializer_arguments')],
+      [sym('_guarded_initializer_member'), sym('template_method')],
+      [sym('_guarded_initializer_member'), sym('template_type'), sym('template_method')],
+      [sym('_guarded_assignment_value')],
+      [sym('_condition_pointer_name')],
+      [sym('_initializer_value_binary')],
+      [sym('_initializer_value'), sym('_initializer_value_binding'), sym('_initializer_nonconditional_directive')],
+      [sym('_guarded_binary_initializer')],
+      [sym('_initializer_element'), sym('_guarded_binary_initializer'), sym('_initializer_value_binding')],
+      [sym('_initializer_value'), sym('_initializer_nonconditional_directive')],
+      [sym('_declaration_modifiers'), sym('_attributed_for_type_definition')],
+      [sym('_declaration_modifiers'), sym('_statement_declaration_modifiers'), sym('_attributed_for_type_definition')],
+      [sym('_initializer_value')],
+      [sym('_initializer_value'), sym('_initializer_value_binding')],
+      [sym('_initializer_element'), sym('_initializer_value_binding')],
+      [sym('_initializer_directive'), sym('_initializer_value_binding'), sym('_initializer_nonconditional_directive')],
+      [sym('_initializer_directive'), sym('_initializer_value_binding')],
+      [sym('_initializer_directive'), sym('_initializer_nonconditional_directive')],
+      [sym('argument_list'), sym('_initializer_value_binding')],
+      [sym('_initializer_value_binding')],
+      [sym('_empty_initializer_conditional'), sym('_nested_empty_initializer_content')],
+      [sym('preproc_elifdef_without_initializer'), sym('preproc_elifdef_without_value')],
+      [sym('preproc_elif_without_initializer'), sym('preproc_elif_without_value')],
+      [sym('_empty_initializer_content'), sym('_nested_empty_initializer_content')],
+      [sym('_initializer_value_binding'), sym('_initializer_nonconditional_directive')],
+      [sym('_parameter_pointer_declarator'), sym('abstract_pointer_declarator')],
       [$.macro_specifier, $.built_in_attributed_name],
       [$.attributed_declarator, $.built_in_attributed_name],
       [$._declarator, $.attributed_declarator, $.built_in_attributed_name],
@@ -278,7 +349,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, $.attributed_declarator, $._type_name_specifier, $.expression],
       [$._declarator, $._type_name_specifier, $.expression],
       [$._declarator, $._type_name_specifier, $.expression, $.va_arg_expression],
-      [$._declarator, $.attributed_declarator, $.expression, $.macro_specifier],
       [$._declarator, $.expression, $.macro_specifier],
       [
         $._type_definition_head,
@@ -415,8 +485,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.expression, $.identifier_parameter_pack_expansion],
       [$.expression, $._lambda_capture_identifier],
       [$.expression, $._lambda_capture],
-      [$.expression, $.structured_binding_declarator, $._lambda_capture_identifier],
-      [$.structured_binding_declarator, $._lambda_capture_identifier],
       [$.parameter_list, $.argument_list],
       [$.type_specifier, $.call_expression],
       [$.sized_type_specifier, $.expression, $.call_expression],
@@ -519,7 +587,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.type_specifier, $._type_name_specifier, $.call_expression],
     ],
 
-    inline: ($, original) => [...original, $._namespace_identifier, $._contextual_identifier, $._block_statement_item],
+    inline: ($, original) => [
+      ...original,
+      $._namespace_identifier,
+      $._contextual_identifier,
+      $._block_statement_item,
+      sym('_binding_declarator'),
+    ],
 
     precedences: ($) => [
       [$.argument_list, $.type_qualifier],
@@ -1532,7 +1606,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       init_declarator: ($, original = missingOriginalRule()) =>
         choice(
-          withDeclarator(replaceRuleField(original, 'value', $._initializer_value), $._declarator),
+          withDeclarator(replaceRuleField(original, 'value', sym('_initializer_branch_value')), $._declarator),
+          seq(
+            field('declarator', sym('_binding_declarator')),
+            choice(
+              seq('=', field('value', sym('_initializer_branch_value'))),
+              field(
+                'value',
+                choice(
+                  $.argument_list,
+                  $.initializer_list,
+                  alias(sym('_condition_binding_initializer'), $.argument_list),
+                  alias(sym('_condition_binding_braced_initializer'), $.initializer_list)
+                )
+              )
+            )
+          ),
           seq(field('declarator', $._declarator), field('value', choice($.argument_list, $.initializer_list))),
           // A pointer or reference declarator takes the parameter list that follows its name, so `Foo* p(nullptr);`
           // would otherwise read only as a function taking a parameter of type `nullptr`. These alternatives reduce the
@@ -1558,23 +1647,222 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _initializer_value: ($) => choice($.expression, $.initializer_list, $._conditional_initializer),
-
-      _conditional_initializer: () =>
-        choice(
-          alias(sym('preproc_if_in_initializer'), sym('preproc_if')),
-          alias(sym('preproc_ifdef_in_initializer'), sym('preproc_ifdef'))
+      _initializer_value: ($) =>
+        initializerValues(
+          choice(
+            $.expression,
+            $.initializer_list,
+            $.preproc_include,
+            alias(sym('_guarded_assignment_expression'), $.assignment_expression),
+            alias(sym('_guarded_binary_initializer'), $.binary_expression),
+            sym('_guarded_postfix_initializer')
+          ),
+          seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer'))
         ),
 
-      preproc_if_in_initializer: () => initializerIf(sym('_initializer_conditional_body')),
+      _guarded_postfix_initializer: ($) =>
+        choice(
+          alias(sym('_guarded_initializer_call'), $.call_expression),
+          alias(sym('_guarded_initializer_subscript'), $.subscript_expression),
+          alias(sym('_guarded_initializer_member'), $.field_expression),
+          alias(sym('_guarded_initializer_binary_expression'), $.binary_expression),
+          alias(sym('_guarded_initializer_unary_expression'), $.unary_expression),
+          alias(sym('_guarded_initializer_update_expression'), $.update_expression),
+          alias(sym('_guarded_initializer_pointer_expression'), $.pointer_expression),
+          alias(sym('_guarded_initializer_conditional_expression'), $.conditional_expression),
+          alias(sym('_guarded_initializer_parentheses'), $.parenthesized_expression),
+          alias(sym('_guarded_initializer_cast'), $.cast_expression),
+          alias(sym('_guarded_initializer_named_cast'), $.named_cast_expression),
+          alias(sym('_guarded_initializer_sizeof'), $.sizeof_expression)
+        ),
+      _guarded_initializer_binary_expression: ($) => {
+        const binary = cppBinaryExpression($, C.grammar.rules.binary_expression);
+        const operand = sym('_guarded_postfix_operand');
+        return prec.dynamic(
+          2,
+          choice(
+            replaceRuleField(binary, 'left', operand),
+            replaceRuleField(binary, 'right', operand),
+            replaceRuleField(replaceRuleField(binary, 'left', operand), 'right', operand),
+            ...ruleMembers(binary, 'CHOICE').flatMap((rule) => initializerOperatorGaps(rule))
+          )
+        );
+      },
+      _guarded_initializer_conditional_expression: ($) => {
+        const operand = sym('_guarded_postfix_operand');
+        const conditional = C.grammar.rules.conditional_expression;
+        return choice(
+          ...['condition', 'consequence', 'alternative'].map((required) => {
+            let rule = replaceRuleField(conditional, required, operand);
+            for (const fieldName of ['condition', 'consequence', 'alternative']) {
+              if (fieldName !== required) rule = replaceRuleField(rule, fieldName, choice($.expression, operand));
+            }
+            return rule;
+          })
+        );
+      },
+      _guarded_initializer_unary_expression: ($) =>
+        replaceRuleField(
+          cppUnaryExpression($, C.grammar.rules.unary_expression),
+          'argument',
+          sym('_guarded_postfix_operand')
+        ),
+      _guarded_initializer_pointer_expression: () =>
+        replaceRuleField(C.grammar.rules.pointer_expression, 'argument', sym('_guarded_postfix_operand')),
+      _guarded_initializer_update_expression: () =>
+        replaceRuleField(C.grammar.rules.update_expression, 'argument', sym('_guarded_postfix_operand')),
+      _guarded_initializer_parentheses: ($) =>
+        seq(
+          '(',
+          choice(guardedAssignmentOperand($), alias(sym('_guarded_initializer_comma'), $.comma_expression)),
+          ')'
+        ),
+      _guarded_initializer_comma: ($) =>
+        prec.left(
+          choice(
+            seq(
+              field('left', choice($.expression, alias(sym('_parenthesized_comma'), $.comma_expression))),
+              ',',
+              field('right', guardedAssignmentOperand($))
+            ),
+            seq(
+              field(
+                'left',
+                choice(guardedAssignmentOperand($), alias(sym('_guarded_initializer_comma'), $.comma_expression))
+              ),
+              ',',
+              field('right', choice($.expression, guardedAssignmentOperand($)))
+            )
+          )
+        ),
+      _guarded_initializer_cast: () =>
+        prec.left(
+          PREC.CAST,
+          replaceRuleField(C.grammar.rules.cast_expression, 'value', sym('_guarded_postfix_operand'))
+        ),
+      _guarded_initializer_named_cast: ($) => namedCastExpression($, sym('_guarded_postfix_operand')),
+      _guarded_initializer_sizeof: () =>
+        prec.right(PREC.SIZEOF, seq('sizeof', field('value', sym('_guarded_postfix_operand')))),
+      _guarded_conditional_operand: () =>
+        seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer_binding')),
+      _guarded_postfix_operand: () =>
+        choice(sym('preproc_include'), sym('_guarded_conditional_operand'), sym('_guarded_postfix_initializer')),
+      _guarded_callee_operand: ($) =>
+        choice(
+          sym('preproc_include'),
+          sym('_guarded_conditional_operand'),
+          alias(sym('_guarded_initializer_parentheses'), $.parenthesized_expression),
+          alias(sym('_guarded_initializer_call'), $.call_expression),
+          alias(sym('_guarded_initializer_subscript'), $.subscript_expression),
+          alias(sym('_guarded_initializer_member'), $.field_expression)
+        ),
+      _guarded_initializer_arguments: ($) => guardedInitializerArguments($, '(', ')'),
+      _guarded_initializer_call: ($) =>
+        prec.dynamic(
+          2,
+          prec(
+            PREC.CALL,
+            choice(
+              seq(
+                field('function', sym('_guarded_callee_operand')),
+                repeat(sym('_empty_initializer_content')),
+                field(
+                  'arguments',
+                  choice($.argument_list, alias(sym('_guarded_initializer_arguments'), $.argument_list))
+                )
+              ),
+              seq(
+                field('function', $.expression),
+                field('arguments', alias(sym('_guarded_initializer_arguments'), $.argument_list))
+              )
+            )
+          )
+        ),
+      _guarded_initializer_indices: ($) => guardedInitializerArguments($, '[', ']'),
+      _guarded_initializer_subscript: ($) =>
+        prec(
+          PREC.SUBSCRIPT,
+          choice(
+            seq(
+              field('argument', sym('_guarded_callee_operand')),
+              repeat(sym('_empty_initializer_content')),
+              field(
+                'indices',
+                choice($.subscript_argument_list, alias(sym('_guarded_initializer_indices'), $.subscript_argument_list))
+              )
+            ),
+            seq(
+              field('argument', $.expression),
+              field('indices', alias(sym('_guarded_initializer_indices'), $.subscript_argument_list))
+            )
+          )
+        ),
+      _guarded_initializer_member: ($) =>
+        seq(
+          field('argument', sym('_guarded_callee_operand')),
+          repeat(sym('_empty_initializer_content')),
+          field('operator', choice('.', '->')),
+          field('field', fieldExpressionMember($))
+        ),
 
-      preproc_ifdef_in_initializer: () => initializerIfdef(sym('_initializer_conditional_body')),
+      _guarded_assignment_value: () =>
+        seq(
+          repeat(sym('_empty_initializer_content')),
+          optional(sym('_empty_initializer_start')),
+          sym('_conditional_initializer'),
+          repeat(seq(repeat(sym('_empty_initializer_content')), sym('_conditional_initializer'))),
+          repeat(sym('_empty_initializer_content'))
+        ),
 
-      preproc_else_in_initializer: () => initializerElse(optional(sym('_initializer_branch_content'))),
+      _guarded_binary_initializer: ($) =>
+        prec.dynamic(
+          1,
+          seq(
+            field('left', $.expression),
+            repeat(
+              choice(
+                seq(repeat1(sym('_empty_initializer_content')), sym('_initializer_binary_operand')),
+                sym('_interrupted_initializer_operand')
+              )
+            ),
+            repeat(sym('_empty_initializer_content')),
+            sym('_conditional_initializer_binary'),
+            repeat(sym('_initializer_binary_tail'))
+          )
+        ),
+      _initializer_value_binary: () =>
+        seq(
+          choice(sym('_initializer_binary_operand'), sym('_conditional_initializer_binary')),
+          repeat(sym('_initializer_binary_tail'))
+        ),
 
-      preproc_elif_in_initializer: () => initializerElif(optional(sym('_initializer_branch_content'))),
+      _initializer_binary_tail: () =>
+        seq(
+          repeat(sym('_empty_initializer_content')),
+          choice(sym('_initializer_binary_operand'), sym('_conditional_initializer_binary'))
+        ),
 
-      preproc_elifdef_in_initializer: () => initializerElifdef(optional(sym('_initializer_branch_content'))),
+      _initializer_binary_operand: ($) => initializerBinaryOperand($, false),
+      _interrupted_initializer_operand: ($) => initializerBinaryOperand($, true),
+
+      ...conditionalInitializerRules(''),
+      ...conditionalInitializerRules('_binding'),
+      ...conditionalInitializerRules('_binary'),
+
+      _initializer_value_binding: ($) =>
+        initializerValues(
+          choice(
+            $.expression,
+            $.preproc_include,
+            alias(sym('_guarded_assignment_expression'), $.assignment_expression),
+            alias(sym('_guarded_binary_initializer'), $.binary_expression),
+            sym('_guarded_postfix_initializer')
+          ),
+          sym('_binding_value_group')
+        ),
+
+      _binding_value_group: () =>
+        seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer_binding')),
 
       preproc_if_without_initializer: () => initializerIf(emptyInitializerBody()),
 
@@ -1602,30 +1890,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice($._empty_initializer_conditional, $._initializer_nonconditional_directive),
 
       _nested_empty_initializer_content: ($) =>
-        choice($._nested_empty_initializer_conditional, $._initializer_nonconditional_directive),
-
-      _initializer_branch_content: ($) => choice($._initializer_branch_value, repeat1($._empty_initializer_content)),
-
-      _initializer_branch_value: ($) =>
-        seq(repeat($._empty_initializer_content), $._initializer_value, repeat($._empty_initializer_content)),
-
-      _initializer_conditional_body: ($) =>
         choice(
-          seq($._initializer_branch_value, initializerFollowingArms()),
-          seq(
-            repeat($._empty_initializer_content),
-            repeat(field('alternative', $._initializer_empty_elif)),
-            choice(
-              seq(field('alternative', $._initializer_value_elif), initializerFollowingArms()),
-              field('alternative', alias($.preproc_else_with_initializer, sym('preproc_else')))
-            )
-          )
-        ),
-
-      _initializer_elif: () =>
-        choice(
-          alias(sym('preproc_elif_in_initializer'), sym('preproc_elif')),
-          alias(sym('preproc_elifdef_in_initializer'), sym('preproc_elifdef'))
+          seq(optional(sym('_empty_initializer_start')), $._nested_empty_initializer_conditional),
+          $._initializer_nonconditional_directive
         ),
 
       _initializer_empty_elif: () =>
@@ -1634,23 +1901,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias(sym('preproc_elifdef_without_value'), sym('preproc_elifdef'))
         ),
 
-      _initializer_value_elif: () =>
-        choice(
-          alias(sym('preproc_elif_with_initializer'), sym('preproc_elif')),
-          alias(sym('preproc_elifdef_with_initializer'), sym('preproc_elifdef'))
-        ),
-
       _empty_initializer_elif: () =>
         choice(
           alias(sym('preproc_elif_without_initializer'), sym('preproc_elif')),
           alias(sym('preproc_elifdef_without_initializer'), sym('preproc_elifdef'))
         ),
-
-      preproc_else_with_initializer: () => initializerElse(sym('_initializer_branch_value')),
-
-      preproc_elif_with_initializer: () => initializerElif(sym('_initializer_branch_value')),
-
-      preproc_elifdef_with_initializer: () => initializerElifdef(sym('_initializer_branch_value')),
 
       preproc_elif_without_value: () => initializerElif(repeat(sym('_empty_initializer_content'))),
 
@@ -1848,7 +2103,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             seq(
               ...ruleMembers(alternative, 'SEQ').map((member) =>
                 member.type === 'FIELD' && member.name === 'value'
-                  ? field('value', choice(member.content, $._conditional_initializer, $.parameter_pack_expansion))
+                  ? field('value', choice(member.content, sym('_conditional_initializer'), $.parameter_pack_expansion))
                   : member
               )
             )
@@ -1914,7 +2169,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 choice(
                   $.bitfield_clause,
                   field('default_value', $.initializer_list),
-                  seq('=', field('default_value', $._initializer_value))
+                  seq('=', field('default_value', sym('_initializer_branch_value')))
                 )
               )
             )
@@ -2003,17 +2258,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       access_specifier: () => choice('public', 'private', 'protected'),
 
-      _unattributed_declarator: ($, original = missingOriginalRule()) =>
+      _unattributed_declarator: ($) =>
         choice(
-          original,
-          alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
+          C.grammar.rules._unattributed_declarator,
           $.reference_declarator,
+          alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
           alias($.qualified_pointer_declarator, $.qualified_identifier),
           $.qualified_identifier,
           $.template_function,
           $.operator_name,
-          $.destructor_name,
-          $.structured_binding_declarator
+          $.destructor_name
         ),
 
       _unattributed_field_declarator: ($, original = missingOriginalRule()) =>
@@ -2249,7 +2503,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           seq(
             field('declarator', $._built_in_parenthesized_declarator),
-            choice(seq('=', field('value', $._initializer_value)), field('value', $.initializer_list))
+            choice(seq('=', field('value', sym('_initializer_branch_value'))), field('value', $.initializer_list))
           ),
           seq(field('declarator', $._direct_initialized_declarator), field('value', $.argument_list))
         ),
@@ -2561,13 +2815,38 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // Using prec(1) instead of prec.dynamic(1) causes issues with the
       // range loop's declaration specifiers if `int` is passed in, it'll
       // always prefer the standard for loop and give us a parse error.
-      _for_statement_body: ($, original = missingOriginalRule()) => prec.dynamic(1, original),
+      _for_statement_body: ($, original = missingOriginalRule()) => {
+        const [initializer, ...rest] = ruleMembers(
+          replaceRuleField(original, 'condition', optional(conditionValue($))),
+          'SEQ'
+        );
+        if (initializer?.type !== 'CHOICE') throw new Error('Expected inherited for-loop initializer alternatives.');
+        return prec.dynamic(
+          1,
+          seq(
+            choice(
+              initializer,
+              field(
+                'initializer',
+                choice(
+                  $.alias_declaration,
+                  $.type_definition,
+                  alias(sym('_attributed_for_type_definition'), $.type_definition)
+                )
+              )
+            ),
+            repeat(sym('_empty_initializer_content')),
+            ...rest
+          )
+        );
+      },
+      _attributed_for_type_definition: ($) => seq(repeat1($.attribute_declaration), $._type_definition_head, ';'),
       for_range_loop: ($) => seq('for', '(', $._for_range_loop_body, ')', field('body', $._single_statement)),
       _for_range_loop_body: ($) =>
         seq(
           field('initializer', optional($.init_statement)),
           $._declaration_specifiers,
-          field('declarator', $._declarator),
+          field('declarator', choice($._declarator, sym('_binding_declarator'))),
           ':',
           field('right', choice($.expression, $.initializer_list))
         ),
@@ -2578,27 +2857,103 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(
           '(',
           field('initializer', optional($.init_statement)),
-          field('value', choice($.expression, $.comma_expression, alias($.condition_declaration, $.declaration))),
+          repeat(sym('_empty_initializer_content')),
+          field('value', conditionValue($)),
           ')'
         ),
 
+      ...conditionalInitializerRules('_condition'),
+      ...conditionalInitializerRules('_declarator'),
+      _initializer_value_condition: ($) => conditionValue($),
+      _initializer_value_declarator: () =>
+        choice(sym('_condition_declarator_value'), sym('_conditional_initializer_declarator')),
+      _condition_declarator_value: ($) =>
+        choice(
+          seq(
+            field('declarator', $._declarator),
+            repeat(sym('_empty_initializer_content')),
+            sym('_condition_initializer')
+          ),
+          prec(
+            1,
+            seq(
+              field('declarator', sym('_binding_declarator')),
+              repeat(sym('_empty_initializer_content')),
+              choice(
+                seq('=', field('value', sym('_initializer_branch_value_binding'))),
+                field('value', alias(sym('_condition_binding_initializer'), $.parenthesized_expression)),
+                field('value', alias(sym('_condition_binding_braced_initializer'), $.initializer_list))
+              )
+            )
+          )
+        ),
       condition_declaration: ($) =>
         choice(
           seq(
             $._declaration_specifiers,
-            field('declarator', $._declarator),
-            choice(seq('=', field('value', $.expression)), field('value', $.initializer_list))
+            repeat(sym('_empty_initializer_content')),
+            sym('_initializer_value_declarator')
           ),
           // See the built-in alternative of `declaration`: `if (int (*p)() = f())` declares `p`.
           prec.dynamic(
             PREC.CERTAIN_DECLARATION,
             seq(
               $._built_in_declaration_specifiers,
-              field('declarator', $._built_in_parenthesized_declarator),
-              choice(seq('=', field('value', $.expression)), field('value', $.initializer_list))
+              field(
+                'declarator',
+                choice(
+                  $._built_in_parenthesized_declarator,
+                  alias(sym('_condition_indirect_declarator'), $.parenthesized_declarator),
+                  alias(sym('_condition_function_declarator'), $.function_declarator),
+                  alias(sym('_condition_array_declarator'), $.array_declarator)
+                )
+              ),
+              sym('_condition_initializer')
             )
           )
         ),
+
+      _condition_function_declarator: ($) =>
+        seq(
+          field('declarator', alias(sym('_condition_indirect_declarator'), $.parenthesized_declarator)),
+          $._function_declarator_seq
+        ),
+      _condition_array_declarator: ($) =>
+        withDeclarator(
+          C.grammar.rules.array_declarator,
+          choice(
+            alias(sym('_condition_indirect_declarator'), $.parenthesized_declarator),
+            alias(sym('_condition_array_declarator'), $.array_declarator)
+          )
+        ),
+      _condition_indirect_declarator: () => seq('(', field('declarator', sym('_condition_redundant_name')), ')'),
+      _condition_indirect_name: ($) =>
+        choice(
+          alias(sym('_condition_pointer_name'), $.pointer_declarator),
+          alias(sym('_condition_reference_name'), $.reference_declarator)
+        ),
+      _condition_redundant_name: ($) =>
+        choice(
+          $._contextual_identifier,
+          sym('_condition_indirect_name'),
+          alias(sym('_condition_indirect_declarator'), $.parenthesized_declarator),
+          alias(sym('_condition_function_declarator'), $.function_declarator),
+          alias(sym('_condition_array_declarator'), $.array_declarator)
+        ),
+      _condition_pointer_name: ($) => withPointerDeclarator($, sym('_condition_redundant_name')),
+      _condition_reference_name: ($) => withReferenceDeclarator($, sym('_condition_redundant_name')),
+
+      _binding_declarator: ($) =>
+        choice($.structured_binding_declarator, alias(sym('_binding_reference'), $.reference_declarator)),
+
+      _condition_binding_braced_initializer: () => seq('{', sym('_initializer_branch_value_binding'), '}'),
+
+      _condition_binding_initializer: () => seq('(', sym('_initializer_branch_value_binding'), ')'),
+
+      _binding_reference: ($) => prec(1, withReferenceDeclarator($, $.structured_binding_declarator)),
+
+      _condition_initializer: ($) =>
+        choice(seq('=', field('value', sym('_initializer_branch_value'))), field('value', $.initializer_list)),
 
       return_statement: ($, original = missingOriginalRule()) =>
         seq(choice(original, seq('return', $.initializer_list, ';'))),
@@ -2991,44 +3346,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       qualified_type_descriptor: ($) =>
         prec(1, field('type', alias($.qualified_type_identifier, $.qualified_identifier))),
 
-      unary_expression: ($, original = missingOriginalRule()) =>
-        choice(
-          original,
-          prec.left(PREC.UNARY, seq(field('operator', choice('not', 'compl')), field('argument', $.expression)))
-        ),
+      unary_expression: ($, original = missingOriginalRule()) => cppUnaryExpression($, original),
 
-      binary_expression: ($, original = missingOriginalRule()) => {
-        /** @type {[string, number][]} */
-        const table = [['<=>', PREC.THREE_WAY], ...ALTERNATIVE_BINARY_OPERATORS];
-
-        const inherited = ruleMembers(original, 'CHOICE').map((rule) => {
-          if (rule.type !== 'PREC_LEFT') return rule;
-          const body = rule.content.type === 'PREC_DYNAMIC' ? rule.content.content : rule.content;
-          if (body.type !== 'SEQ') return { ...rule, content: body };
-          return {
-            ...rule,
-            content: seq(
-              ...body.members.map((member) =>
-                member.type === 'FIELD' &&
-                member.name === 'operator' &&
-                member.content.type === 'STRING' &&
-                member.content.value === '>'
-                  ? field('operator', choice('>', alias(sym('_split_template_close'), '>')))
-                  : member
-              )
-            ),
-          };
-        });
-        return choice(
-          ...inherited,
-          ...table.map(([operator, precedence]) => {
-            return prec.left(
-              precedence,
-              seq(field('left', $.expression), field('operator', operator), field('right', $.expression))
-            );
-          })
-        );
-      },
+      binary_expression: ($, original = missingOriginalRule()) => cppBinaryExpression($, original),
 
       cast_expression: (_, original = missingOriginalRule()) => prec.left(PREC.CAST, original),
 
@@ -3216,22 +3536,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.typeid_expression
         ),
 
-      named_cast_expression: ($) =>
-        prec.dynamic(
-          1,
-          prec(
-            PREC.CALL,
-            seq(
-              field('operator', choice('static_cast', 'dynamic_cast', 'const_cast', 'reinterpret_cast')),
-              '<',
-              field('type', $.type_descriptor),
-              '>',
-              '(',
-              field('value', choice($.expression, $.comma_expression)),
-              ')'
-            )
-          )
-        ),
+      named_cast_expression: ($) => namedCastExpression($, choice($.expression, $.comma_expression)),
 
       typeid_expression: ($) =>
         prec.dynamic(
@@ -3253,13 +3558,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(field('left', $.expression), field('operator', choice('.*', '->*')), field('right', $.expression))
         ),
 
-      assignment_expression: ($) =>
-        prec.right(
-          PREC.ASSIGNMENT,
-          seq(
-            field('left', $._assignment_left_expression),
-            field('operator', choice(...ASSIGNMENT_OPERATORS)),
-            field('right', choice($.expression, $.initializer_list))
+      assignment_expression: ($) => assignmentExpression($, choice($.expression, $.initializer_list)),
+      _guarded_assignment_expression: ($) =>
+        assignmentExpression(
+          $,
+          choice(
+            alias(sym('_guarded_assignment_expression'), $.assignment_expression),
+            sym('_guarded_assignment_value'),
+            sym('_guarded_postfix_initializer'),
+            seq(repeat1(sym('_empty_initializer_content')), choice($.expression, sym('_guarded_postfix_initializer'))),
+            $.preproc_include
           )
         ),
 
@@ -3714,6 +4022,19 @@ function seamIf(body) {
   );
 }
 
+/** @param {NoInfer<GrammarSymbols<'expression' | 'comma_expression' | 'condition_declaration' | 'declaration'>>} $ */
+function conditionValue($) {
+  return choice(
+    $.expression,
+    $.comma_expression,
+    alias($.condition_declaration, $.declaration),
+    sym('_conditional_initializer_condition'),
+    alias(sym('_guarded_assignment_expression'), sym('assignment_expression')),
+    sym('_guarded_postfix_initializer'),
+    alias(sym('_guarded_initializer_comma'), sym('comma_expression'))
+  );
+}
+
 /** @param {NoInfer<GrammarSymbols<'condition_clause'>>} $ */
 function ifConditionHead($) {
   return seq(optional('constexpr'), field('condition', $.condition_clause));
@@ -3799,10 +4120,162 @@ function initializerDirectiveNewline() {
   return seq(repeat(choice(sym('comment'), sym('pragma_operator'))), alias(sym('_preproc_newline'), '\n'));
 }
 
-function initializerFollowingArms() {
+/**
+ * @param {Rule} value
+ * @param {Rule} group
+ */
+function initializerValues(value, group) {
+  const directives = repeat(sym('_empty_initializer_content'));
+  const laterGroup = seq(directives, group);
+  const groups = seq(group, repeat(laterGroup));
+  return choice(groups, seq(optional(seq(groups, directives)), value, repeat(laterGroup)));
+}
+
+/**
+ * @param {GrammarSymbols<'expression' | 'initializer_list' | 'parameter_pack_expansion'>} $
+ * @param {string} open
+ * @param {string} close
+ */
+function guardedInitializerArguments($, open, close) {
+  const normal = choice($.expression, $.initializer_list, $.parameter_pack_expansion);
+  const guarded = sym('_guarded_postfix_operand');
+  return seq(open, repeat(seq(normal, ',')), guarded, repeat(seq(',', choice(normal, guarded))), close);
+}
+
+/**
+ * @param {Rule} rule
+ * @returns {Rule[]}
+ */
+function initializerOperatorGaps(rule) {
+  if (rule.type === 'CHOICE') return rule.members.flatMap(initializerOperatorGaps);
+  if (rule.type !== 'PREC_LEFT' || rule.content.type !== 'SEQ') return [];
+  const items = rule.content.members;
+  const operator = items.findIndex((item) => item.type === 'FIELD' && item.name === 'operator');
+  if (operator === -1) return [];
+  const gap = repeat1(sym('_empty_initializer_content'));
+  return [operator, operator + 1].map((index) => ({
+    ...rule,
+    content: seq(...items.slice(0, index), gap, ...items.slice(index)),
+  }));
+}
+
+/** @param {GrammarSymbols<'expression'>} $ @param {boolean} interrupted */
+function initializerBinaryOperand($, interrupted) {
+  const directive = sym('_empty_initializer_content');
+  return prec(
+    PREC.UNARY + 1,
+    seq(
+      field(
+        'operator',
+        choice(
+          '+',
+          '-',
+          '*',
+          '/',
+          '%',
+          '<<',
+          '>>',
+          '<=>',
+          '<',
+          '>',
+          '<=',
+          '>=',
+          '==',
+          '!=',
+          '&',
+          '^',
+          '|',
+          '&&',
+          '||',
+          'and',
+          'or',
+          'bitand',
+          'bitor',
+          'xor',
+          'not_eq',
+          '.*',
+          '->*'
+        )
+      ),
+      interrupted ? repeat1(directive) : repeat(directive),
+      field('right', $.expression)
+    )
+  );
+}
+
+/** @param {string} suffix */
+function conditionalInitializerRules(suffix) {
+  return {
+    ['_conditional_initializer' + suffix]: () => {
+      const group = choice(
+        alias(sym('preproc_if_in_initializer' + suffix), sym('preproc_if')),
+        alias(sym('preproc_ifdef_in_initializer' + suffix), sym('preproc_ifdef'))
+      );
+      return suffix === '_binary' ? prec.dynamic(1, group) : group;
+    },
+
+    ['preproc_if_in_initializer' + suffix]: () => initializerIf(sym('_initializer_conditional_body' + suffix)),
+
+    ['preproc_ifdef_in_initializer' + suffix]: () => initializerIfdef(sym('_initializer_conditional_body' + suffix)),
+
+    ['preproc_else_in_initializer' + suffix]: () =>
+      initializerElse(optional(sym('_initializer_branch_content' + suffix))),
+
+    ['preproc_elif_in_initializer' + suffix]: () =>
+      initializerElif(optional(sym('_initializer_branch_content' + suffix))),
+
+    ['preproc_elifdef_in_initializer' + suffix]: () =>
+      initializerElifdef(optional(sym('_initializer_branch_content' + suffix))),
+
+    ['_initializer_branch_content' + suffix]: () =>
+      choice(sym('_initializer_branch_value' + suffix), repeat1(sym('_empty_initializer_content'))),
+
+    ['_initializer_branch_value' + suffix]: () => {
+      const directive = sym('_empty_initializer_content');
+      const value = seq(sym('_initializer_value' + suffix), repeat(directive));
+      const contents =
+        suffix === '' || suffix === '_binding' ? choice(value, seq(sym('expression'), repeat1(directive))) : value;
+      return seq(repeat(directive), contents);
+    },
+
+    ['_initializer_conditional_body' + suffix]: () =>
+      choice(
+        seq(sym('_initializer_branch_value' + suffix), initializerFollowingArms(suffix)),
+        seq(
+          repeat(sym('_empty_initializer_content')),
+          repeat(field('alternative', sym('_initializer_empty_elif'))),
+          choice(
+            seq(field('alternative', sym('_initializer_value_elif' + suffix)), initializerFollowingArms(suffix)),
+            field('alternative', alias(sym('preproc_else_with_initializer' + suffix), sym('preproc_else')))
+          )
+        )
+      ),
+
+    ['_initializer_elif' + suffix]: () =>
+      choice(
+        alias(sym('preproc_elif_in_initializer' + suffix), sym('preproc_elif')),
+        alias(sym('preproc_elifdef_in_initializer' + suffix), sym('preproc_elifdef'))
+      ),
+
+    ['_initializer_value_elif' + suffix]: () =>
+      choice(
+        alias(sym('preproc_elif_with_initializer' + suffix), sym('preproc_elif')),
+        alias(sym('preproc_elifdef_with_initializer' + suffix), sym('preproc_elifdef'))
+      ),
+
+    ['preproc_else_with_initializer' + suffix]: () => initializerElse(sym('_initializer_branch_value' + suffix)),
+
+    ['preproc_elif_with_initializer' + suffix]: () => initializerElif(sym('_initializer_branch_value' + suffix)),
+
+    ['preproc_elifdef_with_initializer' + suffix]: () => initializerElifdef(sym('_initializer_branch_value' + suffix)),
+  };
+}
+
+/** @param {string} suffix */
+function initializerFollowingArms(suffix) {
   return seq(
-    repeat(field('alternative', sym('_initializer_elif'))),
-    optional(field('alternative', alias(sym('preproc_else_in_initializer'), sym('preproc_else'))))
+    repeat(field('alternative', sym('_initializer_elif' + suffix))),
+    optional(field('alternative', alias(sym('preproc_else_in_initializer' + suffix), sym('preproc_else'))))
   );
 }
 
@@ -4128,5 +4601,86 @@ function inheritedPreprocIfdefRules() {
         name,
         () => replaceRuleField(/** @type {Rule} */ (rule), 'name', sym('_preproc_ifdef_name')),
       ])
+  );
+}
+
+/** @param {GrammarSymbols<'type_descriptor'>} $ @param {Rule} value */
+function namedCastExpression($, value) {
+  return prec.dynamic(
+    1,
+    prec(
+      PREC.CALL,
+      seq(
+        field('operator', choice('static_cast', 'dynamic_cast', 'const_cast', 'reinterpret_cast')),
+        '<',
+        field('type', $.type_descriptor),
+        '>',
+        '(',
+        field('value', value),
+        ')'
+      )
+    )
+  );
+}
+
+/** @param {GrammarSymbols<'assignment_expression'>} $ */
+function guardedAssignmentOperand($) {
+  return choice(alias(sym('_guarded_assignment_expression'), $.assignment_expression), sym('_guarded_postfix_operand'));
+}
+
+/**
+ * @param {NoInfer<GrammarSymbols<'_assignment_left_expression'>>} $
+ * @param {Rule} right
+ */
+function assignmentExpression($, right) {
+  return prec.right(
+    PREC.ASSIGNMENT,
+    seq(
+      field('left', $._assignment_left_expression),
+      field('operator', choice(...ASSIGNMENT_OPERATORS)),
+      field('right', right)
+    )
+  );
+}
+
+/** @param {GrammarSymbols<'expression'>} $ @param {Rule} original */
+function cppUnaryExpression($, original) {
+  return choice(
+    original,
+    prec.left(PREC.UNARY, seq(field('operator', choice('not', 'compl')), field('argument', $.expression)))
+  );
+}
+
+/** @param {GrammarSymbols<'expression'>} $ @param {Rule} original */
+function cppBinaryExpression($, original) {
+  /** @type {[string, number][]} */
+  const table = [['<=>', PREC.THREE_WAY], ...ALTERNATIVE_BINARY_OPERATORS];
+
+  const inherited = ruleMembers(original, 'CHOICE').map((rule) => {
+    if (rule.type !== 'PREC_LEFT') return rule;
+    const body = rule.content.type === 'PREC_DYNAMIC' ? rule.content.content : rule.content;
+    if (body.type !== 'SEQ') return { ...rule, content: body };
+    return {
+      ...rule,
+      content: seq(
+        ...body.members.map((member) =>
+          member.type === 'FIELD' &&
+          member.name === 'operator' &&
+          member.content.type === 'STRING' &&
+          member.content.value === '>'
+            ? field('operator', choice('>', alias(sym('_split_template_close'), '>')))
+            : member
+        )
+      ),
+    };
+  });
+  return choice(
+    ...inherited,
+    ...table.map(([operator, precedence]) => {
+      return prec.left(
+        precedence,
+        seq(field('left', $.expression), field('operator', operator), field('right', $.expression))
+      );
+    })
   );
 }
