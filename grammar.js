@@ -1616,6 +1616,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           1,
           seq(
             field('left', $.expression),
+            repeat(seq(repeat1(sym('_empty_initializer_content')), sym('_initializer_binary_operand'))),
             repeat(sym('_empty_initializer_content')),
             sym('_conditional_initializer_binary'),
             repeat(sym('_initializer_binary_tail'))
@@ -1669,6 +1670,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 '->*'
               )
             ),
+            repeat(sym('_empty_initializer_content')),
             field('right', $.expression)
           )
         ),

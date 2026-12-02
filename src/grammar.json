@@ -33862,6 +33862,25 @@
           {
             "type": "REPEAT",
             "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "REPEAT1",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_empty_initializer_content"
+                  }
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_initializer_binary_operand"
+                }
+              ]
+            }
+          },
+          {
+            "type": "REPEAT",
+            "content": {
               "type": "SYMBOL",
               "name": "_empty_initializer_content"
             }
@@ -34051,6 +34070,13 @@
                   "value": "->*"
                 }
               ]
+            }
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_empty_initializer_content"
             }
           },
           {
