@@ -163,6 +163,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('expression'), sym('lambda_capture_initializer')],
       [sym('operator_name')],
       [sym('pure_virtual_clause'), sym('_integer_literal')],
       [sym('primitive_type'), sym('expression')],
@@ -3256,7 +3257,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec.right(
           PREC.ASSIGNMENT,
           seq(
-            field('left', $._assignment_left_expression),
+            field('left', choice($._assignment_left_expression, alias($._typedef_primitive_type, $.identifier))),
             field('operator', choice(...ASSIGNMENT_OPERATORS)),
             field('right', choice($.expression, $.initializer_list))
           )
