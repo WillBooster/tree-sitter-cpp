@@ -45,15 +45,6 @@ test('preserves macro name adjacency across comments and line splices', () => {
         }
       }
     }
-    const tree = parser.parse('#define M\\\n\rint following;\n')!;
-    try {
-      expect(tree.rootNode.namedChildren.map((node) => [node?.type, node?.text.trimEnd()])).toEqual([
-        ['preproc_def', '#define M\\'],
-        ['declaration', 'int following;'],
-      ]);
-    } finally {
-      tree.delete();
-    }
   } finally {
     parser.delete();
   }

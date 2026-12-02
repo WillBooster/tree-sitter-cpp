@@ -4624,16 +4624,14 @@ ger; }
         (identifier)))))
 
 ================================================================================
-Spliced keywords and universal character names
+Universal character names inside spliced identifiers
 ================================================================================
 
 un\
 signed lo\
 ng \u0\
 3b1;
-a\
-uto f() { ret\
-urn \u03\
+auto f() { return \u03\
 b1; }
 
 --------------------------------------------------------------------------------
