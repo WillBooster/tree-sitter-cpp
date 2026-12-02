@@ -156,6 +156,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_initializer_value'), sym('_initializer_value_binding'), sym('_initializer_nonconditional_directive')],
+      [sym('_guarded_binary_initializer')],
+      [sym('_initializer_element'), sym('_guarded_binary_initializer'), sym('_initializer_value_binding')],
+      [sym('_initializer_value'), sym('_initializer_nonconditional_directive')],
       [sym('_declaration_modifiers'), sym('_attributed_for_type_definition')],
       [sym('_declaration_modifiers'), sym('_statement_declaration_modifiers'), sym('_attributed_for_type_definition')],
       [sym('_initializer_value')],
@@ -1593,13 +1597,67 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _initializer_value: ($) =>
-        initializerValues(choice($.expression, $.initializer_list), sym('_conditional_initializer')),
+        initializerValues(
+          choice(
+            $.expression,
+            $.initializer_list,
+            $.preproc_include,
+            alias(sym('_guarded_binary_initializer'), $.binary_expression)
+          ),
+          seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer'))
+        ),
+
+      _guarded_binary_initializer: ($) =>
+        prec.dynamic(1, seq(field('left', $.expression), repeat1(sym('_conditional_initializer_binary')))),
+      _initializer_value_binary: ($) =>
+        prec(
+          PREC.UNARY + 1,
+          seq(
+            field(
+              'operator',
+              choice(
+                '+',
+                '-',
+                '*',
+                '/',
+                '%',
+                '<<',
+                '>>',
+                '<=>',
+                '<',
+                '>',
+                '<=',
+                '>=',
+                '==',
+                '!=',
+                '&',
+                '^',
+                '|',
+                '&&',
+                '||',
+                'and',
+                'or',
+                'bitand',
+                'bitor',
+                'xor',
+                'not_eq',
+                '.*',
+                '->*'
+              )
+            ),
+            field('right', $.expression)
+          )
+        ),
 
       ...conditionalInitializerRules(''),
       ...conditionalInitializerRules('_binding'),
+      ...conditionalInitializerRules('_binary'),
 
       _initializer_value_binding: ($) =>
-        initializerValues(choice($.expression, $.preproc_include), sym('_binding_value_group')),
+        initializerValues(
+          choice($.expression, $.preproc_include, alias(sym('_guarded_binary_initializer'), $.binary_expression)),
+          sym('_binding_value_group')
+        ),
 
       _binding_value_group: () =>
         seq(optional(sym('_empty_initializer_start')), sym('_conditional_initializer_binding')),
