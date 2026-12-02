@@ -3136,9 +3136,33 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
+        },
         {
           "type": "statement",
           "named": true
@@ -4109,6 +4133,14 @@
         "required": true,
         "types": [
           {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
+            "named": true
+          },
+          {
             "type": "statement",
             "named": true
           }
@@ -4202,6 +4234,14 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
+            "named": true
+          },
           {
             "type": "statement",
             "named": true
@@ -4833,6 +4873,10 @@
             "named": true
           },
           {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
             "type": "preproc_ifdef",
             "named": true
           },
@@ -5123,6 +5167,14 @@
       "types": [
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
           "named": true
         },
         {
@@ -8701,6 +8753,10 @@
             "named": true
           },
           {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
             "type": "preproc_ifdef",
             "named": true
           },
@@ -10059,6 +10115,14 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
+            "named": true
+          },
           {
             "type": "statement",
             "named": true
