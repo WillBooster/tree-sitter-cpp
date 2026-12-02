@@ -156,6 +156,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_initializer_value_binding'), sym('_initializer_value_condition')],
       [
         sym('_guarded_initializer_binary_expression'),
         sym('_guarded_binary_initializer'),
@@ -1653,6 +1654,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             $.expression,
             $.initializer_list,
             $.preproc_include,
+            alias(sym('_guarded_assignment_expression'), $.assignment_expression),
             alias(sym('_guarded_binary_initializer'), $.binary_expression),
             sym('_guarded_postfix_initializer')
           ),
@@ -1713,7 +1715,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _guarded_initializer_parentheses: ($) =>
         seq(
           '(',
-          choice(sym('_guarded_postfix_operand'), alias(sym('_guarded_initializer_comma'), $.comma_expression)),
+          choice(guardedAssignmentOperand($), alias(sym('_guarded_initializer_comma'), $.comma_expression)),
           ')'
         ),
       _guarded_initializer_comma: ($) =>
@@ -1722,15 +1724,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             seq(
               field('left', choice($.expression, alias(sym('_parenthesized_comma'), $.comma_expression))),
               ',',
-              field('right', sym('_guarded_postfix_operand'))
+              field('right', guardedAssignmentOperand($))
             ),
             seq(
               field(
                 'left',
-                choice(sym('_guarded_postfix_operand'), alias(sym('_guarded_initializer_comma'), $.comma_expression))
+                choice(guardedAssignmentOperand($), alias(sym('_guarded_initializer_comma'), $.comma_expression))
               ),
               ',',
-              field('right', choice($.expression, sym('_guarded_postfix_operand')))
+              field('right', choice($.expression, guardedAssignmentOperand($)))
             )
           )
         ),
@@ -1853,6 +1855,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(
             $.expression,
             $.preproc_include,
+            alias(sym('_guarded_assignment_expression'), $.assignment_expression),
             alias(sym('_guarded_binary_initializer'), $.binary_expression),
             sym('_guarded_postfix_initializer')
           ),
@@ -3572,26 +3575,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(field('left', $.expression), field('operator', choice('.*', '->*')), field('right', $.expression))
         ),
 
-      assignment_expression: ($) =>
-        prec.right(
-          PREC.ASSIGNMENT,
-          seq(
-            field('left', $._assignment_left_expression),
-            field('operator', choice(...ASSIGNMENT_OPERATORS)),
-            field(
-              'right',
-              choice(
-                $.expression,
-                $.initializer_list,
-                sym('_guarded_assignment_value'),
-                sym('_guarded_postfix_initializer'),
-                seq(
-                  repeat1(sym('_empty_initializer_content')),
-                  choice($.expression, sym('_guarded_postfix_initializer'))
-                ),
-                $.preproc_include
-              )
-            )
+      assignment_expression: ($) => assignmentExpression($, choice($.expression, $.initializer_list)),
+      _guarded_assignment_expression: ($) =>
+        assignmentExpression(
+          $,
+          choice(
+            alias(sym('_guarded_assignment_expression'), $.assignment_expression),
+            sym('_guarded_assignment_value'),
+            sym('_guarded_postfix_initializer'),
+            seq(repeat1(sym('_empty_initializer_content')), choice($.expression, sym('_guarded_postfix_initializer'))),
+            $.preproc_include
           )
         ),
 
@@ -4023,7 +4016,10 @@ function conditionValue($) {
     $.expression,
     $.comma_expression,
     alias($.condition_declaration, $.declaration),
-    sym('_conditional_initializer_condition')
+    sym('_conditional_initializer_condition'),
+    alias(sym('_guarded_assignment_expression'), sym('assignment_expression')),
+    sym('_guarded_postfix_initializer'),
+    alias(sym('_guarded_initializer_comma'), sym('comma_expression'))
   );
 }
 
@@ -4611,6 +4607,26 @@ function namedCastExpression($, value) {
         field('value', value),
         ')'
       )
+    )
+  );
+}
+
+/** @param {GrammarSymbols<'assignment_expression'>} $ */
+function guardedAssignmentOperand($) {
+  return choice(alias(sym('_guarded_assignment_expression'), $.assignment_expression), sym('_guarded_postfix_operand'));
+}
+
+/**
+ * @param {NoInfer<GrammarSymbols<'_assignment_left_expression'>>} $
+ * @param {Rule} right
+ */
+function assignmentExpression($, right) {
+  return prec.right(
+    PREC.ASSIGNMENT,
+    seq(
+      field('left', $._assignment_left_expression),
+      field('operator', choice(...ASSIGNMENT_OPERATORS)),
+      field('right', right)
     )
   );
 }
