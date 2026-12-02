@@ -450,7 +450,15 @@ static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *vali
     }
     bool newline = valid_symbols[DECLARATOR_MACRO_NAME] && after_later_line_comment(scanner, lexer);
     bool consumed_backslash = false;
-    skip_leading_spaces_and_splices(lexer, is_cpp_space, &newline, &consumed_backslash);
+    for (;;) {
+        skip_leading_spaces_and_splices(lexer, is_cpp_space, &newline, &consumed_backslash);
+        if (!consumed_backslash || !pragma_space(lexer->lookahead)) break;
+        if (!scan_cpp_splice_tail(lexer, true)) return false;
+        TSLexerCheckpoint after_splice;
+        lexer->get_checkpoint(lexer, &after_splice);
+        lexer->mark_start(lexer, &after_splice);
+        lexer->mark_end_at(lexer, &after_splice);
+    }
     if (!consumed_backslash) return scan_unconsumed_spaced_token(scanner, lexer, valid_symbols, pending_close, newline);
     return scan_declaration_attribute(scanner, lexer, valid_symbols, true);
 }
@@ -986,7 +994,7 @@ static bool scan_template_close(Scanner *scanner, TSLexer *lexer, const bool *va
 static bool skip_template_splices(TSLexer *lexer, bool skip) {
     while (lexer->lookahead == '\\') {
         lexer->advance(lexer, skip);
-        if (!scan_preproc_newline(lexer, skip)) return false;
+        if (!scan_cpp_splice_tail(lexer, skip)) return false;
     }
     return true;
 }

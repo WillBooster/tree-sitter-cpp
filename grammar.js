@@ -146,7 +146,8 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
   grammar(C, {
     name: 'cpp',
 
-    extras: ($, original) => [...original, LINE_SPLICE],
+    extras: ($, original) =>
+      original.map((extra) => (extra.type === 'PATTERN' ? /\s|\\[ \t\v\f]*(?:\r\n?|\n)/ : extra)),
 
     externals: (_, original) => [
       sym('raw_string_delimiter'),
@@ -162,6 +163,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('operator_name')],
       [sym('pure_virtual_clause'), sym('_integer_literal')],
       [sym('primitive_type'), sym('expression')],
       [$.macro_specifier, $.built_in_attributed_name],
@@ -3349,8 +3351,8 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
               ',',
               '->*',
               '->',
-              '()',
-              '[]',
+              seq('(', ')'),
+              seq('[', ']'),
               'xor',
               'bitand',
               'bitor',
@@ -3362,7 +3364,7 @@ const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
               'not_eq',
               'and',
               'or',
-              seq(choice('new', 'delete'), optional('[]')),
+              seq(choice('new', 'delete'), optional(seq('[', ']'))),
               seq('""', $._contextual_identifier)
             )
           )
@@ -3453,7 +3455,10 @@ module.exports = cppGrammar;
 
 /** @param {Rule} rule @param {boolean} [aliased] @returns {Rule} */
 function spliceTerminals(rule, aliased = false) {
-  if (rule.type === 'STRING' && /^(?:[a-zA-Z_][a-zA-Z_0-9]+|[+*/%&|^!~=<>.?:-]{2,})$/.test(rule.value)) {
+  if (rule.type === 'ALIAS' && rule.value === '\n' && rule.content.type === 'TOKEN') {
+    return { ...rule, content: token(prec(2, rule.content.content)) };
+  }
+  if (rule.type === 'STRING' && /^(?:[a-zA-Z_][a-zA-Z_0-9]+|\[:|:\]|[+*/%&|^!~=<>.?:-]{2,})$/.test(rule.value)) {
     const letters = Array.from(rule.value, (letter) =>
       /\w/.test(letter) ? letter : `\\x${letter.codePointAt(0)?.toString(16)}`
     );
