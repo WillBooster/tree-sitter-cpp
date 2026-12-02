@@ -104,6 +104,7 @@ typedef struct {
 typedef struct {
     Scanner *scanner;
     uint32_t closed_open;
+    int32_t prefix;
     bool pending, disabled;
 } AnnotationGroupScan;
 
@@ -169,6 +170,9 @@ static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *t
 static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name);
 static bool scan_parameter_annotation_group(Scanner *scanner, TSLexer *lexer, const PragmaTrivia *trivia);
 static bool observe_annotation_group(TSLexer *lexer, void *payload);
+static bool skip_annotation_follower_trivia(TSLexer *lexer);
+static bool rejected_annotation_start(TSLexer *lexer, AnnotationGroupScan *scan);
+static bool cpp_annotation_operator(const char *word);
 static void record_group_delimiter(AnnotationGroupScan *scan, TSLexer *lexer);
 static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols);
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline);
@@ -505,7 +509,6 @@ static bool cpp_annotation_reserved_word(const char *word) {
 }
 
 static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name) {
-    static const char *const operators[] = {"and", "and_eq", "bitand", "bitor", "compl", "noexcept", "not", "not_eq", "or", "or_eq", "requires", "throw", "xor", "xor_eq"};
     static const char *const qualifiers[] = {"_Atomic", "_Nonnull", "_Noreturn", "__extension__", "__restrict__", "const", "constexpr", "noreturn", "restrict", "volatile"};
     if (!preproc_word(lexer->lookahead, false)) return ANNOTATION_REJECT;
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
@@ -513,12 +516,17 @@ static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *t
     bool conventional;
     if (!scan_annotation_name(lexer, &name, false, &conventional)) return ANNOTATION_REJECT;
     if (!name.ascii && !conventional) return ANNOTATION_TYPE;
-    if (function_macro_word_in(word, operators, sizeof operators / sizeof *operators)) return ANNOTATION_REJECT;
+    if (cpp_annotation_operator(word)) return ANNOTATION_REJECT;
     if (function_macro_word_in(word, qualifiers, sizeof qualifiers / sizeof *qualifiers)) return ANNOTATION_QUALIFIER;
     bool attribute = strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0 ||
         strcmp(word, "alignas") == 0 || strcmp(word, "__declspec") == 0;
     if (!attribute && (allow_final_name || function_macro_keyword(word) || cpp_annotation_type_word(word))) return ANNOTATION_TYPE;
     return classify_annotation_follower(lexer, trivia, attribute, conventional);
+}
+
+static bool cpp_annotation_operator(const char *word) {
+    static const char *const operators[] = {"and", "and_eq", "bitand", "bitor", "compl", "noexcept", "not", "not_eq", "or", "or_eq", "requires", "throw", "xor", "xor_eq"};
+    return function_macro_word_in(word, operators, sizeof operators / sizeof *operators);
 }
 
 static AnnotationWord classify_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional) {
@@ -1117,7 +1125,7 @@ static bool scan_parameter_annotation_group(Scanner *scanner, TSLexer *lexer, co
     lexer->get_position(lexer, &position);
     MacroProofMemo *memo = &scanner->non_annotation_groups;
     MacroProofPage *page = macro_proof_page(memo, position.bytes, false);
-    if (page && page->values[position.bytes & 255]) return false;
+    if (page && page->values[position.bytes & 255]) return page->values[position.bytes & 255] == 2;
     advance(lexer);
     if (!scan_pragma_spacing_with(lexer, trivia)) return false;
     int32_t first = lexer->lookahead;
@@ -1125,8 +1133,11 @@ static bool scan_parameter_annotation_group(Scanner *scanner, TSLexer *lexer, co
     memo->length = 0;
     AnnotationGroupScan scan = {.scanner = scanner};
     const PragmaTrivia observed = {observe_annotation_group, &scan};
-    return function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, &observed) == MACRO_GROUP_BALANCED &&
+    bool accepted = function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, &observed) == MACRO_GROUP_BALANCED &&
         annotation_type_follows(scanner, lexer, true, literal || first == ')');
+    page = macro_proof_page(memo, position.bytes, true);
+    if (page) page->values[position.bytes & 255] = accepted ? 2 : 1;
+    return accepted;
 }
 
 static bool observe_annotation_group(TSLexer *lexer, void *payload) {
@@ -1134,14 +1145,50 @@ static bool observe_annotation_group(TSLexer *lexer, void *payload) {
     if (empty_directives_skip(lexer, &scan->scanner->directives)) return true;
     if (scan->disabled || pragma_space(lexer->lookahead)) return false;
     if (scan->pending) {
-        int32_t c = lexer->lookahead;
-        if (c > 0 && c < 128 && strchr("),;]}=+*-&|%!^?<>", c)) {
+        if (skip_annotation_follower_trivia(lexer)) return false;
+        if (rejected_annotation_start(lexer, scan)) {
             MacroProofPage *page = macro_proof_page(&scan->scanner->non_annotation_groups, scan->closed_open, true);
             if (page) page->values[scan->closed_open & 255] = 1;
         }
-        scan->pending = false;
     }
     record_group_delimiter(scan, lexer);
+    return false;
+}
+
+static bool skip_annotation_follower_trivia(TSLexer *lexer) {
+    int32_t c = lexer->lookahead;
+    if (c != '/' && c != '\\') return false;
+    uint32_t count, size;
+    const char *units = lexer->peek_units(lexer, &count, &size);
+    if (count < 2) return true;
+    uint16_t next = peek_unit_at(units, size, 1);
+    return c == '/' ? next == '/' || next == '*' : pragma_space(next);
+}
+
+static bool rejected_annotation_start(TSLexer *lexer, AnnotationGroupScan *scan) {
+    int32_t c = lexer->lookahead;
+    scan->pending = false;
+    if (scan->prefix) {
+        bool rejected = c != scan->prefix;
+        scan->prefix = 0;
+        return rejected;
+    }
+    if (c == '[' || c == ':') {
+        scan->pending = true;
+        scan->prefix = c;
+        return false;
+    }
+    if (c == '\\' || c >= 128) return false;
+    if (!preproc_word(c, false)) return true;
+    uint32_t count, size;
+    const char *units = lexer->peek_units(lexer, &count, &size);
+    char word[9] = {0};
+    for (unsigned i = 0; i < sizeof word && i < count; i++) {
+        uint16_t unit = peek_unit_at(units, size, i);
+        if (unit >= 128 || unit == '\\') return false;
+        if (!peek_ascii_ident(unit, true)) return cpp_annotation_operator(word);
+        word[i] = (char)unit;
+    }
     return false;
 }
 
