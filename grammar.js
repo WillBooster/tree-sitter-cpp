@@ -156,6 +156,33 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [
+        sym('_guarded_initializer_binary_expression'),
+        sym('_guarded_binary_initializer'),
+        sym('_initializer_branch_value_binding'),
+        sym('_initializer_value_binding'),
+      ],
+      [
+        sym('_initializer_value'),
+        sym('_guarded_initializer_binary_expression'),
+        sym('_guarded_binary_initializer'),
+        sym('_initializer_branch_value'),
+      ],
+      [sym('_initializer_branch_value'), sym('_initializer_branch_value_binding')],
+      [
+        sym('_initializer_branch_content_condition'),
+        sym('_initializer_branch_value_condition'),
+        sym('_initializer_value_condition'),
+      ],
+      [sym('_initializer_branch_value_binding')],
+      [sym('_initializer_branch_value')],
+      [sym('_initializer_branch_value_condition'), sym('_initializer_value_condition')],
+      [
+        sym('_initializer_branch_value_condition'),
+        sym('_initializer_conditional_body_condition'),
+        sym('_initializer_value_condition'),
+      ],
+      [sym('_initializer_value_condition')],
       [sym('_guarded_initializer_indices'), sym('subscript_argument_list')],
       [sym('_guarded_initializer_binary_expression')],
       [sym('conditional_expression'), sym('_guarded_initializer_conditional_expression')],
@@ -2834,6 +2861,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 )
               )
             ),
+            repeat(sym('_empty_initializer_content')),
             ...rest
           )
         );
@@ -2852,22 +2880,45 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       init_statement: ($) => choice($.alias_declaration, $.type_definition, $.declaration, $.expression_statement),
 
       condition_clause: ($) =>
-        seq('(', field('initializer', optional($.init_statement)), field('value', conditionValue($)), ')'),
+        seq(
+          '(',
+          field('initializer', optional($.init_statement)),
+          repeat(sym('_empty_initializer_content')),
+          field('value', conditionValue($)),
+          ')'
+        ),
 
-      condition_declaration: ($) =>
+      ...conditionalInitializerRules('_condition'),
+      ...conditionalInitializerRules('_declarator'),
+      _initializer_value_condition: ($) => conditionValue($),
+      _initializer_value_declarator: () =>
+        choice(sym('_condition_declarator_value'), sym('_conditional_initializer_declarator')),
+      _condition_declarator_value: ($) =>
         choice(
-          seq($._declaration_specifiers, field('declarator', $._declarator), sym('_condition_initializer')),
+          seq(
+            field('declarator', $._declarator),
+            repeat(sym('_empty_initializer_content')),
+            sym('_condition_initializer')
+          ),
           prec(
             1,
             seq(
-              $._declaration_specifiers,
               field('declarator', sym('_binding_declarator')),
+              repeat(sym('_empty_initializer_content')),
               choice(
                 seq('=', field('value', sym('_initializer_branch_value_binding'))),
                 field('value', alias(sym('_condition_binding_initializer'), $.parenthesized_expression)),
                 field('value', alias(sym('_condition_binding_braced_initializer'), $.initializer_list))
               )
             )
+          )
+        ),
+      condition_declaration: ($) =>
+        choice(
+          seq(
+            $._declaration_specifiers,
+            repeat(sym('_empty_initializer_content')),
+            sym('_initializer_value_declarator')
           ),
           // See the built-in alternative of `declaration`: `if (int (*p)() = f())` declares `p`.
           prec.dynamic(
@@ -3994,7 +4045,12 @@ function seamIf(body) {
 
 /** @param {NoInfer<GrammarSymbols<'expression' | 'comma_expression' | 'condition_declaration' | 'declaration'>>} $ */
 function conditionValue($) {
-  return choice($.expression, $.comma_expression, alias($.condition_declaration, $.declaration));
+  return choice(
+    $.expression,
+    $.comma_expression,
+    alias($.condition_declaration, $.declaration),
+    sym('_conditional_initializer_condition')
+  );
 }
 
 /** @param {NoInfer<GrammarSymbols<'condition_clause'>>} $ */
@@ -4192,12 +4248,13 @@ function conditionalInitializerRules(suffix) {
     ['_initializer_branch_content' + suffix]: () =>
       choice(sym('_initializer_branch_value' + suffix), repeat1(sym('_empty_initializer_content'))),
 
-    ['_initializer_branch_value' + suffix]: () =>
-      seq(
-        repeat(sym('_empty_initializer_content')),
-        sym('_initializer_value' + suffix),
-        repeat(sym('_empty_initializer_content'))
-      ),
+    ['_initializer_branch_value' + suffix]: () => {
+      const directive = sym('_empty_initializer_content');
+      const value = seq(sym('_initializer_value' + suffix), repeat(directive));
+      const contents =
+        suffix === '' || suffix === '_binding' ? choice(value, seq(sym('expression'), repeat1(directive))) : value;
+      return seq(repeat(directive), contents);
+    },
 
     ['_initializer_conditional_body' + suffix]: () =>
       choice(
