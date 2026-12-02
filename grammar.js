@@ -3492,7 +3492,10 @@ function spliceTerminals(rule, aliased = false) {
   if (rule.type === 'ALIAS' && rule.value === '\n' && rule.content.type === 'TOKEN') {
     return { ...rule, content: token(prec(2, rule.content.content)) };
   }
-  if (rule.type === 'STRING' && /^(?:[a-zA-Z_][a-zA-Z_0-9]+|\[:|:\]|[+*/%&|^!~=<>.?:-]{2,})$/.test(rule.value)) {
+  if (
+    rule.type === 'STRING' &&
+    /^(?:[a-zA-Z_][a-zA-Z_0-9]+|(?:u8|u|U|L)?R"|(?:u8|u|U|L)["']|\[:|:\]|[+*/%&|^!~=<>.?:-]{2,})$/.test(rule.value)
+  ) {
     const letters = Array.from(rule.value, (letter) =>
       /\w/.test(letter) ? letter : `\\x${letter.codePointAt(0)?.toString(16)}`
     );
