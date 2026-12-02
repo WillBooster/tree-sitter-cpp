@@ -774,7 +774,8 @@ static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bo
             bool separated = pragma_space(lexer->lookahead);
             if (!scan_cpp_splice_tail(lexer, true)) {
                 if (!argument_valid) return false;
-                scan_preproc_arg(lexer, !separated, argument_mode);
+                bool fresh_word = separated && preproc_word(lexer->lookahead, false);
+                scan_preproc_arg(lexer, !fresh_word, argument_mode);
                 lexer->mark_start(lexer, &backslash);
                 lexer->result_symbol = argument_symbol;
                 return true;
