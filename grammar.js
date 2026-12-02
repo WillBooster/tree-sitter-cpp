@@ -2769,7 +2769,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias(sym('_condition_reference_name'), $.reference_declarator)
         ),
       _condition_redundant_name: ($) =>
-        choice(alias($.built_in_parenthesized_declarator, $.parenthesized_declarator), sym('_condition_indirect_name')),
+        choice(
+          alias($.built_in_parenthesized_declarator, $.parenthesized_declarator),
+          sym('_condition_indirect_name'),
+          alias(sym('_condition_indirect_declarator'), $.parenthesized_declarator),
+          alias(sym('_condition_function_declarator'), $.function_declarator),
+          alias(sym('_condition_array_declarator'), $.array_declarator)
+        ),
       _condition_pointer_name: ($) => withPointerDeclarator($, sym('_condition_redundant_name')),
       _condition_reference_name: ($) => withReferenceDeclarator($, sym('_condition_redundant_name')),
 
