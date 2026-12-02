@@ -134,11 +134,15 @@ const BUILTIN_TYPE_KEYWORDS = [
   'void',
 ];
 
+const LINE_SPLICE = /\\(?:\r\n?|\n\r?)/;
+const OPTIONAL_SPLICES = `(?:${LINE_SPLICE.source})*`;
+const UCN_PREFIX = String.raw`\\${OPTIONAL_SPLICES}`;
+const HEX = `${OPTIONAL_SPLICES}[0-9a-fA-F]`;
+const UCN = new RegExp(`${UCN_PREFIX}(?:u(?:${HEX}){4}|U(?:${HEX}){8})`, 'u');
 const preprocIf = cppPreprocIf;
 const preprocessor = C.preprocessor;
 
-// oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
-module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
+const cppGrammar = C.assertMacroCaseIdentifierSpellsNoKeyword(
   grammar(C, {
     name: 'cpp',
 
@@ -534,10 +538,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // C++ ([lex.name]) admits only XID characters, while the C grammar also admits C17 Annex D ranges such as U+200B.
       identifier: () =>
         token(
-          seq(
-            /\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u,
-            repeat(seq(repeat(/\\(?:\r\n?|\n\r?)/), /\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u))
-          )
+          seq(choice(/[\p{XID_Start}$_]/u, UCN), repeat(seq(repeat(LINE_SPLICE), choice(/[\p{XID_Continue}$]/u, UCN))))
         ),
 
       _preproc_ifdef_name: ($) => $.identifier,
@@ -3473,6 +3474,35 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     },
   })
 );
+Object.assign(
+  cppGrammar.grammar.rules,
+  Object.fromEntries(Object.entries(cppGrammar.grammar.rules).map(([name, rule]) => [name, spliceKeywords(rule)]))
+);
+// oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
+module.exports = cppGrammar;
+
+/** @param {Rule} rule @param {boolean} [aliased] @returns {Rule} */
+function spliceKeywords(rule, aliased = false) {
+  if (rule.type === 'STRING' && /^[a-zA-Z_][a-zA-Z_0-9]+$/.test(rule.value)) {
+    const letters = rule.value.split('');
+    const variants = letters
+      .slice(1)
+      .map(
+        (_, pivot) =>
+          letters.slice(0, pivot + 1).join('') +
+          LINE_SPLICE.source +
+          OPTIONAL_SPLICES +
+          letters.slice(pivot + 1).join(OPTIONAL_SPLICES)
+      );
+    const spliced = token(new RegExp(variants.join('|'), 'u'));
+    return choice(rule, aliased ? spliced : alias(spliced, rule.value));
+  }
+  if ('members' in rule) return { ...rule, members: rule.members.map((member) => spliceKeywords(member, aliased)) };
+  if ('content' in rule && rule.type !== 'TOKEN' && rule.type !== 'IMMEDIATE_TOKEN') {
+    return { ...rule, content: spliceKeywords(rule.content, aliased || rule.type === 'ALIAS') };
+  }
+  return rule;
+}
 
 /**
  * A leading marker with arguments in a parameter's pointer declarator.
@@ -4102,5 +4132,5 @@ function inheritedPreprocIfdefRules() {
 
 /** @param {string} word */
 function spliceWord(word) {
-  return choice(word, new RegExp([...word].join(String.raw`(?:\\(?:\r\n?|\n\r?))*`), 'u'));
+  return choice(word, new RegExp(word.split('').join(OPTIONAL_SPLICES), 'u'));
 }
