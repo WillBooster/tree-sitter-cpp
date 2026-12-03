@@ -168,6 +168,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_declarator'), sym('macro_specifier'), sym('_leading_call_annotation')],
       [sym('_object_annotation_prefix'), sym('_constructor_specifiers')],
       [
+        sym('_declaration_specifiers'),
+        sym('_built_in_declaration_specifiers'),
+        sym('_friend_operator_cast_declaration'),
+      ],
+      [
         sym('_declarator'),
         sym('type_specifier'),
         sym('macro_specifier'),
@@ -1136,24 +1141,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // The scanner-guarded C alternatives compete with braced initializers and attributes in C++.
       // Reusing them here exceeds the runtime's parse-version limit on attributed case bodies.
       // The C++ specifier head handles leading call annotations separately.
-      function_definition: ($) => {
-        const head = [optional($.ms_call_modifier), objectDeclarationSpecifiers($), optional($.ms_call_modifier)];
-        return choice(
-          seq(
-            ...head,
-            field('declarator', $._declarator),
-            field('body', choice($.compound_statement, $.try_statement))
-          ),
-          // Only declarators that end in a parameter list take `= default;` or `= delete;`; offering the clause after any
-          // declarator would make `default` a keyword in every initializer, e.g. in `int c = default + 1;` when `default`
-          // is a macro.
-          seq(
-            ...head,
-            field('declarator', $._function_definition_declarator),
-            choice($.default_method_clause, $.delete_method_clause)
-          )
-        );
-      },
+      function_definition: ($) => functionDefinition($),
 
       _function_definition_declarator: ($) =>
         choice(
@@ -2408,19 +2396,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(field('body', choice($.compound_statement, $.try_statement)), $.delete_method_clause)
         ),
 
-      operator_cast_declaration: ($) =>
-        prec(
-          1,
-          seq(
-            repeat($._constructor_specifiers),
-            field(
-              'declarator',
-              choice($.operator_cast, alias($.qualified_operator_cast_identifier, $.qualified_identifier))
-            ),
-            optional(seq('=', field('default_value', $.expression))),
-            ';'
-          )
-        ),
+      operator_cast_declaration: ($) => operatorCastDeclaration($, $._constructor_specifiers),
+      _friend_operator_cast_declaration: ($) =>
+        operatorCastDeclaration($, choice($._declaration_modifiers, $.explicit_function_specifier)),
 
       constructor_try_statement: ($) =>
         seq('try', optional($.field_initializer_list), field('body', $.compound_statement), repeat1($.catch_clause)),
@@ -2468,9 +2446,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           optional(seq('constexpr', repeat($.attribute_specifier))),
           'friend',
           choice(
-            $.declaration,
-            $.function_definition,
-            alias($.operator_cast_declaration, $.declaration),
+            alias(sym('_friend_declaration_body'), $.declaration),
+            alias(sym('_friend_function_definition'), $.function_definition),
+            alias(sym('_friend_operator_cast_declaration'), $.declaration),
             seq(choice(seq(optional(choice('class', 'struct', 'union')), $._class_name), $.pack_index_type), ';')
           )
         ),
@@ -3061,6 +3039,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         );
       },
       _header_declaration: ($) => cppDeclaration($, '_member_annotation_prefix'),
+      // `type_specifier` is right-associative, so after `friend`, where no declarator reading of `T` competes, a leading
+      // call annotation would always take `T (f)(int)`. The declaration forms after `friend` (these two and
+      // `_friend_operator_cast_declaration`) therefore take no leading call annotations.
+      _friend_declaration_body: ($) => cppDeclaration($, false),
+      _friend_function_definition: ($) => functionDefinition($, false),
       _attributed_for_type_definition: ($) => seq(repeat1($.attribute_declaration), $._type_definition_head, ';'),
       for_range_loop: ($) => seq('for', '(', $._for_range_loop_body, ')', field('body', $._single_statement)),
       _for_range_loop_body: ($) =>
@@ -4191,6 +4174,7 @@ function fieldExpressionMember($) {
 
 /**
  * @param {NoInfer<GrammarSymbols<'_declaration_specifiers' | '_built_in_declaration_specifiers' | '_built_in_declarator' | 'later_keyword_argument_init_declarator' | 'init_declarator' | '_declarator' | 'gnu_asm_expression' | 'ms_call_modifier'>>} $
+ * @param {string | false} [prefix]
  */
 function cppDeclaration($, prefix = '_object_annotation_prefix') {
   return choice(
@@ -4562,8 +4546,47 @@ function leadingCallAnnotation($, argumentsRule) {
   );
 }
 
-/** @param {NoInfer<GrammarSymbols<'_declaration_specifiers'>>} $ */
+/**
+ * @param {NoInfer<GrammarSymbols<'operator_cast' | 'qualified_operator_cast_identifier' | 'qualified_identifier' | 'expression'>>} $
+ * @param {RuleOrLiteral} specifier
+ */
+function operatorCastDeclaration($, specifier) {
+  return prec(
+    1,
+    seq(
+      repeat(specifier),
+      field('declarator', choice($.operator_cast, alias($.qualified_operator_cast_identifier, $.qualified_identifier))),
+      optional(seq('=', field('default_value', $.expression))),
+      ';'
+    )
+  );
+}
+
+/**
+ * @param {NoInfer<GrammarSymbols<'ms_call_modifier' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause' | '_declaration_specifiers'>>} $
+ * @param {string | false} [prefix]
+ */
+function functionDefinition($, prefix) {
+  const head = [optional($.ms_call_modifier), objectDeclarationSpecifiers($, prefix), optional($.ms_call_modifier)];
+  return choice(
+    seq(...head, field('declarator', $._declarator), field('body', choice($.compound_statement, $.try_statement))),
+    // Only declarators that end in a parameter list take `= default;` or `= delete;`; offering the clause after any
+    // declarator would make `default` a keyword in every initializer, e.g. in `int c = default + 1;` when `default` is a
+    // macro.
+    seq(
+      ...head,
+      field('declarator', $._function_definition_declarator),
+      choice($.default_method_clause, $.delete_method_clause)
+    )
+  );
+}
+
+/**
+ * @param {NoInfer<GrammarSymbols<'_declaration_specifiers'>>} $
+ * @param {string | false} [prefix] `false` for a declaration that takes no leading call annotations.
+ */
 function objectDeclarationSpecifiers($, prefix = '_object_annotation_prefix') {
+  if (prefix === false) return $._declaration_specifiers;
   return choice(
     seq(repeat(sym(prefix)), $._declaration_specifiers),
     seq(repeat1(sym(prefix)), repeat(sym('_declaration_modifiers')), field('type', sym('_annotated_type_name')))

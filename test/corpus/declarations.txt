@@ -743,6 +743,45 @@ struct C {
               (parameter_list))))))))
 
 ================================================================================
+Friend functions with named return types and parenthesized names
+================================================================================
+
+class A {
+  friend T (f)(int);
+  friend Size (max)(Size a, Size b) {}
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (class_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (friend_declaration
+        (declaration
+          type: (type_identifier)
+          declarator: (function_declarator
+            declarator: (parenthesized_declarator
+              declarator: (identifier))
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (primitive_type))))))
+      (friend_declaration
+        (function_definition
+          type: (type_identifier)
+          declarator: (function_declarator
+            declarator: (parenthesized_declarator
+              declarator: (identifier))
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (type_identifier)
+                declarator: (identifier))
+              (parameter_declaration
+                type: (type_identifier)
+                declarator: (identifier))))
+          body: (compound_statement))))))
+
+================================================================================
 Default member initializers
 ================================================================================
 
