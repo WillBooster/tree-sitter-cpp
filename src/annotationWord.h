@@ -21,6 +21,8 @@ static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *t
 static bool cpp_annotation_operator(const char *word);
 static bool cpp_annotation_non_type_word(const char *word);
 static AnnotationWord scan_conversion_operator_type(TSLexer *lexer, const PragmaTrivia *trivia);
+static bool scan_operator_keyword(TSLexer *lexer);
+static AnnotationWord scan_qualifier_argument(TSLexer *lexer, const PragmaTrivia *trivia, const char *word);
 
 static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name, bool preceding_name) {
     if (lexer->lookahead == ':') {
@@ -95,7 +97,7 @@ static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *t
     if (!name.ascii && !conventional) return ANNOTATION_TYPE;
     if (cpp_annotation_operator(word) || cpp_annotation_non_type_word(word)) return ANNOTATION_REJECT;
     if (strcmp(word, "operator") == 0) return scan_conversion_operator_type(lexer, trivia);
-    if (function_macro_word_in(word, qualifiers, sizeof qualifiers / sizeof *qualifiers)) return ANNOTATION_QUALIFIER;
+    if (function_macro_word_in(word, qualifiers, sizeof qualifiers / sizeof *qualifiers)) return scan_qualifier_argument(lexer, trivia, word);
     bool attribute = strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0 ||
         strcmp(word, "alignas") == 0 || strcmp(word, "__declspec") == 0;
     if (!attribute && (allow_final_name || function_macro_keyword(word) || cpp_annotation_type_word(word))) return ANNOTATION_TYPE;
@@ -111,8 +113,20 @@ static bool cpp_annotation_non_type_word(const char *word) {
 
 // `operator` starts a conversion operator, which takes a leading annotation, only when a type name follows it.
 static AnnotationWord scan_conversion_operator_type(TSLexer *lexer, const PragmaTrivia *trivia) {
+    while (pragma_space(lexer->lookahead)) lexer->advance(lexer, false);
+    if (lexer->lookahead == '/' && !scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_REJECT;
+    int32_t c = lexer->lookahead;
+    if (c == ':') {
+        lexer->advance(lexer, false);
+        return lexer->lookahead == ':' ? ANNOTATION_TYPE : ANNOTATION_REJECT;
+    }
+    if (c == '\\' || (uint32_t)c >= 0x80) return preproc_word(c, false) || c == '\\' ? ANNOTATION_TYPE : ANNOTATION_REJECT;
+    return ascii_identifier_unit((uint32_t)c, false) && !scan_operator_keyword(lexer) ? ANNOTATION_TYPE : ANNOTATION_REJECT;
+}
+
+// Reads the identifier at the lookahead and returns whether it names an operator, as in `operator new`.
+static bool scan_operator_keyword(TSLexer *lexer) {
     static const char *const operator_words[] = {"co_await", "delete", "new"};
-    if (!scan_pragma_spacing_with(lexer, trivia) || !ascii_identifier_unit((uint32_t)lexer->lookahead, false)) return ANNOTATION_REJECT;
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     unsigned length = 0;
     while (ascii_identifier_unit((uint32_t)lexer->lookahead, true)) {
@@ -120,7 +134,15 @@ static AnnotationWord scan_conversion_operator_type(TSLexer *lexer, const Pragma
         length++;
         lexer->advance(lexer, false);
     }
-    return length < sizeof word && function_macro_word_in(word, operator_words, sizeof operator_words / sizeof *operator_words) ? ANNOTATION_REJECT : ANNOTATION_TYPE;
+    return length < sizeof word && function_macro_word_in(word, operator_words, sizeof operator_words / sizeof *operator_words);
+}
+
+// C++20 `explicit(true)` takes a parenthesized condition before the declaration it modifies.
+static AnnotationWord scan_qualifier_argument(TSLexer *lexer, const PragmaTrivia *trivia, const char *word) {
+    if (strcmp(word, "explicit") != 0 || !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return ANNOTATION_QUALIFIER;
+    lexer->advance(lexer, false);
+    bool balanced = function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
+    return balanced ? ANNOTATION_QUALIFIER : ANNOTATION_REJECT;
 }
 
 static bool cpp_annotation_operator(const char *word) {

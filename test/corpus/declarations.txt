@@ -4643,7 +4643,7 @@ Plain::Plain(Arg) {};
 REGISTER(1) /* note
 */ using Alias = int;
 FOO(1) static int counter;
-struct S { FOO(1) explicit operator bool() const; };
+struct S { FOO(1) explicit operator bool() const; FOO(2) explicit(true) S(int); FOO(3) operator ::Foo() const; };
 struct T {
   FOO(2) /* note
   */ constexpr friend void g();
@@ -4717,6 +4717,29 @@ struct T {
         (explicit_function_specifier)
         (operator_cast
           (primitive_type)
+          (abstract_function_declarator
+            (parameter_list)
+            (type_qualifier))))
+      (declaration
+        (attribute_specifier
+          (identifier)
+          (argument_list
+            (number_literal)))
+        (explicit_function_specifier
+          (true))
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)))))
+      (declaration
+        (attribute_specifier
+          (identifier)
+          (argument_list
+            (number_literal)))
+        (operator_cast
+          (qualified_identifier
+            (type_identifier))
           (abstract_function_declarator
             (parameter_list)
             (type_qualifier))))))
