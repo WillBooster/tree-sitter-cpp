@@ -4641,12 +4641,21 @@ A(16) T (lib::first){};
 A(16) lib::U (lib::v){};
 Plain::Plain(Arg) {};
 Outer<int>::Outer(Arg) {};
+Outer<'>'>::Outer(Arg) {};
 FOO(1) /* note
 */ struct Tag;
 FOO(1) /* note
 */ BAR(2);
 FOO(1) /* note
 */ α();
+FOO(1) /* note
+*/ \u03b1();
+FOO(1) /* note
+*/ foo(x, y);
+FOO(1) /* note
+*/ struct A::B;
+FOO(1) /* note
+*/ struct alignas(16) S;
 REGISTER(1) /* note
 */ using Alias = int;
 FOO(1) static int counter;
@@ -4709,6 +4718,20 @@ struct T {
           (type_identifier))))
     (compound_statement))
   (expression_statement)
+  (function_definition
+    (function_declarator
+      (qualified_identifier
+        (template_type
+          (type_identifier)
+          (template_argument_list
+            (char_literal
+              (character))))
+        (identifier))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier))))
+    (compound_statement))
+  (expression_statement)
   (expression_statement
     (call_expression
       (identifier)
@@ -4738,6 +4761,48 @@ struct T {
     (call_expression
       (identifier)
       (argument_list)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (identifier)
+        (identifier))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (struct_specifier
+    (qualified_identifier
+      (namespace_identifier)
+      (type_identifier)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (struct_specifier
+    (alignas_qualifier
+      (number_literal))
+    (type_identifier))
   (expression_statement
     (call_expression
       (identifier)

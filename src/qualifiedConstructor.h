@@ -4,6 +4,7 @@
 #include "tree_sitter/parser.h"
 #include "pragma.h"
 #include "cppTrivia.h"
+#include "functionMacro.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -133,12 +134,18 @@ static int32_t skip_constructor_trivia(TSLexer *lexer) {
     return skip_cpp_space(lexer, &newline, NULL, NULL);
 }
 
-// Skips the template argument list at the lookahead `<`; a `>` inside parentheses or brackets does not close it.
+// Skips the template argument list at the lookahead `<`; a `>` inside parentheses, brackets, literals, or comments
+// does not close it.
 static bool skip_constructor_template_arguments(TSLexer *lexer) {
     int angles = 0, groups = 0;
+    MacroArgumentWord word = {0};
     do {
         int32_t c = lexer->lookahead;
         if (c == ';' || c == '{' || c == '}' || at_eof(lexer)) return false;
+        MacroArgumentToken token = function_macro_argument_token(lexer, &word, NULL);
+        if (token == MACRO_ARGUMENT_INVALID) return false;
+        if (token == MACRO_ARGUMENT_CONSUMED) continue;
+        function_macro_argument_word(&word, c);
         groups += (c == '(' || c == '[') - (groups > 0 && (c == ')' || c == ']'));
         if (!groups) angles += (c == '<') - (c == '>');
         lexer->advance(lexer, false);
