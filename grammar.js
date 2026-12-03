@@ -164,8 +164,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
-      [sym('_declarator'), sym('_qualified_constructor_declarator')],
-      [sym('_declarator'), sym('expression'), sym('_qualified_constructor_declarator')],
       [sym('init_declarator'), sym('_built_in_parenthesized_name_declarator')],
       [sym('macro_specifier'), sym('_leading_call_annotation')],
       [sym('_declarator'), sym('macro_specifier'), sym('_leading_call_annotation')],
@@ -177,31 +175,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         sym('_leading_call_annotation'),
         sym('_member_macro_call'),
       ],
-      [sym('_sized_type_name'), sym('sized_type_specifier'), sym('_built_in_declaration_specifiers')],
-      [
-        sym('type_specifier'),
-        sym('_type_name_specifier'),
-        sym('_sized_type_name'),
-        sym('sized_type_specifier'),
-        sym('_built_in_declaration_specifiers'),
-      ],
-      [
-        sym('type_specifier'),
-        sym('_type_name_specifier'),
-        sym('call_expression'),
-        sym('_built_in_declaration_specifiers'),
-      ],
-      [sym('type_specifier'), sym('_type_name_specifier'), sym('_built_in_declaration_specifiers')],
-      [sym('_declaration_modifiers'), sym('type_descriptor'), sym('_non_pack_sized_type')],
-      [sym('_sized_type_name'), sym('sized_type_specifier'), sym('_non_pack_sized_type')],
-      [
-        sym('_sized_type_name'),
-        sym('sized_type_specifier'),
-        sym('expression'),
-        sym('call_expression'),
-        sym('_non_pack_sized_type'),
-      ],
-      [sym('_sized_type_name'), sym('sized_type_specifier'), sym('expression'), sym('_non_pack_sized_type')],
       [
         sym('_declarator'),
         sym('type_specifier'),

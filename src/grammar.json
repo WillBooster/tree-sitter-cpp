@@ -61422,15 +61422,6 @@
   ],
   "conflicts": [
     [
-      "_declarator",
-      "_qualified_constructor_declarator"
-    ],
-    [
-      "_declarator",
-      "expression",
-      "_qualified_constructor_declarator"
-    ],
-    [
       "init_declarator",
       "_built_in_parenthesized_name_declarator"
     ],
@@ -61453,52 +61444,6 @@
       "macro_specifier",
       "_leading_call_annotation",
       "_member_macro_call"
-    ],
-    [
-      "_sized_type_name",
-      "sized_type_specifier",
-      "_built_in_declaration_specifiers"
-    ],
-    [
-      "type_specifier",
-      "_type_name_specifier",
-      "_sized_type_name",
-      "sized_type_specifier",
-      "_built_in_declaration_specifiers"
-    ],
-    [
-      "type_specifier",
-      "_type_name_specifier",
-      "call_expression",
-      "_built_in_declaration_specifiers"
-    ],
-    [
-      "type_specifier",
-      "_type_name_specifier",
-      "_built_in_declaration_specifiers"
-    ],
-    [
-      "_declaration_modifiers",
-      "type_descriptor",
-      "_non_pack_sized_type"
-    ],
-    [
-      "_sized_type_name",
-      "sized_type_specifier",
-      "_non_pack_sized_type"
-    ],
-    [
-      "_sized_type_name",
-      "sized_type_specifier",
-      "expression",
-      "call_expression",
-      "_non_pack_sized_type"
-    ],
-    [
-      "_sized_type_name",
-      "sized_type_specifier",
-      "expression",
-      "_non_pack_sized_type"
     ],
     [
       "_declarator",

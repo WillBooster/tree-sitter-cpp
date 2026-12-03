@@ -1,0 +1,153 @@
+#ifndef TREE_SITTER_CPP_ANNOTATION_WORD_H_
+#define TREE_SITTER_CPP_ANNOTATION_WORD_H_
+
+#include "tree_sitter/parser.h"
+#include "pragma.h"
+#include "functionMacro.h"
+#include "emptyDirectives.h"
+#include "cppTrivia.h"
+
+#include <stdbool.h>
+#include <stdint.h>
+#include <string.h>
+
+typedef enum { ANNOTATION_REJECT, ANNOTATION_TYPE, ANNOTATION_MODIFIER, ANNOTATION_POSSIBLE_TYPE, ANNOTATION_QUALIFIER, ANNOTATION_ATTRIBUTE } AnnotationWord;
+static int32_t skip_annotation_space(TSLexer *lexer, EmptyDirectives *directives, bool multiline);
+static AnnotationWord classify_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional);
+static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional);
+static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool *conventional);
+static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name, bool preceding_name);
+static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name);
+static bool cpp_annotation_operator(const char *word);
+static bool cpp_annotation_non_type_word(const char *word);
+static AnnotationWord scan_conversion_operator_type(TSLexer *lexer, const PragmaTrivia *trivia);
+
+static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name, bool preceding_name) {
+    if (lexer->lookahead == ':') {
+        lexer->advance(lexer, false);
+        return lexer->lookahead == ':' ? ANNOTATION_TYPE : ANNOTATION_REJECT;
+    }
+    int32_t c = lexer->lookahead;
+    if (c == '~' && allow_final_name) return ANNOTATION_TYPE;
+    if (c == '[') {
+        if (function_macro_bracket_attribute(lexer, trivia)) return ANNOTATION_ATTRIBUTE;
+        return preceding_name ? ANNOTATION_TYPE : ANNOTATION_REJECT;
+    }
+    if (preceding_name && c == '.') {
+        for (unsigned i = 0; i < 3; i++) {
+            if (lexer->lookahead != '.') return ANNOTATION_REJECT;
+            lexer->advance(lexer, false);
+        }
+        if (!scan_pragma_spacing_with(lexer, trivia)) return scan_macro_name_ucn(lexer) ? ANNOTATION_TYPE : ANNOTATION_REJECT;
+        int32_t next = lexer->lookahead;
+        return next == ')' || next == ',' || next == '\\' || preproc_word(next, false) ? ANNOTATION_TYPE : ANNOTATION_REJECT;
+    }
+    if (preceding_name && (c == '(' || c == '*' || c == '&')) return ANNOTATION_TYPE;
+    return scan_annotation_word(lexer, trivia, allow_final_name);
+}
+
+static int32_t skip_annotation_space(TSLexer *lexer, EmptyDirectives *directives, bool multiline) {
+    do {
+        bool line_break = false;
+        bool comment_line_break = false;
+        int32_t stopped_at = skip_cpp_space(lexer, &line_break, NULL, &comment_line_break);
+        if (!multiline && line_break) return -1;
+        if (stopped_at) return stopped_at;
+    } while (multiline && empty_directives_consume(lexer, directives, false));
+    return 0;
+}
+
+static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool *conventional) {
+    *conventional = false;
+    if (!ascii_identifier_unit((uint32_t)lexer->lookahead, false)) return scan_macro_name_from(lexer, name, false);
+    scan_macro_name_start(lexer, name);
+    bool upper = false, lower = false;
+    do {
+        int32_t c = lexer->lookahead;
+        upper |= c >= 'A' && c <= 'Z';
+        lower |= c >= 'a' && c <= 'z';
+        if (name->length < name->capacity) name->word[name->length++] = (char)c;
+        else name->ascii = false;
+        lexer->advance(lexer, false);
+    } while (ascii_identifier_unit((uint32_t)lexer->lookahead, true));
+    if (lexer->lookahead == '\\' || (uint32_t)lexer->lookahead >= 128) return scan_macro_name_tail(lexer, name, true);
+    *conventional = (upper && !lower) || (name->word[0] == '_' && name->word[1] == '_');
+    return true;
+}
+
+static bool cpp_annotation_type_word(const char *word) {
+    static const char *const words[] = {"__builtin_va_list", "bool", "char16_t", "char32_t", "char8_t", "class", "decltype", "enum", "struct", "typename", "union", "wchar_t"};
+    return function_macro_word_in(word, words, sizeof words / sizeof *words);
+}
+
+static bool cpp_annotation_reserved_word(const char *word) {
+    static const char *const words[] = {"alignas", "alignof", "and", "and_eq", "bitand", "bitor", "catch", "co_await", "co_return", "co_yield", "compl", "concept", "const_cast", "consteval", "constexpr", "constinit", "delete", "dynamic_cast", "explicit", "export", "false", "friend", "mutable", "namespace", "new", "noexcept", "not", "not_eq", "nullptr", "operator", "or", "or_eq", "private", "protected", "public", "reinterpret_cast", "requires", "static_assert", "static_cast", "template", "this", "thread_local", "throw", "true", "try", "typeid", "using", "virtual", "xor", "xor_eq"};
+    return function_macro_keyword(word) || cpp_annotation_type_word(word) || function_macro_word_in(word, words, sizeof words / sizeof *words);
+}
+
+static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name) {
+    static const char *const qualifiers[] = {"_Atomic", "_Nonnull", "_Noreturn", "__extension__", "__restrict__", "const", "consteval", "constexpr", "constinit", "explicit", "extern", "inline", "mutable", "noreturn", "register", "restrict", "static", "thread_local", "virtual", "volatile"};
+    if (!preproc_word(lexer->lookahead, false)) return ANNOTATION_REJECT;
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+    bool conventional;
+    if (!scan_annotation_name(lexer, &name, &conventional)) return ANNOTATION_REJECT;
+    if (!name.ascii && !conventional) return ANNOTATION_TYPE;
+    if (cpp_annotation_operator(word) || cpp_annotation_non_type_word(word)) return ANNOTATION_REJECT;
+    if (strcmp(word, "operator") == 0) return scan_conversion_operator_type(lexer, trivia);
+    if (function_macro_word_in(word, qualifiers, sizeof qualifiers / sizeof *qualifiers)) return ANNOTATION_QUALIFIER;
+    bool attribute = strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0 ||
+        strcmp(word, "alignas") == 0 || strcmp(word, "__declspec") == 0;
+    if (!attribute && (allow_final_name || function_macro_keyword(word) || cpp_annotation_type_word(word))) return ANNOTATION_TYPE;
+    return classify_annotation_follower(lexer, trivia, attribute, conventional);
+}
+
+// Keywords that start a statement, an expression or a declaration that takes no leading annotation, so a call before
+// them on the same line stays a standalone macro call.
+static bool cpp_annotation_non_type_word(const char *word) {
+    static const char *const words[] = {"_Generic", "_Static_assert", "__asm", "__asm__", "alignof", "asm", "break", "case", "catch", "co_await", "co_return", "co_yield", "concept", "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "else", "export", "false", "for", "friend", "goto", "if", "namespace", "new", "nullptr", "private", "protected", "public", "reinterpret_cast", "return", "sizeof", "static_assert", "static_cast", "switch", "template", "this", "throw", "true", "try", "typedef", "typeid", "using", "while"};
+    return function_macro_word_in(word, words, sizeof words / sizeof *words);
+}
+
+// `operator` starts a conversion operator, which takes a leading annotation, only when a type name follows it.
+static AnnotationWord scan_conversion_operator_type(TSLexer *lexer, const PragmaTrivia *trivia) {
+    static const char *const operator_words[] = {"co_await", "delete", "new"};
+    if (!scan_pragma_spacing_with(lexer, trivia) || !ascii_identifier_unit((uint32_t)lexer->lookahead, false)) return ANNOTATION_REJECT;
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    unsigned length = 0;
+    while (ascii_identifier_unit((uint32_t)lexer->lookahead, true)) {
+        if (length < sizeof word - 1) word[length] = (char)lexer->lookahead;
+        length++;
+        lexer->advance(lexer, false);
+    }
+    return length < sizeof word && function_macro_word_in(word, operator_words, sizeof operator_words / sizeof *operator_words) ? ANNOTATION_REJECT : ANNOTATION_TYPE;
+}
+
+static bool cpp_annotation_operator(const char *word) {
+    static const char *const operators[] = {"and", "and_eq", "bitand", "bitor", "compl", "noexcept", "not", "not_eq", "or", "or_eq", "requires", "throw", "xor", "xor_eq"};
+    return function_macro_word_in(word, operators, sizeof operators / sizeof *operators);
+}
+
+static AnnotationWord classify_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional) {
+    if (!scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_REJECT;
+    if (lexer->lookahead != '(') return classify_annotation_bare(lexer, trivia, attribute, conventional);
+    lexer->advance(lexer, false);
+    if (!scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_REJECT;
+    bool declarator = !attribute && !conventional && (preproc_word(lexer->lookahead, false) || lexer->lookahead == '*' || lexer->lookahead == '&' || lexer->lookahead == '(');
+    if (function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, trivia) != MACRO_GROUP_BALANCED) return ANNOTATION_REJECT;
+    if (declarator) return ANNOTATION_TYPE;
+    if (!scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_REJECT;
+    if (attribute) return ANNOTATION_ATTRIBUTE;
+    return lexer->lookahead == '(' ? ANNOTATION_TYPE : ANNOTATION_MODIFIER;
+}
+
+static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional) {
+    if (attribute) return ANNOTATION_REJECT;
+    int32_t next = lexer->lookahead;
+    if (next == '*' || next == '&' || next == '.' || next == '<') return ANNOTATION_TYPE;
+    if (next == '[') return function_macro_bracket_attribute(lexer, trivia) && conventional ? ANNOTATION_POSSIBLE_TYPE : ANNOTATION_TYPE;
+    if (!conventional) return ANNOTATION_TYPE;
+    return preproc_word(next, false) ? ANNOTATION_POSSIBLE_TYPE : ANNOTATION_MODIFIER;
+}
+
+#endif // TREE_SITTER_CPP_ANNOTATION_WORD_H_

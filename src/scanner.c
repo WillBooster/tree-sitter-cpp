@@ -6,6 +6,7 @@
 #include "initializerConditional.h"
 #include "cppTrivia.h"
 #include "qualifiedConstructor.h"
+#include "annotationWord.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -91,6 +92,8 @@ typedef struct {
     EmptyDirectives directives;
     InitializerConditionals initializer_conditionals;
     MacroProofMemo annotation_followers;
+    /// The verdict of `scan_parameter_annotation_group` by the byte of each group's `(`.
+    MacroProofMemo parameter_groups;
     bool pending_template_close;
     uint32_t pending_macro_identifiers;
     /// The byte after the last null directive scanned, which ends a line like a newline; zero when none.
@@ -155,20 +158,19 @@ static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_preprocessor_token(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close);
 static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, bool multiline);
-typedef enum { ANNOTATION_REJECT, ANNOTATION_TYPE, ANNOTATION_MODIFIER, ANNOTATION_POSSIBLE_TYPE, ANNOTATION_QUALIFIER, ANNOTATION_ATTRIBUTE } AnnotationWord;
-static int32_t skip_annotation_space(TSLexer *lexer, EmptyDirectives *directives, bool multiline);
-static AnnotationWord classify_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional);
-static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional);
-static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool *conventional);
 static bool scan_annotation_followers(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name, const PragmaTrivia *trivia);
-static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name, bool preceding_name);
-static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name);
 static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name);
-static bool cpp_annotation_operator(const char *word);
-static bool cpp_annotation_non_type_word(const char *word);
-static AnnotationWord scan_conversion_operator_type(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool scan_macro_end_after_comment_line(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols);
+typedef struct {
+    Scanner *scanner;
+    uint32_t closed_open;
+    bool closed_bare, pending_close, pending_first, disabled;
+} ParameterGroupScan;
+static bool scan_parameter_annotation_group(Scanner *scanner, TSLexer *lexer);
+static bool observe_parameter_group(TSLexer *lexer, void *payload);
+static void record_parameter_group_delimiter(ParameterGroupScan *scan, TSLexer *lexer, int32_t c);
+static void store_parameter_group(Scanner *scanner, uint32_t open, bool accepted);
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline);
 static bool scan_qualified_constructor_rest(TSLexer *lexer, const MacroName *first);
 static bool scan_constructor_or_object_start(TSLexer *lexer, const MacroAttributeSymbols *symbols);
@@ -216,6 +218,7 @@ void tree_sitter_cpp_external_scanner_destroy(void *payload) {
     empty_directives_release(&scanner->directives);
     delete_initializer_conditionals(&scanner->initializer_conditionals);
     macro_proof_destroy(&scanner->annotation_followers);
+    macro_proof_destroy(&scanner->parameter_groups);
     ts_free(scanner);
 }
 
@@ -456,134 +459,6 @@ static bool scan_annotation_followers(Scanner *scanner, TSLexer *lexer, bool mul
         if (word == ANNOTATION_REJECT) return false;
         preceding_name = word == ANNOTATION_POSSIBLE_TYPE;
     }
-}
-
-static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name, bool preceding_name) {
-    if (lexer->lookahead == ':') {
-        advance(lexer);
-        return lexer->lookahead == ':' ? ANNOTATION_TYPE : ANNOTATION_REJECT;
-    }
-    int32_t c = lexer->lookahead;
-    if (c == '~' && allow_final_name) return ANNOTATION_TYPE;
-    if (c == '[') {
-        if (function_macro_bracket_attribute(lexer, trivia)) return ANNOTATION_ATTRIBUTE;
-        return preceding_name ? ANNOTATION_TYPE : ANNOTATION_REJECT;
-    }
-    if (preceding_name && c == '.') {
-        for (unsigned i = 0; i < 3; i++) {
-            if (lexer->lookahead != '.') return ANNOTATION_REJECT;
-            advance(lexer);
-        }
-        if (!scan_pragma_spacing_with(lexer, trivia)) return scan_macro_name_ucn(lexer) ? ANNOTATION_TYPE : ANNOTATION_REJECT;
-        int32_t next = lexer->lookahead;
-        return next == ')' || next == ',' || next == '\\' || preproc_word(next, false) ? ANNOTATION_TYPE : ANNOTATION_REJECT;
-    }
-    if (preceding_name && (c == '(' || c == '*' || c == '&')) return ANNOTATION_TYPE;
-    return scan_annotation_word(lexer, trivia, allow_final_name);
-}
-
-static int32_t skip_annotation_space(TSLexer *lexer, EmptyDirectives *directives, bool multiline) {
-    do {
-        bool line_break = false;
-        bool comment_line_break = false;
-        int32_t stopped_at = skip_cpp_space(lexer, &line_break, NULL, &comment_line_break);
-        if (!multiline && line_break) return -1;
-        if (stopped_at) return stopped_at;
-    } while (multiline && empty_directives_consume(lexer, directives, false));
-    return 0;
-}
-
-static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool *conventional) {
-    *conventional = false;
-    if (!ascii_identifier_unit((uint32_t)lexer->lookahead, false)) return scan_macro_name_from(lexer, name, false);
-    scan_macro_name_start(lexer, name);
-    bool upper = false, lower = false;
-    do {
-        int32_t c = lexer->lookahead;
-        upper |= c >= 'A' && c <= 'Z';
-        lower |= c >= 'a' && c <= 'z';
-        if (name->length < name->capacity) name->word[name->length++] = (char)c;
-        else name->ascii = false;
-        advance(lexer);
-    } while (ascii_identifier_unit((uint32_t)lexer->lookahead, true));
-    if (lexer->lookahead == '\\' || (uint32_t)lexer->lookahead >= 128) return scan_macro_name_tail(lexer, name, true);
-    *conventional = (upper && !lower) || (name->word[0] == '_' && name->word[1] == '_');
-    return true;
-}
-
-static bool cpp_annotation_type_word(const char *word) {
-    static const char *const words[] = {"__builtin_va_list", "bool", "char16_t", "char32_t", "char8_t", "class", "decltype", "enum", "struct", "typename", "union", "wchar_t"};
-    return function_macro_word_in(word, words, sizeof words / sizeof *words);
-}
-
-static bool cpp_annotation_reserved_word(const char *word) {
-    static const char *const words[] = {"alignas", "alignof", "and", "and_eq", "bitand", "bitor", "catch", "co_await", "co_return", "co_yield", "compl", "concept", "const_cast", "consteval", "constexpr", "constinit", "delete", "dynamic_cast", "explicit", "export", "false", "friend", "mutable", "namespace", "new", "noexcept", "not", "not_eq", "nullptr", "operator", "or", "or_eq", "private", "protected", "public", "reinterpret_cast", "requires", "static_assert", "static_cast", "template", "this", "thread_local", "throw", "true", "try", "typeid", "using", "virtual", "xor", "xor_eq"};
-    return function_macro_keyword(word) || cpp_annotation_type_word(word) || function_macro_word_in(word, words, sizeof words / sizeof *words);
-}
-
-static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name) {
-    static const char *const qualifiers[] = {"_Atomic", "_Nonnull", "_Noreturn", "__extension__", "__restrict__", "const", "consteval", "constexpr", "constinit", "explicit", "extern", "inline", "mutable", "noreturn", "register", "restrict", "static", "thread_local", "virtual", "volatile"};
-    if (!preproc_word(lexer->lookahead, false)) return ANNOTATION_REJECT;
-    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
-    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
-    bool conventional;
-    if (!scan_annotation_name(lexer, &name, &conventional)) return ANNOTATION_REJECT;
-    if (!name.ascii && !conventional) return ANNOTATION_TYPE;
-    if (cpp_annotation_operator(word) || cpp_annotation_non_type_word(word)) return ANNOTATION_REJECT;
-    if (strcmp(word, "operator") == 0) return scan_conversion_operator_type(lexer, trivia);
-    if (function_macro_word_in(word, qualifiers, sizeof qualifiers / sizeof *qualifiers)) return ANNOTATION_QUALIFIER;
-    bool attribute = strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0 ||
-        strcmp(word, "alignas") == 0 || strcmp(word, "__declspec") == 0;
-    if (!attribute && (allow_final_name || function_macro_keyword(word) || cpp_annotation_type_word(word))) return ANNOTATION_TYPE;
-    return classify_annotation_follower(lexer, trivia, attribute, conventional);
-}
-
-// Keywords that start a statement, an expression or a declaration that takes no leading annotation, so a call before
-// them on the same line stays a standalone macro call.
-static bool cpp_annotation_non_type_word(const char *word) {
-    static const char *const words[] = {"_Generic", "_Static_assert", "__asm", "__asm__", "alignof", "asm", "break", "case", "catch", "co_await", "co_return", "co_yield", "concept", "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "else", "export", "false", "for", "friend", "goto", "if", "namespace", "new", "nullptr", "private", "protected", "public", "reinterpret_cast", "return", "sizeof", "static_assert", "static_cast", "switch", "template", "this", "throw", "true", "try", "typedef", "typeid", "using", "while"};
-    return function_macro_word_in(word, words, sizeof words / sizeof *words);
-}
-
-// `operator` starts a conversion operator, which takes a leading annotation, only when a type name follows it.
-static AnnotationWord scan_conversion_operator_type(TSLexer *lexer, const PragmaTrivia *trivia) {
-    static const char *const operator_words[] = {"co_await", "delete", "new"};
-    if (!scan_pragma_spacing_with(lexer, trivia) || !ascii_identifier_unit((uint32_t)lexer->lookahead, false)) return ANNOTATION_REJECT;
-    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
-    unsigned length = 0;
-    while (ascii_identifier_unit((uint32_t)lexer->lookahead, true)) {
-        if (length < sizeof word - 1) word[length] = (char)lexer->lookahead;
-        length++;
-        advance(lexer);
-    }
-    return length < sizeof word && function_macro_word_in(word, operator_words, sizeof operator_words / sizeof *operator_words) ? ANNOTATION_REJECT : ANNOTATION_TYPE;
-}
-
-static bool cpp_annotation_operator(const char *word) {
-    static const char *const operators[] = {"and", "and_eq", "bitand", "bitor", "compl", "noexcept", "not", "not_eq", "or", "or_eq", "requires", "throw", "xor", "xor_eq"};
-    return function_macro_word_in(word, operators, sizeof operators / sizeof *operators);
-}
-
-static AnnotationWord classify_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional) {
-    if (!scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_REJECT;
-    if (lexer->lookahead != '(') return classify_annotation_bare(lexer, trivia, attribute, conventional);
-    advance(lexer);
-    if (!scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_REJECT;
-    bool declarator = !attribute && !conventional && (preproc_word(lexer->lookahead, false) || lexer->lookahead == '*' || lexer->lookahead == '&' || lexer->lookahead == '(');
-    if (function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, trivia) != MACRO_GROUP_BALANCED) return ANNOTATION_REJECT;
-    if (declarator) return ANNOTATION_TYPE;
-    if (!scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_REJECT;
-    if (attribute) return ANNOTATION_ATTRIBUTE;
-    return lexer->lookahead == '(' ? ANNOTATION_TYPE : ANNOTATION_MODIFIER;
-}
-
-static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional) {
-    if (attribute) return ANNOTATION_REJECT;
-    int32_t next = lexer->lookahead;
-    if (next == '*' || next == '&' || next == '.' || next == '<') return ANNOTATION_TYPE;
-    if (next == '[') return function_macro_bracket_attribute(lexer, trivia) && conventional ? ANNOTATION_POSSIBLE_TYPE : ANNOTATION_TYPE;
-    if (!conventional) return ANNOTATION_TYPE;
-    return preproc_word(next, false) ? ANNOTATION_POSSIBLE_TYPE : ANNOTATION_MODIFIER;
 }
 
 // code-gauge-allow functionCognitiveComplexity -- One flat check per token that a first character can start.
@@ -1192,22 +1067,74 @@ static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bo
     bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
     if (handled) return accepted;
     if (name.ascii && cpp_annotation_reserved_word(word)) return false;
+    TSLexerCheckpoint start;
+    lexer->get_mark_end_checkpoint(lexer, &start);
     if (!scan_pragma_spacing_with(lexer, &symbols->trivia) || lexer->lookahead != '(') return false;
+    accepted = scan_parameter_annotation_group(scanner, lexer);
+    lexer->mark_end_at(lexer, &start);
+    return accepted;
+}
+
+// Decides whether the group at the lookahead `(` is a parameter annotation: its arguments balance and a declaration
+// follows, read with a final name allowed after a literal or empty first argument (see `annotation_type_follows`). The
+// scan also decides every group nested in it and stores each verdict, so the calls nested in `f(f(f(1)))` are scanned
+// once in all rather than once per level.
+static bool scan_parameter_annotation_group(Scanner *scanner, TSLexer *lexer) {
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    MacroProofMemo *memo = &scanner->parameter_groups;
+    MacroProofPage *page = macro_proof_page(memo, position.bytes, false);
+    if (page && page->values[position.bytes & 255]) return page->values[position.bytes & 255] == 2;
+    memo->length = 0;
+    ParameterGroupScan scan = {.scanner = scanner};
+    const PragmaTrivia observed = {observe_parameter_group, &scan};
+    record_parameter_group_delimiter(&scan, lexer, '(');
     advance(lexer);
-    if (!scan_pragma_spacing_with(lexer, &symbols->trivia)) return false;
-    int32_t first = lexer->lookahead;
-    bool literal = first == '"' || first == '\'' || (first >= '0' && first <= '9');
-    if (first == '"' || first == '\'') {
-        if (!function_macro_argument_quote(lexer, first, false, NULL)) return false;
-    } else if (literal) {
-        do { advance(lexer); } while (preproc_word(lexer->lookahead, true) || lexer->lookahead == '.');
-    } else if (first != ')') {
-        MacroName argument = {.lookahead_only = true, .preserve_end = true};
-        if (!scan_macro_name_from(lexer, &argument, false)) return false;
+    bool accepted = function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, &observed) == MACRO_GROUP_BALANCED &&
+        !scan.disabled && annotation_type_follows(scanner, lexer, true, scan.closed_bare);
+    store_parameter_group(scanner, position.bytes, accepted);
+    return accepted;
+}
+
+static bool observe_parameter_group(TSLexer *lexer, void *payload) {
+    ParameterGroupScan *scan = payload;
+    if (empty_directives_skip(lexer, &scan->scanner->directives)) return true;
+    if (scan->disabled) return false;
+    if (scan->pending_close) {
+        scan->pending_close = false;
+        store_parameter_group(scan->scanner, scan->closed_open, annotation_type_follows(scan->scanner, lexer, true, scan->closed_bare));
+        return true;
     }
-    if (!scan_pragma_spacing_with(lexer, &symbols->trivia) || lexer->lookahead != ')') return false;
-    advance(lexer);
-    return annotation_type_follows(scanner, lexer, true, literal || first == ')');
+    int32_t c = lexer->lookahead;
+    if (!pragma_space(c) && c != '/' && c != '\\') record_parameter_group_delimiter(scan, lexer, c);
+    return false;
+}
+
+// Tracks the open groups on the memo's trace, each with whether its first argument is a literal or absent.
+static void record_parameter_group_delimiter(ParameterGroupScan *scan, TSLexer *lexer, int32_t c) {
+    MacroProofMemo *memo = &scan->scanner->parameter_groups;
+    if (scan->pending_first && memo->length) {
+        memo->trace[memo->length - 1].state = c == ')' || c == '"' || c == '\'' || (c >= '0' && c <= '9');
+        scan->pending_first = false;
+    }
+    if (c == '(') {
+        TSLexerPosition position;
+        lexer->get_position(lexer, &position);
+        uint32_t count = memo->length;
+        macro_proof_append(memo, (MacroProofKey){.byte = position.bytes});
+        scan->disabled = count == memo->length;
+        scan->pending_first = true;
+    } else if (c == ')' && memo->length) {
+        MacroProofKey key = memo->trace[--memo->length];
+        scan->closed_open = key.byte;
+        scan->closed_bare = key.state;
+        scan->pending_close = memo->length > 0;
+    }
+}
+
+static void store_parameter_group(Scanner *scanner, uint32_t open, bool accepted) {
+    MacroProofPage *page = macro_proof_page(&scanner->parameter_groups, open, true);
+    if (page) page->values[open & 255] = accepted ? 2 : 1;
 }
 
 static bool starts_macro_scan(int32_t c, bool consumed_backslash) {

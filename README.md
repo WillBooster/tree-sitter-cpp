@@ -156,8 +156,8 @@ and the release build regenerate the parsers before compiling them.
   that the scanner headers are published in the crate, and that the vendored scanner headers match the installed
   @willbooster/tree-sitter-c. After updating that dependency, run `script/copy-c-scanner`.
   `script/copy-c-scanner` copies every header under the package's `src/`, which are verbatim copies; their generator
-  paths refer to the C repository. `src/cppTrivia.h`, `src/initializerConditional.h`, and `src/qualifiedConstructor.h` are
-  maintained here.
+  paths refer to the C repository. `src/cppTrivia.h`, `src/initializerConditional.h`, `src/qualifiedConstructor.h`, and
+  `src/annotationWord.h` are maintained here.
   Review the C scanner dispatch and external-token order against `src/scanner.c` when updating the dependency;
 - a check (`test/unit/runtimeVersion.test.ts`) that `@willbooster/web-tree-sitter` in `package.json` and
   `willbooster-tree-sitter` in `Cargo.lock` are the same version, since the Wasm tests run on the former and the Rust

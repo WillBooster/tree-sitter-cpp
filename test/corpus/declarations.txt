@@ -4736,6 +4736,51 @@ struct T {
             (parameter_list)))))))
 
 ================================================================================
+Leading call-like annotations on parameters with compound arguments
+================================================================================
+
+void f(A({1}) int x, ATTR("a" "b") int y, UNUSED(sizeof(int{})) int z);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (attribute_specifier
+            (identifier)
+            (argument_list
+              (initializer_list
+                (number_literal))))
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (attribute_specifier
+            (identifier)
+            (argument_list
+              (concatenated_string
+                (string_literal
+                  (string_content))
+                (string_literal
+                  (string_content)))))
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (attribute_specifier
+            (identifier)
+            (argument_list
+              (sizeof_expression
+                (parenthesized_expression
+                  (compound_literal_expression
+                    (primitive_type)
+                    (initializer_list))))))
+          (primitive_type)
+          (identifier))))))
+
+================================================================================
 Function pointers with named return types beside type arguments
 ================================================================================
 

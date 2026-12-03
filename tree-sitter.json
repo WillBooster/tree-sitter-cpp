@@ -23,7 +23,8 @@
         "src/gnuRawString.h",
         "src/initializerConditional.h",
         "src/cppTrivia.h",
-        "src/qualifiedConstructor.h"
+        "src/qualifiedConstructor.h",
+        "src/annotationWord.h"
       ]
     }
   ],
