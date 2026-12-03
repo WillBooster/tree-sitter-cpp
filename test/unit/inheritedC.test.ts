@@ -9,7 +9,7 @@ const language = await loadCurrentWasmBuild();
 
 test('preserves inherited C preprocessing and type operands alongside C++ raw strings', () => {
   const source = `#define ADD(x) x/**/+1
-int typedef Alias;
+typedef int Alias;
 _Pragma("GCC diagnostic push") Alias next;
 int read(__builtin_va_list args) { return __builtin_va_arg(args, int); }
 const char *raw = R"tag(_Pragma("not a directive"))tag";

@@ -124,7 +124,7 @@ constexpr T obj{.r=^^::};
                 (true))))
           (identifier)))))
   (declaration
-    (type_qualifier)
+    (storage_class_specifier)
     (qualified_identifier
       (namespace_identifier)
       (qualified_identifier
@@ -135,7 +135,7 @@ constexpr T obj{.r=^^::};
       (reflect_expression
         (identifier))))
   (declaration
-    (type_qualifier)
+    (storage_class_specifier)
     (qualified_identifier
       (namespace_identifier)
       (qualified_identifier
@@ -163,7 +163,7 @@ constexpr T obj{.r=^^::};
             (reflect_expression
               (primitive_type)))))))
   (declaration
-    (type_qualifier)
+    (storage_class_specifier)
     (qualified_identifier
       (namespace_identifier)
       (qualified_identifier
@@ -178,7 +178,7 @@ constexpr T obj{.r=^^::};
             (type_descriptor
               (primitive_type)))))))
   (declaration
-    (type_qualifier)
+    (storage_class_specifier)
     (qualified_identifier
       (namespace_identifier)
       (qualified_identifier
@@ -199,7 +199,7 @@ constexpr T obj{.r=^^::};
       (field_declaration_list
         (field_declaration
           (storage_class_specifier)
-          (type_qualifier)
+          (storage_class_specifier)
           (qualified_identifier
             (namespace_identifier)
             (qualified_identifier
@@ -236,7 +236,7 @@ constexpr T obj{.r=^^::};
       (reflect_expression
         (primitive_type))))
   (declaration
-    (type_qualifier)
+    (storage_class_specifier)
     (type_identifier)
     (init_declarator
       (identifier)
@@ -331,7 +331,7 @@ consteval { TCls<void>::sfn(); }
       (field_declaration_list
         (function_definition
           (storage_class_specifier)
-          (type_qualifier)
+          (storage_class_specifier)
           (primitive_type)
           (function_declarator
             (field_identifier)
@@ -530,7 +530,7 @@ template for (constexpr int I : std::views::iota(0zu, sizeof...(Ts))) {}
         (identifier)))
     (compound_statement))
   (expansion_statement
-    (type_qualifier)
+    (storage_class_specifier)
     (primitive_type)
     (identifier)
     (call_expression

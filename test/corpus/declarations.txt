@@ -1624,7 +1624,7 @@ constinit int life = answer();
 
 (translation_unit
   (declaration
-    (type_qualifier)
+    (storage_class_specifier)
     (primitive_type)
     (init_declarator
       (identifier)
@@ -2726,7 +2726,7 @@ inline constexpr MyEnum operator|(MyEnum bit0, MyEnum bit1) noexcept
 (translation_unit
   (function_definition
     (storage_class_specifier)
-    (type_qualifier)
+    (storage_class_specifier)
     (type_identifier)
     (function_declarator
       (operator_name)

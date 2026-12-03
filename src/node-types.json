@@ -1782,10 +1782,6 @@
         {
           "type": "escape_sequence",
           "named": true
-        },
-        {
-          "type": "invalid_escape_sequence",
-          "named": true
         }
       ]
     }
@@ -7986,10 +7982,6 @@
           "named": true
         },
         {
-          "type": "invalid_escape_sequence",
-          "named": true
-        },
-        {
           "type": "string_content",
           "named": true
         }
@@ -8884,10 +8876,6 @@
       "required": false,
       "types": [
         {
-          "type": "atomic_type_specifier",
-          "named": true
-        },
-        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -8896,19 +8884,7 @@
           "named": true
         },
         {
-          "type": "bit_int_specifier",
-          "named": true
-        },
-        {
-          "type": "enum_specifier",
-          "named": true
-        },
-        {
           "type": "macro_specifier",
-          "named": true
-        },
-        {
-          "type": "ms_declspec_modifier",
           "named": true
         },
         {
@@ -8916,31 +8892,7 @@
           "named": true
         },
         {
-          "type": "primitive_type",
-          "named": true
-        },
-        {
-          "type": "sized_type_specifier",
-          "named": true
-        },
-        {
-          "type": "storage_class_specifier",
-          "named": true
-        },
-        {
-          "type": "struct_specifier",
-          "named": true
-        },
-        {
           "type": "type_qualifier",
-          "named": true
-        },
-        {
-          "type": "typeof_specifier",
-          "named": true
-        },
-        {
-          "type": "union_specifier",
           "named": true
         }
       ]
@@ -8985,6 +8937,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "type_identifier",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "type_parameter_declaration",
@@ -9775,6 +9732,18 @@
     "named": false
   },
   {
+    "type": "_Null_unspecified",
+    "named": false
+  },
+  {
+    "type": "_Nullable",
+    "named": false
+  },
+  {
+    "type": "_Nullable_result",
+    "named": false
+  },
+  {
     "type": "_Thread_local",
     "named": false
   },
@@ -10116,10 +10085,6 @@
     "named": false
   },
   {
-    "type": "invalid_escape_sequence",
-    "named": true
-  },
-  {
     "type": "literal_suffix",
     "named": true
   },
@@ -10328,10 +10293,6 @@
   {
     "type": "try",
     "named": false
-  },
-  {
-    "type": "type_identifier",
-    "named": true
   },
   {
     "type": "typedef",

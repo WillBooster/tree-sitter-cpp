@@ -303,7 +303,7 @@ static bool scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbo
     }
     bool pending_close = scanner->pending_template_close;
     scanner->pending_template_close = false;
-    if (empty_directives_at_line_end(state, lexer)) return false;
+    if (!valid_symbols[PREPROC_NEWLINE] && empty_directives_at_line_end(state, lexer)) return false;
     if (any_preproc_body_valid(valid_symbols)) return scan_preprocessor_token(state, lexer, valid_symbols);
     return scan_spaced_token(scanner, lexer, valid_symbols, pending_close);
 }
@@ -858,12 +858,13 @@ static bool scan_conditional_macro_at_line_end(TSLexer *lexer, bool ifdef, const
     TSSymbol generic_symbol = ifdef ? symbols->ifdef : symbols->ifndef;
     if (!valid_symbols[leading_symbol] && !valid_symbols[generic_symbol]) return false;
     bool escaped = false;
-    if (!conditional_macro_next_line(lexer, symbols, &escaped) || !conditional_macro_marker_line(lexer, symbols, &escaped) ||
-        !conditional_macro_closing(lexer) || !conditional_macro_skip_lines(lexer, symbols, &escaped) ||
-        pragma_eof(lexer) || lexer->lookahead == '#') {
+    bool qualifier = false;
+    if (!conditional_macro_next_line(lexer, symbols, &escaped) ||
+        !conditional_macro_marker_line(lexer, symbols, &escaped, &qualifier) || !conditional_macro_closing(lexer) ||
+        !conditional_macro_skip_lines(lexer, symbols, &escaped) || pragma_eof(lexer) || lexer->lookahead == '#') {
         return false;
     }
-    if (valid_symbols[leading_symbol] && conditional_macro_type_prefix(lexer, symbols, escaped)) {
+    if (valid_symbols[leading_symbol] && conditional_macro_type_prefix(lexer, symbols, escaped, qualifier)) {
         lexer->result_symbol = leading_symbol;
         return true;
     }
@@ -937,7 +938,7 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
 }
 
 static bool starts_macro_scan(int32_t c, bool consumed_backslash) {
-    if (consumed_backslash) return c == 'u' || c == 'U';
+    if (consumed_backslash) return true;
     if (c < 0) return false;
     if (c < 0x80) return c == '\\' || ((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1);
     return preproc_identifier_character(c, false);
