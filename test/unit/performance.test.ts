@@ -75,6 +75,22 @@ test.each([
   }
 );
 
+test.each([
+  ['F(1) struct S {\n', '} x;\n', false],
+  ['F(1) struct S (\n', ')\n', true],
+  ['void f(A(x) T (', ')', true],
+  ['struct C { A::A<\n', '>\n', true],
+  ['F(1) struct S : public B\n', '{}\n', true],
+  ['void f() { A::A(\n', ')\n', true],
+] as const)(
+  'parses groups nested after leading calls and qualified names %j in linear time',
+  { timeout: 60_000 },
+  (open, close, hasError) => {
+    const input = (count: number): string => open.repeat(count) + close.repeat(count);
+    expectLinearParseTime(input(2000), input(20_000), hasError);
+  }
+);
+
 test('recovers from malformed nested initializer alternatives in linear time', { timeout: 60_000 }, () => {
   expectLinearParseTime(malformedInitializerAlternatives(2000), malformedInitializerAlternatives(20_000), true);
 });

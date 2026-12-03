@@ -216,11 +216,11 @@ static bool skip_tag_base_clause(TSLexer *lexer, unsigned *names, UnbalancedGrou
         *names -= *names > 0;
         return true;
     }
-    if (groups && groups->open_base_clause && start + 1 >= groups->open_base_clause) return false;
+    if (groups && ((groups->open_base_clause && start + 1 >= groups->open_base_clause) || !unbalanced_read_allowed(groups, start))) return false;
     while (!at_eof(lexer) && lexer->lookahead != '{' && lexer->lookahead != ';') lexer->advance(lexer, false);
-    if (!at_eof(lexer)) return true;
-    if (groups) groups->open_base_clause = start + 1;
-    return false;
+    if (groups) unbalanced_read_spend(groups, start, lexer);
+    if (groups && at_eof(lexer)) groups->open_base_clause = start + 1;
+    return !at_eof(lexer);
 }
 
 // After the body, `;` ends a definition without a declarator, also after GNU attributes.

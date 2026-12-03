@@ -18,6 +18,8 @@
  * where a read fails opens a group that fails on its own, since its read meets the same failure no later.
  * `angles` holds the `<` still open in a template argument scan with the group depth each opened at.
  * `open_base_clause` is one more than the first byte from which a tag base clause runs to the end of the input.
+ * `spent` counts the bytes the reads have advanced over, which `unbalanced_read_allowed` keeps linear in the input
+ * size: nested balanced groups would otherwise be read once per check that starts inside them.
  * `directives`, when set, are the empty directives the reads skip.
  */
 typedef struct {
@@ -28,6 +30,7 @@ typedef struct {
     MacroProofMemo memo;
     UnbalancedAngle *angles;
     uint32_t angle_count, angle_capacity, open_base_clause;
+    uint64_t spent;
     bool reading, lost;
 } UnbalancedGroups;
 
@@ -36,21 +39,24 @@ static UnbalancedGroups *unbalanced_groups_of(const PragmaTrivia *trivia);
 static bool unbalanced_group_known(UnbalancedGroups *groups, uint32_t start);
 static void unbalanced_group_begin(UnbalancedGroups *groups, uint32_t start);
 static void unbalanced_group_open(UnbalancedGroups *groups, uint32_t byte);
-static void unbalanced_group_finish(UnbalancedGroups *groups, bool balanced);
+static void unbalanced_group_finish(UnbalancedGroups *groups, bool failed);
 static void unbalanced_angle_open(UnbalancedGroups *groups, uint32_t byte, uint32_t depth);
-static void unbalanced_angles_finish(UnbalancedGroups *groups, bool closed);
+static void unbalanced_angles_finish(UnbalancedGroups *groups, bool failed);
+static bool unbalanced_read_allowed(const UnbalancedGroups *groups, uint32_t start);
+static void unbalanced_read_spend(UnbalancedGroups *groups, uint32_t start, const TSLexer *lexer);
 static uint32_t lexer_byte(const TSLexer *lexer);
 
 /// Reads the group after its opening delimiter at byte `start`, through `trivia` built on `observe_unbalanced_group`.
 static bool unbalanced_group_contents(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close, uint32_t start) {
     UnbalancedGroups *groups = unbalanced_groups_of(trivia);
     if (!groups) return function_macro_group_contents(lexer, open, close, NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
-    if (unbalanced_group_known(groups, start)) return false;
+    if (unbalanced_group_known(groups, start) || !unbalanced_read_allowed(groups, start)) return false;
     unbalanced_group_begin(groups, start);
     groups->reading = true;
     bool balanced = function_macro_group_contents(lexer, open, close, NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
     groups->reading = false;
-    unbalanced_group_finish(groups, balanced);
+    unbalanced_read_spend(groups, start, lexer);
+    unbalanced_group_finish(groups, !balanced);
     return balanced;
 }
 
@@ -85,9 +91,9 @@ static void unbalanced_group_open(UnbalancedGroups *groups, uint32_t byte) {
     groups->lost |= groups->memo.length == length;
 }
 
-static void unbalanced_group_finish(UnbalancedGroups *groups, bool balanced) {
+static void unbalanced_group_finish(UnbalancedGroups *groups, bool failed) {
     MacroProofMemo *memo = &groups->memo;
-    for (uint32_t i = 0; !balanced && !groups->lost && i < memo->length; i++) {
+    for (uint32_t i = 0; failed && !groups->lost && i < memo->length; i++) {
         MacroProofPage *page = macro_proof_page(memo, memo->trace[i].byte, true);
         if (page) page->values[memo->trace[i].byte & 255] = 1;
     }
@@ -108,12 +114,23 @@ static void unbalanced_angle_open(UnbalancedGroups *groups, uint32_t byte, uint3
     groups->angles[groups->angle_count++] = (UnbalancedAngle){byte, depth};
 }
 
-static void unbalanced_angles_finish(UnbalancedGroups *groups, bool closed) {
-    for (uint32_t i = 0; !closed && !groups->lost && i < groups->angle_count; i++) {
+static void unbalanced_angles_finish(UnbalancedGroups *groups, bool failed) {
+    for (uint32_t i = 0; failed && !groups->lost && i < groups->angle_count; i++) {
         MacroProofPage *page = macro_proof_page(&groups->memo, groups->angles[i].byte, true);
         if (page) page->values[groups->angles[i].byte & 255] = 1;
     }
     groups->angle_count = 0;
+}
+
+/// Starts a read only while the reads have advanced over less than 8 bytes per byte of input before `start`, and
+/// 64 KiB more, in all; a read refused this way fails as an unclosed group would, without being remembered.
+static bool unbalanced_read_allowed(const UnbalancedGroups *groups, uint32_t start) {
+    return groups->spent < 8 * (uint64_t)start + 65536;
+}
+
+static void unbalanced_read_spend(UnbalancedGroups *groups, uint32_t start, const TSLexer *lexer) {
+    uint32_t end = lexer_byte(lexer);
+    groups->spent += end > start ? end - start : 0;
 }
 
 static inline void unbalanced_groups_destroy(UnbalancedGroups *groups) {

@@ -184,10 +184,13 @@ static int32_t skip_constructor_trivia(TSLexer *lexer) {
 // Skips the template argument list at the lookahead `<`; a `>` inside parentheses, brackets, braces, literals, or
 // comments, or of `->`, does not close it.
 static bool skip_template_arguments(TSLexer *lexer, UnbalancedGroups *groups) {
-    if (unbalanced_group_known(groups, lexer_byte(lexer))) return false;
-    if (groups) groups->lost = false;
+    if (!groups) return skip_template_argument_tokens(lexer, NULL);
+    uint32_t start = lexer_byte(lexer);
+    if (unbalanced_group_known(groups, start) || !unbalanced_read_allowed(groups, start)) return false;
+    groups->lost = false;
     bool closed = skip_template_argument_tokens(lexer, groups);
-    if (groups) unbalanced_angles_finish(groups, closed);
+    unbalanced_read_spend(groups, start, lexer);
+    unbalanced_angles_finish(groups, !closed);
     return closed;
 }
 
