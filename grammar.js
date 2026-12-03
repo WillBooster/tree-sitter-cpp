@@ -3210,5 +3210,5 @@ function inheritedPreprocIfdefRules() {
 
 /** @param {string} word */
 function splicedWord(word) {
-  return choice(word, new RegExp(word.split('').join(`(?:${LINE_SPLICE.source})*`)));
+  return new RegExp(word.split('').join(`(?:${LINE_SPLICE.source})*`));
 }
