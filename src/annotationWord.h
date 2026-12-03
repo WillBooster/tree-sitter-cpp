@@ -38,6 +38,7 @@ static bool skip_tag_name(TSLexer *lexer, bool consumed_backslash, unsigned *nam
 static AnnotationWord scan_tag_body_end(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close);
 static bool skip_gnu_attribute(TSLexer *lexer, const PragmaTrivia *trivia);
+static bool skip_bracket_attribute(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool macro_call_ends_declarator(TSLexer *lexer, const PragmaTrivia *trivia, const MacroName *name, bool conventional);
 typedef enum { DECLARATOR_TAIL_OTHER, DECLARATOR_TAIL_CONTINUES, DECLARATOR_TAIL_ENDS } DeclaratorTailWord;
 static bool declarator_tail_follows(TSLexer *lexer, const PragmaTrivia *trivia);
@@ -54,7 +55,7 @@ static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivi
     int32_t c = lexer->lookahead;
     if (c == '~' && rule == FOLLOWER_FINAL_NAME) return ANNOTATION_TYPE;
     if (c == '[') {
-        if (function_macro_bracket_attribute(lexer, trivia)) return ANNOTATION_ATTRIBUTE;
+        if (skip_bracket_attribute(lexer, trivia)) return ANNOTATION_ATTRIBUTE;
         return preceding_name ? ANNOTATION_TYPE : ANNOTATION_REJECT;
     }
     if (preceding_name && c == '.') {
@@ -282,6 +283,15 @@ static DeclaratorTailWord declarator_tail_word(TSLexer *lexer) {
     return qualifier || (conventional && name.length >= 2) ? DECLARATOR_TAIL_CONTINUES : DECLARATOR_TAIL_OTHER;
 }
 
+// Reads `[[...]]` through the unbalanced-group memo and budget, so an unclosed `[[` is read to its end only once.
+static bool skip_bracket_attribute(TSLexer *lexer, const PragmaTrivia *trivia) {
+    lexer->advance(lexer, false);
+    if (!scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '[') return false;
+    if (!skip_tag_group(lexer, trivia, '[', ']') || !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != ']') return false;
+    lexer->advance(lexer, false);
+    return scan_pragma_spacing_with(lexer, trivia);
+}
+
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close) {
     uint32_t start = lexer_byte(lexer);
     lexer->advance(lexer, false);
@@ -313,7 +323,7 @@ static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivi
     int32_t next = lexer->lookahead;
     if (rule == FOLLOWER_LINE_TYPE) return classify_line_name_follower(lexer, trivia, conventional);
     if (next == '*' || next == '&' || next == '.' || next == '<') return ANNOTATION_TYPE;
-    if (next == '[') return function_macro_bracket_attribute(lexer, trivia) && conventional ? ANNOTATION_POSSIBLE_TYPE : ANNOTATION_TYPE;
+    if (next == '[') return skip_bracket_attribute(lexer, trivia) && conventional ? ANNOTATION_POSSIBLE_TYPE : ANNOTATION_TYPE;
     if (!conventional) return ANNOTATION_TYPE;
     return preproc_word(next, false) ? ANNOTATION_POSSIBLE_TYPE : ANNOTATION_MODIFIER;
 }
