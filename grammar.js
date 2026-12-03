@@ -988,9 +988,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         const typedefNames = ruleMembers(original.content, 'CHOICE').filter(
           (rule) => rule.type !== 'STRING' || ![...BUILTIN_TYPE_KEYWORDS, '_Bool'].includes(rule.value)
         );
-        return token(
-          prec(1, choice(...typedefNames.map((rule) => (rule.type === 'STRING' ? splicedWord(rule.value) : rule))))
-        );
+        return token(prec(1, choice(...typedefNames)));
       },
 
       _non_pack_builtin_type: () => token(prec(1, choice(...BUILTIN_TYPE_KEYWORDS.map(splicedWord)))),
