@@ -17996,7 +17996,7 @@
         },
         {
           "type": "PREC_DYNAMIC",
-          "value": -2,
+          "value": -40,
           "content": {
             "type": "ALIAS",
             "content": {
@@ -18436,7 +18436,7 @@
         },
         {
           "type": "PREC_DYNAMIC",
-          "value": -2,
+          "value": -40,
           "content": {
             "type": "ALIAS",
             "content": {
@@ -20240,8 +20240,39 @@
                 "type": "FIELD",
                 "name": "function",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "primitive_type"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "primitive_type"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "unsigned"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "signed"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "long"
+                          },
+                          {
+                            "type": "STRING",
+                            "value": "short"
+                          }
+                        ]
+                      },
+                      "named": true,
+                      "value": "sized_type_specifier"
+                    }
+                  ]
                 }
               },
               {
@@ -20254,49 +20285,6 @@
               }
             ]
           }
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "FIELD",
-              "name": "function",
-              "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "unsigned"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "signed"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "long"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "short"
-                    }
-                  ]
-                },
-                "named": true,
-                "value": "sized_type_specifier"
-              }
-            },
-            {
-              "type": "FIELD",
-              "name": "arguments",
-              "content": {
-                "type": "SYMBOL",
-                "name": "argument_list"
-              }
-            }
-          ]
         }
       ]
     },
@@ -25589,38 +25577,62 @@
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "SYMBOL",
-                        "name": "virtual_specifier"
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "virtual_specifier"
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "base_class_clause"
+                                      },
+                                      {
+                                        "type": "BLANK"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "base_class_clause"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "FIELD",
+                            "name": "body",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "field_declaration_list"
+                            }
+                          }
+                        ]
                       },
                       {
-                        "type": "BLANK"
+                        "type": "FIELD",
+                        "name": "body",
+                        "content": {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_macro_class_body"
+                          },
+                          "named": true,
+                          "value": "field_declaration_list"
+                        }
                       }
                     ]
-                  },
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "base_class_clause"
-                      },
-                      {
-                        "type": "BLANK"
-                      }
-                    ]
-                  },
-                  {
-                    "type": "FIELD",
-                    "name": "body",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_macro_class_body"
-                      },
-                      "named": true,
-                      "value": "field_declaration_list"
-                    }
                   }
                 ]
               }
@@ -42000,7 +42012,12 @@
     "preproc_directive"
   ],
   "reserved": {
-    "global": [],
+    "global": [
+      {
+        "type": "SYMBOL",
+        "name": "_non_pack_builtin_type"
+      }
+    ],
     "marker": [
       {
         "type": "SYMBOL",

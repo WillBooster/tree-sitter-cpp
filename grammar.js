@@ -30,6 +30,8 @@ const PREC = Object.assign(C.PREC, {
   // (PREC.PAREN_DECLARATOR), as in `int(x);`, `void (*fp)();`, and `int (*a)[3];`, which [stmt.ambig] prefers, however
   // many calls (+1 each) the rest of the expression reading holds in practice.
   BUILT_IN_CAST: -30,
+  // A sized keyword read as a name, as in the macro argument of `MACRO(long, x)`, loses even to a cast `unsigned(x)`.
+  SIZED_KEYWORD_NAME: -40,
   // Outranks the expression reading `Foo * p(nullptr)` of `Foo* p(nullptr);` (+1 for the call).
   KEYWORD_ARGUMENT_INITIALIZATION: 10,
   // Loses to every function reading, even of `T* begin(T (&a)[N]);` whose parameter is parenthesized, and to the
@@ -368,7 +370,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._expression_not_binary, $._class_name],
     ],
 
-    reserved: { global: () => [], marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type] },
+    reserved: {
+      global: ($) => [$._non_pack_builtin_type],
+      marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type],
+    },
 
     rules: {
       ...inheritedPreprocIfdefRules(),
@@ -593,14 +598,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 optional($.base_class_clause),
                 field('body', $.field_declaration_list)
               ),
-              // Macros before the name, as in `class EXPORT Name { ... }`. The body is never empty, so that
-              // `struct stat st{};` stays a variable with a braced initializer.
+              // Macros before the name, as in `class EXPORT Name { ... }`. Without `final` or a base clause the body is
+              // never empty, so that `struct stat st{};` stays a variable with a braced initializer.
               seq(
                 repeat1($.identifier),
                 field('name', $._class_name),
-                optional($.virtual_specifier),
-                optional($.base_class_clause),
-                field('body', alias($._macro_class_body, $.field_declaration_list))
+                choice(
+                  seq(
+                    choice(seq($.virtual_specifier, optional($.base_class_clause)), $.base_class_clause),
+                    field('body', $.field_declaration_list)
+                  ),
+                  field('body', alias($._macro_class_body, $.field_declaration_list))
+                )
               )
             ),
             optional($.attribute_specifier)
@@ -1835,11 +1844,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           prec.dynamic(1, original),
           prec.dynamic(
             PREC.BUILT_IN_CAST,
-            seq(field('function', $.primitive_type), field('arguments', $.argument_list))
-          ),
-          seq(
-            field('function', alias(choice('unsigned', 'signed', 'long', 'short'), $.sized_type_specifier)),
-            field('arguments', $.argument_list)
+            seq(
+              field(
+                'function',
+                choice($.primitive_type, alias(choice('unsigned', 'signed', 'long', 'short'), $.sized_type_specifier))
+              ),
+              field('arguments', $.argument_list)
+            )
           )
         ),
 
@@ -2619,7 +2630,7 @@ function cppClassMembers($) {
 function nonBinaryExpressions($, original) {
   return [
     ...ruleMembers(original, 'CHOICE').filter((rule) => rule.type !== 'SYMBOL' || rule.name !== 'countof_expression'),
-    prec.dynamic(-2, alias(choice('unsigned', 'signed', 'long', 'short'), $.identifier)),
+    prec.dynamic(PREC.SIZED_KEYWORD_NAME, alias(choice('unsigned', 'signed', 'long', 'short'), $.identifier)),
     alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
     $.co_await_expression,
     $.requires_expression,

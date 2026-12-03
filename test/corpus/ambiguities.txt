@@ -547,12 +547,11 @@ void f() {
             (identifier))
           (argument_list
             (false))))
-      (expression_statement
-        (call_expression
-          (call_expression
-            (sized_type_specifier)
-            (argument_list
-              (identifier)))
+      (declaration
+        (sized_type_specifier)
+        (init_declarator
+          (parenthesized_declarator
+            (identifier))
           (argument_list
             (sizeof_expression
               (parenthesized_expression
@@ -598,23 +597,21 @@ void f() {
                 (identifier))
               (argument_list
                 (identifier))))))
-      (expression_statement
-        (call_expression
-          (call_expression
-            (sized_type_specifier)
-            (argument_list
-              (identifier)))
+      (declaration
+        (sized_type_specifier)
+        (init_declarator
+          (parenthesized_declarator
+            (identifier))
           (argument_list
             (offsetof_expression
               (type_descriptor
                 (type_identifier))
               (field_identifier)))))
-      (expression_statement
-        (call_expression
-          (call_expression
-            (sized_type_specifier)
-            (argument_list
-              (identifier)))
+      (declaration
+        (sized_type_specifier)
+        (init_declarator
+          (parenthesized_declarator
+            (identifier))
           (argument_list
             (alignof_expression
               (type_descriptor
@@ -632,12 +629,11 @@ void f() {
                 (call_expression
                   (identifier)
                   (argument_list)))))))
-      (expression_statement
-        (call_expression
-          (call_expression
-            (sized_type_specifier)
-            (argument_list
-              (identifier)))
+      (declaration
+        (sized_type_specifier)
+        (init_declarator
+          (parenthesized_declarator
+            (identifier))
           (argument_list
             (call_expression
               (identifier)
@@ -721,14 +717,14 @@ void f() {
             (argument_list
               (identifier)))
           (number_literal)))
-      (declaration
-        (type_identifier)
-        (parenthesized_declarator
-          (function_declarator
-            (identifier)
-            (parameter_list
-              (parameter_declaration
-                (type_identifier))))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (call_expression
+              (primitive_type)
+              (argument_list
+                (identifier))))))
       (expression_statement
         (call_expression
           (identifier)
