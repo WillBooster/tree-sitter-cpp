@@ -24,7 +24,8 @@
         "src/initializerConditional.h",
         "src/cppTrivia.h",
         "src/qualifiedConstructor.h",
-        "src/annotationWord.h"
+        "src/annotationWord.h",
+        "src/unbalancedGroups.h"
       ]
     }
   ],

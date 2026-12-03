@@ -92,7 +92,7 @@ typedef struct {
     EmptyDirectives directives;
     InitializerConditionals initializer_conditionals;
     MacroProofMemo annotation_followers;
-    AnnotationGroups annotation_groups;
+    UnbalancedGroups annotation_groups, constructor_groups;
     /// The verdict of `scan_parameter_annotation_group` by the byte of each group's `(`.
     MacroProofMemo parameter_groups;
     bool pending_template_close;
@@ -175,7 +175,7 @@ static bool observe_parameter_group(TSLexer *lexer, void *payload);
 static void record_parameter_group_delimiter(ParameterGroupScan *scan, TSLexer *lexer, int32_t c);
 static void store_parameter_group(Scanner *scanner, uint32_t open, bool accepted);
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline);
-static bool scan_constructor_or_object_start(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool consumed_backslash);
+static bool scan_constructor_or_object_start(Scanner *scanner, TSLexer *lexer, const MacroAttributeSymbols *symbols, bool consumed_backslash);
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_cpp_hash_directive(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
@@ -221,7 +221,8 @@ void tree_sitter_cpp_external_scanner_destroy(void *payload) {
     empty_directives_release(&scanner->directives);
     delete_initializer_conditionals(&scanner->initializer_conditionals);
     macro_proof_destroy(&scanner->annotation_followers);
-    macro_proof_destroy(&scanner->annotation_groups.unbalanced);
+    unbalanced_groups_destroy(&scanner->annotation_groups);
+    unbalanced_groups_destroy(&scanner->constructor_groups);
     macro_proof_destroy(&scanner->parameter_groups);
     ts_free(scanner);
 }
@@ -423,7 +424,7 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
     if (valid_symbols[QUALIFIED_CONSTRUCTOR_START] && lexer->lookahead == ':') {
         lexer->result_symbol = QUALIFIED_CONSTRUCTOR_START;
         lexer->mark_end(lexer);
-        return qualified_constructor_name_follows(lexer, NULL);
+        return qualified_constructor_name_follows(lexer, NULL, &scanner->constructor_groups);
     }
     if (valid_symbols[DECLARATOR_MACRO_NAME] && starts_declarator_macro_scan(lexer->lookahead)) {
         return scan_declarator_macro_name(scanner, lexer, valid_symbols, newline);
@@ -440,7 +441,7 @@ static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, bool multili
 
 /// With `FOLLOWER_LINE_TYPE`, every word up to the deciding one must lie on the row where the scan starts.
 static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multiline, AnnotationFollowerRule rule) {
-    const PragmaTrivia trivia = {observe_annotation_group, &scanner->annotation_groups};
+    const PragmaTrivia trivia = {observe_unbalanced_group, &scanner->annotation_groups};
     MacroProofMemo *memo = &scanner->annotation_followers;
     macro_proof_begin(memo, NULL, 0, &trivia);
     bool result = scan_annotation_followers(scanner, lexer, multiline, rule, &trivia);
@@ -1046,7 +1047,7 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
     if (valid_symbols[QUALIFIED_CONSTRUCTOR_START] && !valid_symbols[FUNCTION_ATTRIBUTE_START] &&
         !valid_symbols[POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX] && !valid_symbols[POST_TYPE_FUNCTION_ATTRIBUTE_START] &&
         !valid_symbols[TRAILING_MACRO_ATTRIBUTE_NAME]) {
-        return scan_constructor_or_object_start(lexer, &symbols, consumed_backslash);
+        return scan_constructor_or_object_start(scanner, lexer, &symbols, consumed_backslash);
     }
     for (unsigned i = 0; i < sizeof(attribute_tokens) / sizeof(attribute_tokens[0]); i++) {
         TSSymbol token = attribute_tokens[i];
@@ -1064,7 +1065,7 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
 
 // Reads the first name once for every token that can start with it here: `_Pragma`, an object declaration led by a scalar
 // type keyword, and a qualified constructor name, which no other first word begins.
-static bool scan_constructor_or_object_start(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool consumed_backslash) {
+static bool scan_constructor_or_object_start(Scanner *scanner, TSLexer *lexer, const MacroAttributeSymbols *symbols, bool consumed_backslash) {
     if (!consumed_backslash) lexer->mark_end(lexer);
     ConstructorNameComponent first;
     if (!scan_constructor_name_component(lexer, &first, consumed_backslash)) return false;
@@ -1078,7 +1079,7 @@ static bool scan_constructor_or_object_start(TSLexer *lexer, const MacroAttribut
     bool accepted = function_macro_first_word(lexer, &name, &first_word_symbols, &handled);
     if (handled) return accepted;
     lexer->result_symbol = QUALIFIED_CONSTRUCTOR_START;
-    return qualified_constructor_name_follows(lexer, &first);
+    return qualified_constructor_name_follows(lexer, &first, &scanner->constructor_groups);
 }
 
 static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols) {
@@ -1114,7 +1115,7 @@ static bool scan_parameter_annotation_group(Scanner *scanner, TSLexer *lexer) {
     record_parameter_group_delimiter(&scan, lexer, '(');
     advance(lexer);
     bool balanced = function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, &observed) == MACRO_GROUP_BALANCED;
-    // A group still open where the read fails fails on its own too (see `annotation_group_contents`).
+    // A group still open where the read fails fails on its own too (see `UnbalancedGroups`).
     for (uint32_t i = 0; !balanced && !scan.disabled && i < memo->length; i++) store_parameter_group(scanner, memo->trace[i].byte, false);
     bool accepted = balanced && !scan.disabled && annotation_type_follows(scanner, lexer, true, scan.closed_bare ? FOLLOWER_FINAL_NAME : FOLLOWER_DECLARATOR);
     store_parameter_group(scanner, position.bytes, accepted);

@@ -56,8 +56,19 @@ test('parses conditional initializer branches in linear time', { timeout: 60_000
   expectLinearParseTime(input(2000), input(20_000), false);
 });
 
-test.each(['F(1) struct S (\n', 'F(1) struct S {\n', 'F(1) T (\n', 'struct X { F(1) explicit(\n', 'void f(A(x) T (\n'])(
-  'recovers from unbalanced groups after leading call annotations %j in linear time',
+test.each([
+  'F(1) struct S (\n',
+  'F(1) struct S {\n',
+  'F(1) T (\n',
+  'struct X { F(1) explicit(\n',
+  'void f(A(x) T (\n',
+  'struct C { A::A<\n',
+  'void f(A(x) struct S <\n',
+  'void f() { A::A(\n',
+  'A::A( {\n',
+  'F(1) struct S : public B\n',
+])(
+  'recovers from unclosed groups after leading calls and qualified names %j in linear time',
   { timeout: 60_000 },
   (line) => {
     expectLinearParseTime(line.repeat(2000), line.repeat(20_000), true);
