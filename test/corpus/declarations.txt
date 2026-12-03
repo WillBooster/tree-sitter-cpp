@@ -4672,6 +4672,8 @@ FOO(1) /* note
 */ struct S<Foo{1}>;
 FOO(1) /* note
 */ offsetof(S, f);
+FOO(1) /* note
+*/ struct P { int x; } __attribute__((packed));
 REGISTER(1) /* note
 */ using Alias = int;
 FOO(1) static int counter;
@@ -4954,6 +4956,21 @@ struct T {
       (type_descriptor
         (type_identifier))
       (field_identifier)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (field_identifier)))
+    (attribute_specifier
+      (argument_list
+        (identifier))))
   (expression_statement
     (call_expression
       (identifier)

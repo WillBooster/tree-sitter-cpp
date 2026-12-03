@@ -48,6 +48,7 @@ static bool skip_tag_base_clause(TSLexer *lexer, unsigned *names);
 static bool skip_tag_name(TSLexer *lexer, bool consumed_backslash, unsigned *names);
 static AnnotationWord scan_tag_body_end(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close);
+static bool skip_gnu_attribute(TSLexer *lexer, const PragmaTrivia *trivia);
 static AnnotationWord scan_qualifier_argument(TSLexer *lexer, const PragmaTrivia *trivia, const char *word);
 
 // code-gauge-allow functionCognitiveComplexity -- One flat check per character that can follow an annotation.
@@ -224,9 +225,22 @@ static bool skip_tag_base_clause(TSLexer *lexer, unsigned *names) {
     return true;
 }
 
+// After the body, `;` ends a definition without a declarator, also after GNU attributes.
 static AnnotationWord scan_tag_body_end(TSLexer *lexer, const PragmaTrivia *trivia) {
     if (!skip_tag_group(lexer, trivia, '{', '}') || !scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_TYPE;
-    return lexer->lookahead == ';' ? ANNOTATION_REJECT : ANNOTATION_TYPE;
+    for (;;) {
+        if (lexer->lookahead != '_') return lexer->lookahead == ';' ? ANNOTATION_REJECT : ANNOTATION_TYPE;
+        if (!skip_gnu_attribute(lexer, trivia)) return ANNOTATION_TYPE;
+    }
+}
+
+static bool skip_gnu_attribute(TSLexer *lexer, const PragmaTrivia *trivia) {
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+    if (!scan_macro_name_from(lexer, &name, false) || !name.ascii) return false;
+    if (strcmp(word, "__attribute__") != 0 && strcmp(word, "__attribute") != 0) return false;
+    return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(' && skip_tag_group(lexer, trivia, '(', ')') &&
+        scan_pragma_spacing_with(lexer, trivia);
 }
 
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close) {
