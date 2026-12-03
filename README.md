@@ -40,7 +40,8 @@ the compiler's interpretation.
 Syntax that real-world code hardly uses is left out where it would enlarge or slow down the parser: working-draft
 splices, function contracts and pack indexing; alternative tokens such as `bitand` used as reference declarators;
 conditional groups that split one statement, such as a `try` block or an `else if` chain; and conditional
-initializers whose arms hold anything but one value, such as other directives or an operand of a larger expression.
+initializers whose arms hold more than one optional value, such as other directives or an operand of a larger
+expression.
 
 ## Support Scope
 

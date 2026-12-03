@@ -343,15 +343,14 @@ void directInitialization() {
     (compound_statement))
   (declaration
     (primitive_type)
-    (function_declarator
+    (init_declarator
       (identifier)
-      (parameter_list
-        (optional_parameter_declaration
-          (type_identifier)
-          (abstract_function_declarator
-            (parameter_list
-              (parameter_declaration
-                (primitive_type))))
+      (argument_list
+        (assignment_expression
+          (call_expression
+            (identifier)
+            (argument_list
+              (primitive_type)))
           (initializer_list)))))
   (declaration
     (primitive_type)

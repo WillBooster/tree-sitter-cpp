@@ -603,10 +603,6 @@
           "named": true
         },
         {
-          "type": "requires_clause",
-          "named": true
-        },
-        {
           "type": "throw_specifier",
           "named": true
         },
@@ -616,10 +612,6 @@
         },
         {
           "type": "type_qualifier",
-          "named": true
-        },
-        {
-          "type": "virtual_specifier",
           "named": true
         }
       ]
@@ -853,6 +845,10 @@
         },
         {
           "type": "preproc_defined",
+          "named": true
+        },
+        {
+          "type": "primitive_type",
           "named": true
         },
         {
@@ -3214,6 +3210,10 @@
           "named": true
         },
         {
+          "type": "namespace_alias_definition",
+          "named": true
+        },
+        {
           "type": "namespace_definition",
           "named": true
         },
@@ -3231,6 +3231,10 @@
         },
         {
           "type": "template_declaration",
+          "named": true
+        },
+        {
+          "type": "template_instantiation",
           "named": true
         },
         {
@@ -5463,11 +5467,19 @@
           "named": true
         },
         {
+          "type": "requires_clause",
+          "named": true
+        },
+        {
           "type": "storage_class_specifier",
           "named": true
         },
         {
           "type": "type_qualifier",
+          "named": true
+        },
+        {
+          "type": "virtual_specifier",
           "named": true
         }
       ]

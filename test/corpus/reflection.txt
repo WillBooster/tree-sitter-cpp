@@ -41,10 +41,10 @@ constexpr T obj{.r=^^::};
           (namespace_identifier)
           (identifier)))
       (argument_list
-        (reflect_expression
-          (call_expression
-            (primitive_type)
-            (argument_list))))))
+        (call_expression
+          (reflect_expression
+            (primitive_type))
+          (argument_list)))))
   (static_assert_declaration
     (call_expression
       (qualified_identifier
@@ -116,13 +116,13 @@ constexpr T obj{.r=^^::};
               (identifier)))
           (identifier)))
       (expression_statement
-        (reflect_expression
-          (binary_expression
+        (binary_expression
+          (reflect_expression
             (template_function
               (identifier)
               (template_argument_list
-                (true)))
-            (identifier))))))
+                (true))))
+          (identifier)))))
   (declaration
     (type_qualifier)
     (qualified_identifier
@@ -157,11 +157,11 @@ constexpr T obj{.r=^^::};
         (identifier)
         (parameter_list)
         (requires_clause
-          (reflect_expression
-            (binary_expression
-              (identifier)
-              (reflect_expression
-                (primitive_type))))))))
+          (binary_expression
+            (reflect_expression
+              (identifier))
+            (reflect_expression
+              (primitive_type)))))))
   (declaration
     (type_qualifier)
     (qualified_identifier
@@ -224,17 +224,17 @@ constexpr T obj{.r=^^::};
       (reflect_expression
         (primitive_type))))
   (static_assert_declaration
-    (reflect_expression
-      (binary_expression
+    (binary_expression
+      (reflect_expression
         (qualified_identifier
           (template_type
             (type_identifier)
             (template_argument_list
               (type_descriptor
                 (primitive_type))))
-          (identifier))
-        (reflect_expression
-          (primitive_type)))))
+          (identifier)))
+      (reflect_expression
+        (primitive_type))))
   (declaration
     (type_qualifier)
     (type_identifier)

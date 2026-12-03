@@ -1087,16 +1087,16 @@ void f() {
               (call_expression
                 (identifier)
                 (argument_list))))))
-      (expression_statement
-        (binary_expression
-          (identifier)
-          (call_expression
-            (identifier)
-            (argument_list
-              (co_await_expression
-                (user_defined_literal
-                  (number_literal)
-                  (literal_suffix)))))))
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (pointer_declarator
+            (identifier))
+          (argument_list
+            (co_await_expression
+              (user_defined_literal
+                (number_literal)
+                (literal_suffix))))))
       (expression_statement
         (comma_expression
           (binary_expression
@@ -1144,23 +1144,22 @@ void f() {
                 (parenthesized_expression
                   (identifier)))
               (number_literal)))))
-      (expression_statement
-        (comma_expression
-          (binary_expression
-            (identifier)
-            (call_expression
-              (identifier)
-              (argument_list
-                (sizeof_expression
-                  (parenthesized_expression
-                    (identifier))))))
-          (pointer_expression
-            (call_expression
-              (identifier)
-              (argument_list
-                (sizeof_expression
-                  (type_descriptor
-                    (primitive_type))))))))
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (pointer_declarator
+            (identifier))
+          (argument_list
+            (sizeof_expression
+              (parenthesized_expression
+                (identifier)))))
+        (init_declarator
+          (pointer_declarator
+            (identifier))
+          (argument_list
+            (sizeof_expression
+              (type_descriptor
+                (primitive_type))))))
       (expression_statement
         (binary_expression
           (identifier)

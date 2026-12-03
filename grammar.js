@@ -149,6 +149,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
+      [sym('type_specifier'), sym('argument_list')],
       [sym('expression'), sym('_keyword_led_expression')],
       [sym('_type_name_specifier'), sym('qualified_type_descriptor')],
       [sym('init_declarator'), sym('_argument_initialized_declarator')],
@@ -374,9 +376,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     // The built-in type keywords never lex as names, so that `record(int(x));` cannot declare a function named `int`,
-    // except as the name of a macro, as in `#define bool int`.
+    // except as the name of a macro, as in `#define bool int` and `#if defined(int)`.
     reserved: {
-      global: ($) => [$._non_pack_builtin_type],
+      global: ($) => [$._non_pack_builtin_type, 'unsigned', 'signed', 'long', 'short'],
       marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type],
       macro_name: () => [],
     },
@@ -387,11 +389,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       preproc_def: ($, original = missingOriginalRule()) =>
         replaceRuleField(original, 'name', reserved('macro_name', $.identifier)),
 
+      preproc_defined: ($) => {
+        const name = reserved('macro_name', $.identifier);
+        return choice(prec(PREC.CALL, seq('defined', '(', name, ')')), seq('defined', name));
+      },
+
       // C++ ([lex.name]) admits only XID characters, while the C grammar also admits C17 Annex D ranges such as U+200B.
       identifier: () =>
         /(\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})(\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})*/u,
 
-      _preproc_ifdef_name: ($) => choice($.identifier, alias($._spliced_preproc_identifier, $.identifier)),
+      _preproc_ifdef_name: ($) =>
+        choice(reserved('macro_name', $.identifier), alias($._spliced_preproc_identifier, $.identifier)),
 
       _spliced_preproc_identifier: () =>
         token(
@@ -797,7 +805,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               $._empty_declaration,
               $.template_declaration,
               $.namespace_definition,
+              $.namespace_alias_definition,
               $.concept_definition,
+              $.template_instantiation,
               $.alias_declaration,
               $.using_declaration,
               $.static_assert_declaration,
@@ -1186,6 +1196,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.new_expression,
           $.named_cast_expression,
           $.typeid_expression,
+          $.sizeof_expression,
+          $.alignof_expression,
+          $.offsetof_expression,
+          $.co_await_expression,
           alias($.keyword_led_call_expression, $.call_expression),
           alias($.keyword_led_subscript_expression, $.subscript_expression),
           alias($.keyword_led_field_expression, $.field_expression)
@@ -1248,7 +1262,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       operator_cast: ($) =>
         prec.dynamic(
           3,
-          prec.right(1, seq('operator', $._declaration_specifiers, field('declarator', $._abstract_declarator)))
+          prec.right(
+            1,
+            seq(
+              'operator',
+              $._declaration_specifiers,
+              field('declarator', $._abstract_declarator),
+              optional($._function_postfix)
+            )
+          )
         ),
 
       // Avoid ambiguity between compound statement and initializer list in a construct like:
@@ -1599,8 +1621,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       function_type_declarator: ($) =>
         prec(1, seq(field('declarator', $._type_declarator), $._function_declarator_seq)),
 
+      // Without the postfix of a function declarator, so that a requires clause after a trailing return type such as
+      // `-> int (*)(T)` belongs to the declared function.
       abstract_function_declarator: ($) =>
-        prec(1, seq(field('declarator', optional($._abstract_declarator)), $._function_declarator_seq)),
+        prec(1, seq(field('declarator', optional($._abstract_declarator)), $._function_declarator_core)),
 
       trailing_return_type: ($) => seq('->', $.type_descriptor),
 
@@ -2395,7 +2419,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       parenthesized_expression: ($) =>
         seq('(', choice($.expression, $.compound_statement, alias($._parenthesized_comma, $.comma_expression)), ')'),
 
-      reflect_expression: ($) => prec.right(seq('^^', choice('::', $.expression, $.primitive_type))),
+      reflect_expression: ($) => prec.right(PREC.UNARY, seq('^^', choice('::', $.expression, $.primitive_type))),
 
       expansion_statement: ($) =>
         seq('template', 'for', '(', $._for_range_loop_body, ')', field('body', $._single_statement)),
@@ -2557,8 +2581,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // A macro takes the arguments of a call and also types, as in `ATTR(int)`, an expression where both read. A type
       // argument ranks two below an expression, which a function declarator reading of the same parentheses ties with
       // otherwise: `int *CC FOO(int)` declares a function, while `char *buf __counted_by(len)` is annotated. A sized type
-      // alone, as `long` in `ATTR(int, long)`, ranks one below instead, since `long` also reads as an identifier at two
-      // below; so a sized type alone does not decide for the function declarator.
+      // alone, as `long` in `ATTR(int, long)`, ranks one below instead, so a sized type alone does not decide for the
+      // function declarator.
       _trailing_macro_argument_list: ($) =>
         callArgumentList(
           $,
@@ -2612,7 +2636,7 @@ function leadingMacroCallRule($, precedence, name) {
 
 /**
  * The arguments of a call, and `extra` as a further argument form.
- * @param {NoInfer<GrammarSymbols<'expression' | 'parameter_pack_expansion' | 'initializer_list' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier'>>} $
+ * @param {NoInfer<GrammarSymbols<'expression' | 'parameter_pack_expansion' | 'initializer_list' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
  * @param {Rule} [extra]
  */
 function callArgumentList($, extra) {
@@ -2622,6 +2646,8 @@ function callArgumentList($, extra) {
     $.initializer_list,
     $.compound_statement,
     $.operator_argument,
+    // A built-in type passed to a macro, as in `TYPE(float);`.
+    $.primitive_type,
     ...(extra ? [extra] : [])
   );
   const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
@@ -2825,9 +2851,9 @@ function declarationItem($) {
  * @param {RuleOrLiteral} self
  * @param {RuleOrLiteral} pointer
  */
-function pointerToMember($, self, pointer, callModifierPrecedence = 2) {
+function pointerToMember($, self, pointer) {
   return seq(
-    optional(prec.dynamic(callModifierPrecedence, $.ms_call_modifier)),
+    optional(prec.dynamic(2, $.ms_call_modifier)),
     $._scope_resolution,
     field('name', choice(alias(self, $.qualified_identifier), pointer))
   );
