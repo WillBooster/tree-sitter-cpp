@@ -4645,6 +4645,7 @@ void g() { Plain::Plain(1).foo(); }
 Outer<int>::Outer(Arg) {};
 Outer<'>'>::Outer(Arg) {};
 S<p->x>::S(Arg) {};
+S<([]{ return 1; })>::S(Arg) {};
 FOO(1) /* note
 */ struct Tag;
 FOO(1) /* note
@@ -4782,6 +4783,24 @@ struct T {
             (field_expression
               (identifier)
               (field_identifier))))
+        (identifier))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier))))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (function_declarator
+      (qualified_identifier
+        (template_type
+          (type_identifier)
+          (template_argument_list
+            (parenthesized_expression
+              (lambda_expression
+                (lambda_capture_specifier)
+                (compound_statement
+                  (return_statement
+                    (number_literal)))))))
         (identifier))
       (parameter_list
         (parameter_declaration

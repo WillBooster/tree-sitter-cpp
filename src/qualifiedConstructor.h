@@ -182,7 +182,7 @@ static bool skip_template_arguments(TSLexer *lexer) {
     MacroArgumentWord word = {0};
     do {
         int32_t c = lexer->lookahead;
-        if (c == ';' || (c == '}' && !groups) || at_eof(lexer)) return false;
+        if (((c == ';' || c == '}') && !groups) || at_eof(lexer)) return false;
         MacroArgumentToken token = function_macro_argument_token(lexer, &word, NULL);
         if (token == MACRO_ARGUMENT_INVALID) return false;
         if (token == MACRO_ARGUMENT_CONSUMED) continue;
