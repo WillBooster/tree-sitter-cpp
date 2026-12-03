@@ -1883,21 +1883,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       throw_statement: ($) => prec.dynamic(1, seq('throw', optional($.expression), ';')),
 
       // Later handlers may be conditional, as in `catch (int) {}` / `#ifdef X` / `catch (...) {}` / `#endif`.
-      try_statement: ($) =>
-        seq(
-          'try',
-          field('body', $.compound_statement),
+      try_statement: ($) => seq('try', field('body', $.compound_statement), $.catch_clause, repeat($._catch_item)),
+
+      _catch_item: ($) =>
+        choice(
           $.catch_clause,
-          repeat(
-            choice(
-              $.catch_clause,
-              alias(sym('preproc_if_in_catch_clauses'), sym('preproc_if')),
-              alias(sym('preproc_ifdef_in_catch_clauses'), sym('preproc_ifdef'))
-            )
-          )
+          alias(sym('preproc_if_in_catch_clauses'), sym('preproc_if')),
+          alias(sym('preproc_ifdef_in_catch_clauses'), sym('preproc_ifdef'))
         ),
 
-      ...preprocIf('_in_catch_clauses', () => sym('catch_clause')),
+      ...preprocIf('_in_catch_clauses', () => sym('_catch_item')),
 
       catch_clause: ($) =>
         seq(

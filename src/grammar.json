@@ -34079,32 +34079,36 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "catch_clause"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "preproc_if_in_catch_clauses"
-                },
-                "named": true,
-                "value": "preproc_if"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "preproc_ifdef_in_catch_clauses"
-                },
-                "named": true,
-                "value": "preproc_ifdef"
-              }
-            ]
+            "type": "SYMBOL",
+            "name": "_catch_item"
           }
+        }
+      ]
+    },
+    "_catch_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "catch_clause"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "preproc_if_in_catch_clauses"
+          },
+          "named": true,
+          "value": "preproc_if"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "preproc_ifdef_in_catch_clauses"
+          },
+          "named": true,
+          "value": "preproc_ifdef"
         }
       ]
     },
@@ -34147,7 +34151,7 @@
             "type": "REPEAT",
             "content": {
               "type": "SYMBOL",
-              "name": "catch_clause"
+              "name": "_catch_item"
             }
           },
           {
@@ -34247,7 +34251,7 @@
             "type": "REPEAT",
             "content": {
               "type": "SYMBOL",
-              "name": "catch_clause"
+              "name": "_catch_item"
             }
           },
           {
@@ -34325,7 +34329,7 @@
             "type": "REPEAT",
             "content": {
               "type": "SYMBOL",
-              "name": "catch_clause"
+              "name": "_catch_item"
             }
           }
         ]
@@ -34370,7 +34374,7 @@
             "type": "REPEAT",
             "content": {
               "type": "SYMBOL",
-              "name": "catch_clause"
+              "name": "_catch_item"
             }
           },
           {
@@ -34461,7 +34465,7 @@
             "type": "REPEAT",
             "content": {
               "type": "SYMBOL",
-              "name": "catch_clause"
+              "name": "_catch_item"
             }
           },
           {
