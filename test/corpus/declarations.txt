@@ -4640,6 +4640,8 @@ Leading call-like attributes beside constructors and keyword-led declarations
 A(16) T (lib::first){};
 A(16) lib::U (lib::v){};
 Plain::Plain(Arg) {};
+Plain::Plain(x) = {};
+void g() { Plain::Plain(1).foo(); }
 Outer<int>::Outer(Arg) {};
 Outer<'>'>::Outer(Arg) {};
 FOO(1) /* note
@@ -4710,6 +4712,32 @@ struct T {
           (type_identifier))))
     (compound_statement))
   (expression_statement)
+  (expression_statement
+    (assignment_expression
+      (call_expression
+        (qualified_identifier
+          (namespace_identifier)
+          (identifier))
+        (argument_list
+          (identifier)))
+      (initializer_list)))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (expression_statement
+        (call_expression
+          (field_expression
+            (call_expression
+              (qualified_identifier
+                (namespace_identifier)
+                (identifier))
+              (argument_list
+                (number_literal)))
+            (field_identifier))
+          (argument_list)))))
   (function_definition
     (function_declarator
       (qualified_identifier

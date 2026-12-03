@@ -24,6 +24,10 @@ static bool append_constructor_name_character(TSLexer *lexer, ConstructorNameCom
 static bool append_constructor_name_utf8(ConstructorNameComponent *component, uint32_t c);
 static int32_t skip_constructor_trivia(TSLexer *lexer);
 static bool skip_template_arguments(TSLexer *lexer);
+/// A word after constructor parameters: one that can precede the body, one that only a definition has, or neither.
+typedef enum { CONSTRUCTOR_TAIL_OTHER, CONSTRUCTOR_TAIL_SPECIFIER, CONSTRUCTOR_TAIL_DEFINITION } ConstructorTailWord;
+static bool constructor_definition_follows(TSLexer *lexer);
+static ConstructorTailWord constructor_tail_word(TSLexer *lexer);
 
 /// Reads one identifier, splices and universal character names included. `consumed_backslash` says that the `\` of a
 /// universal character name that starts it was consumed already.
@@ -46,8 +50,8 @@ static bool scan_constructor_name_component(TSLexer *lexer, ConstructorNameCompo
 
 /**
  * Reads the rest of a qualified name after its first component and accepts it when it ends in `X::X` or `X::~X`
- * before `(`, the names that make a type-less definition a constructor or destructor. `first` is NULL when the name
- * starts with `::`.
+ * before `(`, the names that make a type-less definition a constructor or destructor, and a definition follows the
+ * parameters. `first` is NULL when the name starts with `::`.
  */
 static bool qualified_constructor_name_follows(TSLexer *lexer, const ConstructorNameComponent *first) {
     ConstructorNameComponent previous = {0};
@@ -60,7 +64,43 @@ static bool qualified_constructor_name_follows(TSLexer *lexer, const Constructor
     while (!done) {
         if (!scan_constructor_name_step(lexer, &previous, &done)) return false;
     }
-    return true;
+    return constructor_definition_follows(lexer);
+}
+
+// Accepts the parameters at the lookahead `(` when a body, a member initializer list, a function try block, a requires
+// clause, or `= default` or `= delete` follows them, possibly after exception specifications and attributes; a call
+// such as `X::X(1);` or `X::X(1).f();` is no definition.
+// code-gauge-allow functionCognitiveComplexity -- One flat check per token that can follow constructor parameters.
+static bool constructor_definition_follows(TSLexer *lexer) {
+    lexer->advance(lexer, false);
+    if (function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, NULL) != MACRO_GROUP_BALANCED) return false;
+    for (;;) {
+        if (skip_constructor_trivia(lexer)) return false;
+        int32_t c = lexer->lookahead;
+        if (c == '{') return true;
+        if (ascii_identifier_unit((uint32_t)c, false)) {
+            ConstructorTailWord word = constructor_tail_word(lexer);
+            if (word != CONSTRUCTOR_TAIL_SPECIFIER) return word == CONSTRUCTOR_TAIL_DEFINITION;
+            continue;
+        }
+        lexer->advance(lexer, false);
+        if (c == ':') return lexer->lookahead != ':';
+        if (c == '=') return !skip_constructor_trivia(lexer) && constructor_tail_word(lexer) == CONSTRUCTOR_TAIL_DEFINITION;
+        if (c != '(' && c != '[') return false;
+        if (function_macro_group_contents(lexer, c, c == '(' ? ')' : ']', NULL, NULL, false, true, NULL) != MACRO_GROUP_BALANCED) return false;
+    }
+}
+
+static ConstructorTailWord constructor_tail_word(TSLexer *lexer) {
+    static const char *const specifiers[] = {"__attribute", "__attribute__", "__declspec", "noexcept", "throw"};
+    static const char *const definitions[] = {"default", "delete", "requires", "try"};
+    char word[16] = {0};
+    for (unsigned length = 0; ascii_identifier_unit((uint32_t)lexer->lookahead, true); length++) {
+        if (length < sizeof word - 1) word[length] = (char)lexer->lookahead;
+        lexer->advance(lexer, false);
+    }
+    if (function_macro_word_in(word, specifiers, sizeof specifiers / sizeof *specifiers)) return CONSTRUCTOR_TAIL_SPECIFIER;
+    return function_macro_word_in(word, definitions, sizeof definitions / sizeof *definitions) ? CONSTRUCTOR_TAIL_DEFINITION : CONSTRUCTOR_TAIL_OTHER;
 }
 
 // Reads `::name` (with template arguments) or `::~name`; sets `*done` and returns whether the name before `(` repeats
