@@ -746,7 +746,7 @@ typedef struct {
                     (type_descriptor
                       (sized_type_specifier
                         (primitive_type)))))))))))
-    (primitive_type)))
+    (type_identifier)))
 
 ================================================================================
 Offsetof expressions

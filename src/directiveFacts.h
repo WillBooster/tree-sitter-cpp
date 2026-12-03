@@ -119,13 +119,9 @@ static bool empty_directives_ucn_follows(TSLexer *lexer, bool continuation) {
 static bool empty_directives_ucn_follows_splices(TSLexer *lexer, bool continuation, bool spaced_splices) {
     if (!empty_directives_skip_splices(lexer, spaced_splices)) return false;
     int32_t prefix = lexer->lookahead;
-    if (prefix != 'u' && prefix != 'U' && prefix != 'N') return false;
-    lexer->advance(lexer, false);
-    if (!empty_directives_skip_splices(lexer, spaced_splices)) return false;
-    bool braced = prefix != 'U' && lexer->lookahead == '{';
     DirectiveUcn ucn;
-    if (!directive_ucn_start(&ucn, prefix, braced)) return false;
-    if (braced) lexer->advance(lexer, false);
+    if (!directive_ucn_start(&ucn, prefix)) return false;
+    lexer->advance(lexer, false);
     for (bool done = false;;) {
         if (!empty_directives_skip_splices(lexer, spaced_splices)) return false;
         if (!directive_ucn_feed(&ucn, lexer->lookahead, continuation, &done)) return false;
@@ -441,11 +437,8 @@ static bool directive_ucn(DirectiveInput *input, bool continuation) {
     bool had_spaced = input->spaced_splice;
     DirectiveInput copy = *input;
     copy.spaced_splice = false;
-    int32_t prefix = directive_next(&copy);
-    bool braced = prefix != 'U' && (prefix == 'u' || prefix == 'N') && directive_peek(&copy) == '{';
     DirectiveUcn ucn;
-    if (!directive_ucn_start(&ucn, prefix, braced)) return false;
-    if (braced) directive_next(&copy);
+    if (!directive_ucn_start(&ucn, directive_next(&copy))) return false;
     for (bool done = false;;) {
         if (!directive_ucn_feed(&ucn, directive_next(&copy), continuation, &done)) return false;
         if (done) break;

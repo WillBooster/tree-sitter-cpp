@@ -666,7 +666,7 @@ constexpr int h() { if not consteval { return 1; } else { return 2; } }
 
 (translation_unit
   (function_definition
-    (type_qualifier)
+    (storage_class_specifier)
     type: (primitive_type)
     declarator: (function_declarator
       declarator: (identifier)
@@ -681,7 +681,7 @@ constexpr int h() { if not consteval { return 1; } else { return 2; } }
             (return_statement
               (number_literal)))))))
   (function_definition
-    (type_qualifier)
+    (storage_class_specifier)
     type: (primitive_type)
     declarator: (function_declarator
       declarator: (identifier)
@@ -694,7 +694,7 @@ constexpr int h() { if not consteval { return 1; } else { return 2; } }
       (return_statement
         (number_literal))))
   (function_definition
-    (type_qualifier)
+    (storage_class_specifier)
     type: (primitive_type)
     declarator: (function_declarator
       declarator: (identifier)

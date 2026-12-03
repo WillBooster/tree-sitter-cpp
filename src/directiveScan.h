@@ -481,7 +481,7 @@ static void directive_scan_raw_body(DirectiveScan *scan, int32_t c) {
 // Adds `c` to the characters read last and returns them.
 static inline uint64_t directive_scan_note(DirectiveScan *scan, uint64_t recent, int32_t c) {
     recent = recent << 8 | ((uint32_t)c < 0x80 ? (uint64_t)c : 0);
-    if (directive_pragma_word(recent)) *scan->pragma = true;
+    if (directive_pragma_word(recent) || (c == '\\' && directive_pragma_pending(recent >> 8))) *scan->pragma = true;
     return recent;
 }
 
