@@ -89,6 +89,10 @@ typedef struct {
     /// The end byte of a comment that a line break separates from the token before it; zero when none. Like
     /// `macro_line_miss`, it depends only on the source text.
     uint32_t later_line_comment_end;
+    /// The byte of the first token after trivia that contains a line break, as found by a macro-line scan; zero when
+    /// none. The parser lexes each comment in the trivia on its own and scans again after it, where the break is no
+    /// longer visible. Like `macro_line_miss`, it depends only on the source text.
+    uint32_t line_break_trivia_end;
     uint8_t delimiter_length;
     int32_t delimiter[MAX_DELIMITER_LENGTH];
 } Scanner;
@@ -594,6 +598,8 @@ static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, const bool *
     // A null directive just ended the line.
     bool line_start = scanner->null_directive_end && position.bytes == scanner->null_directive_end;
     while (!line_start && (lexer->lookahead == ' ' || lexer->lookahead == '\t')) lexer->advance(lexer, true);
+    lexer->get_position(lexer, &position);
+    line_start = line_start || (scanner->line_break_trivia_end && position.bytes == scanner->line_break_trivia_end);
     int32_t c = lexer->lookahead;
     bool name = (c | 0x20) - 'a' < 26u || c == '_';
     if (line_start || (!name && c != ':')) {
@@ -654,6 +660,7 @@ static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *va
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
     *end = position.bytes;
+    if (newline) scanner->line_break_trivia_end = *end;
     if (at_eof(lexer)) {
         scanner->pending_macro_identifiers = 0;
         lexer->result_symbol = valid_symbols[MACRO_CALL_END] ? MACRO_CALL_END : MACRO_IDENTIFIER_END;
