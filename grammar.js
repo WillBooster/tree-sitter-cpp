@@ -147,6 +147,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_macro_call_end'),
       sym('_macro_identifier_end'),
       sym('_declarator_macro_name'),
+      sym('_annotation_close'),
     ],
 
     conflicts: ($, original) => [
@@ -197,8 +198,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         $.variadic_pointer_declarator,
       ],
       [$.declaration, $._statement_declaration],
-      [$._annotated_declaration, $.expression],
-      [$._annotated_declaration, $._annotated_function_definition, $.expression],
       [$._sized_type_identifier, $._enum_base_clause],
       [$._non_pack_unnamed_parameter, $._non_pack_sized_type],
       [$._statement_declaration_modifiers, $._declaration_specifiers],
@@ -503,8 +502,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       // A call-like macro annotation leading a declaration on the same line, as in `SET_ALIGN(16) Foo object = {};`. It is
-      // the call expression a statement starts with, so only the token after the call tells the readings apart, and a
-      // call alone on its line stays a statement (`_macro_call_end`).
+      // the call expression a statement starts with; the scanner ends it as an annotation (`_annotation_close`) only before
+      // a name that is no statement or non-object declaration keyword, and a call alone on its line stays a statement
+      // (`_macro_call_end`).
       _annotated_declaration: ($) => seq(leadingCallAnnotation($), cppDeclaration($)),
       _annotated_function_definition: ($) =>
         seq(
@@ -2835,7 +2835,7 @@ function fieldExpressionMember($) {
 
 /** @param {NoInfer<GrammarSymbols<'call_expression' | 'attribute_specifier'>>} $ */
 function leadingCallAnnotation($) {
-  return alias($.call_expression, $.attribute_specifier);
+  return seq(alias($.call_expression, $.attribute_specifier), sym('_annotation_close'));
 }
 
 /**

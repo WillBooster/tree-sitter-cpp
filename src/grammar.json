@@ -24932,13 +24932,22 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "call_expression"
-          },
-          "named": true,
-          "value": "attribute_specifier"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "call_expression"
+              },
+              "named": true,
+              "value": "attribute_specifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_annotation_close"
+            }
+          ]
         },
         {
           "type": "CHOICE",
@@ -25073,13 +25082,22 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "call_expression"
-          },
-          "named": true,
-          "value": "attribute_specifier"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "call_expression"
+              },
+              "named": true,
+              "value": "attribute_specifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_annotation_close"
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -41584,15 +41602,6 @@
       "_statement_declaration"
     ],
     [
-      "_annotated_declaration",
-      "expression"
-    ],
-    [
-      "_annotated_declaration",
-      "_annotated_function_definition",
-      "expression"
-    ],
-    [
       "_sized_type_identifier",
       "_enum_base_clause"
     ],
@@ -43369,6 +43378,10 @@
     {
       "type": "SYMBOL",
       "name": "_declarator_macro_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_annotation_close"
     }
   ],
   "inline": [

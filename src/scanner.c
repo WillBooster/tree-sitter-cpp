@@ -49,6 +49,7 @@ enum TokenType {
     MACRO_CALL_END,
     MACRO_IDENTIFIER_END,
     DECLARATOR_MACRO_NAME,
+    ANNOTATION_CLOSE,
     TOKEN_COUNT
 };
 
@@ -130,6 +131,8 @@ static bool scan_error_recovery_directive(Scanner *scanner, TSLexer *lexer, cons
 static bool scan_raw_string_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_raw_string_delimiter(Scanner *scanner, TSLexer *lexer);
 static bool scan_raw_string_content(Scanner *scanner, TSLexer *lexer);
+static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool annotation_follower_rejected(TSLexer *lexer);
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, uint32_t *end);
 static inline bool is_macro_call_continuation(int32_t c);
@@ -248,7 +251,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
     memcpy(&v6, valid_symbols + PREPROC_NEWLINE, sizeof v6);
     memcpy(&v19, valid_symbols + GNU_RAW_STRING_BODY, sizeof v19);
     memcpy(&v37, valid_symbols + MACRO_CALL_END, sizeof v37);
-    return (v0 | v5 | v6 | v19 | v37) != 0;
+    return (v0 | v5 | v6 | v19 | v37) != 0 || valid_symbols[ANNOTATION_CLOSE];
 }
 
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {
@@ -293,6 +296,7 @@ static bool scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbo
     if (valid_symbols[RAW_STRING_DELIMITER] || valid_symbols[RAW_STRING_CONTENT]) {
         return scan_raw_string_token(scanner, lexer, valid_symbols);
     }
+    if (valid_symbols[ANNOTATION_CLOSE]) return scan_annotation_close(scanner, lexer, valid_symbols);
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END]) {
         return scan_macro_statement_end(scanner, lexer, valid_symbols);
     }
@@ -487,9 +491,10 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 40, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 41, "extras layout");
     if (!state->ready) return false;
-    if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || valid_symbols[DECLARATOR_MACRO_NAME]) {
+    if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || valid_symbols[DECLARATOR_MACRO_NAME] ||
+        valid_symbols[ANNOTATION_CLOSE]) {
         return false;
     }
     return empty_directives_only_valid(valid_symbols, extras, sizeof extras);
@@ -578,6 +583,47 @@ static bool scan_raw_string_content(Scanner *scanner, TSLexer *lexer) {
     }
     lexer->mark_end(lexer);
     return true;
+}
+
+// Ends a leading call annotation before a following name on the same line. A call alone on its line ends the statement
+// instead, and a statement or non-object declaration keyword after the call leaves it a call.
+static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END]) {
+        if (scan_macro_statement_end(scanner, lexer, valid_symbols)) return true;
+    }
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, true);
+    lexer->mark_end(lexer);
+    int32_t c = lexer->lookahead;
+    if (c == ':') {
+        lexer->advance(lexer, false);
+        if (lexer->lookahead != ':') return false;
+    } else if (!((c | 0x20) - 'a' < 26u || c == '_') || annotation_follower_rejected(lexer)) {
+        return false;
+    }
+    lexer->result_symbol = ANNOTATION_CLOSE;
+    return true;
+}
+
+static bool annotation_follower_rejected(TSLexer *lexer) {
+    static const char *const keywords[] = {
+        "and", "and_eq", "asm", "bitand", "bitor", "break", "case", "catch", "co_await", "co_return", "co_yield", "compl",
+        "concept", "continue", "default", "delete", "do", "else", "export", "false", "for", "goto", "if", "namespace",
+        "new", "not", "not_eq", "nullptr", "operator", "or", "or_eq", "private", "protected", "public", "requires",
+        "return", "sizeof", "static_assert", "switch", "template", "this", "throw", "true", "try", "typedef", "typeid",
+        "using", "while", "xor", "xor_eq",
+    };
+    char word[16];
+    size_t length = 0;
+    for (int32_t c = lexer->lookahead; (c | 0x20) - 'a' < 26u || c == '_' || (c - '0') < 10u; c = lexer->lookahead) {
+        if (length == sizeof word - 1) return false;
+        word[length++] = (char)c;
+        lexer->advance(lexer, false);
+    }
+    word[length] = 0;
+    for (size_t i = 0; i < sizeof keywords / sizeof *keywords; i++) {
+        if (strcmp(word, keywords[i]) == 0) return true;
+    }
+    return false;
 }
 
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
