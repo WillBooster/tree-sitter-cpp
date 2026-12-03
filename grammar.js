@@ -4042,14 +4042,7 @@ function leadingMacroCallRule($, precedence, name) {
  * @param {NoInfer<GrammarSymbols<'expression' | 'parameter_pack_expansion' | 'initializer_list' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument'>>} $
  */
 function callArgument($) {
-  return choice(
-    $.expression,
-    $.parameter_pack_expansion,
-    $.initializer_list,
-    $.compound_statement,
-    $.operator_argument,
-    alias($._declarator_operator_argument, $.operator_argument)
-  );
+  return choice(...plainCallArguments($), alias($._declarator_operator_argument, $.operator_argument));
 }
 
 /**
@@ -4057,20 +4050,20 @@ function callArgument($) {
  * @param {...Rule} extra
  */
 function callArguments($, ...extra) {
-  const argument = choice(
-    $.expression,
-    $.parameter_pack_expansion,
-    $.initializer_list,
-    $.compound_statement,
-    $.operator_argument,
-    ...extra
-  );
+  const argument = choice(...plainCallArguments($), ...extra);
   const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
   return choice(
     argument,
     alias(choice('and', 'bitand'), $.identifier),
     seq(anyArgument, repeat1(seq(',', anyArgument)))
   );
+}
+
+/**
+ * @param {NoInfer<GrammarSymbols<'expression' | 'parameter_pack_expansion' | 'initializer_list' | 'compound_statement' | 'operator_argument'>>} $
+ */
+function plainCallArguments($) {
+  return [$.expression, $.parameter_pack_expansion, $.initializer_list, $.compound_statement, $.operator_argument];
 }
 
 /**
