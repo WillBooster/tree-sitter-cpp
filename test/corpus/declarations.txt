@@ -4677,3 +4677,37 @@ REGISTER(1) /* note
     (type_identifier)
     (type_descriptor
       (primitive_type))))
+
+================================================================================
+Function pointers with named return types beside type arguments
+================================================================================
+
+Status (*sp)(int);
+void set_handler(Status (*handler)(int));
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (type_identifier)
+    (function_declarator
+      (parenthesized_declarator
+        (pointer_declarator
+          (identifier)))
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (function_declarator
+            (parenthesized_declarator
+              (pointer_declarator
+                (identifier)))
+            (parameter_list
+              (parameter_declaration
+                (primitive_type)))))))))

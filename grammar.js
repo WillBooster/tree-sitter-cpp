@@ -3615,11 +3615,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
       argument_list: () => seq('(', optional(sym('_common_call_arguments')), ')'),
 
+      // A type argument outweighs the PREC.PAREN_DECLARATOR penalty of the declaration it competes with, so
+      // `Status (*sp)(int);` stays a function pointer instead of a call of a call taking `int`.
       _common_call_arguments: ($) =>
         callArguments(
           $,
-          prec.dynamic(-2, $.type_descriptor),
-          prec.dynamic(-3, alias(sym('_member_macro_types'), $.argument_list))
+          prec.dynamic(-20, $.type_descriptor),
+          prec.dynamic(-21, alias(sym('_member_macro_types'), $.argument_list))
         ),
 
       operator_argument: () =>
