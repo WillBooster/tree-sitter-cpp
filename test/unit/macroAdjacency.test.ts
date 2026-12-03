@@ -21,7 +21,7 @@ test('preserves macro name adjacency across comments and line splices', () => {
       String.raw`\u00e9`,
       String.raw`\U000000e9`,
     ]) {
-      for (const splice of ['', '\\\n', '\\\r\n', '\\\r', '\\\n\\\n', '\\\r\n\\\n']) {
+      for (const splice of ['', '\\\n', '\\\r\n', '\\\r', '\\\n\r', '\\\n\\\n', '\\\r\n\\\n']) {
         for (const separator of ['', ' ', '/**/', '/*one\ntwo*/', '/**/\t/**/']) {
           const source = `#define ${name}${splice}${separator}(x) x\nint after;\n`;
           const tree = parser.parse(source)!;
@@ -53,7 +53,7 @@ test('preserves macro name adjacency across comments and line splices', () => {
 test('retains function-like names after leading splices and comments', () => {
   const parser = new Parser().setLanguage(language);
   try {
-    for (const newline of ['\n', '\r\n', '\r']) {
+    for (const newline of ['\n', '\r\n', '\r', '\n\r']) {
       const splice = `\\${newline}`;
       for (const prefix of [splice, `/**/${splice}`, `${splice} ${splice}\t`, `${splice}/**/`]) {
         for (const name of ['M', String.raw`\u00e9`, String.raw`\U000000e9`]) {
@@ -120,7 +120,7 @@ test('preserves pragma extras before macro names without reserving identifier pr
   const parser = new Parser().setLanguage(language);
   try {
     const pragmas = ['_Pragma("once")', '_Pragma /* gap */ (L"once")'];
-    for (const newline of ['\n', '\r\n', '\r']) {
+    for (const newline of ['\n', '\r\n', '\r', '\n\r']) {
       const splice = `\\${newline}`;
       pragmas.push(
         `_Pragma${splice}("once")`,
@@ -153,7 +153,7 @@ test('preserves pragma extras before macro names without reserving identifier pr
         }
       }
     }
-    for (const newline of ['\n', '\r\n', '\r']) {
+    for (const newline of ['\n', '\r\n', '\r', '\n\r']) {
       const pragma = `_Pragma("a${newline}b")`;
       for (const source of [`${pragma} int after;`, `#define ${pragma} M(x) x\n`]) {
         const tree = parser.parse(source)!;
@@ -173,32 +173,6 @@ test('preserves pragma extras before macro names without reserving identifier pr
         expect(tree.rootNode.firstNamedChild?.childForFieldName('parameters')?.text).toBe('(x)');
       } finally {
         tree.delete();
-      }
-    }
-  } finally {
-    parser.delete();
-  }
-});
-
-test('preserves pack indexing across every inherited newline splice', () => {
-  const parser = new Parser().setLanguage(language);
-  try {
-    for (const newline of ['\n', '\r\n', '\n\r', '\r']) {
-      const splice = `\\${newline}`;
-      for (const [source, type, pack] of [
-        [`auto value = Ts...${splice}[0];`, 'pack_index_expression', 'Ts'],
-        [`using T = Pack...${splice}[0];`, 'pack_index_type', 'Pack'],
-      ] as const) {
-        const tree = parser.parse(source)!;
-        try {
-          expect(tree.rootNode.hasError, JSON.stringify(source)).toBe(false);
-          const nodes = tree.rootNode.descendantsOfType(type);
-          expect(nodes, JSON.stringify(source)).toHaveLength(1);
-          expect(nodes[0]!.childForFieldName('pack')?.text).toBe(pack);
-          expect(nodes[0]!.childForFieldName('index')?.text).toBe('0');
-        } finally {
-          tree.delete();
-        }
       }
     }
   } finally {

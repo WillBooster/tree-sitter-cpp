@@ -1356,6 +1356,7 @@ User-defined literals
 
 1.2_km;
 "foo" "bar"_baz;
+R"(α)"_π "b" "γ"_π;
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -1364,13 +1365,25 @@ User-defined literals
       (number_literal)
       (literal_suffix)))
   (expression_statement
-    (user_defined_literal
-      (concatenated_string
+    (concatenated_string
+      (string_literal
+        (string_content))
+      (user_defined_literal
         (string_literal
           (string_content))
+        (literal_suffix))))
+  (expression_statement
+    (concatenated_string
+      (user_defined_literal
+        (raw_string_literal
+          (raw_string_content))
+        (literal_suffix))
+      (string_literal
+        (string_content))
+      (user_defined_literal
         (string_literal
-          (string_content)))
-      (literal_suffix))))
+          (string_content))
+        (literal_suffix)))))
 
 ================================================================================
 Primitive types ctor
@@ -3018,7 +3031,7 @@ bool compared() { return value<int>>1; }
     parameters: (template_parameter_list
       (type_parameter_declaration))
     (declaration
-      (type_qualifier)
+      (storage_class_specifier)
       type: (primitive_type)
       declarator: (init_declarator
         declarator: (identifier)

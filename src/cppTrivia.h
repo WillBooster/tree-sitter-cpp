@@ -7,39 +7,6 @@
 
 #include <wctype.h>
 
-static bool scan_cpp_splice_tail(TSLexer *lexer, bool skip) {
-    while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\v' || lexer->lookahead == '\f') lexer->advance(lexer, skip);
-    if (lexer->lookahead == '\r') {
-        lexer->advance(lexer, skip);
-        if (lexer->lookahead == '\n') lexer->advance(lexer, skip);
-        return true;
-    }
-    if (lexer->lookahead != '\n') return false;
-    lexer->advance(lexer, skip);
-    return true;
-}
-
-static bool skip_cpp_splices(TSLexer *lexer, bool skip) {
-    while (lexer->lookahead == '\\') {
-        lexer->advance(lexer, skip);
-        if (!scan_cpp_splice_tail(lexer, skip)) return false;
-    }
-    return true;
-}
-
-static bool scan_cpp_spliced_ucn(TSLexer *lexer) {
-    if (!skip_cpp_splices(lexer, false)) return false;
-    unsigned digits = lexer->lookahead == 'u' ? 4 : lexer->lookahead == 'U' ? 8 : 0;
-    if (!digits) return false;
-    lexer->advance(lexer, false);
-    for (unsigned i = 0; i < digits; ++i) {
-        if (!skip_cpp_splices(lexer, false)) return false;
-        if (directive_hex_digit(lexer->lookahead) < 0) return false;
-        lexer->advance(lexer, false);
-    }
-    return true;
-}
-
 typedef struct {
     char keyword[10];
     uint32_t keyword_end;
@@ -54,7 +21,9 @@ typedef struct {
     bool trailing_splice;
 } CppDirectiveScanState;
 
-static bool skip_cpp_comment(TSLexer *lexer, bool allow_line_comment, bool *newline);
+static bool skip_cpp_comment(TSLexer *lexer, bool *newline);
+static void skip_cpp_line_comment_body(TSLexer *lexer);
+static bool skip_cpp_block_comment_rest(TSLexer *lexer, bool *newline);
 static bool skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure);
 static void skip_cpp_whitespace_run(TSLexer *lexer, bool *newline);
 static inline bool is_unicode_whitespace(int32_t c);
@@ -74,8 +43,9 @@ static void append_cpp_ifdef_character(TSLexer *lexer, char *word, unsigned capa
 static bool scan_cpp_directive_line_end(EmptyDirectives *state, TSLexer *lexer, bool *had_pragma);
 static bool scan_cpp_directive_pragma_args(TSLexer *lexer);
 static bool skip_cpp_ifdef_trivia(TSLexer *lexer, bool allow_line_comment, bool *escaped);
-static bool skip_cpp_inline_spacing(TSLexer *lexer, bool allow_line_comment);
-static bool skip_cpp_block_comment_body(TSLexer *lexer, bool *newline);
+static bool skip_cpp_inline_spacing(TSLexer *lexer, bool spaced_splices, bool allow_line_comment);
+static bool skip_cpp_inline_comment(TSLexer *lexer, bool spaced_splices, bool allow_line_comment);
+static bool skip_cpp_block_comment_body(TSLexer *lexer, bool spaced_splices);
 
 /// Skips the trivia a lookahead crosses, null directives included, which end a line like the newline they contain.
 /// Returns false at a `\\` or `/` that starts no trivia, setting `*failure` (when given) to its byte.
@@ -101,8 +71,8 @@ static bool skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure) {
         }
         if (c == '\\') {
             lexer->advance(lexer, false);
-            if (!scan_cpp_splice_tail(lexer, false)) return false;
-        } else if (!skip_cpp_comment(lexer, true, newline)) {
+            if (!scan_preproc_newline(lexer, false)) return false;
+        } else if (!skip_cpp_comment(lexer, newline)) {
             return false;
         }
     }
@@ -115,6 +85,45 @@ static void skip_cpp_whitespace_run(TSLexer *lexer, bool *newline) {
         *newline |= lexer->lookahead == '\n' || lexer->lookahead == '\r';
         lexer->advance(lexer, false);
     }
+}
+
+/// Skips a comment as the grammar's comment token does, including delimiters split by line splices. A line splice is no
+/// line break.
+static bool skip_cpp_comment(TSLexer *lexer, bool *newline) {
+    lexer->advance(lexer, false);
+    if (!scan_preproc_splices(lexer)) return false;
+    if (lexer->lookahead == '/') {
+        skip_cpp_line_comment_body(lexer);
+        return true;
+    }
+    if (lexer->lookahead != '*') return false;
+    lexer->advance(lexer, false);
+    return skip_cpp_block_comment_rest(lexer, newline);
+}
+
+static void skip_cpp_line_comment_body(TSLexer *lexer) {
+    int32_t previous = 0;
+    while (!at_eof(lexer) && (lexer->lookahead != '\n' || previous == '\\')) {
+        if (lexer->lookahead != '\r') previous = lexer->lookahead;
+        lexer->advance(lexer, false);
+    }
+}
+
+static bool skip_cpp_block_comment_rest(TSLexer *lexer, bool *newline) {
+    bool star = false;
+    while (!at_eof(lexer)) {
+        int32_t c = lexer->lookahead;
+        if (c == '\\') {
+            lexer->advance(lexer, false);
+            star = scan_preproc_newline(lexer, false) && scan_preproc_splices(lexer) && star;
+            continue;
+        }
+        *newline |= c == '\n' || c == '\r';
+        lexer->advance(lexer, false);
+        if (star && c == '/') return true;
+        star = c == '*';
+    }
+    return false;
 }
 
 static inline bool is_unicode_whitespace(int32_t c) {
@@ -171,7 +180,7 @@ static bool scan_cpp_extended_directive_word(TSLexer *lexer, CppDirectiveWord *o
 static bool skip_cpp_directive_prefix(TSLexer *lexer, bool *starts_with_ucn) {
     *starts_with_ucn = false;
     for (;;) {
-        if (!skip_cpp_inline_spacing(lexer, false)) return false;
+        if (!skip_cpp_inline_spacing(lexer, true, false)) return false;
         if (lexer->lookahead != '\\') return true;
         bool spliced = false;
         if (!scan_cpp_directive_backslash(lexer, false, &spliced)) return false;
@@ -295,7 +304,7 @@ static bool scan_cpp_ifdef_word(TSLexer *lexer, char *word, unsigned capacity, b
     unsigned length = 0;
     *ascii = !escaped;
     if (escaped) {
-        if (!scan_cpp_spliced_ucn(lexer)) return false;
+        if (!scan_macro_name_ucn(lexer)) return false;
     } else if (lexer->lookahead == '\\' || !preproc_identifier_character(lexer->lookahead, false)) {
         return false;
     } else {
@@ -316,13 +325,12 @@ static bool scan_cpp_ifdef_word_tail(TSLexer *lexer, char *word, unsigned capaci
             continue;
         }
         lexer->advance(lexer, false);
-        if (pragma_space(lexer->lookahead)) {
-            if (!scan_cpp_splice_tail(lexer, false)) return false;
+        if (scan_preproc_newline(lexer, false)) {
             spliced = true;
             continue;
         }
         *ascii = false;
-        if (!scan_cpp_spliced_ucn(lexer)) return false;
+        if (!scan_macro_name_ucn(lexer)) return false;
     }
 }
 
@@ -358,51 +366,42 @@ static bool scan_cpp_directive_pragma_args(TSLexer *lexer) {
 static bool skip_cpp_ifdef_trivia(TSLexer *lexer, bool allow_line_comment, bool *escaped) {
     *escaped = false;
     for (;;) {
-        if (!skip_cpp_inline_spacing(lexer, allow_line_comment)) return false;
+        if (!skip_cpp_inline_spacing(lexer, false, allow_line_comment)) return false;
         if (lexer->lookahead != '\\') return true;
         lexer->advance(lexer, false);
-        if (!pragma_space(lexer->lookahead)) {
+        if (!scan_preproc_newline(lexer, false)) {
             *escaped = true;
             return true;
         }
-        if (!scan_cpp_splice_tail(lexer, false)) return false;
     }
 }
 
-static bool skip_cpp_inline_spacing(TSLexer *lexer, bool allow_line_comment) {
+static bool skip_cpp_inline_spacing(TSLexer *lexer, bool spaced_splices, bool allow_line_comment) {
     for (;;) {
         if (directive_horizontal(lexer->lookahead)) {
             lexer->advance(lexer, false);
         } else if (lexer->lookahead == '/') {
-            bool newline = false;
-            if (!skip_cpp_comment(lexer, allow_line_comment, &newline)) return false;
+            if (!skip_cpp_inline_comment(lexer, spaced_splices, allow_line_comment)) return false;
         } else {
             return true;
         }
     }
 }
 
-static bool skip_cpp_comment(TSLexer *lexer, bool allow_line_comment, bool *newline) {
+static bool skip_cpp_inline_comment(TSLexer *lexer, bool spaced_splices, bool allow_line_comment) {
     lexer->advance(lexer, false);
-    if (!skip_cpp_splices(lexer, false)) return false;
-    if (lexer->lookahead == '*') return skip_cpp_block_comment_body(lexer, newline);
-    if (!allow_line_comment || lexer->lookahead != '/') return false;
-    while (!pragma_eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
-        int32_t c = lexer->lookahead;
-        lexer->advance(lexer, false);
-        if (c == '\\') scan_cpp_splice_tail(lexer, false);
-    }
-    return true;
+    if (!empty_directives_skip_splices(lexer, spaced_splices)) return false;
+    if (lexer->lookahead == '*') return skip_cpp_block_comment_body(lexer, spaced_splices);
+    return allow_line_comment && lexer->lookahead == '/' && scan_preproc_line_comment(lexer);
 }
 
-static bool skip_cpp_block_comment_body(TSLexer *lexer, bool *newline) {
+static bool skip_cpp_block_comment_body(TSLexer *lexer, bool spaced_splices) {
     lexer->advance(lexer, false);
     bool star = false;
     while (!pragma_eof(lexer)) {
         int32_t c = lexer->lookahead;
         lexer->advance(lexer, false);
-        if (c == '\\' && scan_cpp_splice_tail(lexer, false)) continue;
-        *newline |= c == '\n' || c == '\r';
+        if (c == '\\' && empty_directives_skip_line_splice(lexer, spaced_splices)) continue;
         if (star && c == '/') return true;
         star = c == '*';
     }
