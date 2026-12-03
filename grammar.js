@@ -289,7 +289,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_guarded_postfix_operand'), sym('_initializer_nonconditional_directive')],
       [sym('_guarded_postfix_operand'), sym('_guarded_callee_operand')],
       [sym('_guarded_postfix_initializer'), sym('_guarded_callee_operand')],
-      [sym('_common_call_arguments'), sym('_guarded_initializer_arguments')],
+      [sym('_call_arguments'), sym('_guarded_initializer_arguments')],
       [sym('_guarded_initializer_member'), sym('template_method')],
       [sym('_guarded_initializer_member'), sym('template_type'), sym('template_method')],
       [sym('_guarded_assignment_value')],
@@ -307,7 +307,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_initializer_directive'), sym('_initializer_value_binding'), sym('_initializer_nonconditional_directive')],
       [sym('_initializer_directive'), sym('_initializer_value_binding')],
       [sym('_initializer_directive'), sym('_initializer_nonconditional_directive')],
-      [sym('_common_call_arguments'), sym('_initializer_value_binding')],
+      [sym('_call_arguments'), sym('_initializer_value_binding')],
+      [sym('_call_arguments'), sym('_annotation_call_arguments')],
       [sym('_initializer_value_binding')],
       [sym('_empty_initializer_conditional'), sym('_nested_empty_initializer_content')],
       [sym('preproc_elifdef_without_initializer'), sym('preproc_elifdef_without_value')],
@@ -820,7 +821,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _gnu_attribute_arguments: ($) => seq('(', optional(callArguments($)), ')'),
 
       _annotation_arguments: () =>
-        seq('(', optional(sym('_common_call_arguments')), alias(sym('_annotation_close'), ')')),
+        seq('(', optional(sym('_annotation_call_arguments')), alias(sym('_annotation_close'), ')')),
 
       _leading_parameter_annotation: ($) =>
         seq(
@@ -835,7 +836,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(repeat($._declaration_modifiers), alias(sym('_leading_declaration_annotation'), $.attribute_specifier)),
 
       _declaration_annotation_arguments: () =>
-        seq('(', optional(sym('_common_call_arguments')), alias(sym('_declaration_annotation_close'), ')')),
+        seq('(', optional(sym('_annotation_call_arguments')), alias(sym('_declaration_annotation_close'), ')')),
 
       _leading_declaration_annotation: ($) => leadingCallAnnotation($, '_declaration_annotation_arguments'),
 
@@ -2392,7 +2393,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(alias(sym('_member_macro_call'), $.call_expression), choice(';', sym('_member_macro_end')))
         ),
       _member_macro_call: ($) =>
-        seq(field('function', reserved('macroName', $.identifier)), field('arguments', $.argument_list)),
+        seq(
+          field('function', reserved('macroName', $.identifier)),
+          field('arguments', alias(sym('_annotation_argument_list'), $.argument_list))
+        ),
 
       _member_macro_types: ($) =>
         seq('(', commaSep(choice($.type_descriptor, alias(sym('_member_macro_types'), $.argument_list))), ')'),
@@ -3618,16 +3622,23 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
-      argument_list: () => seq('(', optional(sym('_common_call_arguments')), ')'),
+      argument_list: () => seq('(', optional(sym('_call_arguments')), ')'),
 
-      // A type argument outweighs the PREC.PAREN_DECLARATOR penalty of the declaration it competes with, so
-      // `Status (*sp)(int);` stays a function pointer instead of a call of a call taking `int`.
-      _common_call_arguments: ($) =>
-        callArguments(
-          $,
-          prec.dynamic(-20, $.type_descriptor),
-          prec.dynamic(-21, alias(sym('_member_macro_types'), $.argument_list))
-        ),
+      _call_arguments: ($) => callArguments($),
+
+      _annotation_argument_list: () => seq('(', optional(sym('_annotation_call_arguments')), ')'),
+
+      // Annotations and member macros also take types, as in `ALIGNED(int) char buffer[4];`, which ordinary calls do not,
+      // so `Status (*sp)(int);` never reads as a call of a call. Arguments without a type are the `_call_arguments` of
+      // `argument_list`, so the annotation and call readings of `NAME(x)` share them up to the closing parenthesis.
+      _annotation_call_arguments: ($) => {
+        const type = choice(
+          prec.dynamic(-2, $.type_descriptor),
+          prec.dynamic(-3, alias(sym('_member_macro_types'), $.argument_list))
+        );
+        const argument = choice(callArgument($), type);
+        return choice(sym('_call_arguments'), seq(repeat(seq(callArgument($), ',')), type, repeat(seq(',', argument))));
+      },
 
       operator_argument: () =>
         choice(
@@ -4100,6 +4111,22 @@ function leadingMacroCallRule($, precedence, name) {
   return prec.dynamic(
     precedence,
     seq(field('function', name), field('arguments', alias($._trailing_macro_argument_list, $.argument_list)))
+  );
+}
+
+/**
+ * Makes one argument of a call with several arguments.
+ *
+ * @param {NoInfer<GrammarSymbols<'expression' | 'parameter_pack_expansion' | 'initializer_list' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument'>>} $
+ */
+function callArgument($) {
+  return choice(
+    $.expression,
+    $.parameter_pack_expansion,
+    $.initializer_list,
+    $.compound_statement,
+    $.operator_argument,
+    alias($._declarator_operator_argument, $.operator_argument)
   );
 }
 
