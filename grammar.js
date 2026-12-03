@@ -147,6 +147,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_macro_call_end'),
       sym('_macro_identifier_end'),
       sym('_declarator_macro_name'),
+      sym('_annotation_close'),
     ],
 
     conflicts: ($, original) => [
@@ -436,7 +437,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.private_module_fragment_declaration,
           alias($.constructor_or_destructor_definition, $.function_definition),
           alias($.operator_cast_definition, $.function_definition),
-          alias($.operator_cast_declaration, $.declaration)
+          alias($.operator_cast_declaration, $.declaration),
+          alias($._annotated_declaration, $.declaration),
+          alias($._annotated_function_definition, $.function_definition)
         ),
 
       _block_item: ($) =>
@@ -470,8 +473,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.alias_declaration,
           $.static_assert_declaration,
           $.consteval_block_declaration,
-          alias($._macro_block_statement, $.expression_statement)
+          alias($._macro_block_statement, $.expression_statement),
+          alias($._annotated_declaration, $.declaration)
         ),
+
+      // A call-like macro annotation leading a declaration on the same line, as in `SET_ALIGN(16) Foo object = {};`. It is
+      // the call expression a statement starts with; the scanner ends it as an annotation (`_annotation_close`) only before
+      // a name that is no statement or non-object declaration keyword, and a call alone on its line stays a statement
+      // (`_macro_call_end`).
+      _annotated_declaration: ($) => seq(leadingCallAnnotation($), cppDeclaration($)),
+      _annotated_function_definition: ($) => seq(leadingCallAnnotation($), functionDefinition($)),
 
       // A macro call that opens a block, as in `TEST_CYCLE() { ... }` and `SECTION("name") { ... }`.
       _macro_block_statement: ($) => seq($.call_expression, $.compound_statement),
@@ -650,24 +661,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // C++ those readings compete with braced initializers and attributes, and the extra parse versions they add push
       // valid code such as attributed case bodies past the runtime's version limit, so definitions take only the
       // ordinary declaration specifiers.
-      function_definition: ($) => {
-        const head = [optional($.ms_call_modifier), $._declaration_specifiers, optional($.ms_call_modifier)];
-        return choice(
-          seq(
-            ...head,
-            field('declarator', $._declarator),
-            field('body', choice($.compound_statement, $.try_statement))
-          ),
-          // Only declarators that end in a parameter list take `= default;` or `= delete;`; offering the clause after any
-          // declarator would make `default` a keyword in every initializer, e.g. in `int c = default + 1;` when `default`
-          // is a macro.
-          seq(
-            ...head,
-            field('declarator', $._function_definition_declarator),
-            choice($.default_method_clause, $.delete_method_clause)
-          )
-        );
-      },
+      function_definition: ($) => functionDefinition($),
 
       _function_definition_declarator: ($) =>
         choice(
@@ -2790,6 +2784,29 @@ function fieldExpressionMember($) {
     alias($.dependent_field_identifier, sym('dependent_name')),
     $.operator_name
   );
+}
+
+/**
+ * @param {NoInfer<GrammarSymbols<'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
+ */
+function functionDefinition($) {
+  const head = [optional($.ms_call_modifier), $._declaration_specifiers, optional($.ms_call_modifier)];
+  return choice(
+    seq(...head, field('declarator', $._declarator), field('body', choice($.compound_statement, $.try_statement))),
+    // Only declarators that end in a parameter list take `= default;` or `= delete;`; offering the clause after any
+    // declarator would make `default` a keyword in every initializer, e.g. in `int c = default + 1;` when `default` is a
+    // macro.
+    seq(
+      ...head,
+      field('declarator', $._function_definition_declarator),
+      choice($.default_method_clause, $.delete_method_clause)
+    )
+  );
+}
+
+/** @param {NoInfer<GrammarSymbols<'call_expression' | 'attribute_specifier'>>} $ */
+function leadingCallAnnotation($) {
+  return seq(alias($.call_expression, $.attribute_specifier), sym('_annotation_close'));
 }
 
 /**

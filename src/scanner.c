@@ -49,6 +49,7 @@ enum TokenType {
     MACRO_CALL_END,
     MACRO_IDENTIFIER_END,
     DECLARATOR_MACRO_NAME,
+    ANNOTATION_CLOSE,
     TOKEN_COUNT
 };
 
@@ -88,6 +89,10 @@ typedef struct {
     /// The end byte of a comment that a line break separates from the token before it; zero when none. Like
     /// `macro_line_miss`, it depends only on the source text.
     uint32_t later_line_comment_end;
+    /// The byte of the first token after trivia that contains a line break, as found by a macro-line scan; zero when
+    /// none. The parser lexes each comment in the trivia on its own and scans again after it, where the break is no
+    /// longer visible. Like `macro_line_miss`, it depends only on the source text.
+    uint32_t line_break_trivia_end;
     uint8_t delimiter_length;
     int32_t delimiter[MAX_DELIMITER_LENGTH];
 } Scanner;
@@ -130,6 +135,11 @@ static bool scan_error_recovery_directive(Scanner *scanner, TSLexer *lexer, cons
 static bool scan_raw_string_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_raw_string_delimiter(Scanner *scanner, TSLexer *lexer);
 static bool scan_raw_string_content(Scanner *scanner, TSLexer *lexer);
+static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool scan_annotation_name_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool annotation_scope_follows(TSLexer *lexer);
+static bool scan_annotation_follower_word(TSLexer *lexer, char *word, size_t capacity);
+static bool annotation_follower_rejected(const char *word);
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, uint32_t *end);
 static inline bool is_macro_call_continuation(int32_t c);
@@ -248,7 +258,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
     memcpy(&v6, valid_symbols + PREPROC_NEWLINE, sizeof v6);
     memcpy(&v19, valid_symbols + GNU_RAW_STRING_BODY, sizeof v19);
     memcpy(&v37, valid_symbols + MACRO_CALL_END, sizeof v37);
-    return (v0 | v5 | v6 | v19 | v37) != 0;
+    return (v0 | v5 | v6 | v19 | v37) != 0 || valid_symbols[ANNOTATION_CLOSE];
 }
 
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {
@@ -293,6 +303,7 @@ static bool scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbo
     if (valid_symbols[RAW_STRING_DELIMITER] || valid_symbols[RAW_STRING_CONTENT]) {
         return scan_raw_string_token(scanner, lexer, valid_symbols);
     }
+    if (valid_symbols[ANNOTATION_CLOSE]) return scan_annotation_close(scanner, lexer, valid_symbols);
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END]) {
         return scan_macro_statement_end(scanner, lexer, valid_symbols);
     }
@@ -487,9 +498,10 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 40, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 41, "extras layout");
     if (!state->ready) return false;
-    if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || valid_symbols[DECLARATOR_MACRO_NAME]) {
+    if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || valid_symbols[DECLARATOR_MACRO_NAME] ||
+        valid_symbols[ANNOTATION_CLOSE]) {
         return false;
     }
     return empty_directives_only_valid(valid_symbols, extras, sizeof extras);
@@ -580,6 +592,72 @@ static bool scan_raw_string_content(Scanner *scanner, TSLexer *lexer) {
     return true;
 }
 
+// Ends a leading call annotation before a name or `::` on the same line. A call alone on its line ends the statement
+// instead, and a statement or non-object declaration keyword after the call leaves it a call.
+static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    // A null directive just ended the line.
+    bool line_start = scanner->null_directive_end && position.bytes == scanner->null_directive_end;
+    while (!line_start && (lexer->lookahead == ' ' || lexer->lookahead == '\t')) lexer->advance(lexer, true);
+    lexer->get_position(lexer, &position);
+    line_start = line_start || (scanner->line_break_trivia_end && position.bytes == scanner->line_break_trivia_end);
+    int32_t c = lexer->lookahead;
+    bool name = (c | 0x20) - 'a' < 26u || c == '_';
+    if (line_start || (!name && c != ':')) {
+        if (!valid_symbols[MACRO_CALL_END] && !valid_symbols[MACRO_IDENTIFIER_END]) return false;
+        return scan_macro_statement_end(scanner, lexer, valid_symbols);
+    }
+    lexer->mark_end(lexer);
+    lexer->result_symbol = ANNOTATION_CLOSE;
+    return name ? scan_annotation_name_follower(scanner, lexer, valid_symbols) : annotation_scope_follows(lexer);
+}
+
+static bool scan_annotation_name_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    char word[24];
+    if (!scan_annotation_follower_word(lexer, word, sizeof word)) return true;
+    if (strcmp(word, pragma_word) == 0 && valid_symbols[PRAGMA_OPERATOR] &&
+        empty_directives_pragma_possible(&scanner->directives)) {
+        // The pragma is an extra, after which the parser scans for the annotation's end again.
+        lexer->result_symbol = PRAGMA_OPERATOR;
+        return scan_pragma_suffix_end_with(lexer, true, &(PragmaTrivia){empty_directives_skip, &scanner->directives});
+    }
+    return !annotation_follower_rejected(word);
+}
+
+static bool annotation_scope_follows(TSLexer *lexer) {
+    lexer->advance(lexer, false);
+    return lexer->lookahead == ':';
+}
+
+/// Reads the name after a call into `word`; false when it does not fit, as no keyword does.
+static bool scan_annotation_follower_word(TSLexer *lexer, char *word, size_t capacity) {
+    size_t length = 0;
+    for (int32_t c = lexer->lookahead; (c | 0x20) - 'a' < 26u || c == '_' || (c - '0') < 10u; c = lexer->lookahead) {
+        if (length == capacity - 1) return false;
+        word[length++] = (char)c;
+        lexer->advance(lexer, false);
+    }
+    word[length] = 0;
+    return true;
+}
+
+static bool annotation_follower_rejected(const char *word) {
+    static const char *const keywords[] = {
+        "_Alignof", "_Pragma", "_Static_assert", "__alignof", "__alignof__", "__asm", "__asm__", "__pragma", "_alignof",
+        "alignof", "and", "and_eq", "asm", "bitand", "bitor", "break", "case", "catch", "co_await", "co_return",
+        "co_yield", "compl", "concept", "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "else",
+        "export", "false", "for", "goto", "if", "namespace", "new", "noexcept", "not", "not_eq", "nullptr", "operator",
+        "or", "or_eq", "private", "protected", "public", "reinterpret_cast", "requires", "return", "sizeof",
+        "static_assert", "static_cast", "switch", "template", "this", "throw", "true", "try", "typedef", "typeid",
+        "using", "while", "xor", "xor_eq",
+    };
+    for (size_t i = 0; i < sizeof keywords / sizeof *keywords; i++) {
+        if (strcmp(word, keywords[i]) == 0) return true;
+    }
+    return false;
+}
+
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
@@ -601,6 +679,7 @@ static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *va
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
     *end = position.bytes;
+    if (newline) scanner->line_break_trivia_end = *end;
     if (at_eof(lexer)) {
         scanner->pending_macro_identifiers = 0;
         lexer->result_symbol = valid_symbols[MACRO_CALL_END] ? MACRO_CALL_END : MACRO_IDENTIFIER_END;
