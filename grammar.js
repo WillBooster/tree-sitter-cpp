@@ -631,6 +631,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                     field('body', alias($._macro_class_body, $.field_declaration_list))
                   )
                 )
+              ),
+              // An empty body after macros loses to the braced initializer and the function body of the same tokens, but
+              // stays where neither can follow, as in `typedef struct API Empty {} Empty;`.
+              prec.dynamic(
+                -1,
+                seq(
+                  repeat1($.identifier),
+                  field('name', $._class_name),
+                  field('body', alias($._empty_macro_class_body, $.field_declaration_list))
+                )
               )
             ),
             optional($.attribute_specifier)
@@ -638,6 +648,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _macro_class_body: ($) => seq('{', repeat1($._field_declaration_list_item), '}'),
+      _empty_macro_class_body: () => seq('{', '}'),
 
       class_specifier: ($) => seq('class', $._class_declaration),
 
