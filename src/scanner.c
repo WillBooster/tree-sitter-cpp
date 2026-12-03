@@ -172,8 +172,7 @@ static bool observe_parameter_group(TSLexer *lexer, void *payload);
 static void record_parameter_group_delimiter(ParameterGroupScan *scan, TSLexer *lexer, int32_t c);
 static void store_parameter_group(Scanner *scanner, uint32_t open, bool accepted);
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline);
-static bool scan_qualified_constructor_rest(TSLexer *lexer, const MacroName *first);
-static bool scan_constructor_or_object_start(TSLexer *lexer, const MacroAttributeSymbols *symbols);
+static bool scan_constructor_or_object_start(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool consumed_backslash);
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_cpp_hash_directive(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
@@ -416,17 +415,15 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
     if ((valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE]) && lexer->lookahead == '>') {
         return scan_template_close(scanner, lexer, valid_symbols, pending_close);
     }
-    if (valid_symbols[QUALIFIED_CONSTRUCTOR_START] && lexer->lookahead == ':') return scan_qualified_constructor_rest(lexer, NULL);
+    if (valid_symbols[QUALIFIED_CONSTRUCTOR_START] && lexer->lookahead == ':') {
+        lexer->result_symbol = QUALIFIED_CONSTRUCTOR_START;
+        lexer->mark_end(lexer);
+        return qualified_constructor_name_follows(lexer, NULL);
+    }
     if (valid_symbols[DECLARATOR_MACRO_NAME] && starts_declarator_macro_scan(lexer->lookahead)) {
         return scan_declarator_macro_name(scanner, lexer, valid_symbols, newline);
     }
     return scan_declaration_attribute(scanner, lexer, valid_symbols, false);
-}
-
-static bool scan_qualified_constructor_rest(TSLexer *lexer, const MacroName *first) {
-    lexer->result_symbol = QUALIFIED_CONSTRUCTOR_START;
-    if (!first) lexer->mark_end(lexer);
-    return qualified_constructor_name_follows(lexer, first);
 }
 
 static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, bool multiline) {
@@ -1024,10 +1021,10 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
     if (valid_symbols[PARAMETER_ANNOTATION_START]) {
         return scan_parameter_annotation_start(scanner, lexer, consumed_backslash, &symbols);
     }
-    if (valid_symbols[QUALIFIED_CONSTRUCTOR_START] && !consumed_backslash && !valid_symbols[FUNCTION_ATTRIBUTE_START] &&
+    if (valid_symbols[QUALIFIED_CONSTRUCTOR_START] && !valid_symbols[FUNCTION_ATTRIBUTE_START] &&
         !valid_symbols[POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX] && !valid_symbols[POST_TYPE_FUNCTION_ATTRIBUTE_START] &&
         !valid_symbols[TRAILING_MACRO_ATTRIBUTE_NAME]) {
-        return scan_constructor_or_object_start(lexer, &symbols);
+        return scan_constructor_or_object_start(lexer, &symbols, consumed_backslash);
     }
     for (unsigned i = 0; i < sizeof(attribute_tokens) / sizeof(attribute_tokens[0]); i++) {
         TSSymbol token = attribute_tokens[i];
@@ -1045,17 +1042,21 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
 
 // Reads the first name once for every token that can start with it here: `_Pragma`, an object declaration led by a scalar
 // type keyword, and a qualified constructor name, which no other first word begins.
-static bool scan_constructor_or_object_start(TSLexer *lexer, const MacroAttributeSymbols *symbols) {
-    char word[sizeof ((ConstructorNameComponent *)0)->word + 1] = {0};
-    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true};
-    if (!scan_macro_name_from(lexer, &name, false)) return false;
+static bool scan_constructor_or_object_start(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool consumed_backslash) {
+    if (!consumed_backslash) lexer->mark_end(lexer);
+    ConstructorNameComponent first;
+    if (!scan_constructor_name_component(lexer, &first, consumed_backslash)) return false;
+    char word[sizeof first.word + 1] = {0};
+    memcpy(word, first.word, first.length);
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .length = first.length, .ascii = first.ascii, .lookahead_only = true};
     MacroAttributeSymbols first_word_symbols = *symbols;
     first_word_symbols.allow_pragma = symbols->allow_pragma &&
         (symbols->allow_object_start || empty_directives_pragma_possible((const EmptyDirectives *)symbols->trivia.empty_context));
     bool handled;
     bool accepted = function_macro_first_word(lexer, &name, &first_word_symbols, &handled);
     if (handled) return accepted;
-    return scan_qualified_constructor_rest(lexer, &name);
+    lexer->result_symbol = QUALIFIED_CONSTRUCTOR_START;
+    return qualified_constructor_name_follows(lexer, &first);
 }
 
 static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols) {

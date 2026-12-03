@@ -9,28 +9,51 @@
 #include <stdint.h>
 #include <string.h>
 
+/// One component of a qualified name, with each universal character name decoded to UTF-8 so spellings compare.
 typedef struct {
     char word[255];
     uint8_t length;
+    bool ascii;
 } ConstructorNameComponent;
 
-static bool qualified_constructor_name_follows(TSLexer *lexer, const MacroName *first);
+static bool scan_constructor_name_component(TSLexer *lexer, ConstructorNameComponent *component, bool consumed_backslash);
+static bool qualified_constructor_name_follows(TSLexer *lexer, const ConstructorNameComponent *first);
 static bool scan_constructor_name_step(TSLexer *lexer, ConstructorNameComponent *previous, bool *done);
-static bool scan_constructor_name_component(TSLexer *lexer, ConstructorNameComponent *component);
+static bool append_constructor_name_character(TSLexer *lexer, ConstructorNameComponent *component, bool escaped);
+static bool append_constructor_name_utf8(ConstructorNameComponent *component, uint32_t c);
+static int32_t skip_constructor_trivia(TSLexer *lexer);
 static bool skip_constructor_template_arguments(TSLexer *lexer);
-static void skip_constructor_spaces(TSLexer *lexer);
+
+/// Reads one identifier, splices and universal character names included. `consumed_backslash` says that the `\` of a
+/// universal character name that starts it was consumed already.
+static bool scan_constructor_name_component(TSLexer *lexer, ConstructorNameComponent *component, bool consumed_backslash) {
+    *component = (ConstructorNameComponent){.ascii = true};
+    bool escaped = consumed_backslash;
+    for (;;) {
+        int32_t c = lexer->lookahead;
+        if (!escaped && c == '\\') {
+            lexer->advance(lexer, false);
+            if (scan_preproc_newline(lexer, false)) continue;
+            escaped = true;
+            continue;
+        }
+        if (!escaped && !preproc_identifier_character(c, component->length > 0)) return component->length > 0;
+        if (!append_constructor_name_character(lexer, component, escaped)) return false;
+        escaped = false;
+    }
+}
 
 /**
- * Reads the rest of a qualified name and accepts it when it ends in `X::X` or `X::~X` before `(`, the names that make a
- * type-less definition a constructor or destructor. `first` holds the component already read, or is NULL when the name
+ * Reads the rest of a qualified name after its first component and accepts it when it ends in `X::X` or `X::~X`
+ * before `(`, the names that make a type-less definition a constructor or destructor. `first` is NULL when the name
  * starts with `::`.
  */
-static bool qualified_constructor_name_follows(TSLexer *lexer, const MacroName *first) {
+static bool qualified_constructor_name_follows(TSLexer *lexer, const ConstructorNameComponent *first) {
     ConstructorNameComponent previous = {0};
     if (first) {
-        if (!first->ascii || first->length > sizeof previous.word) return false;
-        memcpy(previous.word, first->word, first->length);
-        previous.length = (uint8_t)first->length;
+        previous = *first;
+        if (skip_constructor_trivia(lexer)) return false;
+        if (lexer->lookahead == '<' && !skip_constructor_template_arguments(lexer)) return false;
     }
     bool done = false;
     while (!done) {
@@ -42,22 +65,20 @@ static bool qualified_constructor_name_follows(TSLexer *lexer, const MacroName *
 // Reads `::name` (with template arguments) or `::~name`; sets `*done` and returns whether the name before `(` repeats
 // the previous component.
 static bool scan_constructor_name_step(TSLexer *lexer, ConstructorNameComponent *previous, bool *done) {
-    skip_constructor_spaces(lexer);
-    if (lexer->lookahead != ':') return false;
+    if (skip_constructor_trivia(lexer) || lexer->lookahead != ':') return false;
     lexer->advance(lexer, false);
     if (lexer->lookahead != ':') return false;
     lexer->advance(lexer, false);
-    skip_constructor_spaces(lexer);
-    bool destructor = lexer->lookahead == '~';
+    int32_t stopped = skip_constructor_trivia(lexer);
+    bool destructor = !stopped && lexer->lookahead == '~';
     if (destructor) {
         lexer->advance(lexer, false);
-        skip_constructor_spaces(lexer);
+        stopped = skip_constructor_trivia(lexer);
     }
-    ConstructorNameComponent current = {0};
-    if (!scan_constructor_name_component(lexer, &current)) return false;
-    skip_constructor_spaces(lexer);
-    if (!destructor && lexer->lookahead == '<' && !skip_constructor_template_arguments(lexer)) return false;
-    skip_constructor_spaces(lexer);
+    if (stopped && stopped != '\\') return false;
+    ConstructorNameComponent current;
+    if (!scan_constructor_name_component(lexer, &current, stopped == '\\') || skip_constructor_trivia(lexer)) return false;
+    if (!destructor && lexer->lookahead == '<' && (!skip_constructor_template_arguments(lexer) || skip_constructor_trivia(lexer))) return false;
     *done = destructor || lexer->lookahead == '(';
     if (!*done) {
         *previous = current;
@@ -67,30 +88,62 @@ static bool scan_constructor_name_step(TSLexer *lexer, ConstructorNameComponent 
         memcmp(current.word, previous->word, current.length) == 0;
 }
 
-static bool scan_constructor_name_component(TSLexer *lexer, ConstructorNameComponent *component) {
-    if (!ascii_identifier_unit((uint32_t)lexer->lookahead, false)) return false;
-    while (ascii_identifier_unit((uint32_t)lexer->lookahead, true)) {
-        if (component->length == sizeof component->word) return false;
-        component->word[component->length++] = (char)lexer->lookahead;
+// Appends the character at the lookahead, or after `\` the universal character name it starts.
+static bool append_constructor_name_character(TSLexer *lexer, ConstructorNameComponent *component, bool escaped) {
+    if (!escaped) {
+        uint32_t c = (uint32_t)lexer->lookahead;
+        component->ascii &= c < 0x80;
+        lexer->advance(lexer, false);
+        return append_constructor_name_utf8(component, c);
+    }
+    unsigned digits = lexer->lookahead == 'u' ? 4 : lexer->lookahead == 'U' ? 8 : 0;
+    if (!digits) return false;
+    lexer->advance(lexer, false);
+    uint32_t value = 0;
+    for (unsigned i = 0; i < digits; i++) {
+        int32_t c = lexer->lookahead;
+        int digit = c >= '0' && c <= '9' ? c - '0' : (c | 0x20) >= 'a' && (c | 0x20) <= 'f' ? (c | 0x20) - 'a' + 10 : -1;
+        if (digit < 0) return false;
+        value = value * 16 + (uint32_t)digit;
         lexer->advance(lexer, false);
     }
+    component->ascii &= value < 0x80;
+    return append_constructor_name_utf8(component, value);
+}
+
+static bool append_constructor_name_utf8(ConstructorNameComponent *component, uint32_t c) {
+    uint8_t bytes[4];
+    unsigned count = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+    static const uint8_t lead[] = {0, 0, 0xc0, 0xe0, 0xf0};
+    for (unsigned i = count; i-- > 1;) {
+        bytes[i] = (uint8_t)(0x80 | (c & 0x3f));
+        c >>= 6;
+    }
+    bytes[0] = (uint8_t)(lead[count] | c);
+    if (component->length + count > sizeof component->word) return false;
+    memcpy(component->word + component->length, bytes, count);
+    component->length += count;
     return true;
 }
 
+// Skips spaces, comments, and line splices; returns a consumed `\` that starts a universal character name, any other
+// stopping character, or zero.
+static int32_t skip_constructor_trivia(TSLexer *lexer) {
+    bool newline = false;
+    return skip_cpp_space(lexer, &newline, NULL, NULL);
+}
+
+// Skips the template argument list at the lookahead `<`; a `>` inside parentheses or brackets does not close it.
 static bool skip_constructor_template_arguments(TSLexer *lexer) {
-    unsigned depth = 0;
+    int angles = 0, groups = 0;
     do {
         int32_t c = lexer->lookahead;
         if (c == ';' || c == '{' || c == '}' || at_eof(lexer)) return false;
-        if (c == '<' || c == '(') depth++;
-        if (c == '>' || c == ')') depth--;
+        groups += (c == '(' || c == '[') - (groups > 0 && (c == ')' || c == ']'));
+        if (!groups) angles += (c == '<') - (c == '>');
         lexer->advance(lexer, false);
-    } while (depth);
+    } while (angles > 0);
     return true;
-}
-
-static void skip_constructor_spaces(TSLexer *lexer) {
-    while (lexer->lookahead == ' ' || (uint32_t)(lexer->lookahead - '\t') < 5) lexer->advance(lexer, false);
 }
 
 #endif // TREE_SITTER_CPP_QUALIFIED_CONSTRUCTOR_H_

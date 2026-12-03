@@ -4640,6 +4640,9 @@ Leading call-like attributes beside constructors and keyword-led declarations
 A(16) T (lib::first){};
 A(16) lib::U (lib::v){};
 Plain::Plain(Arg) {};
+Outer<int>::Outer(Arg) {};
+FOO(1) /* note
+*/ struct Tag;
 REGISTER(1) /* note
 */ using Alias = int;
 FOO(1) static int counter;
@@ -4688,6 +4691,28 @@ struct T {
           (type_identifier))))
     (compound_statement))
   (expression_statement)
+  (function_definition
+    (function_declarator
+      (qualified_identifier
+        (template_type
+          (type_identifier)
+          (template_argument_list
+            (type_descriptor
+              (primitive_type))))
+        (identifier))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier))))
+    (compound_statement))
+  (expression_statement)
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (struct_specifier
+    (type_identifier))
   (expression_statement
     (call_expression
       (identifier)

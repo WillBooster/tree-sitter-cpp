@@ -22,6 +22,12 @@ static bool cpp_annotation_operator(const char *word);
 static bool cpp_annotation_non_type_word(const char *word);
 static AnnotationWord scan_conversion_operator_type(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool scan_operator_keyword(TSLexer *lexer);
+static bool cpp_annotation_tag_word(const char *word);
+static AnnotationWord scan_tag_declarator(TSLexer *lexer, const PragmaTrivia *trivia);
+static bool skip_tag_head_part(TSLexer *lexer, const PragmaTrivia *trivia, unsigned *names);
+static bool skip_tag_base_clause(TSLexer *lexer);
+static AnnotationWord scan_tag_body_end(TSLexer *lexer, const PragmaTrivia *trivia);
+static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close);
 static AnnotationWord scan_qualifier_argument(TSLexer *lexer, const PragmaTrivia *trivia, const char *word);
 
 static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name, bool preceding_name) {
@@ -98,6 +104,7 @@ static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *t
     if (cpp_annotation_operator(word) || cpp_annotation_non_type_word(word)) return ANNOTATION_REJECT;
     if (strcmp(word, "operator") == 0) return scan_conversion_operator_type(lexer, trivia);
     if (function_macro_word_in(word, qualifiers, sizeof qualifiers / sizeof *qualifiers)) return scan_qualifier_argument(lexer, trivia, word);
+    if (cpp_annotation_tag_word(word)) return scan_tag_declarator(lexer, trivia);
     bool attribute = strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0 ||
         strcmp(word, "alignas") == 0 || strcmp(word, "__declspec") == 0;
     if (!attribute && (allow_final_name || function_macro_keyword(word) || cpp_annotation_type_word(word))) return ANNOTATION_TYPE;
@@ -143,6 +150,61 @@ static AnnotationWord scan_qualifier_argument(TSLexer *lexer, const PragmaTrivia
     lexer->advance(lexer, false);
     bool balanced = function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
     return balanced ? ANNOTATION_QUALIFIER : ANNOTATION_REJECT;
+}
+
+static bool cpp_annotation_tag_word(const char *word) {
+    return strcmp(word, "class") == 0 || strcmp(word, "struct") == 0 || strcmp(word, "union") == 0 || strcmp(word, "enum") == 0;
+}
+
+// A class, union, or enum specifier takes a leading annotation only in a declaration with a declarator: `struct S;` and
+// `struct S { int x; };` declare no object, so a call before them is a standalone macro call.
+static AnnotationWord scan_tag_declarator(TSLexer *lexer, const PragmaTrivia *trivia) {
+    unsigned names = 0;
+    for (;;) {
+        if (!scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_TYPE;
+        int32_t c = lexer->lookahead;
+        if (c == ';') return names > 1 ? ANNOTATION_TYPE : ANNOTATION_REJECT;
+        if (c == '{') return scan_tag_body_end(lexer, trivia);
+        if (!skip_tag_head_part(lexer, trivia, &names)) return ANNOTATION_TYPE;
+    }
+}
+
+// Skips a name, a template argument list, an attribute group, or a base clause before the body of a tag specifier.
+static bool skip_tag_head_part(TSLexer *lexer, const PragmaTrivia *trivia, unsigned *names) {
+    int32_t c = lexer->lookahead;
+    if (c == ':') return skip_tag_base_clause(lexer);
+    if (c == '<') return skip_tag_group(lexer, trivia, '<', '>');
+    if (c == '(') return skip_tag_group(lexer, trivia, '(', ')');
+    if (c == '[') return skip_tag_group(lexer, trivia, '[', ']');
+    if (!ascii_identifier_unit((uint32_t)c, false)) return false;
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    for (unsigned length = 0; ascii_identifier_unit((uint32_t)lexer->lookahead, true); length++) {
+        if (length < sizeof word - 1) word[length] = (char)lexer->lookahead;
+        lexer->advance(lexer, false);
+    }
+    *names += strcmp(word, "class") != 0 && strcmp(word, "struct") != 0 && strcmp(word, "final") != 0;
+    return true;
+}
+
+// Skips `::` in a qualified name, or a base clause up to the body.
+static bool skip_tag_base_clause(TSLexer *lexer) {
+    lexer->advance(lexer, false);
+    if (lexer->lookahead == ':') {
+        lexer->advance(lexer, false);
+        return true;
+    }
+    while (!at_eof(lexer) && lexer->lookahead != '{' && lexer->lookahead != ';') lexer->advance(lexer, false);
+    return true;
+}
+
+static AnnotationWord scan_tag_body_end(TSLexer *lexer, const PragmaTrivia *trivia) {
+    if (!skip_tag_group(lexer, trivia, '{', '}') || !scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_TYPE;
+    return lexer->lookahead == ';' ? ANNOTATION_REJECT : ANNOTATION_TYPE;
+}
+
+static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close) {
+    lexer->advance(lexer, false);
+    return function_macro_group_contents(lexer, open, close, NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
 }
 
 static bool cpp_annotation_operator(const char *word) {
