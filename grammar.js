@@ -380,13 +380,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       },
 
       // C++ ([lex.name]) admits only XID characters, while the C grammar also admits C17 Annex D ranges such as U+200B.
-      identifier: () =>
-        token(
-          seq(
-            /\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u,
-            repeat(seq(repeat(LINE_SPLICE), /\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u))
-          )
-        ),
+      identifier: () => token(identifierCharacters()),
 
       _preproc_ifdef_name: ($) => reserved('macro_name', $.identifier),
 
@@ -2599,7 +2593,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         );
       },
 
-      literal_suffix: () => token.immediate(/[a-zA-Z_]\w*/),
+      literal_suffix: () => token.immediate(identifierCharacters()),
 
       _string_suffix: () => token.immediate(stringLiteralSuffix()),
 
@@ -3203,6 +3197,13 @@ function inheritedPreprocIfdefRules() {
         name,
         () => replaceRuleField(/** @type {Rule} */ (rule), 'name', sym('_preproc_ifdef_name')),
       ])
+  );
+}
+
+function identifierCharacters() {
+  return seq(
+    /\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u,
+    repeat(seq(repeat(LINE_SPLICE), /\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u))
   );
 }
 
