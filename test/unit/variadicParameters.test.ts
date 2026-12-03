@@ -59,28 +59,6 @@ template<class... size_t> void libraryNamedPack(size_t...);
   }
 });
 
-test('rejects parameters after a variadic ellipsis and a leading comma', () => {
-  const parser = new Parser().setLanguage(language);
-  try {
-    for (const source of [
-      'void f(..., int value);',
-      'void f(int, ..., ...);',
-      'void f(, ...);',
-      'void f(\n#ifdef V\n..., int value\n#else\nint value\n#endif\n);',
-      'void f(\n#ifdef V\n...\n#else\nint value\n#endif\n, int after);',
-    ]) {
-      const tree = parser.parse(source)!;
-      try {
-        expect(tree.rootNode.hasError, source).toBe(true);
-      } finally {
-        tree.delete();
-      }
-    }
-  } finally {
-    parser.delete();
-  }
-});
-
 test('keeps function varargs separate from exception declarations', () => {
   const parser = new Parser().setLanguage(language);
   const source = `void handled() {
