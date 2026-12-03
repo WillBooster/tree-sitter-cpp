@@ -124,7 +124,7 @@ static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *t
 // Keywords that start a statement, an expression or a declaration that takes no leading annotation, so a call before
 // them on the same line stays a standalone macro call.
 static bool cpp_annotation_non_type_word(const char *word) {
-    static const char *const words[] = {"_Generic", "_Static_assert", "__asm", "__asm__", "alignof", "asm", "break", "case", "catch", "co_await", "co_return", "co_yield", "concept", "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "else", "export", "false", "for", "friend", "goto", "if", "namespace", "new", "nullptr", "private", "protected", "public", "reinterpret_cast", "return", "sizeof", "static_assert", "static_cast", "switch", "template", "this", "throw", "true", "try", "typedef", "typeid", "using", "while"};
+    static const char *const words[] = {"_Generic", "_Static_assert", "__asm", "__asm__", "alignof", "asm", "break", "case", "catch", "co_await", "co_return", "co_yield", "concept", "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "else", "export", "false", "for", "friend", "goto", "if", "import", "module", "namespace", "new", "nullptr", "private", "protected", "public", "reinterpret_cast", "return", "sizeof", "static_assert", "static_cast", "switch", "template", "this", "throw", "true", "try", "typedef", "typeid", "using", "while"};
     return function_macro_word_in(word, words, sizeof words / sizeof *words);
 }
 

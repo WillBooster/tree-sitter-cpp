@@ -4664,6 +4664,8 @@ FOO(1) /* note
 */ struct alignas(16) S;
 FOO(1) /* note
 */ struct S<(1 > 0)>;
+FOO(1) /* note
+*/ import foo;
 REGISTER(1) /* note
 */ using Alias = int;
 FOO(1) static int counter;
@@ -4879,6 +4881,15 @@ struct T {
           (binary_expression
             (number_literal)
             (number_literal))))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (import_declaration
+    (module_name
+      (identifier)))
   (expression_statement
     (call_expression
       (identifier)
