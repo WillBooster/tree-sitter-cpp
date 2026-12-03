@@ -164,6 +164,7 @@ static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multi
 static uint32_t lexer_row(const TSLexer *lexer);
 static bool scan_macro_end_after_comment_line(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_macro_end_before_ucn(TSLexer *lexer, const bool *valid_symbols);
+static bool trailing_annotation_follows(Scanner *scanner, TSLexer *lexer);
 static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols);
 typedef struct {
     Scanner *scanner;
@@ -710,7 +711,7 @@ static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *va
     *end = position.bytes;
     if (valid_symbols[MEMBER_MACRO_END] && (at_eof(lexer) || (newline && lexer->lookahead != ';'))) {
         lexer->result_symbol = MEMBER_MACRO_END;
-        return true;
+        return at_eof(lexer) || !trailing_annotation_follows(scanner, lexer);
     }
     if (at_eof(lexer)) {
         scanner->pending_macro_identifiers = 0;
@@ -725,6 +726,11 @@ static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *va
     if (!valid_symbols[MACRO_IDENTIFIER_END] || !scan_macro_identifier_boundary(scanner, lexer)) return false;
     lexer->result_symbol = MACRO_IDENTIFIER_END;
     return true;
+}
+
+static bool trailing_annotation_follows(Scanner *scanner, TSLexer *lexer) {
+    const PragmaTrivia trivia = {observe_unbalanced_group, &scanner->annotation_groups};
+    return trailing_macro_call_follows(lexer, &trivia);
 }
 
 // A universal character name at the start of a line starts an identifier, so the macro line ends before it, also after

@@ -38,6 +38,7 @@ static bool skip_tag_name(TSLexer *lexer, bool consumed_backslash, unsigned *nam
 static AnnotationWord scan_tag_body_end(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close);
 static bool skip_gnu_attribute(TSLexer *lexer, const PragmaTrivia *trivia);
+static bool macro_call_ends_declarator(TSLexer *lexer, const PragmaTrivia *trivia, const MacroName *name, bool conventional);
 static AnnotationWord scan_qualifier_argument(TSLexer *lexer, const PragmaTrivia *trivia, const char *word);
 
 // code-gauge-allow functionCognitiveComplexity -- One flat check per character that can follow an annotation.
@@ -105,6 +106,7 @@ static bool cpp_annotation_reserved_word(const char *word) {
     return function_macro_keyword(word) || cpp_annotation_type_word(word) || function_macro_word_in(word, words, sizeof words / sizeof *words);
 }
 
+// code-gauge-allow functionCognitiveComplexity -- One ordered check per kind of word, whose order decides the verdict.
 static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *trivia, AnnotationFollowerRule rule) {
     static const char *const qualifiers[] = {"_Atomic", "_Nonnull", "_Noreturn", "__extension__", "__restrict__", "const", "consteval", "constexpr", "constinit", "explicit", "extern", "inline", "mutable", "noreturn", "register", "restrict", "static", "thread_local", "virtual", "volatile"};
     if (!preproc_word(lexer->lookahead, false)) return ANNOTATION_REJECT;
@@ -119,8 +121,10 @@ static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *t
     if (cpp_annotation_tag_word(word)) return scan_tag_declarator(lexer, trivia);
     bool attribute = strcmp(word, "__attribute__") == 0 || strcmp(word, "__attribute") == 0 ||
         strcmp(word, "alignas") == 0 || strcmp(word, "__declspec") == 0;
-    if (!attribute && (rule == FOLLOWER_FINAL_NAME || function_macro_keyword(word) || cpp_annotation_type_word(word))) return ANNOTATION_TYPE;
-    return classify_annotation_follower(lexer, trivia, attribute, conventional, rule);
+    if (attribute) return classify_annotation_follower(lexer, trivia, true, conventional, rule);
+    if (function_macro_keyword(word) || cpp_annotation_type_word(word)) return ANNOTATION_TYPE;
+    if (rule == FOLLOWER_FINAL_NAME) return macro_call_ends_declarator(lexer, trivia, &name, conventional) ? ANNOTATION_REJECT : ANNOTATION_TYPE;
+    return classify_annotation_follower(lexer, trivia, false, conventional, rule);
 }
 
 // Keywords that start a statement, an expression or a declaration that takes no leading annotation, so a call before
@@ -235,6 +239,22 @@ static bool skip_gnu_attribute(TSLexer *lexer, const PragmaTrivia *trivia) {
     if (strcmp(word, "__attribute__") != 0 && strcmp(word, "__attribute") != 0) return false;
     return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(' && skip_tag_group(lexer, trivia, '(', ')') &&
         scan_pragma_spacing_with(lexer, trivia);
+}
+
+/// Whether a macro call that ends the declarator follows, as the trailing annotation in
+/// `Status f(Edit* e) LOCKS_EXCLUDED(mu);` does, so that the call before it is a declarator, not a leading annotation.
+/// A one-letter name may be a class whose constructor the declaration declares, as `S` in `FOO(1) S(int);`.
+static bool trailing_macro_call_follows(TSLexer *lexer, const PragmaTrivia *trivia) {
+    char word[3] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+    bool conventional;
+    if (!preproc_word(lexer->lookahead, false) || !scan_annotation_name(lexer, &name, &conventional)) return false;
+    return macro_call_ends_declarator(lexer, trivia, &name, conventional);
+}
+
+static bool macro_call_ends_declarator(TSLexer *lexer, const PragmaTrivia *trivia, const MacroName *name, bool conventional) {
+    if (!conventional || name->length < 2 || !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return false;
+    return skip_tag_group(lexer, trivia, '(', ')') && scan_pragma_spacing_with(lexer, trivia) && (lexer->lookahead == ';' || lexer->lookahead == '{');
 }
 
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close) {
