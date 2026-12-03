@@ -67,6 +67,7 @@ test.each([
   'void f() { A::A(\n',
   'A::A( {\n',
   'F(1) struct S : public B\n',
+  'FOO(1) /* note\n*/ A< ) (\n',
 ])(
   'recovers from unclosed groups after leading calls and qualified names %j in linear time',
   { timeout: 60_000 },

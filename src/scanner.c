@@ -213,6 +213,7 @@ void *tree_sitter_cpp_external_scanner_create(void) {
         scanner->directives.spaced_splices = true;
         scanner->initializer_conditionals.directives = &scanner->directives;
         scanner->annotation_groups.directives = &scanner->directives;
+        scanner->constructor_groups.directives = &scanner->directives;
     }
     return scanner;
 }

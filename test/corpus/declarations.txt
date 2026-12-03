@@ -4646,6 +4646,11 @@ Outer<int>::Outer(Arg) {};
 Outer<'>'>::Outer(Arg) {};
 S<p->x>::S(Arg) {};
 S<([]{ return 1; })>::S(Arg) {};
+S<1 << 2>::S(Arg) {};
+S<1 < 2>::S(Arg) {};
+Plain::Plain(
+#
+Arg) {};
 FOO(1) /* note
 */ struct Tag;
 FOO(1) /* note
@@ -4805,6 +4810,47 @@ struct T {
                     (number_literal)))))))
         (identifier))
       (parameter_list
+        (parameter_declaration
+          (type_identifier))))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (function_declarator
+      (qualified_identifier
+        (template_type
+          (type_identifier)
+          (template_argument_list
+            (binary_expression
+              (number_literal)
+              (number_literal))))
+        (identifier))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier))))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (function_declarator
+      (qualified_identifier
+        (template_type
+          (type_identifier)
+          (template_argument_list
+            (binary_expression
+              (number_literal)
+              (number_literal))))
+        (identifier))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier))))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (function_declarator
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier))
+      (parameter_list
+        (preproc_empty)
         (parameter_declaration
           (type_identifier))))
     (compound_statement))

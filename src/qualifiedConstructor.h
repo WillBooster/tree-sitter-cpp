@@ -23,10 +23,12 @@ static bool qualified_constructor_name_follows(TSLexer *lexer, const Constructor
 static bool scan_constructor_name_step(TSLexer *lexer, ConstructorNameComponent *previous, bool *done, UnbalancedGroups *groups);
 static bool append_constructor_name_character(TSLexer *lexer, ConstructorNameComponent *component, bool escaped);
 static bool append_constructor_name_utf8(ConstructorNameComponent *component, uint32_t c);
-static int32_t skip_constructor_trivia(TSLexer *lexer);
+static int32_t skip_constructor_trivia(TSLexer *lexer, const UnbalancedGroups *groups);
 static bool skip_template_arguments(TSLexer *lexer, UnbalancedGroups *groups);
 static bool skip_template_argument_tokens(TSLexer *lexer, UnbalancedGroups *groups);
-static void track_template_angle(UnbalancedGroups *groups, TSLexer *lexer, int32_t c, int nested);
+static int skip_template_token(TSLexer *lexer, UnbalancedGroups *groups, int32_t c, int *nested, bool relational);
+static bool skip_less_operator_tail(TSLexer *lexer);
+static void track_template_angle(UnbalancedGroups *groups, uint32_t byte, int32_t c, int nested);
 /// A word after constructor parameters: one that can precede the body, one that only a definition has, or neither.
 typedef enum { CONSTRUCTOR_TAIL_OTHER, CONSTRUCTOR_TAIL_SPECIFIER, CONSTRUCTOR_TAIL_DEFINITION } ConstructorTailWord;
 static bool constructor_definition_follows(TSLexer *lexer, UnbalancedGroups *groups);
@@ -60,7 +62,7 @@ static bool qualified_constructor_name_follows(TSLexer *lexer, const Constructor
     ConstructorNameComponent previous = {0};
     if (first) {
         previous = *first;
-        if (skip_constructor_trivia(lexer)) return false;
+        if (skip_constructor_trivia(lexer, groups)) return false;
         if (lexer->lookahead == '<' && !skip_template_arguments(lexer, groups)) return false;
     }
     bool done = false;
@@ -81,7 +83,7 @@ static bool constructor_definition_follows(TSLexer *lexer, UnbalancedGroups *gro
     lexer->advance(lexer, false);
     if (!unbalanced_group_contents(lexer, observed, '(', ')', start)) return false;
     for (;;) {
-        if (skip_constructor_trivia(lexer)) return false;
+        if (skip_constructor_trivia(lexer, groups)) return false;
         int32_t c = lexer->lookahead;
         if (c == '{') return true;
         if (ascii_identifier_unit((uint32_t)c, false)) {
@@ -92,7 +94,7 @@ static bool constructor_definition_follows(TSLexer *lexer, UnbalancedGroups *gro
         start = lexer_byte(lexer);
         lexer->advance(lexer, false);
         if (c == ':') return lexer->lookahead != ':';
-        if (c == '=') return !skip_constructor_trivia(lexer) && constructor_tail_word(lexer) == CONSTRUCTOR_TAIL_DEFINITION;
+        if (c == '=') return !skip_constructor_trivia(lexer, groups) && constructor_tail_word(lexer) == CONSTRUCTOR_TAIL_DEFINITION;
         if (c != '(' && c != '[') return false;
         if (!unbalanced_group_contents(lexer, observed, c, c == '(' ? ')' : ']', start)) return false;
     }
@@ -113,20 +115,20 @@ static ConstructorTailWord constructor_tail_word(TSLexer *lexer) {
 // Reads `::name` (with template arguments) or `::~name`; sets `*done` and returns whether the name before `(` repeats
 // the previous component.
 static bool scan_constructor_name_step(TSLexer *lexer, ConstructorNameComponent *previous, bool *done, UnbalancedGroups *groups) {
-    if (skip_constructor_trivia(lexer) || lexer->lookahead != ':') return false;
+    if (skip_constructor_trivia(lexer, groups) || lexer->lookahead != ':') return false;
     lexer->advance(lexer, false);
     if (lexer->lookahead != ':') return false;
     lexer->advance(lexer, false);
-    int32_t stopped = skip_constructor_trivia(lexer);
+    int32_t stopped = skip_constructor_trivia(lexer, groups);
     bool destructor = !stopped && lexer->lookahead == '~';
     if (destructor) {
         lexer->advance(lexer, false);
-        stopped = skip_constructor_trivia(lexer);
+        stopped = skip_constructor_trivia(lexer, groups);
     }
     if (stopped && stopped != '\\') return false;
     ConstructorNameComponent current;
-    if (!scan_constructor_name_component(lexer, &current, stopped == '\\') || skip_constructor_trivia(lexer)) return false;
-    if (!destructor && lexer->lookahead == '<' && (!skip_template_arguments(lexer, groups) || skip_constructor_trivia(lexer))) return false;
+    if (!scan_constructor_name_component(lexer, &current, stopped == '\\') || skip_constructor_trivia(lexer, groups)) return false;
+    if (!destructor && lexer->lookahead == '<' && (!skip_template_arguments(lexer, groups) || skip_constructor_trivia(lexer, groups))) return false;
     *done = destructor || lexer->lookahead == '(';
     if (!*done) {
         *previous = current;
@@ -176,9 +178,9 @@ static bool append_constructor_name_utf8(ConstructorNameComponent *component, ui
 
 // Skips spaces, comments, and line splices; returns a consumed `\` that starts a universal character name, any other
 // stopping character, or zero.
-static int32_t skip_constructor_trivia(TSLexer *lexer) {
+static int32_t skip_constructor_trivia(TSLexer *lexer, const UnbalancedGroups *groups) {
     bool newline = false;
-    return skip_cpp_space(lexer, &newline, NULL, NULL);
+    return cpp_trivia_stop(lexer, &newline, groups ? groups->directives : NULL, NULL, NULL);
 }
 
 // Skips the template argument list at the lookahead `<`; a `>` inside parentheses, brackets, braces, literals, or
@@ -194,34 +196,54 @@ static bool skip_template_arguments(TSLexer *lexer, UnbalancedGroups *groups) {
     return closed;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- One pass keeps the angle count beside the group count and the token kind.
+// code-gauge-allow functionCognitiveComplexity -- Each token kind ends, skips, or counts toward the scan in one loop.
 static bool skip_template_argument_tokens(TSLexer *lexer, UnbalancedGroups *groups) {
     int angles = 0, nested = 0;
+    bool after_number = false;
     MacroArgumentWord word = {0};
     do {
+        if (groups && groups->directives && empty_directives_skip(lexer, groups->directives)) continue;
         int32_t c = lexer->lookahead;
         if (((c == ';' || c == '}') && !nested) || at_eof(lexer)) return false;
         MacroArgumentToken token = function_macro_argument_token(lexer, &word, NULL);
         if (token == MACRO_ARGUMENT_INVALID) return false;
         if (token == MACRO_ARGUMENT_CONSUMED) continue;
         function_macro_argument_word(&word, c);
-        nested += (c == '(' || c == '[' || c == '{') - (nested > 0 && (c == ')' || c == ']' || c == '}'));
-        if (groups) track_template_angle(groups, lexer, c, nested);
-        if (!nested) angles += (c == '<') - (c == '>');
-        lexer->advance(lexer, false);
-        if (c == '-' && lexer->lookahead == '>') lexer->advance(lexer, false);
+        bool relational = c == '<' && after_number;
+        if (!is_unicode_whitespace(c)) after_number = word.number;
+        angles += skip_template_token(lexer, groups, c, &nested, relational);
     } while (angles > 0);
     return true;
 }
 
-// Keeps in the trace each `<` still open, with the group depth it opened at, so that a failed scan marks only those
-// whose own scans fail too: a `>` at that depth closes the latest, and a group closing below that depth drops it,
-// since a scan starting at it would continue past that close.
-static void track_template_angle(UnbalancedGroups *groups, TSLexer *lexer, int32_t c, int nested) {
+// Advances over the token starting with `c` and returns how it changes the count of angles open outside groups.
+static int skip_template_token(TSLexer *lexer, UnbalancedGroups *groups, int32_t c, int *nested, bool relational) {
+    *nested += (c == '(' || c == '[' || c == '{') - (*nested > 0 && (c == ')' || c == ']' || c == '}'));
+    uint32_t byte = groups && c == '<' ? lexer_byte(lexer) : 0;
+    lexer->advance(lexer, false);
+    if (c == '-' && lexer->lookahead == '>') lexer->advance(lexer, false);
+    if (c == '<' && (skip_less_operator_tail(lexer) || relational)) return 0;
+    if (groups) track_template_angle(groups, byte, c, *nested);
+    return *nested ? 0 : (c == '<') - (c == '>');
+}
+
+// Consumes the rest of `<<`, `<=`, `<<=`, or `<=>`, which open no template argument list.
+static bool skip_less_operator_tail(TSLexer *lexer) {
+    if (lexer->lookahead == '<') lexer->advance(lexer, false);
+    else if (lexer->lookahead != '=') return false;
+    if (lexer->lookahead == '=') lexer->advance(lexer, false);
+    if (lexer->lookahead == '>') lexer->advance(lexer, false);
+    return true;
+}
+
+// Keeps each `<` still open, at the group depth where a scan starting at it counts angles, so that a failed scan marks
+// only those whose own scans fail too: a `>` at that depth closes the latest, and a group closing below that depth
+// moves the depth down to where the scan from it, which ignores that close, now counts.
+static void track_template_angle(UnbalancedGroups *groups, uint32_t byte, int32_t c, int nested) {
     uint32_t depth = (uint32_t)nested;
-    if (c == '<') unbalanced_angle_open(groups, lexer_byte(lexer), depth);
+    if (c == '<') unbalanced_angle_open(groups, byte, depth);
     if (c == '>' && groups->angle_count && groups->angles[groups->angle_count - 1].depth == depth) groups->angle_count--;
-    while (groups->angle_count && groups->angles[groups->angle_count - 1].depth > depth) groups->angle_count--;
+    for (uint32_t i = groups->angle_count; i-- && groups->angles[i].depth > depth;) groups->angles[i].depth = depth;
 }
 
 #endif // TREE_SITTER_CPP_QUALIFIED_CONSTRUCTOR_H_
