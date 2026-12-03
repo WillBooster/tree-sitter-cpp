@@ -25846,25 +25846,13 @@
       }
     },
     "_member_annotation_prefix": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_declaration_modifiers"
-          }
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_leading_declaration_annotation"
-          },
-          "named": true,
-          "value": "attribute_specifier"
-        }
-      ]
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_leading_declaration_annotation"
+      },
+      "named": true,
+      "value": "attribute_specifier"
     },
     "_declaration_annotation_arguments": {
       "type": "SEQ",

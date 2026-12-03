@@ -796,8 +796,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _leading_call_annotation: ($) => leadingCallAnnotation($, '_annotation_arguments'),
 
-      _member_annotation_prefix: ($) =>
-        seq(repeat($._declaration_modifiers), alias(sym('_leading_declaration_annotation'), $.attribute_specifier)),
+      _member_annotation_prefix: ($) => alias(sym('_leading_declaration_annotation'), $.attribute_specifier),
 
       _declaration_annotation_arguments: () =>
         seq('(', optional(sym('_annotation_call_arguments')), alias(sym('_declaration_annotation_close'), ')')),
