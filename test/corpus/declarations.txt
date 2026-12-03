@@ -4644,6 +4644,7 @@ Plain::Plain(x) = {};
 void g() { Plain::Plain(1).foo(); }
 Outer<int>::Outer(Arg) {};
 Outer<'>'>::Outer(Arg) {};
+S<p->x>::S(Arg) {};
 FOO(1) /* note
 */ struct Tag;
 FOO(1) /* note
@@ -4666,6 +4667,10 @@ FOO(1) /* note
 */ struct S<(1 > 0)>;
 FOO(1) /* note
 */ import foo;
+FOO(1) /* note
+*/ struct S<Foo{1}>;
+FOO(1) /* note
+*/ offsetof(S, f);
 REGISTER(1) /* note
 */ using Alias = int;
 FOO(1) static int counter;
@@ -4762,6 +4767,21 @@ struct T {
           (template_argument_list
             (char_literal
               (character))))
+        (identifier))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier))))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (function_declarator
+      (qualified_identifier
+        (template_type
+          (type_identifier)
+          (template_argument_list
+            (field_expression
+              (identifier)
+              (field_identifier))))
         (identifier))
       (parameter_list
         (parameter_declaration
@@ -4890,6 +4910,31 @@ struct T {
   (import_declaration
     (module_name
       (identifier)))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (struct_specifier
+    (template_type
+      (type_identifier)
+      (template_argument_list
+        (compound_literal_expression
+          (type_identifier)
+          (initializer_list
+            (number_literal))))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (expression_statement
+    (offsetof_expression
+      (type_descriptor
+        (type_identifier))
+      (field_identifier)))
   (expression_statement
     (call_expression
       (identifier)

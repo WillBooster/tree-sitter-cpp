@@ -174,21 +174,23 @@ static int32_t skip_constructor_trivia(TSLexer *lexer) {
     return skip_cpp_space(lexer, &newline, NULL, NULL);
 }
 
-// Skips the template argument list at the lookahead `<`; a `>` inside parentheses, brackets, literals, or comments
-// does not close it.
+// Skips the template argument list at the lookahead `<`; a `>` inside parentheses, brackets, braces, literals, or
+// comments, or of `->`, does not close it.
+// code-gauge-allow functionCognitiveComplexity -- One pass keeps the angle count beside the group count and the token kind.
 static bool skip_template_arguments(TSLexer *lexer) {
     int angles = 0, groups = 0;
     MacroArgumentWord word = {0};
     do {
         int32_t c = lexer->lookahead;
-        if (c == ';' || c == '{' || c == '}' || at_eof(lexer)) return false;
+        if (c == ';' || (c == '}' && !groups) || at_eof(lexer)) return false;
         MacroArgumentToken token = function_macro_argument_token(lexer, &word, NULL);
         if (token == MACRO_ARGUMENT_INVALID) return false;
         if (token == MACRO_ARGUMENT_CONSUMED) continue;
         function_macro_argument_word(&word, c);
-        groups += (c == '(' || c == '[') - (groups > 0 && (c == ')' || c == ']'));
+        groups += (c == '(' || c == '[' || c == '{') - (groups > 0 && (c == ')' || c == ']' || c == '}'));
         if (!groups) angles += (c == '<') - (c == '>');
         lexer->advance(lexer, false);
+        if (c == '-' && lexer->lookahead == '>') lexer->advance(lexer, false);
     } while (angles > 0);
     return true;
 }
