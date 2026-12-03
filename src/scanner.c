@@ -165,7 +165,7 @@ static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multi
 static bool cpp_annotation_operator(const char *word);
 static bool cpp_annotation_non_type_word(const char *word);
 static AnnotationWord scan_conversion_operator_type(TSLexer *lexer, const PragmaTrivia *trivia);
-static bool scan_keyword_after_comment_line(TSLexer *lexer, const bool *valid_symbols);
+static bool scan_macro_end_after_comment_line(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols);
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline);
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols);
@@ -510,7 +510,7 @@ static bool cpp_annotation_reserved_word(const char *word) {
 }
 
 static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name) {
-    static const char *const qualifiers[] = {"_Atomic", "_Nonnull", "_Noreturn", "__extension__", "__restrict__", "const", "consteval", "constexpr", "constinit", "explicit", "extern", "friend", "inline", "mutable", "noreturn", "register", "restrict", "static", "thread_local", "virtual", "volatile"};
+    static const char *const qualifiers[] = {"_Atomic", "_Nonnull", "_Noreturn", "__extension__", "__restrict__", "const", "consteval", "constexpr", "constinit", "explicit", "extern", "inline", "mutable", "noreturn", "register", "restrict", "static", "thread_local", "virtual", "volatile"};
     if (!preproc_word(lexer->lookahead, false)) return ANNOTATION_REJECT;
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
@@ -529,7 +529,7 @@ static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *t
 // Keywords that start a statement, an expression or a declaration that takes no leading annotation, so a call before
 // them on the same line stays a standalone macro call.
 static bool cpp_annotation_non_type_word(const char *word) {
-    static const char *const words[] = {"_Generic", "_Static_assert", "__asm", "__asm__", "alignof", "asm", "break", "case", "catch", "co_await", "co_return", "co_yield", "concept", "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "else", "export", "false", "for", "goto", "if", "namespace", "new", "nullptr", "private", "protected", "public", "reinterpret_cast", "return", "sizeof", "static_assert", "static_cast", "switch", "template", "this", "throw", "true", "try", "typedef", "typeid", "using", "while"};
+    static const char *const words[] = {"_Generic", "_Static_assert", "__asm", "__asm__", "alignof", "asm", "break", "case", "catch", "co_await", "co_return", "co_yield", "concept", "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "else", "export", "false", "for", "friend", "goto", "if", "namespace", "new", "nullptr", "private", "protected", "public", "reinterpret_cast", "return", "sizeof", "static_assert", "static_cast", "switch", "template", "this", "throw", "true", "try", "typedef", "typeid", "using", "while"};
     return function_macro_word_in(word, words, sizeof words / sizeof *words);
 }
 
@@ -817,7 +817,7 @@ static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *va
         lexer->result_symbol = valid_symbols[MACRO_CALL_END] ? MACRO_CALL_END : MACRO_IDENTIFIER_END;
         return true;
     }
-    if (!newline) return comment_newline && scan_keyword_after_comment_line(lexer, valid_symbols);
+    if (!newline) return comment_newline && scan_macro_end_after_comment_line(scanner, lexer, valid_symbols);
     if (valid_symbols[MACRO_CALL_END] && !is_macro_call_continuation(lexer->lookahead)) {
         lexer->result_symbol = MACRO_CALL_END;
         return true;
@@ -827,18 +827,11 @@ static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *va
     return true;
 }
 
-// A comment spanning lines keeps a leading annotation on its declaration, but a keyword that rules out the annotation
-// (see `scan_annotation_word`) leaves the call before the comment a standalone macro line.
-static bool scan_keyword_after_comment_line(TSLexer *lexer, const bool *valid_symbols) {
+// A comment spanning lines keeps a leading annotation on the declaration after it, but where the words after the comment
+// cannot follow an annotation (see `scan_annotation_word`), the call before the comment is a standalone macro line.
+static bool scan_macro_end_after_comment_line(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     if (!valid_symbols[MACRO_CALL_END] && !valid_symbols[MEMBER_MACRO_END]) return false;
-    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
-    unsigned length = 0;
-    while (ascii_identifier_unit((uint32_t)lexer->lookahead, length > 0)) {
-        if (length == sizeof word - 1) return false;
-        word[length++] = (char)lexer->lookahead;
-        advance(lexer);
-    }
-    if (!length || lexer->lookahead == '\\' || (uint32_t)lexer->lookahead >= 128 || !cpp_annotation_non_type_word(word)) return false;
+    if (!ascii_identifier_unit((uint32_t)lexer->lookahead, false) || annotation_type_follows(scanner, lexer, true, true)) return false;
     lexer->result_symbol = valid_symbols[MEMBER_MACRO_END] ? MEMBER_MACRO_END : MACRO_CALL_END;
     return true;
 }

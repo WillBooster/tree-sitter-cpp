@@ -4643,6 +4643,10 @@ REGISTER(1) /* note
 */ using Alias = int;
 FOO(1) static int counter;
 struct S { FOO(1) explicit operator bool() const; };
+struct T {
+  FOO(2) /* note
+  */ constexpr friend void g();
+};
 
 --------------------------------------------------------------------------------
 
@@ -4700,7 +4704,21 @@ struct S { FOO(1) explicit operator bool() const; };
           (primitive_type)
           (abstract_function_declarator
             (parameter_list)
-            (type_qualifier)))))))
+            (type_qualifier))))))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (call_expression
+        (identifier)
+        (argument_list
+          (number_literal)))
+      (comment)
+      (friend_declaration
+        (declaration
+          (primitive_type)
+          (function_declarator
+            (identifier)
+            (parameter_list)))))))
 
 ================================================================================
 Function pointers with named return types beside type arguments
