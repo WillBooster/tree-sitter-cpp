@@ -27,6 +27,9 @@ const PREC = Object.assign(C.PREC, {
   // Where a declaration or type-id reading is certain, outranks the calls (+1 each) that the expression reading of the
   // same tokens adds, however many appear in practice: one in `int(x);` and `^^int()`, two in `int(x)[f()];`.
   CERTAIN_DECLARATION: 10,
+  // Outranks the certain declaration reading of `Plain::Plain(Arg) {};`, which would declare `(Arg)` of type
+  // `Plain::Plain`; at namespace scope only a qualified name makes a type-less function definition a constructor.
+  QUALIFIED_CONSTRUCTOR: 11,
   // A function declarator with parentheses outranks a direct initialization of the same tokens, as in
   // `int (*p)(f(y()));`, however many calls (+1 each) its argument holds in practice, unless a parameter starts with an
   // expression keyword (see `expression_keyword_parameter`).
@@ -160,6 +163,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_declarator'), sym('_qualified_constructor_declarator')],
+      [sym('_declarator'), sym('expression'), sym('_qualified_constructor_declarator')],
       [sym('init_declarator'), sym('_built_in_parenthesized_name_declarator')],
       [sym('macro_specifier'), sym('_leading_call_annotation')],
       [sym('_declarator'), sym('macro_specifier'), sym('_leading_call_annotation')],
@@ -1254,6 +1259,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             'declarator',
             choice(
               $._contextual_identifier,
+              $.qualified_identifier,
               alias($.built_in_parenthesized_declarator, $.parenthesized_declarator),
               alias($.built_in_attributed_name, $.attributed_declarator)
             )
@@ -1262,7 +1268,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       built_in_attributed_name: ($) =>
         seq(
-          choice($._contextual_identifier, alias($.built_in_parenthesized_declarator, $.parenthesized_declarator)),
+          choice(
+            $._contextual_identifier,
+            $.qualified_identifier,
+            alias($.built_in_parenthesized_declarator, $.parenthesized_declarator)
+          ),
           repeat1($.attribute_declaration)
         ),
 
@@ -2454,7 +2464,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       constructor_or_destructor_definition: ($) =>
         seq(
           repeat($._constructor_specifiers),
-          field('declarator', $.function_declarator),
+          field(
+            'declarator',
+            choice($.function_declarator, alias(sym('_qualified_constructor_declarator'), $.function_declarator))
+          ),
           choice(
             seq(optional($.field_initializer_list), field('body', $.compound_statement)),
             alias($.constructor_try_statement, $.try_statement),
@@ -2462,6 +2475,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             $.delete_method_clause,
             $.pure_virtual_clause
           )
+        ),
+
+      _qualified_constructor_declarator: ($) =>
+        prec.dynamic(
+          PREC.QUALIFIED_CONSTRUCTOR,
+          seq(field('declarator', $.qualified_identifier), $._function_declarator_seq)
         ),
 
       constructor_or_destructor_declaration: ($) =>

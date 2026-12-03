@@ -4632,3 +4632,48 @@ int next;
   (declaration
     (primitive_type)
     (identifier)))
+
+================================================================================
+Leading call-like attributes beside constructors and keyword-led declarations
+================================================================================
+
+A(16) T (lib::first){};
+Plain::Plain(Arg) {};
+REGISTER(1) /* note
+*/ using Alias = int;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)))
+    (type_identifier)
+    (init_declarator
+      (parenthesized_declarator
+        (qualified_identifier
+          (namespace_identifier)
+          (identifier)))
+      (initializer_list)))
+  (function_definition
+    (function_declarator
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier))))
+    (compound_statement))
+  (expression_statement)
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (alias_declaration
+    (type_identifier)
+    (type_descriptor
+      (primitive_type))))

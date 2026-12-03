@@ -29838,6 +29838,10 @@
                 "name": "_contextual_identifier"
               },
               {
+                "type": "SYMBOL",
+                "name": "qualified_identifier"
+              },
+              {
                 "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",
@@ -29873,6 +29877,10 @@
             {
               "type": "SYMBOL",
               "name": "_contextual_identifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "qualified_identifier"
             },
             {
               "type": "ALIAS",
@@ -46645,8 +46653,22 @@
           "type": "FIELD",
           "name": "declarator",
           "content": {
-            "type": "SYMBOL",
-            "name": "function_declarator"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "function_declarator"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_qualified_constructor_declarator"
+                },
+                "named": true,
+                "value": "function_declarator"
+              }
+            ]
           }
         },
         {
@@ -46701,6 +46723,27 @@
           ]
         }
       ]
+    },
+    "_qualified_constructor_declarator": {
+      "type": "PREC_DYNAMIC",
+      "value": 11,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "declarator",
+            "content": {
+              "type": "SYMBOL",
+              "name": "qualified_identifier"
+            }
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_function_declarator_seq"
+          }
+        ]
+      }
     },
     "constructor_or_destructor_declaration": {
       "type": "SEQ",
@@ -61244,6 +61287,15 @@
     }
   ],
   "conflicts": [
+    [
+      "_declarator",
+      "_qualified_constructor_declarator"
+    ],
+    [
+      "_declarator",
+      "expression",
+      "_qualified_constructor_declarator"
+    ],
     [
       "init_declarator",
       "_built_in_parenthesized_name_declarator"
