@@ -40437,16 +40437,8 @@
       "qualified_type_descriptor"
     ],
     [
-      "init_declarator",
-      "_argument_initialized_declarator"
-    ],
-    [
       "_for_statement_body",
       "init_statement"
-    ],
-    [
-      "expression",
-      "keyword_argument_list"
     ],
     [
       "type_specifier",
