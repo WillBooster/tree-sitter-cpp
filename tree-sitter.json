@@ -22,7 +22,8 @@
         "src/directiveBuffer.h",
         "src/gnuRawString.h",
         "src/initializerConditional.h",
-        "src/cppTrivia.h"
+        "src/cppTrivia.h",
+        "src/qualifiedConstructor.h"
       ]
     }
   ],

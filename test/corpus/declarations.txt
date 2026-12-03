@@ -4638,6 +4638,7 @@ Leading call-like attributes beside constructors and keyword-led declarations
 ================================================================================
 
 A(16) T (lib::first){};
+A(16) lib::U (lib::v){};
 Plain::Plain(Arg) {};
 REGISTER(1) /* note
 */ using Alias = int;
@@ -4657,6 +4658,20 @@ struct T {
       (argument_list
         (number_literal)))
     (type_identifier)
+    (init_declarator
+      (parenthesized_declarator
+        (qualified_identifier
+          (namespace_identifier)
+          (identifier)))
+      (initializer_list)))
+  (declaration
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)))
+    (qualified_identifier
+      (namespace_identifier)
+      (type_identifier))
     (init_declarator
       (parenthesized_declarator
         (qualified_identifier

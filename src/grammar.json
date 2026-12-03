@@ -46731,6 +46731,10 @@
         "type": "SEQ",
         "members": [
           {
+            "type": "SYMBOL",
+            "name": "_qualified_constructor_start"
+          },
+          {
             "type": "FIELD",
             "name": "declarator",
             "content": {
@@ -63940,6 +63944,10 @@
     {
       "type": "SYMBOL",
       "name": "_member_macro_end"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_qualified_constructor_start"
     }
   ],
   "inline": [

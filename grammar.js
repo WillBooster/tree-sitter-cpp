@@ -28,7 +28,7 @@ const PREC = Object.assign(C.PREC, {
   // same tokens adds, however many appear in practice: one in `int(x);` and `^^int()`, two in `int(x)[f()];`.
   CERTAIN_DECLARATION: 10,
   // Outranks the certain declaration reading of `Plain::Plain(Arg) {};`, which would declare `(Arg)` of type
-  // `Plain::Plain`; at namespace scope only a qualified name makes a type-less function definition a constructor.
+  // `Plain::Plain`; the scanner admits it only for a qualified name ending in `X::X` or `X::~X`.
   QUALIFIED_CONSTRUCTOR: 11,
   // A function declarator with parentheses outranks a direct initialization of the same tokens, as in
   // `int (*p)(f(y()));`, however many calls (+1 each) its argument holds in practice, unless a parameter starts with an
@@ -160,6 +160,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_parameter_annotation_start'),
       sym('_declaration_annotation_close'),
       sym('_member_macro_end'),
+      sym('_qualified_constructor_start'),
     ],
 
     conflicts: ($, original) => [
@@ -2480,7 +2481,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _qualified_constructor_declarator: ($) =>
         prec.dynamic(
           PREC.QUALIFIED_CONSTRUCTOR,
-          seq(field('declarator', $.qualified_identifier), $._function_declarator_seq)
+          seq(
+            sym('_qualified_constructor_start'),
+            field('declarator', $.qualified_identifier),
+            $._function_declarator_seq
+          )
         ),
 
       constructor_or_destructor_declaration: ($) =>

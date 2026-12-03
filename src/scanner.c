@@ -5,6 +5,7 @@
 #include "emptyDirectives.h"
 #include "initializerConditional.h"
 #include "cppTrivia.h"
+#include "qualifiedConstructor.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -56,6 +57,7 @@ enum TokenType {
     PARAMETER_ANNOTATION_START,
     DECLARATION_ANNOTATION_CLOSE,
     MEMBER_MACRO_END,
+    QUALIFIED_CONSTRUCTOR_START,
     TOKEN_COUNT
 };
 
@@ -168,6 +170,8 @@ static AnnotationWord scan_conversion_operator_type(TSLexer *lexer, const Pragma
 static bool scan_macro_end_after_comment_line(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols);
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline);
+static bool scan_qualified_constructor_rest(TSLexer *lexer, const MacroName *first);
+static bool scan_constructor_or_object_start(TSLexer *lexer, const MacroAttributeSymbols *symbols);
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_cpp_hash_directive(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
@@ -293,8 +297,9 @@ static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner
     if (c == '.') return valid_symbols[PACK_INDEX_OPERATOR];
     if (c == '>') return valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE];
     if (c == '/') return valid_symbols[DECLARATOR_MACRO_NAME];
+    if (c == ':') return valid_symbols[QUALIFIED_CONSTRUCTOR_START];
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
-    return any_attribute_valid(valid_symbols) ||
+    return any_attribute_valid(valid_symbols) || valid_symbols[QUALIFIED_CONSTRUCTOR_START] ||
         (valid_symbols[DECLARATOR_MACRO_NAME] && ((c - 'A') < 26u || c == '_')) ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)c)) ||
         (c == '_' && valid_symbols[PRAGMA_OPERATOR] && scanner->directives.pragmas);
@@ -408,10 +413,17 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
     if ((valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE]) && lexer->lookahead == '>') {
         return scan_template_close(scanner, lexer, valid_symbols, pending_close);
     }
+    if (valid_symbols[QUALIFIED_CONSTRUCTOR_START] && lexer->lookahead == ':') return scan_qualified_constructor_rest(lexer, NULL);
     if (valid_symbols[DECLARATOR_MACRO_NAME] && starts_declarator_macro_scan(lexer->lookahead)) {
         return scan_declarator_macro_name(scanner, lexer, valid_symbols, newline);
     }
     return scan_declaration_attribute(scanner, lexer, valid_symbols, false);
+}
+
+static bool scan_qualified_constructor_rest(TSLexer *lexer, const MacroName *first) {
+    lexer->result_symbol = QUALIFIED_CONSTRUCTOR_START;
+    if (!first) lexer->mark_end(lexer);
+    return qualified_constructor_name_follows(lexer, first);
 }
 
 static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, bool multiline) {
@@ -574,6 +586,7 @@ static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivi
     return preproc_word(next, false) ? ANNOTATION_POSSIBLE_TYPE : ANNOTATION_MODIFIER;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- One flat check per token that a first character can start.
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols) {
     if (peeked < 0) return true;
     if (peeked == ')') return valid_symbols[ANNOTATION_CLOSE] || valid_symbols[DECLARATION_ANNOTATION_CLOSE];
@@ -581,8 +594,9 @@ static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner
     if (peeked == '.') return valid_symbols[PACK_INDEX_OPERATOR];
     if (peeked == '>') return valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE];
     if (peeked == '/') return valid_symbols[DECLARATOR_MACRO_NAME];
+    if (peeked == ':') return valid_symbols[QUALIFIED_CONSTRUCTOR_START];
     if (!starts_macro_scan(peeked, false)) return false;
-    return any_attribute_valid(valid_symbols) ||
+    return any_attribute_valid(valid_symbols) || valid_symbols[QUALIFIED_CONSTRUCTOR_START] ||
         (valid_symbols[DECLARATOR_MACRO_NAME] && ((peeked >= 'A' && peeked <= 'Z') || peeked == '_')) ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
         (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(&scanner->directives));
@@ -689,11 +703,11 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 24 && PREPROC_DIRECTIVE == 37 &&
-        MACRO_CALL_END == 38 && ANNOTATION_CLOSE == 42 && PARAMETER_ANNOTATION_START == 43 && DECLARATION_ANNOTATION_CLOSE == 44 && MEMBER_MACRO_END == 45 && TOKEN_COUNT == 46, "extras layout");
+        MACRO_CALL_END == 38 && ANNOTATION_CLOSE == 42 && PARAMETER_ANNOTATION_START == 43 && DECLARATION_ANNOTATION_CLOSE == 44 && MEMBER_MACRO_END == 45 && QUALIFIED_CONSTRUCTOR_START == 46 && TOKEN_COUNT == 47, "extras layout");
     if (!state->ready) return false;
     uint32_t tail = 0;
     memcpy(&tail, valid_symbols + MACRO_CALL_END, sizeof tail);
-    return !tail && !valid_symbols[MEMBER_MACRO_END] && !valid_symbols[PARAMETER_ANNOTATION_START] && !valid_symbols[ANNOTATION_CLOSE] && !valid_symbols[DECLARATION_ANNOTATION_CLOSE] && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+    return !tail && !valid_symbols[MEMBER_MACRO_END] && !valid_symbols[QUALIFIED_CONSTRUCTOR_START] && !valid_symbols[PARAMETER_ANNOTATION_START] && !valid_symbols[ANNOTATION_CLOSE] && !valid_symbols[DECLARATION_ANNOTATION_CLOSE] && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
@@ -1135,6 +1149,11 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
     if (valid_symbols[PARAMETER_ANNOTATION_START]) {
         return scan_parameter_annotation_start(scanner, lexer, consumed_backslash, &symbols);
     }
+    if (valid_symbols[QUALIFIED_CONSTRUCTOR_START] && !consumed_backslash && !valid_symbols[FUNCTION_ATTRIBUTE_START] &&
+        !valid_symbols[POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX] && !valid_symbols[POST_TYPE_FUNCTION_ATTRIBUTE_START] &&
+        !valid_symbols[TRAILING_MACRO_ATTRIBUTE_NAME]) {
+        return scan_constructor_or_object_start(lexer, &symbols);
+    }
     for (unsigned i = 0; i < sizeof(attribute_tokens) / sizeof(attribute_tokens[0]); i++) {
         TSSymbol token = attribute_tokens[i];
         if (!valid_symbols[token]) continue;
@@ -1147,6 +1166,21 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
     lexer->result_symbol = PRAGMA_OPERATOR;
     return valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state) &&
         scan_pragma_with(lexer, &symbols.trivia);
+}
+
+// Reads the first name once for every token that can start with it here: `_Pragma`, an object declaration led by a scalar
+// type keyword, and a qualified constructor name, which no other first word begins.
+static bool scan_constructor_or_object_start(TSLexer *lexer, const MacroAttributeSymbols *symbols) {
+    char word[sizeof ((ConstructorNameComponent *)0)->word + 1] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true};
+    if (!scan_macro_name_from(lexer, &name, false)) return false;
+    MacroAttributeSymbols first_word_symbols = *symbols;
+    first_word_symbols.allow_pragma = symbols->allow_pragma &&
+        (symbols->allow_object_start || empty_directives_pragma_possible((const EmptyDirectives *)symbols->trivia.empty_context));
+    bool handled;
+    bool accepted = function_macro_first_word(lexer, &name, &first_word_symbols, &handled);
+    if (handled) return accepted;
+    return scan_qualified_constructor_rest(lexer, &name);
 }
 
 static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols) {
