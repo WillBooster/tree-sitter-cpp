@@ -62,6 +62,7 @@ static bool skip_cpp_trivia(TSLexer *lexer, bool *newline, EmptyDirectives *dire
     return cpp_trivia_stop(lexer, newline, directives, NULL, NULL) == 0;
 }
 
+// code-gauge-allow functionCognitiveComplexity -- One loop over the whitespace, splice and comment forms that trivia can take.
 static int32_t skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure, bool *comment_newline) {
     if (lexer->lookahead == ' ') lexer->advance(lexer, false);
     if (!is_unicode_whitespace(lexer->lookahead) && lexer->lookahead != '\\' && lexer->lookahead != '/') return 0;

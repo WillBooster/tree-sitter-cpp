@@ -30,6 +30,7 @@ static AnnotationWord scan_tag_body_end(TSLexer *lexer, const PragmaTrivia *triv
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close);
 static AnnotationWord scan_qualifier_argument(TSLexer *lexer, const PragmaTrivia *trivia, const char *word);
 
+// code-gauge-allow functionCognitiveComplexity -- One flat check per character that can follow an annotation.
 static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool allow_final_name, bool preceding_name) {
     if (lexer->lookahead == ':') {
         lexer->advance(lexer, false);
@@ -100,7 +101,7 @@ static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *t
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
     bool conventional;
     if (!scan_annotation_name(lexer, &name, &conventional)) return ANNOTATION_REJECT;
-    if (!name.ascii && !conventional) return ANNOTATION_TYPE;
+    if (!name.ascii && !conventional) return allow_final_name ? ANNOTATION_TYPE : classify_annotation_follower(lexer, trivia, false, false);
     if (cpp_annotation_operator(word) || cpp_annotation_non_type_word(word)) return ANNOTATION_REJECT;
     if (strcmp(word, "operator") == 0) return scan_conversion_operator_type(lexer, trivia);
     if (function_macro_word_in(word, qualifiers, sizeof qualifiers / sizeof *qualifiers)) return scan_qualifier_argument(lexer, trivia, word);

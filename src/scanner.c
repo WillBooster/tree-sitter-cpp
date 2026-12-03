@@ -158,8 +158,9 @@ static bool scan_empty_directive_extra(EmptyDirectives *state, TSLexer *lexer, c
 static bool scan_preprocessor_token(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close);
 static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, bool multiline);
-static bool scan_annotation_followers(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name, const PragmaTrivia *trivia);
-static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name);
+static bool scan_annotation_followers(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name, bool one_line, const PragmaTrivia *trivia);
+static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name, bool one_line);
+static uint32_t lexer_row(const TSLexer *lexer);
 static bool scan_macro_end_after_comment_line(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols);
 typedef struct {
@@ -430,32 +431,42 @@ static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, bool multili
     advance(lexer);
     lexer->mark_end(lexer);
     lexer->result_symbol = multiline ? DECLARATION_ANNOTATION_CLOSE : ANNOTATION_CLOSE;
-    return annotation_type_follows(scanner, lexer, multiline, true);
+    return annotation_type_follows(scanner, lexer, multiline, true, false);
 }
 
-static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name) {
+/// With `one_line`, every word up to the deciding one must lie on the row where the scan starts.
+static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name, bool one_line) {
     const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
     MacroProofMemo *memo = &scanner->annotation_followers;
     macro_proof_begin(memo, NULL, 0, &trivia);
-    bool result = scan_annotation_followers(scanner, lexer, multiline, allow_final_name, &trivia);
+    bool result = scan_annotation_followers(scanner, lexer, multiline, allow_final_name, one_line, &trivia);
     macro_proof_finish(memo, result);
     return result;
 }
 
-static bool scan_annotation_followers(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name, const PragmaTrivia *trivia) {
+// code-gauge-allow functionCognitiveComplexity -- One memoized step per word, whose verdicts read best side by side.
+static bool scan_annotation_followers(Scanner *scanner, TSLexer *lexer, bool multiline, bool allow_final_name, bool one_line, const PragmaTrivia *trivia) {
     bool preceding_name = false;
+    uint32_t row = lexer_row(lexer);
     for (;;) {
-        unsigned cached = macro_proof_step(&scanner->annotation_followers, lexer, (multiline << 2) | (allow_final_name << 1) | preceding_name);
+        unsigned cached = macro_proof_step(&scanner->annotation_followers, lexer, (one_line << 3) | (multiline << 2) | (allow_final_name << 1) | preceding_name);
         if (cached) return cached == 2;
         int32_t stopped_at = skip_annotation_space(lexer, &scanner->directives, multiline);
-        multiline = true;
+        multiline = !one_line;
         if (stopped_at) return stopped_at == '\\' && scan_macro_name_ucn(lexer);
         AnnotationWord word = scan_annotation_follower(lexer, trivia, allow_final_name, preceding_name);
+        if (one_line && lexer_row(lexer) != row) return false;
         if (word == ANNOTATION_ATTRIBUTE) continue;
         if (word == ANNOTATION_TYPE || (word == ANNOTATION_QUALIFIER && preceding_name)) return true;
         if (word == ANNOTATION_REJECT) return false;
         preceding_name = word == ANNOTATION_POSSIBLE_TYPE;
     }
+}
+
+static uint32_t lexer_row(const TSLexer *lexer) {
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    return position.row;
 }
 
 // code-gauge-allow functionCognitiveComplexity -- One flat check per token that a first character can start.
@@ -681,6 +692,7 @@ static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const boo
 }
 
 // Sets `*end` to the byte of the first character after the trivia.
+// code-gauge-allow functionCognitiveComplexity -- One ordered rule per way a macro line can end.
 static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, uint32_t *end) {
     bool newline = scanner->null_directive_end && start == scanner->null_directive_end;
     lexer->mark_end(lexer);
@@ -713,13 +725,13 @@ static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *va
     return true;
 }
 
-// A comment spanning lines keeps a leading annotation on the declaration after it, but where the words after the comment
-// cannot follow an annotation (see `scan_annotation_word`), the call before the comment is a standalone macro line.
+// A comment spanning lines ends a macro line as a line break does, except that a leading annotation stays on a
+// declaration whose type follows on the comment's last line.
 static bool scan_macro_end_after_comment_line(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
-    if (!valid_symbols[MACRO_CALL_END] && !valid_symbols[MEMBER_MACRO_END]) return false;
-    if (!ascii_identifier_unit((uint32_t)lexer->lookahead, false) || annotation_type_follows(scanner, lexer, true, true)) return false;
-    lexer->result_symbol = valid_symbols[MEMBER_MACRO_END] ? MEMBER_MACRO_END : MACRO_CALL_END;
-    return true;
+    if (valid_symbols[MEMBER_MACRO_END] && lexer->lookahead != ';') lexer->result_symbol = MEMBER_MACRO_END;
+    else if (valid_symbols[MACRO_CALL_END] && !is_macro_call_continuation(lexer->lookahead)) lexer->result_symbol = MACRO_CALL_END;
+    else return false;
+    return !annotation_type_follows(scanner, lexer, true, false, true);
 }
 
 static inline bool is_macro_call_continuation(int32_t c) {
@@ -1092,7 +1104,7 @@ static bool scan_parameter_annotation_group(Scanner *scanner, TSLexer *lexer) {
     record_parameter_group_delimiter(&scan, lexer, '(');
     advance(lexer);
     bool accepted = function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, &observed) == MACRO_GROUP_BALANCED &&
-        !scan.disabled && annotation_type_follows(scanner, lexer, true, scan.closed_bare);
+        !scan.disabled && annotation_type_follows(scanner, lexer, true, scan.closed_bare, false);
     store_parameter_group(scanner, position.bytes, accepted);
     return accepted;
 }
@@ -1103,7 +1115,7 @@ static bool observe_parameter_group(TSLexer *lexer, void *payload) {
     if (scan->disabled) return false;
     if (scan->pending_close) {
         scan->pending_close = false;
-        store_parameter_group(scan->scanner, scan->closed_open, annotation_type_follows(scan->scanner, lexer, true, scan->closed_bare));
+        store_parameter_group(scan->scanner, scan->closed_open, annotation_type_follows(scan->scanner, lexer, true, scan->closed_bare, false));
         return true;
     }
     int32_t c = lexer->lookahead;

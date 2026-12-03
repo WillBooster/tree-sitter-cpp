@@ -4643,6 +4643,10 @@ Plain::Plain(Arg) {};
 Outer<int>::Outer(Arg) {};
 FOO(1) /* note
 */ struct Tag;
+FOO(1) /* note
+*/ BAR(2);
+FOO(1) /* note
+*/ α();
 REGISTER(1) /* note
 */ using Alias = int;
 FOO(1) static int counter;
@@ -4713,6 +4717,27 @@ struct T {
   (comment)
   (struct_specifier
     (type_identifier))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list)))
   (expression_statement
     (call_expression
       (identifier)
