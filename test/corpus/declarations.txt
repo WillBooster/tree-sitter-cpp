@@ -1550,7 +1550,7 @@ auto [a] = B{};
 
 int main() {
   auto &&[b, c] = std::make_tuple(c);
-  const auto [x, y] {1, 2};
+  const auto [x, y] {Point{1, 2}};
 
   for (const auto &[a, b] : c) {}
 }
@@ -1596,8 +1596,11 @@ int main() {
             (identifier)
             (identifier))
           value: (initializer_list
-            (number_literal)
-            (number_literal))))
+            (compound_literal_expression
+              type: (type_identifier)
+              value: (initializer_list
+                (number_literal)
+                (number_literal))))))
       (for_range_loop
         (type_qualifier)
         type: (placeholder_type_specifier
