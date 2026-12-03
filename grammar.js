@@ -2669,9 +2669,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // A macro takes the arguments of a call and also types, as in `ATTR(int)`, an expression where both read. A type
       // argument ranks two below an expression, which a function declarator reading of the same parentheses ties with
-      // otherwise: `int *CC FOO(int)` declares a function, while `char *buf __counted_by(len)` is annotated. A sized type
-      // alone, as `long` in `ATTR(int, long)`, ranks one below instead, so a sized type alone does not decide for the
-      // function declarator.
+      // otherwise, so that `char *buf __counted_by(len)` is annotated. A sized type alone, as `long` in
+      // `ATTR(int, long)`, ranks one below instead, so a sized type alone does not decide for the function declarator.
       _trailing_macro_argument_list: ($) =>
         callArgumentList(
           $,
