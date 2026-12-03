@@ -620,7 +620,7 @@ static bool scan_annotation_name_follower(Scanner *scanner, TSLexer *lexer, cons
         empty_directives_pragma_possible(&scanner->directives)) {
         // The pragma is an extra, after which the parser scans for the annotation's end again.
         lexer->result_symbol = PRAGMA_OPERATOR;
-        return scan_pragma_suffix(lexer);
+        return scan_pragma_suffix_end_with(lexer, true, &(PragmaTrivia){empty_directives_skip, &scanner->directives});
     }
     return !annotation_follower_rejected(word);
 }
