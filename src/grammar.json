@@ -24889,6 +24889,28 @@
         {
           "type": "SYMBOL",
           "name": "consteval_block_declaration"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_macro_block_statement"
+          },
+          "named": true,
+          "value": "expression_statement"
+        }
+      ]
+    },
+    "_macro_block_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "call_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "compound_statement"
         }
       ]
     },

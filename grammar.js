@@ -493,8 +493,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.using_declaration,
           $.alias_declaration,
           $.static_assert_declaration,
-          $.consteval_block_declaration
+          $.consteval_block_declaration,
+          alias($._macro_block_statement, $.expression_statement)
         ),
+
+      // A macro call that opens a block, as in `TEST_CYCLE() { ... }` and `SECTION("name") { ... }`.
+      _macro_block_statement: ($) => seq($.call_expression, $.compound_statement),
 
       preproc_unary_expression: ($, original = missingOriginalRule()) =>
         choice(
