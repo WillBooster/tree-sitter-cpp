@@ -150,6 +150,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('template_method'), sym('sizeof_operand_field_expression')],
+      [sym('template_type'), sym('template_method'), sym('sizeof_operand_field_expression')],
+      [sym('expression'), sym('parenthesized_qualified_identifier')],
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('argument_list')],
       [sym('expression'), sym('_keyword_led_expression')],
@@ -2152,17 +2155,61 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               seq('sizeof', '(', field('type', alias($.qualified_type_descriptor, $.type_descriptor)), ')')
             ),
             seq('sizeof', '...', '(', field('value', $._contextual_identifier), ')'),
-            // A postfix operator after the parentheses applies inside the operand, as in `sizeof(ns::array)[0]`.
-            prec.dynamic(
-              2,
-              seq(
-                'sizeof',
-                field(
-                  'value',
-                  choice($.subscript_expression, $.field_expression, $.call_expression, $.update_expression)
-                )
-              )
-            )
+            // A size cannot take a postfix operator, so one after `sizeof(ns::x)` makes `ns::x` an expression. This
+            // outweighs the type reading of the qualified name together with the postfix expression applied to it.
+            prec.dynamic(2, seq('sizeof', field('value', $._sizeof_qualified_postfix_expression)))
+          )
+        ),
+
+      _sizeof_qualified_postfix_expression: ($) =>
+        choice(
+          alias($.sizeof_operand_call_expression, $.call_expression),
+          alias($.sizeof_operand_subscript_expression, $.subscript_expression),
+          alias($.sizeof_operand_field_expression, $.field_expression),
+          alias($.sizeof_operand_update_expression, $.update_expression)
+        ),
+      // Outranking `sizeof` itself continues the operand through a following postfix operator instead of ending it there.
+      _sizeof_qualified_postfix_base: ($) =>
+        prec(
+          PREC.CALL,
+          choice(
+            alias($.parenthesized_qualified_identifier, $.parenthesized_expression),
+            $._sizeof_qualified_postfix_expression
+          )
+        ),
+      parenthesized_qualified_identifier: ($) => seq('(', $.qualified_identifier, ')'),
+      // Each postfix operator weighs 1 more here than in the generic rule, so that a reading that ends the operand early
+      // and applies the remaining operators to the size loses.
+      sizeof_operand_call_expression: ($) =>
+        prec.dynamic(
+          2,
+          prec(PREC.CALL, seq(field('function', $._sizeof_qualified_postfix_base), field('arguments', $.argument_list)))
+        ),
+      sizeof_operand_subscript_expression: ($) =>
+        prec.dynamic(
+          1,
+          prec(
+            PREC.SUBSCRIPT,
+            seq(field('argument', $._sizeof_qualified_postfix_base), field('indices', $.subscript_argument_list))
+          )
+        ),
+      sizeof_operand_field_expression: ($) =>
+        prec.dynamic(
+          1,
+          seq(
+            prec(
+              PREC.FIELD,
+              seq(field('argument', $._sizeof_qualified_postfix_base), field('operator', choice('.', '->')))
+            ),
+            field('field', fieldExpressionMember($))
+          )
+        ),
+      sizeof_operand_update_expression: ($) =>
+        prec.dynamic(
+          1,
+          prec.left(
+            PREC.UNARY,
+            seq(field('argument', $._sizeof_qualified_postfix_base), field('operator', choice('++', '--')))
           )
         ),
 
