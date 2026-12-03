@@ -87,8 +87,8 @@ static void skip_cpp_whitespace_run(TSLexer *lexer, bool *newline) {
     }
 }
 
-/// Skips a comment as the grammar's comment token does, including delimiters split by line splices, which are no line
-/// breaks.
+/// Skips a comment as the grammar's comment token does, including delimiters split by line splices. A line splice is no
+/// line break.
 static bool skip_cpp_comment(TSLexer *lexer, bool *newline) {
     lexer->advance(lexer, false);
     if (!scan_preproc_splices(lexer)) return false;
@@ -113,9 +113,9 @@ static bool skip_cpp_block_comment_rest(TSLexer *lexer, bool *newline) {
     bool star = false;
     while (!at_eof(lexer)) {
         int32_t c = lexer->lookahead;
-        if (star && c == '\\') {
+        if (c == '\\') {
             lexer->advance(lexer, false);
-            star = scan_preproc_newline(lexer, false) && scan_preproc_splices(lexer);
+            star = scan_preproc_newline(lexer, false) && scan_preproc_splices(lexer) && star;
             continue;
         }
         *newline |= c == '\n' || c == '\r';
