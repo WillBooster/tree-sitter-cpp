@@ -3174,7 +3174,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
@@ -3206,11 +3206,27 @@
           "named": true
         },
         {
+          "type": "macro_specifier",
+          "named": true
+        },
+        {
+          "type": "ms_declspec_modifier",
+          "named": true
+        },
+        {
           "type": "namespace_definition",
           "named": true
         },
         {
+          "type": "preproc_ifdef",
+          "named": true
+        },
+        {
           "type": "static_assert_declaration",
+          "named": true
+        },
+        {
+          "type": "storage_class_specifier",
           "named": true
         },
         {
@@ -3219,6 +3235,14 @@
         },
         {
           "type": "type_definition",
+          "named": true
+        },
+        {
+          "type": "type_qualifier",
+          "named": true
+        },
+        {
+          "type": "type_specifier",
           "named": true
         },
         {
@@ -3879,6 +3903,10 @@
         "required": false,
         "types": [
           {
+            "type": "alias_declaration",
+            "named": true
+          },
+          {
             "type": "comma_expression",
             "named": true
           },
@@ -3888,6 +3916,10 @@
           },
           {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "type_definition",
             "named": true
           }
         ]

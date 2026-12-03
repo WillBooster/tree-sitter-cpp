@@ -30,6 +30,8 @@ const PREC = Object.assign(C.PREC, {
   // (PREC.PAREN_DECLARATOR), as in `int(x);`, `void (*fp)();`, and `int (*a)[3];`, which [stmt.ambig] prefers, however
   // many calls (+1 each) the rest of the expression reading holds in practice.
   BUILT_IN_CAST: -30,
+  // Outranks the expression reading `Foo * p(nullptr)` of `Foo* p(nullptr);` (+1 for the call).
+  KEYWORD_ARGUMENT_INITIALIZATION: 10,
   // Loses to every function reading, even of `T* begin(T (&a)[N]);` whose parameter is parenthesized, and to the
   // expression reading of `Foo* p(1);`.
   POINTER_ARGUMENT_INITIALIZATION: -100,
@@ -145,6 +147,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_for_statement_body'), sym('init_statement')],
+      [sym('expression'), sym('keyword_argument_list')],
       [sym('type_specifier'), sym('_type_name_specifier'), sym('call_expression')],
       [sym('_declaration_modifiers'), sym('using_declaration')],
       [sym('_declaration_specifiers'), sym('_constructor_specifiers')],
@@ -772,6 +776,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               $.function_definition,
               $.declaration,
               $.type_definition,
+              $._empty_declaration,
               $.template_declaration,
               $.namespace_definition,
               $.concept_definition,
@@ -1124,12 +1129,40 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           withDeclarator(replaceRuleField(original, 'value', $._initializer_value), $._declarator),
           seq(field('declarator', $._declarator), field('value', choice($.argument_list, $.initializer_list))),
           // A pointer or reference declarator takes the parameter list that follows its name, so `Foo* p(nullptr);`
-          // would otherwise read only as a function taking a parameter of type `nullptr`. This alternative reduces the
-          // declarator before the argument list instead, losing to any function reading.
+          // would otherwise read only as a function taking a parameter of type `nullptr`. These alternatives reduce the
+          // declarator before the argument list instead: outranking the expression reading when the argument is one
+          // that no parameter can be, and as a last resort otherwise, as in `const T& r(*p);`.
+          prec.dynamic(
+            PREC.KEYWORD_ARGUMENT_INITIALIZATION,
+            seq(
+              field('declarator', $._argument_initialized_declarator),
+              field('value', alias($.keyword_argument_list, $.argument_list))
+            )
+          ),
           prec.dynamic(
             PREC.POINTER_ARGUMENT_INITIALIZATION,
             seq(field('declarator', $._argument_initialized_declarator), field('value', $.argument_list))
           )
+        ),
+
+      // A single argument that no parameter can be, as in `Foo* p(nullptr);`, `T* t(new T);`, and `Node* n(this->head);`.
+      keyword_argument_list: ($) =>
+        seq(
+          '(',
+          choice(
+            $.null,
+            $.this,
+            $.true,
+            $.false,
+            $.number_literal,
+            $.char_literal,
+            $._string,
+            $.new_expression,
+            $.named_cast_expression,
+            $.pointer_expression,
+            $.field_expression
+          ),
+          ')'
         ),
 
       _initializer_value: ($) => choice($.expression, $.initializer_list, $._conditional_initializer),
@@ -1718,8 +1751,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // Using prec(1) instead of prec.dynamic(1) causes issues with the
       // range loop's declaration specifiers if `int` is passed in, it'll
       // always prefer the standard for loop and give us a parse error.
-      _for_statement_body: ($, original = missingOriginalRule()) =>
-        prec.dynamic(1, replaceRuleField(original, 'condition', optional(conditionValue($)))),
+      _for_statement_body: ($, original = missingOriginalRule()) => {
+        const [initializer, ...rest] = ruleMembers(
+          replaceRuleField(original, 'condition', optional(conditionValue($))),
+          'SEQ'
+        );
+        if (!initializer) throw new Error('Expected inherited for-loop initializer alternatives.');
+        return prec.dynamic(
+          1,
+          seq(choice(initializer, field('initializer', choice($.alias_declaration, $.type_definition))), ...rest)
+        );
+      },
       for_range_loop: ($) => seq('for', '(', $._for_range_loop_body, ')', field('body', $._single_statement)),
       _for_range_loop_body: ($) =>
         seq(
