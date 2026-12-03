@@ -782,6 +782,72 @@ class A {
           body: (compound_statement))))))
 
 ================================================================================
+Linkage specifications with named return types and parenthesized declarators
+================================================================================
+
+extern "C" Status (*f)(int);
+extern "C" Status (f)(int) {}
+extern "C++" T (min)(T a, T b);
+extern "C" Status (*g)(int) = 0;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (linkage_specification
+    value: (string_literal
+      (string_content))
+    body: (declaration
+      type: (type_identifier)
+      declarator: (function_declarator
+        declarator: (parenthesized_declarator
+          declarator: (pointer_declarator
+            declarator: (identifier)))
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type))))))
+  (linkage_specification
+    value: (string_literal
+      (string_content))
+    body: (function_definition
+      type: (type_identifier)
+      declarator: (function_declarator
+        declarator: (parenthesized_declarator
+          declarator: (identifier))
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type))))
+      body: (compound_statement)))
+  (linkage_specification
+    value: (string_literal
+      (string_content))
+    body: (declaration
+      type: (type_identifier)
+      declarator: (function_declarator
+        declarator: (parenthesized_declarator
+          declarator: (identifier))
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (type_identifier)
+            declarator: (identifier))
+          (parameter_declaration
+            type: (type_identifier)
+            declarator: (identifier))))))
+  (linkage_specification
+    value: (string_literal
+      (string_content))
+    body: (declaration
+      type: (type_identifier)
+      declarator: (init_declarator
+        declarator: (function_declarator
+          declarator: (parenthesized_declarator
+            declarator: (pointer_declarator
+              declarator: (identifier)))
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type))))
+        value: (number_literal)))))
+
+================================================================================
 Default member initializers
 ================================================================================
 

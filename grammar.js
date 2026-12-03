@@ -2446,8 +2446,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           optional(seq('constexpr', repeat($.attribute_specifier))),
           'friend',
           choice(
-            alias(sym('_friend_declaration_body'), $.declaration),
-            alias(sym('_friend_function_definition'), $.function_definition),
+            alias(sym('_unannotated_declaration'), $.declaration),
+            alias(sym('_unannotated_function_definition'), $.function_definition),
             alias(sym('_friend_operator_cast_declaration'), $.declaration),
             seq(choice(seq(optional(choice('class', 'struct', 'union')), $._class_name), $.pack_index_type), ';')
           )
@@ -2926,7 +2926,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(
           'extern',
           field('value', $.string_literal),
-          field('body', choice($.function_definition, $.declaration, $.alias_declaration, $.declaration_list))
+          field(
+            'body',
+            choice(
+              alias(sym('_unannotated_function_definition'), $.function_definition),
+              alias(sym('_unannotated_declaration'), $.declaration),
+              $.alias_declaration,
+              $.declaration_list
+            )
+          )
         ),
 
       alias_declaration: ($) =>
@@ -3039,11 +3047,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         );
       },
       _header_declaration: ($) => cppDeclaration($, '_member_annotation_prefix'),
-      // `type_specifier` is right-associative, so after `friend`, where no declarator reading of `T` competes, a leading
-      // call annotation would always take `T (f)(int)`. The declaration forms after `friend` (these two and
-      // `_friend_operator_cast_declaration`) therefore take no leading call annotations.
-      _friend_declaration_body: ($) => cppDeclaration($, false),
-      _friend_function_definition: ($) => functionDefinition($, false),
+      // `type_specifier` is right-associative, so where no declarator or expression reading of `T` competes (after
+      // `friend` or `extern "C"`), a leading call annotation would always take `T (f)(int)`. The declaration forms
+      // there (these two and `_friend_operator_cast_declaration`) therefore take no leading call annotations.
+      _unannotated_declaration: ($) => cppDeclaration($, false),
+      _unannotated_function_definition: ($) => functionDefinition($, false),
       _attributed_for_type_definition: ($) => seq(repeat1($.attribute_declaration), $._type_definition_head, ';'),
       for_range_loop: ($) => seq('for', '(', $._for_range_loop_body, ')', field('body', $._single_statement)),
       _for_range_loop_body: ($) =>
