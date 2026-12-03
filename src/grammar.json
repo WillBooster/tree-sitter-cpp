@@ -42763,10 +42763,6 @@
       "friend_declaration"
     ],
     [
-      "type_qualifier",
-      "friend_declaration"
-    ],
-    [
       "_declaration_modifiers",
       "friend_declaration",
       "using_declaration"
