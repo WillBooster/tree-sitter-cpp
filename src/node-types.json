@@ -6189,6 +6189,10 @@
           "named": true
         },
         {
+          "type": "catch_clause",
+          "named": true
+        },
+        {
           "type": "comment",
           "named": true
         },
@@ -6413,6 +6417,10 @@
           "named": true
         },
         {
+          "type": "catch_clause",
+          "named": true
+        },
+        {
           "type": "comment",
           "named": true
         },
@@ -6605,6 +6613,10 @@
         },
         {
           "type": "alias_declaration",
+          "named": true
+        },
+        {
+          "type": "catch_clause",
           "named": true
         },
         {
@@ -6910,6 +6922,10 @@
           "named": true
         },
         {
+          "type": "catch_clause",
+          "named": true
+        },
+        {
           "type": "comment",
           "named": true
         },
@@ -7131,6 +7147,10 @@
         },
         {
           "type": "alias_declaration",
+          "named": true
+        },
+        {
+          "type": "catch_clause",
           "named": true
         },
         {
@@ -8799,6 +8819,14 @@
         },
         {
           "type": "field_initializer_list",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
           "named": true
         }
       ]
