@@ -18,8 +18,9 @@
  * where a read fails opens a group that fails on its own, since its read meets the same failure no later.
  * `angles` holds the `<` still open in a template argument scan with the group depth each opened at.
  * `open_base_clause` is one more than the first byte from which a tag base clause runs to the end of the input.
- * `spent` counts the bytes the reads have advanced over, which `unbalanced_read_allowed` keeps linear in the input
- * size: nested balanced groups would otherwise be read once per check that starts inside them.
+ * `spent` counts the bytes the reads have advanced over and `reach` is the furthest byte one reached, by which
+ * `unbalanced_read_allowed` keeps the reads linear in the input size: nested balanced groups would otherwise be read
+ * once per check that starts inside them.
  * `directives`, when set, are the empty directives the reads skip.
  */
 typedef struct {
@@ -29,7 +30,7 @@ typedef struct {
     EmptyDirectives *directives;
     MacroProofMemo memo;
     UnbalancedAngle *angles;
-    uint32_t angle_count, angle_capacity, open_base_clause;
+    uint32_t angle_count, angle_capacity, open_base_clause, reach;
     uint64_t spent;
     bool reading, lost;
 } UnbalancedGroups;
@@ -122,15 +123,18 @@ static void unbalanced_angles_finish(UnbalancedGroups *groups, bool failed) {
     groups->angle_count = 0;
 }
 
-/// Starts a read only while the reads have advanced over less than 8 bytes per byte of input before `start`, and
-/// 64 KiB more, in all; a read refused this way fails as an unclosed group would, without being remembered.
+/// Starts a read only while the reads have advanced over less than 8 times the bytes up to the furthest one read or
+/// to `start`, and 64 KiB more, in all, which only reads of the same bytes over and over exhaust; a read refused this
+/// way fails as an unclosed group would, without being remembered.
 static bool unbalanced_read_allowed(const UnbalancedGroups *groups, uint32_t start) {
-    return groups->spent < 8 * (uint64_t)start + 65536;
+    uint32_t reach = groups->reach > start ? groups->reach : start;
+    return groups->spent < 8 * (uint64_t)reach + 65536;
 }
 
 static void unbalanced_read_spend(UnbalancedGroups *groups, uint32_t start, const TSLexer *lexer) {
     uint32_t end = lexer_byte(lexer);
     groups->spent += end > start ? end - start : 0;
+    if (end > groups->reach) groups->reach = end;
 }
 
 static inline void unbalanced_groups_destroy(UnbalancedGroups *groups) {
