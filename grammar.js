@@ -156,6 +156,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_guarded_child_consteval'), sym('_guard_single')],
+      [sym('_guarded_child_ordinary'), sym('_guard_single')],
+      [sym('_guarded_child_do_consteval'), sym('_guard_single')],
+      [sym('_guarded_child_do_ordinary'), sym('_guard_single')],
+      [
+        sym('_declaration_modifiers'),
+        sym('attributed_statement'),
+        sym('case_statement'),
+        sym('_guarded_attributed_statement_do_ordinary'),
+        sym('_guarded_attributed_statement_do_consteval'),
+        sym('using_declaration'),
+      ],
       [sym('_split_guarded_do_consteval'), sym('_guard_single')],
       [sym('_split_guarded_do_ordinary'), sym('_guard_single')],
       [sym('_block_item'), sym('_shared_statement_value')],
@@ -1259,29 +1271,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _split_try_statement_in_if_block: () => prec(1, splitTryStatement('_try_opening_ifdef_in_if_block')),
 
       _terminal_guarded_else: () => 'else',
-      _shared_statement_value: () =>
-        choice(sym('_single_statement'), guardedDeclaration(), sym('_shared_statement_group')),
-      _shared_statement_group: () =>
-        choice(
-          alias(sym('_shared_statement_if'), sym('preproc_if')),
-          alias(sym('_shared_statement_ifdef'), sym('preproc_ifdef'))
-        ),
-      _shared_statement_if: () => initializerIf(sym('_shared_statement_arms')),
-      _shared_statement_ifdef: () => initializerIfdef(sym('_shared_statement_arms')),
-      _shared_statement_arms: () =>
-        seq(
-          sym('_shared_statement_value'),
-          repeat(
-            choice(
-              alias(sym('_shared_statement_elif'), sym('preproc_elif')),
-              alias(sym('_shared_statement_elifdef'), sym('preproc_elifdef'))
-            )
-          ),
-          field('alternative', alias(sym('_shared_statement_else'), sym('preproc_else')))
-        ),
-      _shared_statement_else: () => initializerElse(sym('_shared_statement_value')),
-      _shared_statement_elif: () => initializerElif(sym('_shared_statement_value')),
-      _shared_statement_elifdef: () => initializerElifdef(sym('_shared_statement_value')),
+      ...sharedStatementRules('statement', choice(sym('_single_statement'), guardedDeclaration())),
+      ...sharedStatementRules('compound', sym('compound_statement')),
       ...guardedStatementRules('do_ordinary'),
       ...guardedStatementRules('do_consteval'),
       do_while_clause: () =>
@@ -4414,9 +4405,36 @@ function guardedArmRules(suffix, key, ending, body) {
  * @param {string} kind
  */
 function guardedSharedStatement(suffix, kind) {
-  const directive = sym('_empty_initializer_content');
-  const body = kind === 'consteval' ? sym('compound_statement') : sym('_shared_statement_value');
-  return seq(guardedDirectives(kind + suffix), repeat(directive), field('body', body));
+  return seq(guardedDirectives(kind + suffix), guardedSlot(field('body', sharedStatement(kind))));
+}
+
+/** @param {RuleOrLiteral} value */
+function guardedSlot(value) {
+  return seq(repeat(sym('_empty_initializer_content')), value);
+}
+
+/** @param {string} kind */
+function sharedStatement(kind) {
+  return sym(kind === 'consteval' ? '_shared_compound_value' : '_shared_statement_value');
+}
+
+/** @param {string} kind @param {Rule} leaf */
+function sharedStatementRules(kind, leaf) {
+  const name = '_shared_' + kind + '_';
+  const value = sym(name + 'value');
+  const arm = seq(guardedSlot(value), repeat(sym('_empty_initializer_content')));
+  const branch = (/** @type {string} */ kind) => alias(sym(name + kind), sym('preproc_' + kind));
+  const alternatives = field('alternative', choice(branch('elif'), branch('elifdef'), branch('else')));
+  const arms = sym(name + 'arms');
+  return {
+    [name + 'value']: () => choice(leaf, branch('if'), branch('ifdef')),
+    [name + 'arms']: () => seq(arm, alternatives),
+    [name + 'if']: () => initializerIf(arms),
+    [name + 'ifdef']: () => initializerIfdef(arms),
+    [name + 'elif']: () => initializerElif(arms),
+    [name + 'elifdef']: () => initializerElifdef(arms),
+    [name + 'else']: () => initializerElse(arm),
+  };
 }
 
 /** @param {string} key */
@@ -4460,8 +4478,7 @@ function guardedDeclaration() {
 function splitGuardedDo(suffix, kind) {
   const context = suffix === '_in_if_block' ? suffix : '_in_block';
   const gap = repeat(sym('_empty_initializer_content'));
-  const value =
-    kind === 'consteval' ? sym('compound_statement') : choice(sym('_single_statement'), guardedDeclaration());
+  const value = sharedStatement(kind);
   const opening = guardedDirectives('do_' + kind + context);
   const closing = guardedDirectives('do_close' + context);
   return seq(
@@ -4477,12 +4494,12 @@ function splitGuardedDo(suffix, kind) {
 function guardedStatementRules(kind) {
   const open = sym('_guarded_statement_' + kind);
   const pendingDo = kind.startsWith('do_');
-  const child = pendingDo
+  const child = sym('_guarded_child_' + kind);
+  const childRule = pendingDo
     ? choice(open, guardedDirectives(kind + '_in_block'), guardedDirectives(kind + '_in_block_nested'))
     : choice(open, guardedDirectives(kind + '_single'));
-  const prefix = pendingDo ? child : seq(repeat(sym('_empty_initializer_content')), child);
-  const namedChild = (/** @type {string} */ name) =>
-    pendingDo ? field(name, child) : seq(repeat(sym('_empty_initializer_content')), field(name, child));
+  const prefix = guardedSlot(child);
+  const namedChild = (/** @type {string} */ name) => guardedSlot(field(name, child));
   const body = namedChild('body');
   const normalHead = seq('if', optional('constexpr'), field('condition', sym('condition_clause')));
   const nested = seq(normalHead, namedChild('consequence'));
@@ -4490,13 +4507,16 @@ function guardedStatementRules(kind) {
   const alternative = field('alternative', alias(sym('_guarded_alternative_' + kind), sym('else_clause')));
   const end = seq(normalHead, consequence, alternative);
   return {
+    ['_guarded_child_' + kind]: () => childRule,
     ...(pendingDo
       ? {
           ['_guarded_do_statement_' + kind]: () => {
             const inner = kind.slice(3);
             return seq(
               'do',
-              field('body', choice(sym('_guarded_statement_' + inner), guardedDirectives(inner + '_single')))
+              guardedSlot(
+                field('body', choice(sym('_guarded_statement_' + inner), guardedDirectives(inner + '_single')))
+              )
             );
           },
         }
@@ -4528,7 +4548,7 @@ function guardedStatementRules(kind) {
         ].map((type) => alias(sym('_guarded_' + type + '_' + kind), sym(type)))
       ),
     ['_guarded_alternative_' + kind]: () => {
-      const continuation = seq(repeat(sym('_empty_initializer_content')), child);
+      const continuation = prefix;
       return seq('else', kind === 'ordinary' ? optional(continuation) : continuation);
     },
     ['_guarded_if_statement_' + kind]: () =>
