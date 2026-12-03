@@ -848,14 +848,6 @@
           "named": true
         },
         {
-          "type": "preproc_if",
-          "named": true
-        },
-        {
-          "type": "preproc_ifdef",
-          "named": true
-        },
-        {
           "type": "primitive_type",
           "named": true
         },

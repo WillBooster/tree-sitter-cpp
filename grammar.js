@@ -2275,8 +2275,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
-      // An argument may be a conditional group whose arms each hold at most one argument.
-      argument_list: ($) => callArgumentList($, $._conditional_initializer),
+      argument_list: ($) => callArgumentList($),
 
       operator_argument: () =>
         choice(
