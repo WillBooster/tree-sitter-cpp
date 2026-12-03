@@ -22,6 +22,8 @@ typedef struct {
 } CppDirectiveScanState;
 
 static bool skip_cpp_comment(TSLexer *lexer, bool *newline);
+static void skip_cpp_line_comment_body(TSLexer *lexer);
+static bool skip_cpp_block_comment_rest(TSLexer *lexer, bool *newline);
 static bool skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure);
 static void skip_cpp_whitespace_run(TSLexer *lexer, bool *newline);
 static inline bool is_unicode_whitespace(int32_t c);
@@ -85,21 +87,37 @@ static void skip_cpp_whitespace_run(TSLexer *lexer, bool *newline) {
     }
 }
 
+/// Skips a comment as the grammar's comment token does, including delimiters split by line splices, which are no line
+/// breaks.
 static bool skip_cpp_comment(TSLexer *lexer, bool *newline) {
     lexer->advance(lexer, false);
+    if (!scan_preproc_splices(lexer)) return false;
     if (lexer->lookahead == '/') {
-        int32_t previous = 0;
-        while (!at_eof(lexer) && (lexer->lookahead != '\n' || previous == '\\')) {
-            if (lexer->lookahead != '\r') previous = lexer->lookahead;
-            lexer->advance(lexer, false);
-        }
+        skip_cpp_line_comment_body(lexer);
         return true;
     }
     if (lexer->lookahead != '*') return false;
     lexer->advance(lexer, false);
+    return skip_cpp_block_comment_rest(lexer, newline);
+}
+
+static void skip_cpp_line_comment_body(TSLexer *lexer) {
+    int32_t previous = 0;
+    while (!at_eof(lexer) && (lexer->lookahead != '\n' || previous == '\\')) {
+        if (lexer->lookahead != '\r') previous = lexer->lookahead;
+        lexer->advance(lexer, false);
+    }
+}
+
+static bool skip_cpp_block_comment_rest(TSLexer *lexer, bool *newline) {
     bool star = false;
     while (!at_eof(lexer)) {
         int32_t c = lexer->lookahead;
+        if (star && c == '\\') {
+            lexer->advance(lexer, false);
+            star = scan_preproc_newline(lexer, false) && scan_preproc_splices(lexer);
+            continue;
+        }
         *newline |= c == '\n' || c == '\r';
         lexer->advance(lexer, false);
         if (star && c == '/') return true;
