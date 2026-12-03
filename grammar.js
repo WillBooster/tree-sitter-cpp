@@ -616,16 +616,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 field('body', $.field_declaration_list)
               ),
               // Macros before the name, as in `class EXPORT Name { ... }`. Without `final` or a base clause the body is
-              // never empty, so that `struct stat st{};` stays a variable with a braced initializer.
-              seq(
-                repeat1($.identifier),
-                field('name', $._class_name),
-                choice(
-                  seq(
-                    choice(seq($.virtual_specifier, optional($.base_class_clause)), $.base_class_clause),
-                    field('body', $.field_declaration_list)
-                  ),
-                  field('body', alias($._macro_class_body, $.field_declaration_list))
+              // never empty, so that `struct stat st{};` stays a variable with a braced initializer. Outranks reading
+              // `struct EXPORT` as the return type of a function `Name` whose body holds the same tokens.
+              prec.dynamic(
+                1,
+                seq(
+                  repeat1($.identifier),
+                  field('name', $._class_name),
+                  choice(
+                    seq(
+                      choice(seq($.virtual_specifier, optional($.base_class_clause)), $.base_class_clause),
+                      field('body', $.field_declaration_list)
+                    ),
+                    field('body', alias($._macro_class_body, $.field_declaration_list))
+                  )
                 )
               )
             ),
