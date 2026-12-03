@@ -61819,32 +61819,13 @@
       "_member_macro_call"
     ],
     [
-      "_declarator",
-      "type_specifier",
-      "macro_specifier",
-      "_leading_declaration_annotation",
-      "_member_macro_call"
-    ],
-    [
       "type_specifier",
       "expression",
-      "_leading_declaration_annotation"
-    ],
-    [
-      "type_specifier",
-      "expression",
-      "_leading_call_annotation",
       "_leading_declaration_annotation"
     ],
     [
       "type_specifier",
       "_annotated_type_name",
-      "_leading_declaration_annotation"
-    ],
-    [
-      "_declarator",
-      "type_specifier",
-      "macro_specifier",
       "_leading_declaration_annotation"
     ],
     [
@@ -61860,20 +61841,6 @@
       "type_specifier",
       "_annotated_type_name",
       "_leading_call_annotation"
-    ],
-    [
-      "_declaration_specifiers",
-      "_object_annotation_prefix",
-      "_built_in_declaration_specifiers",
-      "_constructor_specifiers"
-    ],
-    [
-      "_conditional_function_specifiers",
-      "_declaration_specifiers",
-      "_object_annotation_prefix",
-      "_type_definition_head",
-      "_built_in_declaration_specifiers",
-      "_constructor_specifiers"
     ],
     [
       "_declarator",
