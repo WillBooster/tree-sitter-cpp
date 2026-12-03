@@ -82,8 +82,10 @@ void directInitialization() {
       (parameter_list
         (optional_parameter_declaration
           (primitive_type)
-          (parenthesized_declarator
-            (identifier))
+          (abstract_function_declarator
+            (parameter_list
+              (parameter_declaration
+                (type_identifier))))
           (initializer_list
             (number_literal))))))
   (declaration
@@ -93,8 +95,10 @@ void directInitialization() {
       (parameter_list
         (optional_parameter_declaration
           (primitive_type)
-          (parenthesized_declarator
-            (identifier))
+          (abstract_function_declarator
+            (parameter_list
+              (parameter_declaration
+                (type_identifier))))
           (initializer_list)))))
   (declaration
     (primitive_type)
@@ -189,12 +193,13 @@ void directInitialization() {
       (parameter_list
         (optional_parameter_declaration
           (primitive_type)
-          (parenthesized_declarator
-            (attributed_declarator
-              (identifier)
-              (attribute_declaration
-                (attribute
-                  (identifier)))))
+          (abstract_function_declarator
+            (parameter_list
+              (parameter_declaration
+                (type_identifier)
+                (attribute_declaration
+                  (attribute
+                    (identifier))))))
           (number_literal))))
     (compound_statement
       (expression_statement
@@ -207,13 +212,14 @@ void directInitialization() {
       (parameter_list
         (optional_parameter_declaration
           (primitive_type)
-          (parenthesized_declarator
-            (parenthesized_declarator
-              (attributed_declarator
-                (identifier)
-                (attribute_declaration
-                  (attribute
-                    (identifier))))))
+          (abstract_parenthesized_declarator
+            (abstract_function_declarator
+              (parameter_list
+                (parameter_declaration
+                  (type_identifier)
+                  (attribute_declaration
+                    (attribute
+                      (identifier)))))))
           (initializer_list))))
     (compound_statement
       (expression_statement
@@ -226,8 +232,10 @@ void directInitialization() {
       (parameter_list
         (optional_parameter_declaration
           (primitive_type)
-          (parenthesized_declarator
-            (identifier))
+          (abstract_function_declarator
+            (parameter_list
+              (parameter_declaration
+                (type_identifier))))
           (binary_expression
             (number_literal)
             (number_literal)))))
@@ -254,9 +262,11 @@ void directInitialization() {
       (parameter_list
         (optional_parameter_declaration
           (primitive_type)
-          (array_declarator
-            (parenthesized_declarator
-              (identifier))
+          (abstract_array_declarator
+            (abstract_function_declarator
+              (parameter_list
+                (parameter_declaration
+                  (type_identifier))))
             (number_literal))
           (initializer_list))))
     (compound_statement
@@ -277,10 +287,12 @@ void directInitialization() {
       (parameter_list
         (optional_parameter_declaration
           (primitive_type)
-          (array_declarator
-            (parenthesized_declarator
-              (parenthesized_declarator
-                (identifier)))
+          (abstract_array_declarator
+            (abstract_parenthesized_declarator
+              (abstract_function_declarator
+                (parameter_list
+                  (parameter_declaration
+                    (type_identifier)))))
             (number_literal))
           (null)))))
   (declaration
@@ -290,9 +302,11 @@ void directInitialization() {
       (parameter_list
         (optional_parameter_declaration
           (primitive_type)
-          (function_declarator
-            (parenthesized_declarator
-              (identifier))
+          (abstract_function_declarator
+            (abstract_function_declarator
+              (parameter_list
+                (parameter_declaration
+                  (type_identifier))))
             (parameter_list
               (parameter_declaration
                 (primitive_type))))

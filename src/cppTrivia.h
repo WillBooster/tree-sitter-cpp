@@ -22,8 +22,7 @@ typedef struct {
 } CppDirectiveScanState;
 
 static bool skip_cpp_comment(TSLexer *lexer, bool *newline);
-static bool skip_cpp_comment_across_rows(TSLexer *lexer, bool *crossed);
-static int32_t skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure, bool *comment_newline);
+static bool skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure);
 static void skip_cpp_whitespace_run(TSLexer *lexer, bool *newline);
 static inline bool is_unicode_whitespace(int32_t c);
 static inline bool at_eof(const TSLexer *lexer);
@@ -47,29 +46,22 @@ static bool skip_cpp_inline_comment(TSLexer *lexer, bool spaced_splices, bool al
 static bool skip_cpp_block_comment_body(TSLexer *lexer, bool spaced_splices);
 
 /// Skips the trivia a lookahead crosses, null directives included, which end a line like the newline they contain.
-/// Returns zero after trivia. A consumed slash or backslash that starts no trivia is returned with its byte offset in *failure when supplied.
-/// A comment's line breaks set *comment_newline when it is supplied instead of *newline.
-static int32_t cpp_trivia_stop(TSLexer *lexer, bool *newline, EmptyDirectives *directives, uint32_t *failure, bool *comment_newline) {
+/// Returns false at a `\\` or `/` that starts no trivia, setting `*failure` (when given) to its byte.
+static bool skip_cpp_trivia(TSLexer *lexer, bool *newline, EmptyDirectives *directives, uint32_t *failure) {
     for (;;) {
-        int32_t stopped = skip_cpp_space(lexer, newline, failure, comment_newline);
-        if (stopped) return stopped;
-        if (!empty_directives_consume(lexer, directives, false)) return 0;
+        if (!skip_cpp_space(lexer, newline, failure)) return false;
+        if (!empty_directives_consume(lexer, directives, false)) return true;
         *newline = true;
     }
 }
 
-static bool skip_cpp_trivia(TSLexer *lexer, bool *newline, EmptyDirectives *directives) {
-    return cpp_trivia_stop(lexer, newline, directives, NULL, NULL) == 0;
-}
-
-// code-gauge-allow functionCognitiveComplexity -- One loop over the whitespace, splice and comment forms that trivia can take.
-static int32_t skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure, bool *comment_newline) {
+static bool skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure) {
     if (lexer->lookahead == ' ') lexer->advance(lexer, false);
-    if (!is_unicode_whitespace(lexer->lookahead) && lexer->lookahead != '\\' && lexer->lookahead != '/') return 0;
+    if (!is_unicode_whitespace(lexer->lookahead) && lexer->lookahead != '\\' && lexer->lookahead != '/') return true;
     for (;;) {
         skip_cpp_whitespace_run(lexer, newline);
         int32_t c = lexer->lookahead;
-        if (c != '\\' && c != '/') return 0;
+        if (c != '\\' && c != '/') return true;
         if (failure) {
             TSLexerPosition position;
             lexer->get_position(lexer, &position);
@@ -77,21 +69,11 @@ static int32_t skip_cpp_space(TSLexer *lexer, bool *newline, uint32_t *failure, 
         }
         if (c == '\\') {
             lexer->advance(lexer, false);
-            if (!scan_preproc_newline(lexer, false)) return c;
-        } else if (!(comment_newline ? skip_cpp_comment_across_rows(lexer, comment_newline) : skip_cpp_comment(lexer, newline))) {
-            return c;
+            if (!scan_preproc_newline(lexer, false)) return false;
+        } else if (!skip_cpp_comment(lexer, newline)) {
+            return false;
         }
     }
-}
-
-static bool skip_cpp_comment_across_rows(TSLexer *lexer, bool *crossed) {
-    TSLexerPosition start;
-    lexer->get_position(lexer, &start);
-    if (!skip_cpp_inline_comment(lexer, true, true)) return false;
-    TSLexerPosition end;
-    lexer->get_position(lexer, &end);
-    *crossed |= end.row != start.row;
-    return true;
 }
 
 static void skip_cpp_whitespace_run(TSLexer *lexer, bool *newline) {

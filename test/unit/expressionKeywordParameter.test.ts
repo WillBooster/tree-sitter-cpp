@@ -23,14 +23,6 @@ test('expects every keyword that starts an expression but not a parameter', () =
   expect(expected.filter((word) => !offered.has(word))).toEqual([]);
 });
 
-// `Foo* p(nullptr);` reads as a variable because its argument starts with a keyword that no parameter starts with; a
-// keyword that can start a parameter, such as `__extension__`, would turn `Foo* p(__extension__ T);` into a variable.
-// `this` starts an explicit object parameter only when a declaration follows it, which no keyword-led argument has.
-test('starts the keyword-led arguments only with keywords that no parameter starts with', () => {
-  const words = [...firstWords('_keyword_led_expression')].filter((word) => word !== 'this');
-  expect(words.filter((word) => ParameterWords.has(word))).toEqual([]);
-});
-
 const ParameterWords = new Set(
   [
     'parameter_declaration',

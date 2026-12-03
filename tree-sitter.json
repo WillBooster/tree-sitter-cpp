@@ -21,11 +21,7 @@
         "src/directiveUnits.h",
         "src/directiveBuffer.h",
         "src/gnuRawString.h",
-        "src/initializerConditional.h",
-        "src/cppTrivia.h",
-        "src/qualifiedConstructor.h",
-        "src/annotationWord.h",
-        "src/unbalancedGroups.h"
+        "src/cppTrivia.h"
       ]
     }
   ],
