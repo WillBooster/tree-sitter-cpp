@@ -3031,7 +3031,7 @@ bool compared() { return value<int>>1; }
     parameters: (template_parameter_list
       (type_parameter_declaration))
     (declaration
-      (type_qualifier)
+      (storage_class_specifier)
       type: (primitive_type)
       declarator: (init_declarator
         declarator: (identifier)

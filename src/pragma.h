@@ -3,7 +3,10 @@
 #define TREE_SITTER_C_PRAGMA_H_
 
 #include "tree_sitter/parser.h"
-#include "identifier.h"
+#ifndef TREE_SITTER_C_IDENTIFIER_HEADER
+#define TREE_SITTER_C_IDENTIFIER_HEADER "identifier.h"
+#endif
+#include TREE_SITTER_C_IDENTIFIER_HEADER
 #include "gnuRawString.h"
 #include <string.h>
 
@@ -393,33 +396,18 @@ static bool scan_preproc_quote_step(TSLexer *lexer, PreprocQuoteState *state, in
     return true;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- Standard, delimited, and named universal character names share hex/name validation.
-// code-gauge-allow functionNcss -- Standard, delimited, and named universal character names share hex/name validation.
 static bool scan_preproc_ucn(TSLexer *lexer, bool *in_number) {
     while (!scan_preproc_splices(lexer)) *in_number = false;
     int32_t prefix = lexer->lookahead;
-    if (prefix != 'u' && prefix != 'U' && prefix != 'N') return false;
+    if (prefix != 'u' && prefix != 'U') return false;
     lexer->advance(lexer, false);
-    if (!scan_preproc_splices(lexer)) return false;
-    bool braced = prefix != 'U' && lexer->lookahead == '{';
-    if (prefix == 'N' && !braced) return false;
-    if (braced) lexer->advance(lexer, false);
-    unsigned remaining = prefix == 'U' ? 8 : 4;
-    bool content = false;
-    for (;;) {
+    for (unsigned remaining = prefix == 'U' ? 8 : 4; remaining; remaining--) {
         if (!scan_preproc_splices(lexer)) return false;
-        if (braced && lexer->lookahead == '}') {
-            lexer->advance(lexer, false);
-            return content;
-        }
         int32_t c = lexer->lookahead;
-        bool accepted = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
-        if (prefix == 'N') accepted = (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' || c == '-';
-        if (!accepted) return false;
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) return false;
         lexer->advance(lexer, false);
-        content = true;
-        if (!braced && --remaining == 0) return true;
     }
+    return true;
 }
 
 static bool preproc_word(int32_t c, bool continuation) {
@@ -441,7 +429,7 @@ static bool preproc_identifier_character(int32_t c, bool continuation) {
 static bool scan_pragma_word(TSLexer *lexer) {
     const char *word = pragma_word;
     for (; *word; word++) {
-        if (lexer->lookahead != *word) return false;
+        if (!scan_preproc_splices(lexer) || lexer->lookahead != *word) return false;
         lexer->advance(lexer, false);
     }
     return true;
@@ -592,10 +580,7 @@ static bool scan_macro_name_tail(TSLexer *lexer, MacroName *name, bool has_name)
         MacroNameCharacter character = scan_macro_name_character(lexer, has_name, name);
         if (character == MACRO_NAME_INVALID) return false;
         if (character == MACRO_NAME_END) return has_name;
-        if (character == MACRO_NAME_SPLICE) {
-            if (!has_name) continue;
-            return scan_preproc_splices(lexer);
-        }
+        if (character == MACRO_NAME_SPLICE) continue;
         has_name = true;
         if (!name->lookahead_only) lexer->mark_end(lexer);
     }
@@ -639,15 +624,8 @@ static MacroNameCharacter scan_macro_name_character(TSLexer *lexer, bool continu
 }
 
 static bool scan_macro_name_ucn(TSLexer *lexer) {
-    unsigned digits = lexer->lookahead == 'u' ? 4 : lexer->lookahead == 'U' ? 8 : 0;
-    if (!digits) return false;
-    lexer->advance(lexer, false);
-    for (unsigned i = 0; i < digits; i++) {
-        int32_t c = lexer->lookahead;
-        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) return false;
-        lexer->advance(lexer, false);
-    }
-    return true;
+    bool number = false;
+    return scan_preproc_ucn(lexer, &number);
 }
 
 #endif
