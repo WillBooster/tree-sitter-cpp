@@ -62222,10 +62222,6 @@
       "preproc_ifdef_in_block"
     ],
     [
-      "declaration",
-      "_statement_declaration"
-    ],
-    [
       "_sized_type_identifier",
       "_enum_base_clause"
     ],
@@ -62357,11 +62353,6 @@
       "_type_definition_head",
       "_declaration_modifiers",
       "_field_declaration_list_item"
-    ],
-    [
-      "_declarator",
-      "type_specifier",
-      "macro_specifier"
     ],
     [
       "_declaration_specifiers",
@@ -62531,12 +62522,6 @@
       "_macro_declaration_specifiers",
       "_declarator",
       "attributed_declarator",
-      "type_specifier",
-      "expression",
-      "macro_specifier"
-    ],
-    [
-      "_declarator",
       "type_specifier",
       "expression",
       "macro_specifier"
