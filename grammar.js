@@ -12,7 +12,7 @@
 /** @import {GrammarSymbols, Rule, RuleOrLiteral, SymbolRule} from '@willbooster/web-tree-sitter/dsl' */
 
 // The CLI injects the DSL before loading this CommonJS grammar.
-const { grammar, alias, blank, choice, field, optional, prec, repeat, repeat1, seq, sym, token } =
+const { grammar, alias, blank, choice, field, optional, prec, repeat, repeat1, reserved, seq, sym, token } =
   /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
@@ -149,6 +149,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('expression'), sym('_keyword_led_expression')],
+      [sym('_type_name_specifier'), sym('qualified_type_descriptor')],
+      [sym('init_declarator'), sym('_argument_initialized_declarator')],
       [sym('_for_statement_body'), sym('init_statement')],
       [sym('expression'), sym('keyword_argument_list')],
       [sym('type_specifier'), sym('_type_name_specifier'), sym('call_expression')],
@@ -370,13 +373,19 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._expression_not_binary, $._class_name],
     ],
 
+    // The built-in type keywords never lex as names, so that `record(int(x));` cannot declare a function named `int`,
+    // except as the name of a macro, as in `#define bool int`.
     reserved: {
       global: ($) => [$._non_pack_builtin_type],
       marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type],
+      macro_name: () => [],
     },
 
     rules: {
       ...inheritedPreprocIfdefRules(),
+
+      preproc_def: ($, original = missingOriginalRule()) =>
+        replaceRuleField(original, 'name', reserved('macro_name', $.identifier)),
 
       // C++ ([lex.name]) admits only XID characters, while the C grammar also admits C17 Annex D ranges such as U+200B.
       identifier: () =>
@@ -1150,28 +1159,48 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ),
           prec.dynamic(
             PREC.POINTER_ARGUMENT_INITIALIZATION,
-            seq(field('declarator', $._argument_initialized_declarator), field('value', $.argument_list))
+            seq(
+              field(
+                'declarator',
+                choice(
+                  $._argument_initialized_declarator,
+                  alias($.argument_initialized_rvalue_reference_declarator, $.reference_declarator)
+                )
+              ),
+              field('value', $.argument_list)
+            )
           )
         ),
 
-      // A single argument that no parameter can be, as in `Foo* p(nullptr);`, `T* t(new T);`, and `Node* n(this->head);`.
-      keyword_argument_list: ($) =>
+      // A single argument that starts with a keyword no parameter starts with, as in `Foo* p(nullptr);`,
+      // `T* t(new T);`, and `Node* n(this->head);`; a literal or a name may start the operand of a product instead, as
+      // in `scale * measure(5);`.
+      keyword_argument_list: ($) => seq('(', $._keyword_led_expression, ')'),
+
+      _keyword_led_expression: ($) =>
+        choice(
+          $.null,
+          $.this,
+          $.true,
+          $.false,
+          $.new_expression,
+          $.named_cast_expression,
+          $.typeid_expression,
+          alias($.keyword_led_call_expression, $.call_expression),
+          alias($.keyword_led_subscript_expression, $.subscript_expression),
+          alias($.keyword_led_field_expression, $.field_expression)
+        ),
+      keyword_led_call_expression: ($) =>
+        prec(PREC.CALL, seq(field('function', $._keyword_led_expression), field('arguments', $.argument_list))),
+      keyword_led_subscript_expression: ($) =>
+        prec(
+          PREC.SUBSCRIPT,
+          seq(field('argument', $._keyword_led_expression), field('indices', $.subscript_argument_list))
+        ),
+      keyword_led_field_expression: ($) =>
         seq(
-          '(',
-          choice(
-            $.null,
-            $.this,
-            $.true,
-            $.false,
-            $.number_literal,
-            $.char_literal,
-            $._string,
-            $.new_expression,
-            $.named_cast_expression,
-            $.pointer_expression,
-            $.field_expression
-          ),
-          ')'
+          prec(PREC.FIELD, seq(field('argument', $._keyword_led_expression), field('operator', choice('.', '->')))),
+          field('field', fieldExpressionMember($))
         ),
 
       _initializer_value: ($) => choice($.expression, $.initializer_list, $._conditional_initializer),
@@ -1210,7 +1239,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
       argument_initialized_reference_declarator: ($) =>
-        prec.dynamic(1, prec.right(withReferenceDeclarator($, $._argument_initialized_name))),
+        prec.dynamic(1, prec.right(withReferenceDeclarator($, $._argument_initialized_name, '&'))),
+      // Only the last-resort reading takes `&&`, so that `ready && notify(nullptr);` stays a logical expression.
+      argument_initialized_rvalue_reference_declarator: ($) =>
+        prec.dynamic(1, prec.right(withReferenceDeclarator($, $._argument_initialized_name, '&&'))),
       _argument_initialized_name: ($) => choice($._contextual_identifier, $.qualified_identifier),
 
       operator_cast: ($) =>
@@ -2072,11 +2104,19 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           PREC.SIZEOF,
           choice(
             seq('sizeof', field('value', $.expression)),
-            // `sizeof(x)` reads `x` as an expression rather than as a type when it can be either.
+            // `sizeof(x)` reads `x` as an expression rather than as a type when it can be either, but `sizeof(ns::T)`
+            // and `sizeof(T<int>)` read a type.
             prec.dynamic(-1, seq('sizeof', '(', field('type', $.type_descriptor), ')')),
+            prec.dynamic(
+              1,
+              seq('sizeof', '(', field('type', alias($.qualified_type_descriptor, $.type_descriptor)), ')')
+            ),
             seq('sizeof', '...', '(', field('value', $._contextual_identifier), ')')
           )
         ),
+
+      qualified_type_descriptor: ($) =>
+        field('type', choice(alias($.qualified_type_identifier, $.qualified_identifier), $.template_type)),
 
       unary_expression: ($, original = missingOriginalRule()) =>
         choice(

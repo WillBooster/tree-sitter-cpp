@@ -51,13 +51,13 @@ int main() {
                 (type_identifier)
                 (identifier))))))
       (comment)
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (number_literal))))
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list
+              (number_literal)))))
       (expression_statement
         (call_expression
           (identifier)

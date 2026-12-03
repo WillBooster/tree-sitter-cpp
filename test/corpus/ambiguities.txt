@@ -1032,22 +1032,18 @@ void f() {
             (field_expression
               (this)
               (field_identifier))))
-        (pointer_declarator
-          (macro_specifier
+        (init_declarator
+          (pointer_declarator
             (identifier))
-          (parenthesized_declarator
-            (array_declarator
-              (function_declarator
-                (template_function
-                  (identifier)
-                  (template_argument_list
-                    (type_descriptor
-                      (type_identifier)
-                      (abstract_pointer_declarator))))
-                (parameter_list
-                  (parameter_declaration
-                    (type_identifier))))
-              (number_literal)))))
+          (argument_list
+            (subscript_expression
+              (named_cast_expression
+                (type_descriptor
+                  (type_identifier)
+                  (abstract_pointer_declarator))
+                (identifier))
+              (subscript_argument_list
+                (number_literal))))))
       (declaration
         (type_identifier)
         (init_declarator
@@ -1204,25 +1200,25 @@ void f() {
           (argument_list
             (identifier)
             (true))))
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (reference_declarator
-            (identifier))
-          (argument_list
-            (field_expression
-              (this)
-              (field_identifier)))))
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (reference_declarator
-            (identifier))
-          (argument_list
-            (named_cast_expression
-              (type_descriptor
-                (primitive_type))
-              (identifier)))))
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list
+              (field_expression
+                (this)
+                (field_identifier))))))
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list
+              (named_cast_expression
+                (type_descriptor
+                  (primitive_type))
+                (identifier))))))
       (expression_statement
         (binary_expression
           (identifier)
@@ -1322,13 +1318,13 @@ void f() {
               (parameter_declaration
                 (type_qualifier)
                 (type_identifier))))))
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (number_literal)))))))
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list
+              (number_literal))))))))
 
 ================================================================================
 sizeof of a parenthesized expression vs a type
@@ -1408,31 +1404,31 @@ void f() {
         (assignment_expression
           (identifier)
           (sizeof_expression
-            (parenthesized_expression
+            (type_descriptor
               (qualified_identifier
                 (namespace_identifier)
-                (identifier))))))
+                (type_identifier))))))
       (expression_statement
         (assignment_expression
           (identifier)
-          (sizeof_expression
-            (subscript_expression
-              (parenthesized_expression
+          (subscript_expression
+            (sizeof_expression
+              (type_descriptor
                 (qualified_identifier
                   (namespace_identifier)
-                  (identifier)))
-              (subscript_argument_list
-                (number_literal))))))
+                  (type_identifier))))
+            (subscript_argument_list
+              (number_literal)))))
       (expression_statement
         (assignment_expression
           (identifier)
-          (sizeof_expression
-            (field_expression
-              (parenthesized_expression
+          (field_expression
+            (sizeof_expression
+              (type_descriptor
                 (qualified_identifier
                   (namespace_identifier)
-                  (identifier)))
-              (field_identifier)))))
+                  (type_identifier))))
+            (field_identifier))))
       (expression_statement
         (assignment_expression
           (identifier)
