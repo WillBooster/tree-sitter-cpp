@@ -39,9 +39,7 @@ the compiler's interpretation.
 
 Syntax that real-world code hardly uses is left out where it would enlarge or slow down the parser: working-draft
 splices, function contracts and pack indexing; alternative tokens such as `bitand` used as reference declarators;
-conditional groups that split one statement, such as a `try` block or an `else if` chain; and, in a conditional
-initializer, which supplies at most one value per arm, directives other than conditionals directly in an arm and a
-conditional group used as an operand of a larger expression.
+and conditional groups that split one statement, such as a `try` block or an `else if` chain.
 
 ## Support Scope
 
