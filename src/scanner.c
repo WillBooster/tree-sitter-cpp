@@ -641,9 +641,18 @@ static bool scan_macro_identifier_boundary(Scanner *scanner, TSLexer *lexer) {
         char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
         MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true};
         if (!scan_macro_name_rest(lexer, &name, false)) return false;
-        static const char *const starters[] = {"class", "concept", "decltype", "enum", "export", "inline", "namespace", "struct", "template", "union", "using"};
+        static const char *const starters[] = {"class", "concept", "decltype", "enum", "export", "namespace", "struct", "template", "union", "using"};
         if (name.ascii && function_macro_word_in(word, starters, sizeof(starters) / sizeof(starters[0]))) break;
         bool newline = false;
+        if (name.ascii && strcmp(word, "inline") == 0) {
+            char next[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+            MacroName after = {.word = next, .capacity = sizeof(next) - 1, .ascii = true, .lookahead_only = true};
+            if (skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && !newline &&
+                scan_macro_name_rest(lexer, &after, false) && after.ascii && strcmp(next, "namespace") == 0) {
+                break;
+            }
+            return false;
+        }
         if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) || (!newline && !at_eof(lexer))) return false;
         remaining++;
     }

@@ -389,6 +389,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       preproc_def: ($, original = missingOriginalRule()) =>
         replaceRuleField(original, 'name', reserved('macro_name', $.identifier)),
 
+      _preproc_expression: (_, original = missingOriginalRule()) => reserved('macro_name', original),
+
       preproc_defined: ($) => {
         const name = reserved('macro_name', $.identifier);
         return choice(prec(PREC.CALL, seq('defined', '(', name, ')')), seq('defined', name));

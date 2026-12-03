@@ -4778,61 +4778,65 @@
       }
     },
     "_preproc_expression": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
+      "type": "RESERVED",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
             "type": "SYMBOL",
-            "name": "preproc_call_expression"
+            "name": "identifier"
           },
-          "named": true,
-          "value": "call_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "number_literal"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "char_literal"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "preproc_defined"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "preproc_call_expression"
+            },
+            "named": true,
+            "value": "call_expression"
+          },
+          {
             "type": "SYMBOL",
-            "name": "preproc_unary_expression"
+            "name": "number_literal"
           },
-          "named": true,
-          "value": "unary_expression"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
+          {
             "type": "SYMBOL",
-            "name": "preproc_binary_expression"
+            "name": "char_literal"
           },
-          "named": true,
-          "value": "binary_expression"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
+          {
             "type": "SYMBOL",
-            "name": "preproc_parenthesized_expression"
+            "name": "preproc_defined"
           },
-          "named": true,
-          "value": "parenthesized_expression"
-        }
-      ]
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "preproc_unary_expression"
+            },
+            "named": true,
+            "value": "unary_expression"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "preproc_binary_expression"
+            },
+            "named": true,
+            "value": "binary_expression"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "preproc_parenthesized_expression"
+            },
+            "named": true,
+            "value": "parenthesized_expression"
+          }
+        ]
+      },
+      "context_name": "macro_name"
     },
     "preproc_parenthesized_expression": {
       "type": "SEQ",
