@@ -130,6 +130,9 @@ const BUILTIN_TYPE_KEYWORDS = [
   'void',
 ];
 
+// A backslash-newline is deleted before tokenization ([lex.phases]), so it may split any word.
+const LINE_SPLICE = /\\(?:\r\n?|\n\r?)/;
+
 const preprocIf = cppPreprocIf;
 const preprocessor = C.preprocessor;
 
@@ -378,21 +381,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // C++ ([lex.name]) admits only XID characters, while the C grammar also admits C17 Annex D ranges such as U+200B.
       identifier: () =>
-        /(\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})(\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8})*/u,
-
-      _preproc_ifdef_name: ($) =>
-        choice(reserved('macro_name', $.identifier), alias($._spliced_preproc_identifier, $.identifier)),
-
-      _spliced_preproc_identifier: () =>
         token(
           seq(
             /\p{XID_Start}|\$|_|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u,
-            repeat(/\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u),
-            repeat1(
-              seq(repeat1(/\\(\r\n?|\n\r?)/), repeat1(/\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u))
-            )
+            repeat(seq(repeat(LINE_SPLICE), /\p{XID_Continue}|\$|\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}/u))
           )
         ),
+
+      _preproc_ifdef_name: ($) => reserved('macro_name', $.identifier),
 
       _top_level_expression_statement: ($, original = missingOriginalRule()) =>
         choice(
@@ -995,7 +991,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         return token(prec(1, choice(...typedefNames)));
       },
 
-      _non_pack_builtin_type: () => token(prec(1, choice(...BUILTIN_TYPE_KEYWORDS))),
+      _non_pack_builtin_type: () => token(prec(1, choice(...BUILTIN_TYPE_KEYWORDS.map(splicedWord)))),
 
       _non_pack_sized_type: ($) =>
         replaceRuleField(
@@ -3208,4 +3204,9 @@ function inheritedPreprocIfdefRules() {
         () => replaceRuleField(/** @type {Rule} */ (rule), 'name', sym('_preproc_ifdef_name')),
       ])
   );
+}
+
+/** @param {string} word */
+function splicedWord(word) {
+  return new RegExp(word.split('').join(`(?:${LINE_SPLICE.source})*`));
 }
