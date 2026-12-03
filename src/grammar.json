@@ -40368,8 +40368,34 @@
     "literal_suffix": {
       "type": "IMMEDIATE_TOKEN",
       "content": {
-        "type": "PATTERN",
-        "value": "[a-zA-Z_]\\w*"
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "\\p{XID_Start}|\\$|_|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}",
+            "flags": "u"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "\\\\(?:\\r\\n?|\\n\\r?)"
+                  }
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "\\p{XID_Continue}|\\$|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}",
+                  "flags": "u"
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     "_string_suffix": {
