@@ -19,6 +19,8 @@ typedef enum { FOLLOWER_FINAL_NAME, FOLLOWER_DECLARATOR, FOLLOWER_LINE_TYPE } An
 static int32_t skip_annotation_space(TSLexer *lexer, EmptyDirectives *directives, bool multiline);
 static AnnotationWord classify_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional, AnnotationFollowerRule rule);
 static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional, AnnotationFollowerRule rule);
+static AnnotationWord classify_line_name_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool conventional);
+static AnnotationWord scan_line_scope(TSLexer *lexer);
 static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool *conventional);
 static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, AnnotationFollowerRule rule, bool preceding_name);
 static AnnotationWord scan_annotation_word(TSLexer *lexer, const PragmaTrivia *trivia, AnnotationFollowerRule rule);
@@ -37,6 +39,7 @@ static AnnotationWord scan_qualifier_argument(TSLexer *lexer, const PragmaTrivia
 
 // code-gauge-allow functionCognitiveComplexity -- One flat check per character that can follow an annotation.
 static AnnotationWord scan_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, AnnotationFollowerRule rule, bool preceding_name) {
+    if (lexer->lookahead == ':' && rule == FOLLOWER_LINE_TYPE) return scan_line_scope(lexer);
     if (lexer->lookahead == ':') {
         lexer->advance(lexer, false);
         return lexer->lookahead == ':' ? ANNOTATION_TYPE : ANNOTATION_REJECT;
@@ -242,11 +245,30 @@ static AnnotationWord classify_annotation_follower(TSLexer *lexer, const PragmaT
 static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional, AnnotationFollowerRule rule) {
     if (attribute) return ANNOTATION_REJECT;
     int32_t next = lexer->lookahead;
-    if (rule == FOLLOWER_LINE_TYPE && !preproc_word(next, false) && next != '*' && next != '&' && next != '<' && next != ':') return ANNOTATION_REJECT;
+    if (rule == FOLLOWER_LINE_TYPE) return classify_line_name_follower(lexer, trivia, conventional);
     if (next == '*' || next == '&' || next == '.' || next == '<') return ANNOTATION_TYPE;
     if (next == '[') return function_macro_bracket_attribute(lexer, trivia) && conventional ? ANNOTATION_POSSIBLE_TYPE : ANNOTATION_TYPE;
     if (!conventional) return ANNOTATION_TYPE;
     return preproc_word(next, false) ? ANNOTATION_POSSIBLE_TYPE : ANNOTATION_MODIFIER;
+}
+
+// On the line after a comment, a name, qualified or with template arguments, is a type only when a declarator follows
+// it; a call such as `ns::f();` or `f<int>();` is not.
+static AnnotationWord classify_line_name_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool conventional) {
+    if (lexer->lookahead == '<' && (!skip_tag_group(lexer, trivia, '<', '>') || !scan_pragma_spacing_with(lexer, trivia))) return ANNOTATION_REJECT;
+    int32_t next = lexer->lookahead;
+    if (next == ':') return scan_line_scope(lexer);
+    if (next == '*' || next == '&') return ANNOTATION_TYPE;
+    if (!preproc_word(next, false)) return ANNOTATION_REJECT;
+    return conventional ? ANNOTATION_POSSIBLE_TYPE : ANNOTATION_TYPE;
+}
+
+// Consumes `::`, after which the next name decides as the first one would.
+static AnnotationWord scan_line_scope(TSLexer *lexer) {
+    lexer->advance(lexer, false);
+    if (lexer->lookahead != ':') return ANNOTATION_REJECT;
+    lexer->advance(lexer, false);
+    return ANNOTATION_MODIFIER;
 }
 
 #endif // TREE_SITTER_CPP_ANNOTATION_WORD_H_

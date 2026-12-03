@@ -4653,6 +4653,10 @@ FOO(1) /* note
 FOO(1) /* note
 */ foo(x, y);
 FOO(1) /* note
+*/ ns::foo(x, y);
+FOO(1) /* note
+*/ foo<int>();
+FOO(1) /* note
 */ struct A::B;
 FOO(1) /* note
 */ struct alignas(16) S;
@@ -4783,6 +4787,34 @@ struct T {
       (argument_list
         (identifier)
         (identifier))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (expression_statement
+    (call_expression
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier))
+      (argument_list
+        (identifier)
+        (identifier))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (expression_statement
+    (call_expression
+      (template_function
+        (identifier)
+        (template_argument_list
+          (type_descriptor
+            (primitive_type))))
+      (argument_list)))
   (expression_statement
     (call_expression
       (identifier)
