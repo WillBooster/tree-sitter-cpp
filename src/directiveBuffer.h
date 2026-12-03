@@ -44,7 +44,6 @@ typedef enum { DIRECTIVE_RUN_WORD, DIRECTIVE_RUN_SPACE, DIRECTIVE_RUN_LINE_COMME
 typedef struct {
     uint32_t value;
     unsigned digits, limit;
-    bool named, braced;
 } DirectiveUcn;
 
 static void directive_shift(DirectiveBuffer *buffer, uint32_t start);
@@ -75,7 +74,7 @@ static uint16_t directive_character(const DirectiveInput *input, uint32_t index)
 static void directive_store(DirectiveBuffer *buffer, uint16_t c);
 static void directive_release(DirectiveBuffer *buffer);
 static unsigned directive_utf8_width(uint32_t c);
-static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix, bool braced);
+static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix);
 static bool directive_ucn_feed(DirectiveUcn *ucn, int32_t c, bool continuation, bool *done);
 static int directive_hex_digit(int32_t c);
 static bool directive_valid_ucn_scalar(uint32_t value, bool continuation);
@@ -311,7 +310,7 @@ static uint32_t directive_fill_units(DirectiveBuffer *buffer, uint32_t limit) {
     uint16_t *page = buffer->characters[index >> DIRECTIVE_PAGE_SHIFT] + (index & (DIRECTIVE_PAGE_SIZE - 1));
     uint32_t length = 0, c = 0;
     uint8_t seen = 0;
-    while (length < count && (c = directive_unit(units, size, length)) < UNIT_CLASS_COUNT) {
+    while (length < count && (c = directive_unit(units, size, length)) < UNIT_CLASS_COUNT && c != '\\') {
         page[length++] = (uint16_t)c;
         seen |= buffer->classes[c];
         if (directive_newline((int32_t)c)) break;
@@ -383,7 +382,7 @@ static bool directive_append_ascii(DirectiveBuffer *buffer, uint16_t c) {
 
 static inline void directive_note(DirectiveBuffer *buffer, uint32_t c) {
     buffer->recent = buffer->recent << 8 | (c < 0x80 ? c : 0);
-    if (directive_pragma_word(buffer->recent)) buffer->pragma = true;
+    if (directive_pragma_word(buffer->recent) || (c == '\\' && directive_pragma_pending(buffer->recent >> 8))) buffer->pragma = true;
 }
 
 static bool directive_reserve(DirectiveBuffer *buffer, unsigned width) {
@@ -438,36 +437,18 @@ static unsigned directive_utf8_width(uint32_t c) {
     return c < 0x80 || c > 0x10ffff ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
 }
 
-static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix, bool braced) {
-    if (prefix == 'N') {
-        if (!braced) return false;
-        *ucn = (DirectiveUcn){.named = true, .braced = true};
-        return true;
-    }
-    if ((prefix != 'u' && prefix != 'U') || (prefix == 'U' && braced)) return false;
-    *ucn = (DirectiveUcn){.limit = prefix == 'U' ? 8u : 4u, .braced = braced};
+static bool directive_ucn_start(DirectiveUcn *ucn, int32_t prefix) {
+    if (prefix != 'u' && prefix != 'U') return false;
+    *ucn = (DirectiveUcn){.limit = prefix == 'U' ? 8u : 4u};
     return true;
 }
 
 static bool directive_ucn_feed(DirectiveUcn *ucn, int32_t c, bool continuation, bool *done) {
-    *done = false;
-    if (ucn->braced && c == '}') {
-        *done = true;
-        return ucn->digits > 0 && (ucn->named || directive_valid_ucn_scalar(ucn->value, continuation));
-    }
-    if (ucn->named) {
-        if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' || c == '-')) return false;
-        ucn->digits++;
-        return true;
-    }
     int digit = directive_hex_digit(c);
     if (digit < 0) return false;
-    ucn->value = ucn->value <= 0x10ffff ? (ucn->value << 4) | (uint32_t)digit : 0x110000;
-    if (++ucn->digits == ucn->limit && !ucn->braced) {
-        *done = true;
-        return directive_valid_ucn_scalar(ucn->value, continuation);
-    }
-    return true;
+    ucn->value = ucn->value << 4 | (uint32_t)digit;
+    *done = ++ucn->digits == ucn->limit;
+    return !*done || directive_valid_ucn_scalar(ucn->value, continuation);
 }
 
 static int directive_hex_digit(int32_t c) {

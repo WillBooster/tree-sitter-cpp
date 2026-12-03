@@ -666,7 +666,7 @@ constexpr int h() { if not consteval { return 1; } else { return 2; } }
 
 (translation_unit
   (function_definition
-    (type_qualifier)
+    (storage_class_specifier)
     type: (primitive_type)
     declarator: (function_declarator
       declarator: (identifier)
@@ -681,7 +681,7 @@ constexpr int h() { if not consteval { return 1; } else { return 2; } }
             (return_statement
               (number_literal)))))))
   (function_definition
-    (type_qualifier)
+    (storage_class_specifier)
     type: (primitive_type)
     declarator: (function_declarator
       declarator: (identifier)
@@ -694,7 +694,7 @@ constexpr int h() { if not consteval { return 1; } else { return 2; } }
       (return_statement
         (number_literal))))
   (function_definition
-    (type_qualifier)
+    (storage_class_specifier)
     type: (primitive_type)
     declarator: (function_declarator
       declarator: (identifier)
@@ -738,3 +738,54 @@ void f() { _Defer(g()); _Bool(h()); }
             (call_expression
               (identifier)
               (argument_list))))))))
+
+================================================================================
+Declarations in for conditions
+================================================================================
+
+void f() {
+  for (; int a = next(); ) {}
+  for (int i = 0; int b{i}; ++i) {}
+  for (; int c = {next()}; ) {}
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (for_statement
+        condition: (declaration
+          type: (primitive_type)
+          declarator: (identifier)
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list)))
+        body: (compound_statement))
+      (for_statement
+        initializer: (declaration
+          type: (primitive_type)
+          declarator: (init_declarator
+            declarator: (identifier)
+            value: (number_literal)))
+        condition: (declaration
+          type: (primitive_type)
+          declarator: (identifier)
+          value: (initializer_list
+            (identifier)))
+        update: (update_expression
+          argument: (identifier))
+        body: (compound_statement))
+      (for_statement
+        condition: (declaration
+          type: (primitive_type)
+          declarator: (identifier)
+          value: (initializer_list
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list))))
+        body: (compound_statement)))))
