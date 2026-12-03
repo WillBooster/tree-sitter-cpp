@@ -15,9 +15,9 @@
 
 typedef enum { ANNOTATION_REJECT, ANNOTATION_TYPE, ANNOTATION_MODIFIER, ANNOTATION_POSSIBLE_TYPE, ANNOTATION_QUALIFIER, ANNOTATION_ATTRIBUTE } AnnotationWord;
 /// How a name after an annotation shows that a declaration follows: any name may be the declarator itself
-/// (`FOLLOWER_FINAL_NAME`); a name followed by a declarator-like group is a type (`FOLLOWER_DECLARATOR`); or, for the
-/// words on one line after a comment, only a name followed by another declaration word is (`FOLLOWER_LINE_TYPE`).
-typedef enum { FOLLOWER_FINAL_NAME, FOLLOWER_DECLARATOR, FOLLOWER_LINE_TYPE } AnnotationFollowerRule;
+/// (`FOLLOWER_FINAL_NAME`); or, for the words on one line after a comment, only a name followed by another declaration
+/// word is (`FOLLOWER_LINE_TYPE`).
+typedef enum { FOLLOWER_FINAL_NAME, FOLLOWER_LINE_TYPE } AnnotationFollowerRule;
 static int32_t skip_annotation_space(TSLexer *lexer, EmptyDirectives *directives, bool multiline);
 static AnnotationWord classify_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional, AnnotationFollowerRule rule);
 static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional, AnnotationFollowerRule rule);
@@ -39,7 +39,6 @@ static AnnotationWord scan_tag_body_end(TSLexer *lexer, const PragmaTrivia *triv
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close);
 static bool skip_gnu_attribute(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool macro_call_ends_declarator(TSLexer *lexer, const PragmaTrivia *trivia, const MacroName *name, bool conventional);
-static bool virt_specifier_follows(TSLexer *lexer);
 static AnnotationWord scan_qualifier_argument(TSLexer *lexer, const PragmaTrivia *trivia, const char *word);
 
 // code-gauge-allow functionCognitiveComplexity -- One flat check per character that can follow an annotation.
@@ -100,11 +99,6 @@ static bool scan_annotation_name(TSLexer *lexer, MacroName *name, bool *conventi
 static bool cpp_annotation_type_word(const char *word) {
     static const char *const words[] = {"__builtin_va_list", "bool", "char16_t", "char32_t", "char8_t", "class", "decltype", "enum", "struct", "typename", "union", "wchar_t"};
     return function_macro_word_in(word, words, sizeof words / sizeof *words);
-}
-
-static bool cpp_annotation_reserved_word(const char *word) {
-    static const char *const words[] = {"alignas", "alignof", "and", "and_eq", "bitand", "bitor", "catch", "co_await", "co_return", "co_yield", "compl", "concept", "const_cast", "consteval", "constexpr", "constinit", "delete", "dynamic_cast", "explicit", "export", "false", "friend", "mutable", "namespace", "new", "noexcept", "not", "not_eq", "nullptr", "operator", "or", "or_eq", "private", "protected", "public", "reinterpret_cast", "requires", "static_assert", "static_cast", "template", "this", "thread_local", "throw", "true", "try", "typeid", "using", "virtual", "xor", "xor_eq"};
-    return function_macro_keyword(word) || cpp_annotation_type_word(word) || function_macro_word_in(word, words, sizeof words / sizeof *words);
 }
 
 // code-gauge-allow functionCognitiveComplexity -- One ordered check per kind of word, whose order decides the verdict.
@@ -257,14 +251,7 @@ static bool macro_call_ends_declarator(TSLexer *lexer, const PragmaTrivia *trivi
     if (!conventional || name->length < 2 || !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return false;
     if (!skip_tag_group(lexer, trivia, '(', ')') || !scan_pragma_spacing_with(lexer, trivia)) return false;
     int32_t c = lexer->lookahead;
-    return c == ';' || c == '{' || c == '=' || (preproc_word(c, false) && virt_specifier_follows(lexer));
-}
-
-static bool virt_specifier_follows(TSLexer *lexer) {
-    static const char *const words[] = {"final", "override"};
-    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
-    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
-    return scan_macro_name_from(lexer, &name, false) && name.ascii && function_macro_word_in(word, words, sizeof words / sizeof *words);
+    return c == ';' || c == '{' || c == '=' || c == ':' || preproc_word(c, false);
 }
 
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close) {

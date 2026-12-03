@@ -16,7 +16,8 @@
  * same opening stops at once instead of reading to the end again. `memo` marks the byte of each opening delimiter
  * whose group failed, and its trace holds the delimiters still open in the group being read. A delimiter still open
  * where a read fails opens a group that fails on its own, since its read meets the same failure no later.
- * `angles` holds the `<` still open in a template argument scan with the group depth each opened at.
+ * `angles` holds the bytes of the `<` still open in a template argument scan, and `levels` splits them into runs, each
+ * with the first index (as `byte`) and the group depth where scans starting at its `<` count angles.
  * `open_base_clause` is one more than the first byte from which a tag base clause runs to the end of the input.
  * `spent` counts the bytes the reads have advanced over and `reach` is the furthest byte one reached, by which
  * `unbalanced_read_allowed` keeps the reads linear in the input size: nested balanced groups would otherwise be read
@@ -27,10 +28,14 @@ typedef struct {
     uint32_t byte, depth;
 } UnbalancedAngle;
 typedef struct {
+    UnbalancedAngle *items;
+    uint32_t count, capacity;
+} UnbalancedAngles;
+typedef struct {
     EmptyDirectives *directives;
     MacroProofMemo memo;
-    UnbalancedAngle *angles;
-    uint32_t angle_count, angle_capacity, open_base_clause, reach;
+    UnbalancedAngles angles, levels;
+    uint32_t open_base_clause, reach;
     uint64_t spent;
     bool reading, lost;
 } UnbalancedGroups;
@@ -42,6 +47,9 @@ static void unbalanced_group_begin(UnbalancedGroups *groups, uint32_t start);
 static void unbalanced_group_open(UnbalancedGroups *groups, uint32_t byte);
 static void unbalanced_group_finish(UnbalancedGroups *groups, bool failed);
 static void unbalanced_angle_open(UnbalancedGroups *groups, uint32_t byte, uint32_t depth);
+static void unbalanced_angle_close(UnbalancedGroups *groups, uint32_t depth);
+static void unbalanced_angles_lower(UnbalancedGroups *groups, uint32_t depth);
+static void unbalanced_angles_push(UnbalancedGroups *groups, UnbalancedAngles *angles, UnbalancedAngle item);
 static void unbalanced_angles_finish(UnbalancedGroups *groups, bool failed);
 static bool unbalanced_read_allowed(const UnbalancedGroups *groups, uint32_t start);
 static void unbalanced_read_spend(UnbalancedGroups *groups, uint32_t start, const TSLexer *lexer);
@@ -102,25 +110,52 @@ static void unbalanced_group_finish(UnbalancedGroups *groups, bool failed) {
 }
 
 static void unbalanced_angle_open(UnbalancedGroups *groups, uint32_t byte, uint32_t depth) {
-    if (groups->angle_count == groups->angle_capacity) {
-        uint32_t capacity = groups->angle_capacity ? groups->angle_capacity * 2 : 16;
-        UnbalancedAngle *angles = realloc(groups->angles, capacity * sizeof *angles);
-        if (!angles) {
+    UnbalancedAngles *levels = &groups->levels;
+    if (!levels->count || levels->items[levels->count - 1].depth != depth) {
+        unbalanced_angles_push(groups, levels, (UnbalancedAngle){groups->angles.count, depth});
+    }
+    unbalanced_angles_push(groups, &groups->angles, (UnbalancedAngle){byte, depth});
+}
+
+/// Closes the latest `<` whose scans count angles at `depth`.
+static void unbalanced_angle_close(UnbalancedGroups *groups, uint32_t depth) {
+    UnbalancedAngles *levels = &groups->levels;
+    if (!levels->count || levels->items[levels->count - 1].depth != depth) return;
+    groups->angles.count--;
+    if (groups->angles.count == levels->items[levels->count - 1].byte) levels->count--;
+}
+
+/// Moves the runs deeper than `depth` down to it, merging them, after a group closes below them: a scan from one of
+/// their `<` ignores that close and counts angles at `depth` from then on.
+static void unbalanced_angles_lower(UnbalancedGroups *groups, uint32_t depth) {
+    UnbalancedAngles *levels = &groups->levels;
+    if (!levels->count || levels->items[levels->count - 1].depth <= depth) return;
+    uint32_t first = levels->items[--levels->count].byte;
+    while (levels->count && levels->items[levels->count - 1].depth > depth) first = levels->items[--levels->count].byte;
+    if (!levels->count || levels->items[levels->count - 1].depth != depth) levels->items[levels->count++] = (UnbalancedAngle){first, depth};
+}
+
+static void unbalanced_angles_push(UnbalancedGroups *groups, UnbalancedAngles *angles, UnbalancedAngle item) {
+    if (angles->count == angles->capacity) {
+        uint32_t capacity = angles->capacity ? angles->capacity * 2 : 16;
+        UnbalancedAngle *items = realloc(angles->items, capacity * sizeof *items);
+        if (!items) {
             groups->lost = true;
             return;
         }
-        groups->angles = angles;
-        groups->angle_capacity = capacity;
+        angles->items = items;
+        angles->capacity = capacity;
     }
-    groups->angles[groups->angle_count++] = (UnbalancedAngle){byte, depth};
+    angles->items[angles->count++] = item;
 }
 
 static void unbalanced_angles_finish(UnbalancedGroups *groups, bool failed) {
-    for (uint32_t i = 0; failed && !groups->lost && i < groups->angle_count; i++) {
-        MacroProofPage *page = macro_proof_page(&groups->memo, groups->angles[i].byte, true);
-        if (page) page->values[groups->angles[i].byte & 255] = 1;
+    for (uint32_t i = 0; failed && !groups->lost && i < groups->angles.count; i++) {
+        MacroProofPage *page = macro_proof_page(&groups->memo, groups->angles.items[i].byte, true);
+        if (page) page->values[groups->angles.items[i].byte & 255] = 1;
     }
-    groups->angle_count = 0;
+    groups->angles.count = 0;
+    groups->levels.count = 0;
 }
 
 /// Starts a read only while the reads have advanced over less than 8 times the bytes up to the furthest one read or
@@ -139,7 +174,8 @@ static void unbalanced_read_spend(UnbalancedGroups *groups, uint32_t start, cons
 
 static inline void unbalanced_groups_destroy(UnbalancedGroups *groups) {
     macro_proof_destroy(&groups->memo);
-    free(groups->angles);
+    free(groups->angles.items);
+    free(groups->levels.items);
 }
 
 static uint32_t lexer_byte(const TSLexer *lexer) {

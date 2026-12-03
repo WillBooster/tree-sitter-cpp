@@ -16618,13 +16618,6 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_leading_parameter_annotation"
-          }
-        },
-        {
           "type": "CHOICE",
           "members": [
             {
@@ -25608,25 +25601,13 @@
       }
     },
     "_object_annotation_prefix": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_declaration_modifiers"
-          }
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_leading_call_annotation"
-          },
-          "named": true,
-          "value": "attribute_specifier"
-        }
-      ]
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_leading_call_annotation"
+      },
+      "named": true,
+      "value": "attribute_specifier"
     },
     "_if_macro_specifier": {
       "type": "FIELD",
@@ -25831,31 +25812,6 @@
           },
           "named": false,
           "value": ")"
-        }
-      ]
-    },
-    "_leading_parameter_annotation": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_declaration_modifiers"
-          }
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_parameter_annotation_start"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_leading_declaration_annotation"
-          },
-          "named": true,
-          "value": "attribute_specifier"
         }
       ]
     },
@@ -32685,13 +32641,6 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_leading_parameter_annotation"
-          }
-        },
-        {
           "type": "SEQ",
           "members": [
             {
@@ -33372,13 +33321,6 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_leading_parameter_annotation"
-          }
-        },
-        {
           "type": "CHOICE",
           "members": [
             {
@@ -33581,13 +33523,6 @@
     "variadic_parameter_declaration": {
       "type": "SEQ",
       "members": [
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_leading_parameter_annotation"
-          }
-        },
         {
           "type": "SYMBOL",
           "name": "_declaration_specifiers"
@@ -64011,10 +63946,6 @@
     {
       "type": "SYMBOL",
       "name": "_annotation_close"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_parameter_annotation_start"
     },
     {
       "type": "SYMBOL",

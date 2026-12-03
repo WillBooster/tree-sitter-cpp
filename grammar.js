@@ -157,7 +157,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_empty_initializer_start'),
       sym('_declarator_macro_name'),
       sym('_annotation_close'),
-      sym('_parameter_annotation_start'),
       sym('_declaration_annotation_close'),
       sym('_member_macro_end'),
       sym('_qualified_constructor_start'),
@@ -784,8 +783,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _annotated_type_name: ($) => prec.left(alias($.identifier, sym('type_identifier'))),
 
-      _object_annotation_prefix: ($) =>
-        seq(repeat($._declaration_modifiers), alias(sym('_leading_call_annotation'), $.attribute_specifier)),
+      _object_annotation_prefix: ($) => alias(sym('_leading_call_annotation'), $.attribute_specifier),
 
       attribute_specifier: ($) =>
         seq(choice('__attribute__', '__attribute'), '(', alias(sym('_gnu_attribute_arguments'), $.argument_list), ')'),
@@ -795,13 +793,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _annotation_arguments: () =>
         seq('(', optional(sym('_annotation_call_arguments')), alias(sym('_annotation_close'), ')')),
-
-      _leading_parameter_annotation: ($) =>
-        seq(
-          repeat($._declaration_modifiers),
-          sym('_parameter_annotation_start'),
-          alias(sym('_leading_declaration_annotation'), $.attribute_specifier)
-        ),
 
       _leading_call_annotation: ($) => leadingCallAnnotation($, '_annotation_arguments'),
 
@@ -1527,7 +1518,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _non_pack_unnamed_parameter: ($) =>
         seq(
-          repeat(sym('_leading_parameter_annotation')),
           replaceRuleField(
             C.grammar.rules._declaration_specifiers,
             'type',
@@ -1571,7 +1561,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // `int (*callback)(int) UNUSED ATTR(1)`; an unnamed one takes only attributes.
       parameter_declaration: ($) =>
         seq(
-          repeat(sym('_leading_parameter_annotation')),
           choice(
             seq(
               $._declaration_specifiers,
@@ -1714,7 +1703,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       optional_parameter_declaration: ($) =>
         seq(
-          repeat(sym('_leading_parameter_annotation')),
           choice(
             seq(
               $._declaration_specifiers,
@@ -1756,7 +1744,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // name rather than as an annotation.
       variadic_parameter_declaration: ($) =>
         seq(
-          repeat(sym('_leading_parameter_annotation')),
           $._declaration_specifiers,
           choice(
             seq(field('declarator', $._annotatable_variadic_declarator), repeat1($._parameter_annotation)),

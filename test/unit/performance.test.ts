@@ -61,9 +61,7 @@ test.each([
   'F(1) struct S {\n',
   'F(1) T (\n',
   'struct X { F(1) explicit(\n',
-  'void f(A(x) T (\n',
   'struct C { A::A<\n',
-  'void f(A(x) struct S <\n',
   'void f() { A::A(\n',
   'A::A( {\n',
   'F(1) struct S : public B\n',
@@ -79,8 +77,8 @@ test.each([
 test.each([
   ['F(1) struct S {\n', '} x;\n', false],
   ['F(1) struct S (\n', ')\n', true],
-  ['void f(A(x) T (', ')', true],
   ['struct C { A::A<\n', '>\n', true],
+  ['struct C { A::A<(<', ')', true],
   ['F(1) struct S : public B\n', '{}\n', true],
   ['void f() { A::A(\n', ')\n', true],
 ] as const)(

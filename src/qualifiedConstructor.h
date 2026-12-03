@@ -199,7 +199,7 @@ static bool skip_template_arguments(TSLexer *lexer, UnbalancedGroups *groups) {
 // code-gauge-allow functionCognitiveComplexity -- Each token kind ends, skips, or counts toward the scan in one loop.
 static bool skip_template_argument_tokens(TSLexer *lexer, UnbalancedGroups *groups) {
     int angles = 0, nested = 0;
-    bool after_number = false;
+    bool after_operand = false;
     MacroArgumentWord word = {0};
     do {
         if (groups && groups->directives && empty_directives_skip(lexer, groups->directives)) continue;
@@ -207,10 +207,12 @@ static bool skip_template_argument_tokens(TSLexer *lexer, UnbalancedGroups *grou
         if (((c == ';' || c == '}') && !nested) || at_eof(lexer)) return false;
         MacroArgumentToken token = function_macro_argument_token(lexer, &word, NULL);
         if (token == MACRO_ARGUMENT_INVALID) return false;
+        // A consumed token is a comment or a literal, which an angle after it compares.
+        if (token == MACRO_ARGUMENT_CONSUMED) after_operand |= c != '/';
         if (token == MACRO_ARGUMENT_CONSUMED) continue;
         function_macro_argument_word(&word, c);
-        bool relational = c == '<' && after_number;
-        if (!is_unicode_whitespace(c)) after_number = word.number;
+        bool relational = c == '<' && after_operand;
+        if (!is_unicode_whitespace(c)) after_operand = word.number || c == ')' || c == ']';
         angles += skip_template_token(lexer, groups, c, &nested, relational);
     } while (angles > 0);
     return true;
@@ -242,8 +244,8 @@ static bool skip_less_operator_tail(TSLexer *lexer) {
 static void track_template_angle(UnbalancedGroups *groups, uint32_t byte, int32_t c, int nested) {
     uint32_t depth = (uint32_t)nested;
     if (c == '<') unbalanced_angle_open(groups, byte, depth);
-    if (c == '>' && groups->angle_count && groups->angles[groups->angle_count - 1].depth == depth) groups->angle_count--;
-    for (uint32_t i = groups->angle_count; i-- && groups->angles[i].depth > depth;) groups->angles[i].depth = depth;
+    if (c == '>') unbalanced_angle_close(groups, depth);
+    unbalanced_angles_lower(groups, depth);
 }
 
 #endif // TREE_SITTER_CPP_QUALIFIED_CONSTRUCTOR_H_

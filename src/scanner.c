@@ -55,7 +55,6 @@ enum TokenType {
     EMPTY_INITIALIZER_START,
     DECLARATOR_MACRO_NAME,
     ANNOTATION_CLOSE,
-    PARAMETER_ANNOTATION_START,
     DECLARATION_ANNOTATION_CLOSE,
     MEMBER_MACRO_END,
     QUALIFIED_CONSTRUCTOR_START,
@@ -93,8 +92,6 @@ typedef struct {
     InitializerConditionals initializer_conditionals;
     MacroProofMemo annotation_followers;
     UnbalancedGroups annotation_groups, constructor_groups;
-    /// The verdict of `scan_parameter_annotation_group` by the byte of each group's `(`.
-    MacroProofMemo parameter_groups;
     bool pending_template_close;
     uint32_t pending_macro_identifiers;
     /// The byte after the last null directive scanned, which ends a line like a newline; zero when none.
@@ -165,16 +162,6 @@ static uint32_t lexer_row(const TSLexer *lexer);
 static bool scan_macro_end_after_comment_line(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_macro_end_before_ucn(TSLexer *lexer, const bool *valid_symbols);
 static bool trailing_annotation_follows(Scanner *scanner, TSLexer *lexer);
-static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols);
-typedef struct {
-    Scanner *scanner;
-    uint32_t closed_open;
-    bool closed_bare, pending_close, pending_first, disabled;
-} ParameterGroupScan;
-static bool scan_parameter_annotation_group(Scanner *scanner, TSLexer *lexer);
-static bool observe_parameter_group(TSLexer *lexer, void *payload);
-static void record_parameter_group_delimiter(ParameterGroupScan *scan, TSLexer *lexer, int32_t c);
-static void store_parameter_group(Scanner *scanner, uint32_t open, bool accepted);
 static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close, bool newline);
 static bool scan_constructor_or_object_start(Scanner *scanner, TSLexer *lexer, const MacroAttributeSymbols *symbols, bool consumed_backslash);
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols);
@@ -225,7 +212,6 @@ void tree_sitter_cpp_external_scanner_destroy(void *payload) {
     macro_proof_destroy(&scanner->annotation_followers);
     unbalanced_groups_destroy(&scanner->annotation_groups);
     unbalanced_groups_destroy(&scanner->constructor_groups);
-    macro_proof_destroy(&scanner->parameter_groups);
     ts_free(scanner);
 }
 
@@ -371,7 +357,7 @@ static inline bool any_attribute_valid(const bool *valid_symbols) {
         "attribute tokens are contiguous");
     uint32_t bits = 0;
     memcpy(&bits, valid_symbols + FUNCTION_ATTRIBUTE_START, 4);
-    return bits != 0 || valid_symbols[PARAMETER_ANNOTATION_START];
+    return bits != 0;
 }
 
 static bool in_error_recovery(const bool *valid_symbols) {
@@ -594,11 +580,11 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 24 && PREPROC_DIRECTIVE == 37 &&
-        MACRO_CALL_END == 38 && ANNOTATION_CLOSE == 42 && PARAMETER_ANNOTATION_START == 43 && DECLARATION_ANNOTATION_CLOSE == 44 && MEMBER_MACRO_END == 45 && QUALIFIED_CONSTRUCTOR_START == 46 && TOKEN_COUNT == 47, "extras layout");
+        MACRO_CALL_END == 38 && ANNOTATION_CLOSE == 42 && DECLARATION_ANNOTATION_CLOSE == 43 && MEMBER_MACRO_END == 44 && QUALIFIED_CONSTRUCTOR_START == 45 && TOKEN_COUNT == 46, "extras layout");
     if (!state->ready) return false;
     uint32_t tail = 0;
     memcpy(&tail, valid_symbols + MACRO_CALL_END, sizeof tail);
-    return !tail && !valid_symbols[MEMBER_MACRO_END] && !valid_symbols[QUALIFIED_CONSTRUCTOR_START] && !valid_symbols[PARAMETER_ANNOTATION_START] && !valid_symbols[ANNOTATION_CLOSE] && !valid_symbols[DECLARATION_ANNOTATION_CLOSE] && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
+    return !tail && !valid_symbols[MEMBER_MACRO_END] && !valid_symbols[QUALIFIED_CONSTRUCTOR_START] && !valid_symbols[ANNOTATION_CLOSE] && !valid_symbols[DECLARATION_ANNOTATION_CLOSE] && empty_directives_only_valid(valid_symbols, extras, sizeof extras);
 }
 
 // Fails without consuming a character unless a directive, pragma, or object-declaration guard can start here, since
@@ -1048,9 +1034,6 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
         .allow_pragma = valid_symbols[PRAGMA_OPERATOR],
         .allow_object_start = valid_symbols[TRAILING_OBJECT_DECLARATION_START],
     };
-    if (valid_symbols[PARAMETER_ANNOTATION_START]) {
-        return scan_parameter_annotation_start(scanner, lexer, consumed_backslash, &symbols);
-    }
     if (valid_symbols[QUALIFIED_CONSTRUCTOR_START] && !valid_symbols[FUNCTION_ATTRIBUTE_START] &&
         !valid_symbols[POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX] && !valid_symbols[POST_TYPE_FUNCTION_ATTRIBUTE_START] &&
         !valid_symbols[TRAILING_MACRO_ATTRIBUTE_NAME]) {
@@ -1087,87 +1070,6 @@ static bool scan_constructor_or_object_start(Scanner *scanner, TSLexer *lexer, c
     if (handled) return accepted;
     lexer->result_symbol = QUALIFIED_CONSTRUCTOR_START;
     return qualified_constructor_name_follows(lexer, &first, &scanner->constructor_groups);
-}
-
-static bool scan_parameter_annotation_start(Scanner *scanner, TSLexer *lexer, bool consumed_backslash, const MacroAttributeSymbols *symbols) {
-    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
-    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true};
-    lexer->result_symbol = PARAMETER_ANNOTATION_START;
-    if (!scan_macro_name_from(lexer, &name, consumed_backslash)) return false;
-    bool handled;
-    bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
-    if (handled) return accepted;
-    if (name.ascii && cpp_annotation_reserved_word(word)) return false;
-    TSLexerCheckpoint start;
-    lexer->get_mark_end_checkpoint(lexer, &start);
-    if (!scan_pragma_spacing_with(lexer, &symbols->trivia) || lexer->lookahead != '(') return false;
-    accepted = scan_parameter_annotation_group(scanner, lexer);
-    lexer->mark_end_at(lexer, &start);
-    return accepted;
-}
-
-// Decides whether the group at the lookahead `(` is a parameter annotation: its arguments balance and a declaration
-// follows, read with a final name allowed after a literal or empty first argument (see `annotation_type_follows`). The
-// scan also decides every group nested in it and stores each verdict, so the calls nested in `f(f(f(1)))` are scanned
-// once in all rather than once per level.
-static bool scan_parameter_annotation_group(Scanner *scanner, TSLexer *lexer) {
-    TSLexerPosition position;
-    lexer->get_position(lexer, &position);
-    MacroProofMemo *memo = &scanner->parameter_groups;
-    MacroProofPage *page = macro_proof_page(memo, position.bytes, false);
-    if (page && page->values[position.bytes & 255]) return page->values[position.bytes & 255] == 2;
-    memo->length = 0;
-    ParameterGroupScan scan = {.scanner = scanner};
-    const PragmaTrivia observed = {observe_parameter_group, &scan};
-    record_parameter_group_delimiter(&scan, lexer, '(');
-    advance(lexer);
-    bool balanced = function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, &observed) == MACRO_GROUP_BALANCED;
-    // A group still open where the read fails fails on its own too (see `UnbalancedGroups`).
-    for (uint32_t i = 0; !balanced && !scan.disabled && i < memo->length; i++) store_parameter_group(scanner, memo->trace[i].byte, false);
-    bool accepted = balanced && !scan.disabled && annotation_type_follows(scanner, lexer, true, scan.closed_bare ? FOLLOWER_FINAL_NAME : FOLLOWER_DECLARATOR);
-    store_parameter_group(scanner, position.bytes, accepted);
-    return accepted;
-}
-
-static bool observe_parameter_group(TSLexer *lexer, void *payload) {
-    ParameterGroupScan *scan = payload;
-    if (empty_directives_skip(lexer, &scan->scanner->directives)) return true;
-    if (scan->disabled) return false;
-    if (scan->pending_close) {
-        scan->pending_close = false;
-        store_parameter_group(scan->scanner, scan->closed_open, annotation_type_follows(scan->scanner, lexer, true, scan->closed_bare ? FOLLOWER_FINAL_NAME : FOLLOWER_DECLARATOR));
-        return true;
-    }
-    int32_t c = lexer->lookahead;
-    if (!pragma_space(c) && c != '/' && c != '\\') record_parameter_group_delimiter(scan, lexer, c);
-    return false;
-}
-
-// Tracks the open groups on the memo's trace, each with whether its first argument is a literal or absent.
-static void record_parameter_group_delimiter(ParameterGroupScan *scan, TSLexer *lexer, int32_t c) {
-    MacroProofMemo *memo = &scan->scanner->parameter_groups;
-    if (scan->pending_first && memo->length) {
-        memo->trace[memo->length - 1].state = c == ')' || c == '"' || c == '\'' || (c >= '0' && c <= '9');
-        scan->pending_first = false;
-    }
-    if (c == '(') {
-        TSLexerPosition position;
-        lexer->get_position(lexer, &position);
-        uint32_t count = memo->length;
-        macro_proof_append(memo, (MacroProofKey){.byte = position.bytes});
-        scan->disabled = count == memo->length;
-        scan->pending_first = true;
-    } else if (c == ')' && memo->length) {
-        MacroProofKey key = memo->trace[--memo->length];
-        scan->closed_open = key.byte;
-        scan->closed_bare = key.state;
-        scan->pending_close = memo->length > 0;
-    }
-}
-
-static void store_parameter_group(Scanner *scanner, uint32_t open, bool accepted) {
-    MacroProofPage *page = macro_proof_page(&scanner->parameter_groups, open, true);
-    if (page) page->values[open & 255] = accepted ? 2 : 1;
 }
 
 static bool starts_macro_scan(int32_t c, bool consumed_backslash) {
