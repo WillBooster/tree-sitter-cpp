@@ -29,14 +29,18 @@ examples of the forms it accepts:
 | C++20 concepts, requires clauses and requires expressions | [Concepts](test/corpus/concepts.txt)              |
 | C++20 modules, partitions, imports and exports            | [Modules](test/corpus/modules.txt)                |
 | C++23 consteval if statements                             | [Statements](test/corpus/statements.txt)          |
-| Working-draft function contracts                          | [Contracts](test/corpus/contracts.txt)            |
-| Working-draft reflection, splice syntax and annotations   | [Reflection](test/corpus/reflection.txt)          |
+| Working-draft reflection operator and annotations         | [Reflection](test/corpus/reflection.txt)          |
 | Microsoft declaration specifiers and calling conventions  | [Microsoft extensions](test/corpus/microsoft.txt) |
 
 The tree describes the written source. Preprocessing branches remain in the tree; macro expansion, condition
 evaluation and header inclusion are left to a preprocessor. Name lookup, type checking and other semantic validation
 are left to a compiler. In ambiguous declaration and expression syntax, the chosen tree can therefore differ from
 the compiler's interpretation.
+
+Syntax that real-world code hardly uses is left out where it would enlarge or slow down the parser: working-draft
+splices, function contracts and pack indexing; alternative tokens such as `bitand` used as reference declarators;
+conditional groups that split one statement, such as a `try` block or an `else if` chain; and preprocessing
+directives other than conditionals inside initializers.
 
 ## Support Scope
 
@@ -149,14 +153,13 @@ and the release build regenerate the parsers before compiling them.
   time, since consumers parse files while they are being edited. It loads the Wasm build through
   @willbooster/web-tree-sitter, which `bun run build/ci` rebuilds after regenerating the parser;
 - a check (`test/unit/expressionKeywordParameter.test.ts`) that every keyword that can start an expression but not a
-  parameter is expected in parameter lists, so that `long(n)(sizeof(b));` stays an initialization, and that the
-  keyword-led arguments that make `Foo* p(nullptr);` a variable start only with such keywords or `this`, which starts
-  a parameter only when a declaration follows it;
+  parameter is expected in parameter lists, so that the function reading of `Foo* p(nullptr);` loses to its
+  initialization;
 - a check (`test/unit/grammarPackage.test.ts`) that `tree-sitter.json` is published in the npm package and the crate,
   that the scanner headers are published in the crate, and that the vendored scanner headers match the installed
   @willbooster/tree-sitter-c. After updating that dependency, run `script/copy-c-scanner`.
   `script/copy-c-scanner` copies every header under the package's `src/`, which are verbatim copies; their generator
-  paths refer to the C repository. `src/cppTrivia.h` and `src/initializerConditional.h` are maintained here.
+  paths refer to the C repository. `src/cppTrivia.h` is maintained here.
   Review the C scanner dispatch and external-token order against `src/scanner.c` when updating the dependency;
 - a check (`test/unit/runtimeVersion.test.ts`) that `@willbooster/web-tree-sitter` in `package.json` and
   `willbooster-tree-sitter` in `Cargo.lock` are the same version, since the Wasm tests run on the former and the Rust

@@ -20,16 +20,22 @@ if (x.Base::foo < 0 || bar >= 1) {
     (init_declarator
       (identifier)
       (binary_expression
-        (binary_expression (identifier) (identifier))
+        (binary_expression
+          (identifier)
+          (identifier))
         (identifier))))
   (declaration
     (type_identifier)
     (init_declarator
       (identifier)
       (call_expression
-        (template_function (identifier) (template_argument_list
-          (type_descriptor (type_identifier))))
-        (argument_list (identifier)))))
+        (template_function
+          (identifier)
+          (template_argument_list
+            (type_descriptor
+              (type_identifier))))
+        (argument_list
+          (identifier)))))
   (declaration
     (primitive_type)
     (init_declarator
@@ -39,8 +45,10 @@ if (x.Base::foo < 0 || bar >= 1) {
           (namespace_identifier)
           (template_function
             (identifier)
-            (template_argument_list (number_literal))))
-        (argument_list (identifier)))))
+            (template_argument_list
+              (number_literal))))
+        (argument_list
+          (identifier)))))
   (if_statement
     (condition_clause
       (binary_expression
@@ -108,7 +116,7 @@ if (x.Base::foo < 0 || bar >= 1) {
               (number_literal)
               (parenthesized_expression
                 (number_literal))))))
-    (comment))))
+      (comment))))
 
 =================================================
 function declarations vs variable initializations
@@ -130,26 +138,39 @@ T6 i{j};
     (type_identifier)
     (function_declarator
       (identifier)
-      (parameter_list (parameter_declaration (type_identifier) (pointer_declarator (identifier))))))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (pointer_declarator
+            (identifier))))))
   (declaration
     (type_identifier)
     (function_declarator
       (identifier)
       (parameter_list
-        (parameter_declaration (type_identifier) (reference_declarator (identifier)))
-        (parameter_declaration (type_identifier) (reference_declarator (identifier))))))
-
+        (parameter_declaration
+          (type_identifier)
+          (reference_declarator
+            (identifier)))
+        (parameter_declaration
+          (type_identifier)
+          (reference_declarator
+            (identifier))))))
   (comment)
   (declaration
     (type_identifier)
     (init_declarator
       (identifier)
-      (argument_list (field_expression (identifier) (field_identifier)))))
+      (argument_list
+        (field_expression
+          (identifier)
+          (field_identifier)))))
   (declaration
     (type_identifier)
     (init_declarator
       (identifier)
-      (initializer_list (identifier)))))
+      (initializer_list
+        (identifier)))))
 
 ================================================
 function pointer declarators vs calls of function-style casts
@@ -436,13 +457,14 @@ void f() {
             (parameter_list
               (parameter_declaration
                 (type_identifier)))))
-        (init_declarator
-          (pointer_declarator
+        (pointer_declarator
+          (function_declarator
             (parenthesized_declarator
               (pointer_declarator
-                (identifier))))
-          (argument_list
-            (null))))
+                (identifier)))
+            (parameter_list
+              (parameter_declaration
+                (type_identifier))))))
       (declaration
         (type_qualifier)
         (primitive_type)
@@ -452,13 +474,13 @@ void f() {
               (identifier)))
           (argument_list
             (true))))
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (null))))
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list
+              (null)))))
       (declaration
         (primitive_type)
         (parenthesized_declarator
@@ -525,11 +547,12 @@ void f() {
             (identifier))
           (argument_list
             (false))))
-      (declaration
-        (sized_type_specifier)
-        (init_declarator
-          (parenthesized_declarator
-            (identifier))
+      (expression_statement
+        (call_expression
+          (call_expression
+            (sized_type_specifier)
+            (argument_list
+              (identifier)))
           (argument_list
             (sizeof_expression
               (parenthesized_expression
@@ -575,30 +598,33 @@ void f() {
                 (identifier))
               (argument_list
                 (identifier))))))
-      (declaration
-        (sized_type_specifier)
-        (init_declarator
-          (parenthesized_declarator
-            (identifier))
+      (expression_statement
+        (call_expression
+          (call_expression
+            (sized_type_specifier)
+            (argument_list
+              (identifier)))
           (argument_list
             (offsetof_expression
               (type_descriptor
                 (type_identifier))
               (field_identifier)))))
-      (declaration
-        (sized_type_specifier)
-        (init_declarator
-          (parenthesized_declarator
-            (identifier))
+      (expression_statement
+        (call_expression
+          (call_expression
+            (sized_type_specifier)
+            (argument_list
+              (identifier)))
           (argument_list
             (alignof_expression
               (type_descriptor
                 (type_identifier))))))
-      (declaration
-        (primitive_type)
-        (init_declarator
-          (parenthesized_declarator
-            (identifier))
+      (expression_statement
+        (call_expression
+          (call_expression
+            (primitive_type)
+            (argument_list
+              (identifier)))
           (argument_list
             (call_expression
               (identifier)
@@ -606,27 +632,26 @@ void f() {
                 (call_expression
                   (identifier)
                   (argument_list)))))))
-      (declaration
-        (sized_type_specifier)
-        (function_declarator
-          (parenthesized_declarator
-            (identifier))
-          (parameter_list
-            (parameter_declaration
-              (type_identifier)
-              (abstract_function_declarator
-                (parameter_list))))))
+      (expression_statement
+        (call_expression
+          (call_expression
+            (sized_type_specifier)
+            (argument_list
+              (identifier)))
+          (argument_list
+            (call_expression
+              (identifier)
+              (argument_list)))))
       (declaration
         (primitive_type)
-        (function_declarator
+        (init_declarator
           (parenthesized_declarator
             (pointer_declarator
               (identifier)))
-          (parameter_list
-            (parameter_declaration
-              (type_identifier)
-              (abstract_function_declarator
-                (parameter_list)))))
+          (argument_list
+            (call_expression
+              (identifier)
+              (argument_list))))
         (pointer_declarator
           (function_declarator
             (parenthesized_declarator
@@ -639,23 +664,20 @@ void f() {
                   (parameter_list)))))))
       (declaration
         (primitive_type)
-        (function_declarator
+        (init_declarator
           (parenthesized_declarator
             (pointer_declarator
               (identifier)))
-          (parameter_list
-            (parameter_declaration
-              (type_identifier)
-              (abstract_function_declarator
-                (parameter_list
-                  (parameter_declaration
-                    (type_identifier)
-                    (abstract_function_declarator
-                      (parameter_list
-                        (parameter_declaration
-                          (type_identifier)
-                          (abstract_function_declarator
-                            (parameter_list)))))))))))
+          (argument_list
+            (call_expression
+              (identifier)
+              (argument_list
+                (call_expression
+                  (identifier)
+                  (argument_list
+                    (call_expression
+                      (identifier)
+                      (argument_list))))))))
         (pointer_declarator
           (function_declarator
             (parenthesized_declarator
@@ -699,14 +721,14 @@ void f() {
             (argument_list
               (identifier)))
           (number_literal)))
-      (expression_statement
-        (call_expression
-          (identifier)
-          (argument_list
-            (call_expression
-              (primitive_type)
-              (argument_list
-                (identifier))))))
+      (declaration
+        (type_identifier)
+        (parenthesized_declarator
+          (function_declarator
+            (identifier)
+            (parameter_list
+              (parameter_declaration
+                (type_identifier))))))
       (expression_statement
         (call_expression
           (identifier)
@@ -777,22 +799,25 @@ void f() {
       (expression_statement
         (assignment_expression
           (identifier)
-          (binary_expression
-            (parenthesized_expression
-              (call_expression
-                (primitive_type)
-                (argument_list
-                  (identifier))))
-            (identifier))))
+          (cast_expression
+            (type_descriptor
+              (primitive_type)
+              (abstract_function_declarator
+                (parameter_list
+                  (parameter_declaration
+                    (type_identifier)))))
+            (unary_expression
+              (identifier)))))
       (expression_statement
         (assignment_expression
           (identifier)
           (sizeof_expression
-            (parenthesized_expression
-              (call_expression
-                (primitive_type)
-                (argument_list
-                  (identifier)))))))
+            (type_descriptor
+              (primitive_type)
+              (abstract_function_declarator
+                (parameter_list
+                  (parameter_declaration
+                    (type_identifier))))))))
       (if_statement
         (condition_clause
           (declaration
@@ -837,18 +862,29 @@ int main() {
 
 ---
 
-(translation_unit (function_definition
-  (primitive_type)
-  (function_declarator (identifier) (parameter_list))
-  (compound_statement
-    (declaration
-      (template_type (type_identifier)
-        (template_argument_list (type_descriptor (type_identifier))))
-      (identifier))
-    (declaration
-      (template_type (type_identifier)
-        (template_argument_list (type_descriptor (type_identifier))))
-      (init_declarator (identifier) (identifier))))))
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (declaration
+        (template_type
+          (type_identifier)
+          (template_argument_list
+            (type_descriptor
+              (type_identifier))))
+        (identifier))
+      (declaration
+        (template_type
+          (type_identifier)
+          (template_argument_list
+            (type_descriptor
+              (type_identifier))))
+        (init_declarator
+          (identifier)
+          (identifier))))))
 
 ================================================================================
 pointer and reference declarators vs function declarators
@@ -943,45 +979,46 @@ void f() {
       (identifier)
       (parameter_list))
     (compound_statement
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (null))))
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (reference_declarator
-            (identifier))
-          (argument_list
-            (null))))
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (pointer_declarator
-            (pointer_declarator
-              (identifier)))
-          (argument_list
-            (null)))
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (new_expression
-              (type_identifier)))))
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (named_cast_expression
-              (type_descriptor
-                (type_identifier)
-                (abstract_pointer_declarator))
-              (identifier)))))
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list
+              (null)))))
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list
+              (null)))))
+      (expression_statement
+        (comma_expression
+          (binary_expression
+            (identifier)
+            (pointer_expression
+              (call_expression
+                (identifier)
+                (argument_list
+                  (null)))))
+          (pointer_expression
+            (call_expression
+              (identifier)
+              (argument_list
+                (new_expression
+                  (type_identifier)))))))
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list
+              (named_cast_expression
+                (type_descriptor
+                  (type_identifier)
+                  (abstract_pointer_declarator))
+                (identifier))))))
       (declaration
         (type_qualifier)
         (type_identifier)
@@ -991,27 +1028,28 @@ void f() {
           (argument_list
             (pointer_expression
               (this)))))
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (field_expression
-              (this)
-              (field_identifier))))
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (subscript_expression
-              (named_cast_expression
-                (type_descriptor
-                  (type_identifier)
-                  (abstract_pointer_declarator))
-                (identifier))
-              (subscript_argument_list
-                (number_literal))))))
+      (expression_statement
+        (comma_expression
+          (binary_expression
+            (identifier)
+            (call_expression
+              (identifier)
+              (argument_list
+                (field_expression
+                  (this)
+                  (field_identifier)))))
+          (pointer_expression
+            (call_expression
+              (identifier)
+              (argument_list
+                (subscript_expression
+                  (named_cast_expression
+                    (type_descriptor
+                      (type_identifier)
+                      (abstract_pointer_declarator))
+                    (identifier))
+                  (subscript_argument_list
+                    (number_literal))))))))
       (declaration
         (type_identifier)
         (init_declarator
@@ -1055,49 +1093,51 @@ void f() {
               (call_expression
                 (identifier)
                 (argument_list))))))
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (co_await_expression
-              (user_defined_literal
-                (number_literal)
-                (literal_suffix))))))
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (unary_expression
-              (named_cast_expression
-                (type_descriptor
-                  (primitive_type))
-                (identifier)))))
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (unary_expression
-              (alignof_expression
-                (type_descriptor
-                  (type_identifier))))))
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (unary_expression
-              (update_expression
-                (identifier))))))
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (null))))
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list
+              (co_await_expression
+                (user_defined_literal
+                  (number_literal)
+                  (literal_suffix)))))))
+      (expression_statement
+        (comma_expression
+          (binary_expression
+            (identifier)
+            (call_expression
+              (identifier)
+              (argument_list
+                (unary_expression
+                  (named_cast_expression
+                    (type_descriptor
+                      (primitive_type))
+                    (identifier))))))
+          (comma_expression
+            (pointer_expression
+              (call_expression
+                (identifier)
+                (argument_list
+                  (unary_expression
+                    (alignof_expression
+                      (type_descriptor
+                        (type_identifier)))))))
+            (pointer_expression
+              (call_expression
+                (identifier)
+                (argument_list
+                  (unary_expression
+                    (update_expression
+                      (identifier)))))))))
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list
+              (null)))))
       (declaration
         (type_qualifier)
         (primitive_type)
@@ -1110,22 +1150,23 @@ void f() {
                 (parenthesized_expression
                   (identifier)))
               (number_literal)))))
-      (declaration
-        (type_identifier)
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (sizeof_expression
-              (parenthesized_expression
-                (identifier)))))
-        (init_declarator
-          (pointer_declarator
-            (identifier))
-          (argument_list
-            (sizeof_expression
-              (type_descriptor
-                (primitive_type))))))
+      (expression_statement
+        (comma_expression
+          (binary_expression
+            (identifier)
+            (call_expression
+              (identifier)
+              (argument_list
+                (sizeof_expression
+                  (parenthesized_expression
+                    (identifier))))))
+          (pointer_expression
+            (call_expression
+              (identifier)
+              (argument_list
+                (sizeof_expression
+                  (type_descriptor
+                    (primitive_type))))))))
       (expression_statement
         (binary_expression
           (identifier)
@@ -1198,51 +1239,56 @@ void f() {
       (declaration
         (primitive_type)
         (identifier)
-        (init_declarator
-          (pointer_declarator
-            (parenthesized_declarator
-              (pointer_declarator
-                (identifier))))
-          (argument_list
-            (null))))
-      (declaration
-        (type_identifier)
         (pointer_declarator
-          (identifier))
-        (init_declarator
-          (pointer_declarator
+          (function_declarator
             (parenthesized_declarator
               (pointer_declarator
-                (identifier))))
-          (argument_list
-            (null)))
-        (init_declarator
-          (reference_declarator
-            (parenthesized_declarator
-              (identifier)))
-          (argument_list
-            (field_expression
-              (this)
-              (field_identifier))))
-        (init_declarator
-          (reference_declarator
+                (identifier)))
+            (parameter_list
+              (parameter_declaration
+                (type_identifier))))))
+      (expression_statement
+        (comma_expression
+          (binary_expression
+            (identifier)
             (identifier))
-          (argument_list
-            (field_expression
-              (this)
-              (field_identifier)))))
+          (comma_expression
+            (pointer_expression
+              (call_expression
+                (parenthesized_expression
+                  (pointer_expression
+                    (identifier)))
+                (argument_list
+                  (null))))
+            (comma_expression
+              (pointer_expression
+                (call_expression
+                  (parenthesized_expression
+                    (identifier))
+                  (argument_list
+                    (field_expression
+                      (this)
+                      (field_identifier)))))
+              (pointer_expression
+                (pointer_expression
+                  (call_expression
+                    (identifier)
+                    (argument_list
+                      (field_expression
+                        (this)
+                        (field_identifier))))))))))
       (for_statement
-        (declaration
-          (type_identifier)
-          (pointer_declarator
+        (comma_expression
+          (binary_expression
+            (identifier)
             (identifier))
-          (init_declarator
-            (pointer_declarator
-              (parenthesized_declarator
-                (pointer_declarator
-                  (identifier))))
-            (argument_list
-              (null))))
+          (pointer_expression
+            (call_expression
+              (parenthesized_expression
+                (pointer_expression
+                  (identifier)))
+              (argument_list
+                (null)))))
         (compound_statement))
       (expression_statement
         (binary_expression
@@ -1364,10 +1410,10 @@ void f() {
         (assignment_expression
           (identifier)
           (sizeof_expression
-            (type_descriptor
+            (parenthesized_expression
               (qualified_identifier
                 (namespace_identifier)
-                (type_identifier))))))
+                (identifier))))))
       (expression_statement
         (assignment_expression
           (identifier)

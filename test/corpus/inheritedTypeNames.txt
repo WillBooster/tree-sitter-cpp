@@ -96,11 +96,11 @@ void g(Type value) {
           (type_descriptor
             (primitive_type))
           (sizeof_expression
-            (type_descriptor
+            (parenthesized_expression
               (qualified_identifier
                 (namespace_identifier)
-                (template_type
-                  (type_identifier)
+                (template_function
+                  (identifier)
                   (template_argument_list
                     (type_descriptor
                       (type_identifier)))))))))
