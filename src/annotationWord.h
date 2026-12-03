@@ -39,7 +39,9 @@ static AnnotationWord scan_tag_body_end(TSLexer *lexer, const PragmaTrivia *triv
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close);
 static bool skip_gnu_attribute(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool macro_call_ends_declarator(TSLexer *lexer, const PragmaTrivia *trivia, const MacroName *name, bool conventional);
-static bool declarator_tail_word_follows(TSLexer *lexer);
+typedef enum { DECLARATOR_TAIL_OTHER, DECLARATOR_TAIL_CONTINUES, DECLARATOR_TAIL_ENDS } DeclaratorTailWord;
+static bool declarator_tail_follows(TSLexer *lexer, const PragmaTrivia *trivia);
+static DeclaratorTailWord declarator_tail_word(TSLexer *lexer);
 static AnnotationWord scan_qualifier_argument(TSLexer *lexer, const PragmaTrivia *trivia, const char *word);
 
 // code-gauge-allow functionCognitiveComplexity -- One flat check per character that can follow an annotation.
@@ -250,17 +252,34 @@ static bool trailing_macro_call_follows(TSLexer *lexer, const PragmaTrivia *triv
 
 static bool macro_call_ends_declarator(TSLexer *lexer, const PragmaTrivia *trivia, const MacroName *name, bool conventional) {
     if (!conventional || name->length < 2 || !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return false;
-    if (!skip_tag_group(lexer, trivia, '(', ')') || !scan_pragma_spacing_with(lexer, trivia)) return false;
-    int32_t c = lexer->lookahead;
-    return c == ';' || c == '{' || c == '=' || c == ':' || (preproc_word(c, false) && declarator_tail_word_follows(lexer));
+    return skip_tag_group(lexer, trivia, '(', ')') && scan_pragma_spacing_with(lexer, trivia) && declarator_tail_follows(lexer, trivia);
 }
 
-// Words that can follow a function declarator's parameters, but not start the type of another declaration.
-static bool declarator_tail_word_follows(TSLexer *lexer) {
-    static const char *const words[] = {"__attribute", "__attribute__", "const", "final", "noexcept", "override", "requires", "throw", "try", "volatile"};
+// Whether only a function declarator's tail can follow: `;`, `{`, `=`, `:`, or a word only such a tail has, after
+// any `const`, `volatile`, and further macro-style names or calls, which also start the declarations that stacked
+// leading annotations precede (`A(1) B(2) const T x;`).
+static bool declarator_tail_follows(TSLexer *lexer, const PragmaTrivia *trivia) {
+    for (unsigned words = 0; words < 8; words++) {
+        int32_t c = lexer->lookahead;
+        if (c == ';' || c == '{' || c == '=' || c == ':') return true;
+        if (!preproc_word(c, false)) return false;
+        DeclaratorTailWord word = declarator_tail_word(lexer);
+        if (word != DECLARATOR_TAIL_CONTINUES) return word == DECLARATOR_TAIL_ENDS;
+        if (!scan_pragma_spacing_with(lexer, trivia)) return false;
+        if (lexer->lookahead == '(' && (!skip_tag_group(lexer, trivia, '(', ')') || !scan_pragma_spacing_with(lexer, trivia))) return false;
+    }
+    return false;
+}
+
+static DeclaratorTailWord declarator_tail_word(TSLexer *lexer) {
+    static const char *const ends[] = {"__attribute", "__attribute__", "final", "noexcept", "override", "requires", "throw", "try"};
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
-    return scan_macro_name_from(lexer, &name, false) && name.ascii && function_macro_word_in(word, words, sizeof words / sizeof *words);
+    bool conventional;
+    if (!scan_annotation_name(lexer, &name, &conventional)) return DECLARATOR_TAIL_OTHER;
+    if (name.ascii && function_macro_word_in(word, ends, sizeof ends / sizeof *ends)) return DECLARATOR_TAIL_ENDS;
+    bool qualifier = name.ascii && (strcmp(word, "const") == 0 || strcmp(word, "volatile") == 0);
+    return qualifier || (conventional && name.length >= 2) ? DECLARATOR_TAIL_CONTINUES : DECLARATOR_TAIL_OTHER;
 }
 
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close) {

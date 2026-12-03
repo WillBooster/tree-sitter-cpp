@@ -207,12 +207,13 @@ static bool skip_template_argument_tokens(TSLexer *lexer, UnbalancedGroups *grou
         if (((c == ';' || c == '}') && !nested) || at_eof(lexer)) return false;
         MacroArgumentToken token = function_macro_argument_token(lexer, &word, NULL);
         if (token == MACRO_ARGUMENT_INVALID) return false;
-        // A consumed token is a comment or a literal, which an angle after it compares.
-        if (token == MACRO_ARGUMENT_CONSUMED) after_operand |= c != '/';
+        // A literal is an operand, which an angle after it compares; a name with a universal character name is not.
+        if (token == MACRO_ARGUMENT_CONSUMED && (c == '"' || c == '\'')) after_operand = true;
+        if (token == MACRO_ARGUMENT_CONSUMED && c == '\\' && word.identifier) after_operand = false;
         if (token == MACRO_ARGUMENT_CONSUMED) continue;
         function_macro_argument_word(&word, c);
         bool relational = c == '<' && after_operand;
-        if (!is_unicode_whitespace(c)) after_operand = word.number || c == ')' || c == ']';
+        if (!is_unicode_whitespace(c)) after_operand = word.number || c == ')' || c == ']' || c == '}';
         angles += skip_template_token(lexer, groups, c, &nested, relational);
     } while (angles > 0);
     return true;
