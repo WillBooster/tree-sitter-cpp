@@ -136,8 +136,10 @@ static bool scan_raw_string_token(Scanner *scanner, TSLexer *lexer, const bool *
 static bool scan_raw_string_delimiter(Scanner *scanner, TSLexer *lexer);
 static bool scan_raw_string_content(Scanner *scanner, TSLexer *lexer);
 static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool scan_annotation_name_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool annotation_scope_follows(TSLexer *lexer);
-static bool annotation_follower_rejected(TSLexer *lexer);
+static bool scan_annotation_follower_word(TSLexer *lexer, char *word, size_t capacity);
+static bool annotation_follower_rejected(const char *word);
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, uint32_t *end);
 static inline bool is_macro_call_continuation(int32_t c);
@@ -608,7 +610,19 @@ static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, const bool *
     }
     lexer->mark_end(lexer);
     lexer->result_symbol = ANNOTATION_CLOSE;
-    return name ? !annotation_follower_rejected(lexer) : annotation_scope_follows(lexer);
+    return name ? scan_annotation_name_follower(scanner, lexer, valid_symbols) : annotation_scope_follows(lexer);
+}
+
+static bool scan_annotation_name_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    char word[24];
+    if (!scan_annotation_follower_word(lexer, word, sizeof word)) return true;
+    if (strcmp(word, pragma_word) == 0 && valid_symbols[PRAGMA_OPERATOR] &&
+        empty_directives_pragma_possible(&scanner->directives)) {
+        // The pragma is an extra, after which the parser scans for the annotation's end again.
+        lexer->result_symbol = PRAGMA_OPERATOR;
+        return scan_pragma_suffix(lexer);
+    }
+    return !annotation_follower_rejected(word);
 }
 
 static bool annotation_scope_follows(TSLexer *lexer) {
@@ -616,23 +630,28 @@ static bool annotation_scope_follows(TSLexer *lexer) {
     return lexer->lookahead == ':';
 }
 
-static bool annotation_follower_rejected(TSLexer *lexer) {
-    static const char *const keywords[] = {
-        "_Alignof", "_Static_assert", "__alignof", "__alignof__", "__asm", "__asm__", "_alignof", "alignof", "and",
-        "and_eq", "asm", "bitand", "bitor", "break", "case", "catch", "co_await", "co_return", "co_yield", "compl",
-        "concept", "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "else", "export", "false", "for",
-        "goto", "if", "namespace", "new", "noexcept", "not", "not_eq", "nullptr", "operator", "or", "or_eq", "private",
-        "protected", "public", "reinterpret_cast", "requires", "return", "sizeof", "static_assert", "static_cast",
-        "switch", "template", "this", "throw", "true", "try", "typedef", "typeid", "using", "while", "xor", "xor_eq",
-    };
-    char word[24];
+/// Reads the name after a call into `word`; false when it does not fit, as no keyword does.
+static bool scan_annotation_follower_word(TSLexer *lexer, char *word, size_t capacity) {
     size_t length = 0;
     for (int32_t c = lexer->lookahead; (c | 0x20) - 'a' < 26u || c == '_' || (c - '0') < 10u; c = lexer->lookahead) {
-        if (length == sizeof word - 1) return false;
+        if (length == capacity - 1) return false;
         word[length++] = (char)c;
         lexer->advance(lexer, false);
     }
     word[length] = 0;
+    return true;
+}
+
+static bool annotation_follower_rejected(const char *word) {
+    static const char *const keywords[] = {
+        "_Alignof", "_Pragma", "_Static_assert", "__alignof", "__alignof__", "__asm", "__asm__", "__pragma", "_alignof",
+        "alignof", "and", "and_eq", "asm", "bitand", "bitor", "break", "case", "catch", "co_await", "co_return",
+        "co_yield", "compl", "concept", "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "else",
+        "export", "false", "for", "goto", "if", "namespace", "new", "noexcept", "not", "not_eq", "nullptr", "operator",
+        "or", "or_eq", "private", "protected", "public", "reinterpret_cast", "requires", "return", "sizeof",
+        "static_assert", "static_cast", "switch", "template", "this", "throw", "true", "try", "typedef", "typeid",
+        "using", "while", "xor", "xor_eq",
+    };
     for (size_t i = 0; i < sizeof keywords / sizeof *keywords; i++) {
         if (strcmp(word, keywords[i]) == 0) return true;
     }
