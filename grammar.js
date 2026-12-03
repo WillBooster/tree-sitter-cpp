@@ -2177,7 +2177,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             $._sizeof_qualified_postfix_expression
           )
         ),
-      parenthesized_qualified_identifier: ($) => seq('(', $.qualified_identifier, ')'),
+      parenthesized_qualified_identifier: ($) => seq('(', choice($.qualified_identifier, $.template_function), ')'),
       // Each postfix operator weighs 1 more here than in the generic rule, so that a reading that ends the operand early
       // and applies the remaining operators to the size loses.
       sizeof_operand_call_expression: ($) =>

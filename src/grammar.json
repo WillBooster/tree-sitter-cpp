@@ -38262,8 +38262,17 @@
           "value": "("
         },
         {
-          "type": "SYMBOL",
-          "name": "qualified_identifier"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "qualified_identifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "template_function"
+            }
+          ]
         },
         {
           "type": "STRING",
