@@ -132,6 +132,7 @@ static bool scan_raw_string_token(Scanner *scanner, TSLexer *lexer, const bool *
 static bool scan_raw_string_delimiter(Scanner *scanner, TSLexer *lexer);
 static bool scan_raw_string_content(Scanner *scanner, TSLexer *lexer);
 static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool annotation_scope_follows(TSLexer *lexer);
 static bool annotation_follower_rejected(TSLexer *lexer);
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, uint32_t *end);
@@ -585,23 +586,28 @@ static bool scan_raw_string_content(Scanner *scanner, TSLexer *lexer) {
     return true;
 }
 
-// Ends a leading call annotation before a following name on the same line. A call alone on its line ends the statement
+// Ends a leading call annotation before a name or `::` on the same line. A call alone on its line ends the statement
 // instead, and a statement or non-object declaration keyword after the call leaves it a call.
 static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
-    if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END]) {
-        if (scan_macro_statement_end(scanner, lexer, valid_symbols)) return true;
-    }
-    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, true);
-    lexer->mark_end(lexer);
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    // A null directive just ended the line.
+    bool line_start = scanner->null_directive_end && position.bytes == scanner->null_directive_end;
+    while (!line_start && (lexer->lookahead == ' ' || lexer->lookahead == '\t')) lexer->advance(lexer, true);
     int32_t c = lexer->lookahead;
-    if (c == ':') {
-        lexer->advance(lexer, false);
-        if (lexer->lookahead != ':') return false;
-    } else if (!((c | 0x20) - 'a' < 26u || c == '_') || annotation_follower_rejected(lexer)) {
-        return false;
+    bool name = (c | 0x20) - 'a' < 26u || c == '_';
+    if (line_start || (!name && c != ':')) {
+        if (!valid_symbols[MACRO_CALL_END] && !valid_symbols[MACRO_IDENTIFIER_END]) return false;
+        return scan_macro_statement_end(scanner, lexer, valid_symbols);
     }
+    lexer->mark_end(lexer);
     lexer->result_symbol = ANNOTATION_CLOSE;
-    return true;
+    return name ? !annotation_follower_rejected(lexer) : annotation_scope_follows(lexer);
+}
+
+static bool annotation_scope_follows(TSLexer *lexer) {
+    lexer->advance(lexer, false);
+    return lexer->lookahead == ':';
 }
 
 static bool annotation_follower_rejected(TSLexer *lexer) {

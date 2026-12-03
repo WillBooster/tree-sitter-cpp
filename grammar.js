@@ -506,13 +506,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // a name that is no statement or non-object declaration keyword, and a call alone on its line stays a statement
       // (`_macro_call_end`).
       _annotated_declaration: ($) => seq(leadingCallAnnotation($), cppDeclaration($)),
-      _annotated_function_definition: ($) =>
-        seq(
-          leadingCallAnnotation($),
-          $._declaration_specifiers,
-          field('declarator', $._declarator),
-          field('body', choice($.compound_statement, $.try_statement))
-        ),
+      _annotated_function_definition: ($) => seq(leadingCallAnnotation($), functionDefinition($)),
 
       // A macro call that opens a block, as in `TEST_CYCLE() { ... }` and `SECTION("name") { ... }`.
       _macro_block_statement: ($) => seq($.call_expression, $.compound_statement),
@@ -691,24 +685,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // C++ those readings compete with braced initializers and attributes, and the extra parse versions they add push
       // valid code such as attributed case bodies past the runtime's version limit, so definitions take only the
       // ordinary declaration specifiers.
-      function_definition: ($) => {
-        const head = [optional($.ms_call_modifier), $._declaration_specifiers, optional($.ms_call_modifier)];
-        return choice(
-          seq(
-            ...head,
-            field('declarator', $._declarator),
-            field('body', choice($.compound_statement, $.try_statement))
-          ),
-          // Only declarators that end in a parameter list take `= default;` or `= delete;`; offering the clause after any
-          // declarator would make `default` a keyword in every initializer, e.g. in `int c = default + 1;` when `default`
-          // is a macro.
-          seq(
-            ...head,
-            field('declarator', $._function_definition_declarator),
-            choice($.default_method_clause, $.delete_method_clause)
-          )
-        );
-      },
+      function_definition: ($) => functionDefinition($),
 
       _function_definition_declarator: ($) =>
         choice(
@@ -2830,6 +2807,24 @@ function fieldExpressionMember($) {
     $.template_method,
     alias($.dependent_field_identifier, sym('dependent_name')),
     $.operator_name
+  );
+}
+
+/**
+ * @param {NoInfer<GrammarSymbols<'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
+ */
+function functionDefinition($) {
+  const head = [optional($.ms_call_modifier), $._declaration_specifiers, optional($.ms_call_modifier)];
+  return choice(
+    seq(...head, field('declarator', $._declarator), field('body', choice($.compound_statement, $.try_statement))),
+    // Only declarators that end in a parameter list take `= default;` or `= delete;`; offering the clause after any
+    // declarator would make `default` a keyword in every initializer, e.g. in `int c = default + 1;` when `default` is a
+    // macro.
+    seq(
+      ...head,
+      field('declarator', $._function_definition_declarator),
+      choice($.default_method_clause, $.delete_method_clause)
+    )
   );
 }
 
