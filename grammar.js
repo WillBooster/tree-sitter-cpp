@@ -197,6 +197,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         $.variadic_pointer_declarator,
       ],
       [$.declaration, $._statement_declaration],
+      [$._annotated_declaration, $.expression],
+      [$._annotated_declaration, $._annotated_function_definition, $.expression],
       [$._sized_type_identifier, $._enum_base_clause],
       [$._non_pack_unnamed_parameter, $._non_pack_sized_type],
       [$._statement_declaration_modifiers, $._declaration_specifiers],
@@ -460,7 +462,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.private_module_fragment_declaration,
           alias($.constructor_or_destructor_definition, $.function_definition),
           alias($.operator_cast_definition, $.function_definition),
-          alias($.operator_cast_declaration, $.declaration)
+          alias($.operator_cast_declaration, $.declaration),
+          alias($._annotated_declaration, $.declaration),
+          alias($._annotated_function_definition, $.function_definition)
         ),
 
       _block_item: ($) =>
@@ -494,7 +498,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.alias_declaration,
           $.static_assert_declaration,
           $.consteval_block_declaration,
-          alias($._macro_block_statement, $.expression_statement)
+          alias($._macro_block_statement, $.expression_statement),
+          alias($._annotated_declaration, $.declaration)
+        ),
+
+      // A call-like macro annotation leading a declaration on the same line, as in `SET_ALIGN(16) Foo object = {};`. It is
+      // the call expression a statement starts with, so only the token after the call tells the readings apart, and a
+      // call alone on its line stays a statement (`_macro_call_end`).
+      _annotated_declaration: ($) => seq(leadingCallAnnotation($), cppDeclaration($)),
+      _annotated_function_definition: ($) =>
+        seq(
+          leadingCallAnnotation($),
+          $._declaration_specifiers,
+          field('declarator', $._declarator),
+          field('body', choice($.compound_statement, $.try_statement))
         ),
 
       // A macro call that opens a block, as in `TEST_CYCLE() { ... }` and `SECTION("name") { ... }`.
@@ -2814,6 +2831,11 @@ function fieldExpressionMember($) {
     alias($.dependent_field_identifier, sym('dependent_name')),
     $.operator_name
   );
+}
+
+/** @param {NoInfer<GrammarSymbols<'call_expression' | 'attribute_specifier'>>} $ */
+function leadingCallAnnotation($) {
+  return alias($.call_expression, $.attribute_specifier);
 }
 
 /**

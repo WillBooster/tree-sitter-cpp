@@ -3714,3 +3714,99 @@ int x​ = 1;
       (ERROR
         (UNEXPECTED 8203))
       (number_literal))))
+
+================================================================================
+Leading call-like annotations on declarations
+================================================================================
+
+SET_ALIGN(16) Foo object = {};
+SET_ALIGN(16) static const Foo table[2] = {};
+DEPRECATED("use g") Foo f(int);
+EXPORT(1) inline Foo h() { return {}; }
+FOO(1)
+Foo standalone;
+void body() {
+  SET_ALIGN(16) Foo local = {};
+  CHECK(x == y);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (attribute_specifier
+      function: (identifier)
+      arguments: (argument_list
+        (number_literal)))
+    type: (type_identifier)
+    declarator: (init_declarator
+      declarator: (identifier)
+      value: (initializer_list)))
+  (declaration
+    (attribute_specifier
+      function: (identifier)
+      arguments: (argument_list
+        (number_literal)))
+    (storage_class_specifier)
+    (type_qualifier)
+    type: (type_identifier)
+    declarator: (init_declarator
+      declarator: (array_declarator
+        declarator: (identifier)
+        size: (number_literal))
+      value: (initializer_list)))
+  (declaration
+    (attribute_specifier
+      function: (identifier)
+      arguments: (argument_list
+        (string_literal
+          (string_content))))
+    type: (type_identifier)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (function_definition
+    (attribute_specifier
+      function: (identifier)
+      arguments: (argument_list
+        (number_literal)))
+    (storage_class_specifier)
+    type: (type_identifier)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (return_statement
+        (initializer_list))))
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (number_literal))))
+  (declaration
+    type: (type_identifier)
+    declarator: (identifier))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (declaration
+        (attribute_specifier
+          function: (identifier)
+          arguments: (argument_list
+            (number_literal)))
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (initializer_list)))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (binary_expression
+              left: (identifier)
+              right: (identifier))))))))
