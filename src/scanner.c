@@ -92,6 +92,7 @@ typedef struct {
     EmptyDirectives directives;
     InitializerConditionals initializer_conditionals;
     MacroProofMemo annotation_followers;
+    AnnotationGroups annotation_groups;
     /// The verdict of `scan_parameter_annotation_group` by the byte of each group's `(`.
     MacroProofMemo parameter_groups;
     bool pending_template_close;
@@ -210,6 +211,7 @@ void *tree_sitter_cpp_external_scanner_create(void) {
     if (scanner) {
         scanner->directives.spaced_splices = true;
         scanner->initializer_conditionals.directives = &scanner->directives;
+        scanner->annotation_groups.directives = &scanner->directives;
     }
     return scanner;
 }
@@ -219,6 +221,7 @@ void tree_sitter_cpp_external_scanner_destroy(void *payload) {
     empty_directives_release(&scanner->directives);
     delete_initializer_conditionals(&scanner->initializer_conditionals);
     macro_proof_destroy(&scanner->annotation_followers);
+    macro_proof_destroy(&scanner->annotation_groups.unbalanced);
     macro_proof_destroy(&scanner->parameter_groups);
     ts_free(scanner);
 }
@@ -437,7 +440,7 @@ static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, bool multili
 
 /// With `FOLLOWER_LINE_TYPE`, every word up to the deciding one must lie on the row where the scan starts.
 static bool annotation_type_follows(Scanner *scanner, TSLexer *lexer, bool multiline, AnnotationFollowerRule rule) {
-    const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
+    const PragmaTrivia trivia = {observe_annotation_group, &scanner->annotation_groups};
     MacroProofMemo *memo = &scanner->annotation_followers;
     macro_proof_begin(memo, NULL, 0, &trivia);
     bool result = scan_annotation_followers(scanner, lexer, multiline, rule, &trivia);
@@ -1110,8 +1113,10 @@ static bool scan_parameter_annotation_group(Scanner *scanner, TSLexer *lexer) {
     const PragmaTrivia observed = {observe_parameter_group, &scan};
     record_parameter_group_delimiter(&scan, lexer, '(');
     advance(lexer);
-    bool accepted = function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, &observed) == MACRO_GROUP_BALANCED &&
-        !scan.disabled && annotation_type_follows(scanner, lexer, true, scan.closed_bare ? FOLLOWER_FINAL_NAME : FOLLOWER_DECLARATOR);
+    bool balanced = function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, &observed) == MACRO_GROUP_BALANCED;
+    // A group still open where the read fails fails on its own too (see `annotation_group_contents`).
+    for (uint32_t i = 0; !balanced && !scan.disabled && i < memo->length; i++) store_parameter_group(scanner, memo->trace[i].byte, false);
+    bool accepted = balanced && !scan.disabled && annotation_type_follows(scanner, lexer, true, scan.closed_bare ? FOLLOWER_FINAL_NAME : FOLLOWER_DECLARATOR);
     store_parameter_group(scanner, position.bytes, accepted);
     return accepted;
 }

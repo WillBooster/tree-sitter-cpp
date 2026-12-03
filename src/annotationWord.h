@@ -7,6 +7,7 @@
 #include "emptyDirectives.h"
 #include "cppTrivia.h"
 #include "qualifiedConstructor.h"
+#include "macroProof.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -17,6 +18,17 @@ typedef enum { ANNOTATION_REJECT, ANNOTATION_TYPE, ANNOTATION_MODIFIER, ANNOTATI
 /// (`FOLLOWER_FINAL_NAME`); a name followed by a declarator-like group is a type (`FOLLOWER_DECLARATOR`); or, for the
 /// words on one line after a comment, only a name followed by another declaration word is (`FOLLOWER_LINE_TYPE`).
 typedef enum { FOLLOWER_FINAL_NAME, FOLLOWER_DECLARATOR, FOLLOWER_LINE_TYPE } AnnotationFollowerRule;
+/// The trivia context of the annotation checks. `unbalanced` marks each opening delimiter whose group a check found
+/// unbalanced, so that a later check reaching it stops at once instead of reading to the end of the input again; its
+/// trace holds the delimiters still open in the group being read.
+typedef struct {
+    EmptyDirectives *directives;
+    MacroProofMemo unbalanced;
+    bool reading, lost;
+} AnnotationGroups;
+static bool observe_annotation_group(TSLexer *lexer, void *payload);
+static bool annotation_group_contents(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close, uint32_t start);
+static uint32_t lexer_byte(const TSLexer *lexer);
 static int32_t skip_annotation_space(TSLexer *lexer, EmptyDirectives *directives, bool multiline);
 static AnnotationWord classify_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional, AnnotationFollowerRule rule);
 static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional, AnnotationFollowerRule rule);
@@ -157,9 +169,7 @@ static bool scan_operator_keyword(TSLexer *lexer) {
 // C++20 `explicit(true)` takes a parenthesized condition before the declaration it modifies.
 static AnnotationWord scan_qualifier_argument(TSLexer *lexer, const PragmaTrivia *trivia, const char *word) {
     if (strcmp(word, "explicit") != 0 || !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return ANNOTATION_QUALIFIER;
-    lexer->advance(lexer, false);
-    bool balanced = function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
-    return balanced ? ANNOTATION_QUALIFIER : ANNOTATION_REJECT;
+    return skip_tag_group(lexer, trivia, '(', ')') ? ANNOTATION_QUALIFIER : ANNOTATION_REJECT;
 }
 
 static bool cpp_annotation_tag_word(const char *word) {
@@ -220,8 +230,9 @@ static AnnotationWord scan_tag_body_end(TSLexer *lexer, const PragmaTrivia *triv
 }
 
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close) {
+    uint32_t start = lexer_byte(lexer);
     lexer->advance(lexer, false);
-    return function_macro_group_contents(lexer, open, close, NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
+    return annotation_group_contents(lexer, trivia, open, close, start);
 }
 
 static bool cpp_annotation_operator(const char *word) {
@@ -232,11 +243,12 @@ static bool cpp_annotation_operator(const char *word) {
 static AnnotationWord classify_annotation_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool attribute, bool conventional, AnnotationFollowerRule rule) {
     if (!scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_REJECT;
     if (lexer->lookahead != '(') return classify_annotation_bare(lexer, trivia, attribute, conventional, rule);
+    uint32_t start = lexer_byte(lexer);
     lexer->advance(lexer, false);
     if (!scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_REJECT;
     bool line = rule == FOLLOWER_LINE_TYPE;
     bool declarator = !line && !attribute && !conventional && (preproc_word(lexer->lookahead, false) || lexer->lookahead == '*' || lexer->lookahead == '&' || lexer->lookahead == '(');
-    if (function_macro_group_contents(lexer, '(', ')', NULL, NULL, false, true, trivia) != MACRO_GROUP_BALANCED) return ANNOTATION_REJECT;
+    if (!annotation_group_contents(lexer, trivia, '(', ')', start)) return ANNOTATION_REJECT;
     if (declarator) return ANNOTATION_TYPE;
     if (!scan_pragma_spacing_with(lexer, trivia)) return ANNOTATION_REJECT;
     if (attribute) return ANNOTATION_ATTRIBUTE;
@@ -270,6 +282,50 @@ static AnnotationWord scan_line_scope(TSLexer *lexer) {
     if (lexer->lookahead != ':') return ANNOTATION_REJECT;
     lexer->advance(lexer, false);
     return ANNOTATION_MODIFIER;
+}
+
+// Reads the group after its opening delimiter at byte `start`. A delimiter still open where a read fails opens a
+// group that fails on its own, since its read meets the same failure no later, so each is marked unbalanced.
+static bool annotation_group_contents(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close, uint32_t start) {
+    AnnotationGroups *groups = trivia && trivia->skip_empty == observe_annotation_group ? trivia->empty_context : NULL;
+    if (!groups) return function_macro_group_contents(lexer, open, close, NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
+    MacroProofMemo *memo = &groups->unbalanced;
+    MacroProofPage *page = macro_proof_page(memo, start, false);
+    if (page && page->values[start & 255]) return false;
+    memo->length = 0;
+    macro_proof_append(memo, (MacroProofKey){.byte = start});
+    groups->lost = memo->length == 0;
+    groups->reading = true;
+    bool balanced = function_macro_group_contents(lexer, open, close, NULL, NULL, false, true, trivia) == MACRO_GROUP_BALANCED;
+    groups->reading = false;
+    for (uint32_t i = 0; !balanced && !groups->lost && i < memo->length; i++) {
+        page = macro_proof_page(memo, memo->trace[i].byte, true);
+        if (page) page->values[memo->trace[i].byte & 255] = 1;
+    }
+    memo->length = 0;
+    return balanced;
+}
+
+static bool observe_annotation_group(TSLexer *lexer, void *payload) {
+    AnnotationGroups *groups = payload;
+    if (empty_directives_skip(lexer, groups->directives)) return true;
+    if (!groups->reading) return false;
+    MacroProofMemo *memo = &groups->unbalanced;
+    int32_t c = lexer->lookahead;
+    if (c == '(' || c == '[' || c == '{') {
+        uint32_t length = memo->length;
+        macro_proof_append(memo, (MacroProofKey){.byte = lexer_byte(lexer)});
+        groups->lost |= memo->length == length;
+    } else if ((c == ')' || c == ']' || c == '}') && memo->length) {
+        memo->length--;
+    }
+    return false;
+}
+
+static uint32_t lexer_byte(const TSLexer *lexer) {
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    return position.bytes;
 }
 
 #endif // TREE_SITTER_CPP_ANNOTATION_WORD_H_
