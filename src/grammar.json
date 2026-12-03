@@ -20997,6 +20997,10 @@
                         "type": "SYMBOL",
                         "name": "primitive_type"
                       }
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_conditional_initializer"
                     }
                   ]
                 },
@@ -21036,6 +21040,10 @@
                                 "type": "SYMBOL",
                                 "name": "primitive_type"
                               }
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_conditional_initializer"
                             }
                           ]
                         },
@@ -21092,6 +21100,10 @@
                                       "type": "SYMBOL",
                                       "name": "primitive_type"
                                     }
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_conditional_initializer"
                                   }
                                 ]
                               },
