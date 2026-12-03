@@ -6,6 +6,7 @@
 #include "functionMacro.h"
 #include "emptyDirectives.h"
 #include "cppTrivia.h"
+#include "qualifiedConstructor.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -185,7 +186,7 @@ static AnnotationWord scan_tag_declarator(TSLexer *lexer, const PragmaTrivia *tr
 static bool skip_tag_head_part(TSLexer *lexer, const PragmaTrivia *trivia, unsigned *names) {
     int32_t c = lexer->lookahead;
     if (c == ':') return skip_tag_base_clause(lexer, names);
-    if (c == '<') return skip_tag_group(lexer, trivia, '<', '>');
+    if (c == '<') return skip_template_arguments(lexer);
     if (c == '(') return skip_tag_group(lexer, trivia, '(', ')');
     if (c == '[') return skip_tag_group(lexer, trivia, '[', ']');
     return preproc_word(c, false) && skip_tag_name(lexer, false, names);
@@ -255,7 +256,7 @@ static AnnotationWord classify_annotation_bare(TSLexer *lexer, const PragmaTrivi
 // On the line after a comment, a name, qualified or with template arguments, is a type only when a declarator follows
 // it; a call such as `ns::f();` or `f<int>();` is not.
 static AnnotationWord classify_line_name_follower(TSLexer *lexer, const PragmaTrivia *trivia, bool conventional) {
-    if (lexer->lookahead == '<' && (!skip_tag_group(lexer, trivia, '<', '>') || !scan_pragma_spacing_with(lexer, trivia))) return ANNOTATION_REJECT;
+    if (lexer->lookahead == '<' && (!skip_template_arguments(lexer) || !scan_pragma_spacing_with(lexer, trivia))) return ANNOTATION_REJECT;
     int32_t next = lexer->lookahead;
     if (next == ':') return scan_line_scope(lexer);
     if (next == '*' || next == '&') return ANNOTATION_TYPE;

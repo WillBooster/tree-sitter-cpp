@@ -4660,6 +4660,8 @@ FOO(1) /* note
 */ struct A::B;
 FOO(1) /* note
 */ struct alignas(16) S;
+FOO(1) /* note
+*/ struct S<(1 > 0)>;
 REGISTER(1) /* note
 */ using Alias = int;
 FOO(1) static int counter;
@@ -4835,6 +4837,20 @@ struct T {
     (alignas_qualifier
       (number_literal))
     (type_identifier))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (number_literal))))
+  (comment)
+  (struct_specifier
+    (template_type
+      (type_identifier)
+      (template_argument_list
+        (parenthesized_expression
+          (binary_expression
+            (number_literal)
+            (number_literal))))))
   (expression_statement
     (call_expression
       (identifier)

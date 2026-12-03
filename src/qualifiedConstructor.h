@@ -23,7 +23,7 @@ static bool scan_constructor_name_step(TSLexer *lexer, ConstructorNameComponent 
 static bool append_constructor_name_character(TSLexer *lexer, ConstructorNameComponent *component, bool escaped);
 static bool append_constructor_name_utf8(ConstructorNameComponent *component, uint32_t c);
 static int32_t skip_constructor_trivia(TSLexer *lexer);
-static bool skip_constructor_template_arguments(TSLexer *lexer);
+static bool skip_template_arguments(TSLexer *lexer);
 
 /// Reads one identifier, splices and universal character names included. `consumed_backslash` says that the `\` of a
 /// universal character name that starts it was consumed already.
@@ -54,7 +54,7 @@ static bool qualified_constructor_name_follows(TSLexer *lexer, const Constructor
     if (first) {
         previous = *first;
         if (skip_constructor_trivia(lexer)) return false;
-        if (lexer->lookahead == '<' && !skip_constructor_template_arguments(lexer)) return false;
+        if (lexer->lookahead == '<' && !skip_template_arguments(lexer)) return false;
     }
     bool done = false;
     while (!done) {
@@ -79,7 +79,7 @@ static bool scan_constructor_name_step(TSLexer *lexer, ConstructorNameComponent 
     if (stopped && stopped != '\\') return false;
     ConstructorNameComponent current;
     if (!scan_constructor_name_component(lexer, &current, stopped == '\\') || skip_constructor_trivia(lexer)) return false;
-    if (!destructor && lexer->lookahead == '<' && (!skip_constructor_template_arguments(lexer) || skip_constructor_trivia(lexer))) return false;
+    if (!destructor && lexer->lookahead == '<' && (!skip_template_arguments(lexer) || skip_constructor_trivia(lexer))) return false;
     *done = destructor || lexer->lookahead == '(';
     if (!*done) {
         *previous = current;
@@ -136,7 +136,7 @@ static int32_t skip_constructor_trivia(TSLexer *lexer) {
 
 // Skips the template argument list at the lookahead `<`; a `>` inside parentheses, brackets, literals, or comments
 // does not close it.
-static bool skip_constructor_template_arguments(TSLexer *lexer) {
+static bool skip_template_arguments(TSLexer *lexer) {
     int angles = 0, groups = 0;
     MacroArgumentWord word = {0};
     do {
