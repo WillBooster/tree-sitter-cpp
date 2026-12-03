@@ -612,13 +612,14 @@ static bool annotation_scope_follows(TSLexer *lexer) {
 
 static bool annotation_follower_rejected(TSLexer *lexer) {
     static const char *const keywords[] = {
-        "and", "and_eq", "asm", "bitand", "bitor", "break", "case", "catch", "co_await", "co_return", "co_yield", "compl",
-        "concept", "continue", "default", "delete", "do", "else", "export", "false", "for", "goto", "if", "namespace",
-        "new", "not", "not_eq", "nullptr", "operator", "or", "or_eq", "private", "protected", "public", "requires",
-        "return", "sizeof", "static_assert", "switch", "template", "this", "throw", "true", "try", "typedef", "typeid",
-        "using", "while", "xor", "xor_eq",
+        "_Alignof", "_Static_assert", "__alignof", "__alignof__", "__asm", "__asm__", "_alignof", "alignof", "and",
+        "and_eq", "asm", "bitand", "bitor", "break", "case", "catch", "co_await", "co_return", "co_yield", "compl",
+        "concept", "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "else", "export", "false", "for",
+        "goto", "if", "namespace", "new", "noexcept", "not", "not_eq", "nullptr", "operator", "or", "or_eq", "private",
+        "protected", "public", "reinterpret_cast", "requires", "return", "sizeof", "static_assert", "static_cast",
+        "switch", "template", "this", "throw", "true", "try", "typedef", "typeid", "using", "while", "xor", "xor_eq",
     };
-    char word[16];
+    char word[24];
     size_t length = 0;
     for (int32_t c = lexer->lookahead; (c | 0x20) - 'a' < 26u || c == '_' || (c - '0') < 10u; c = lexer->lookahead) {
         if (length == sizeof word - 1) return false;
