@@ -39,6 +39,7 @@ static AnnotationWord scan_tag_body_end(TSLexer *lexer, const PragmaTrivia *triv
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close);
 static bool skip_gnu_attribute(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool macro_call_ends_declarator(TSLexer *lexer, const PragmaTrivia *trivia, const MacroName *name, bool conventional);
+static bool declarator_tail_word_follows(TSLexer *lexer);
 static AnnotationWord scan_qualifier_argument(TSLexer *lexer, const PragmaTrivia *trivia, const char *word);
 
 // code-gauge-allow functionCognitiveComplexity -- One flat check per character that can follow an annotation.
@@ -251,7 +252,15 @@ static bool macro_call_ends_declarator(TSLexer *lexer, const PragmaTrivia *trivi
     if (!conventional || name->length < 2 || !scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return false;
     if (!skip_tag_group(lexer, trivia, '(', ')') || !scan_pragma_spacing_with(lexer, trivia)) return false;
     int32_t c = lexer->lookahead;
-    return c == ';' || c == '{' || c == '=' || c == ':' || preproc_word(c, false);
+    return c == ';' || c == '{' || c == '=' || c == ':' || (preproc_word(c, false) && declarator_tail_word_follows(lexer));
+}
+
+// Words that can follow a function declarator's parameters, but not start the type of another declaration.
+static bool declarator_tail_word_follows(TSLexer *lexer) {
+    static const char *const words[] = {"__attribute", "__attribute__", "const", "final", "noexcept", "override", "requires", "throw", "try", "volatile"};
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true, .preserve_end = true};
+    return scan_macro_name_from(lexer, &name, false) && name.ascii && function_macro_word_in(word, words, sizeof words / sizeof *words);
 }
 
 static bool skip_tag_group(TSLexer *lexer, const PragmaTrivia *trivia, int32_t open, int32_t close) {

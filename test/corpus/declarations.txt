@@ -4682,6 +4682,7 @@ FOO(1) /* note
 REGISTER(1) /* note
 */ using Alias = int;
 FOO(1) static int counter;
+SET_ALIGN(16) DEPRECATED(1) Foo obj = {};
 struct S { FOO(1) explicit operator bool() const; FOO(2) explicit(true) S(int); FOO(3) operator ::Foo() const; };
 struct T {
   FOO(2) /* note
@@ -5035,6 +5036,19 @@ struct T {
     (storage_class_specifier)
     (primitive_type)
     (identifier))
+  (declaration
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)))
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)))
+    (type_identifier)
+    (init_declarator
+      (identifier)
+      (initializer_list)))
   (struct_specifier
     (type_identifier)
     (field_declaration_list
