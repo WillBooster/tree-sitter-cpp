@@ -1410,24 +1410,24 @@ void f() {
       (expression_statement
         (assignment_expression
           (identifier)
-          (subscript_expression
-            (sizeof_expression
-              (type_descriptor
+          (sizeof_expression
+            (subscript_expression
+              (parenthesized_expression
                 (qualified_identifier
                   (namespace_identifier)
-                  (type_identifier))))
-            (subscript_argument_list
-              (number_literal)))))
+                  (identifier)))
+              (subscript_argument_list
+                (number_literal))))))
       (expression_statement
         (assignment_expression
           (identifier)
-          (field_expression
-            (sizeof_expression
-              (type_descriptor
+          (sizeof_expression
+            (field_expression
+              (parenthesized_expression
                 (qualified_identifier
                   (namespace_identifier)
-                  (type_identifier))))
-            (field_identifier))))
+                  (identifier)))
+              (field_identifier)))))
       (expression_statement
         (assignment_expression
           (identifier)

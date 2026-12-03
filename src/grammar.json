@@ -19943,6 +19943,44 @@
                 "value": ")"
               }
             ]
+          },
+          {
+            "type": "PREC_DYNAMIC",
+            "value": 2,
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "sizeof"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "value",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "subscript_expression"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "field_expression"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "call_expression"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "update_expression"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -20970,8 +21008,12 @@
                       "name": "operator_argument"
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "primitive_type"
+                      "type": "PREC_DYNAMIC",
+                      "value": -40,
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "primitive_type"
+                      }
                     }
                   ]
                 },
@@ -21005,8 +21047,12 @@
                               "name": "operator_argument"
                             },
                             {
-                              "type": "SYMBOL",
-                              "name": "primitive_type"
+                              "type": "PREC_DYNAMIC",
+                              "value": -40,
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "primitive_type"
+                              }
                             }
                           ]
                         },
@@ -21057,8 +21103,12 @@
                                     "name": "operator_argument"
                                   },
                                   {
-                                    "type": "SYMBOL",
-                                    "name": "primitive_type"
+                                    "type": "PREC_DYNAMIC",
+                                    "value": -40,
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "primitive_type"
+                                    }
                                   }
                                 ]
                               },
@@ -40239,8 +40289,12 @@
                       "name": "operator_argument"
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "primitive_type"
+                      "type": "PREC_DYNAMIC",
+                      "value": -40,
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "primitive_type"
+                      }
                     },
                     {
                       "type": "CHOICE",
@@ -40300,8 +40354,12 @@
                               "name": "operator_argument"
                             },
                             {
-                              "type": "SYMBOL",
-                              "name": "primitive_type"
+                              "type": "PREC_DYNAMIC",
+                              "value": -40,
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "primitive_type"
+                              }
                             },
                             {
                               "type": "CHOICE",
@@ -40378,8 +40436,12 @@
                                     "name": "operator_argument"
                                   },
                                   {
-                                    "type": "SYMBOL",
-                                    "name": "primitive_type"
+                                    "type": "PREC_DYNAMIC",
+                                    "value": -40,
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "primitive_type"
+                                    }
                                   },
                                   {
                                     "type": "CHOICE",

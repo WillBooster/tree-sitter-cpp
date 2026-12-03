@@ -30,8 +30,9 @@ const PREC = Object.assign(C.PREC, {
   // (PREC.PAREN_DECLARATOR), as in `int(x);`, `void (*fp)();`, and `int (*a)[3];`, which [stmt.ambig] prefers, however
   // many calls (+1 each) the rest of the expression reading holds in practice.
   BUILT_IN_CAST: -30,
-  // A sized keyword read as a name, as in the macro argument of `MACRO(long, x)`, loses even to a cast `unsigned(x)`.
-  SIZED_KEYWORD_NAME: -40,
+  // A built-in type passed to a macro, as in `TYPE(float);` and `MACRO(long, x)`, loses to every other reading, even to a
+  // cast `unsigned(x)` and to a function type parameter `Foo(int)`.
+  MACRO_TYPE_ARGUMENT: -40,
   // Outranks the expression reading `Foo * p(nullptr)` of `Foo* p(nullptr);` (+1 for the call).
   KEYWORD_ARGUMENT_INITIALIZATION: 10,
   // Loses to every function reading, even of `T* begin(T (&a)[N]);` whose parameter is parenthesized, and to the
@@ -2150,7 +2151,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               1,
               seq('sizeof', '(', field('type', alias($.qualified_type_descriptor, $.type_descriptor)), ')')
             ),
-            seq('sizeof', '...', '(', field('value', $._contextual_identifier), ')')
+            seq('sizeof', '...', '(', field('value', $._contextual_identifier), ')'),
+            // A postfix operator after the parentheses applies inside the operand, as in `sizeof(ns::array)[0]`.
+            prec.dynamic(
+              2,
+              seq(
+                'sizeof',
+                field(
+                  'value',
+                  choice($.subscript_expression, $.field_expression, $.call_expression, $.update_expression)
+                )
+              )
+            )
           )
         ),
 
@@ -2661,8 +2673,7 @@ function callArgumentList($, extra) {
     $.initializer_list,
     $.compound_statement,
     $.operator_argument,
-    // A built-in type passed to a macro, as in `TYPE(float);`.
-    $.primitive_type,
+    prec.dynamic(PREC.MACRO_TYPE_ARGUMENT, $.primitive_type),
     ...(extra ? [extra] : [])
   );
   const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
@@ -2711,7 +2722,7 @@ function cppClassMembers($) {
 function nonBinaryExpressions($, original) {
   return [
     ...ruleMembers(original, 'CHOICE').filter((rule) => rule.type !== 'SYMBOL' || rule.name !== 'countof_expression'),
-    prec.dynamic(PREC.SIZED_KEYWORD_NAME, alias(choice('unsigned', 'signed', 'long', 'short'), $.identifier)),
+    prec.dynamic(PREC.MACRO_TYPE_ARGUMENT, alias(choice('unsigned', 'signed', 'long', 'short'), $.identifier)),
     alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
     $.co_await_expression,
     $.requires_expression,
