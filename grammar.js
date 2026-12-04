@@ -114,6 +114,9 @@ const ASSIGNMENT_OPERATORS = [
 
 const REFERENCE_OPERATORS = ['&', '&&'];
 
+// Qt's `emit` with the whitespace after it; see `emit_statement`.
+const EMIT = token(seq('emit', /[ \t\r\n]+/));
+
 const CONTEXTUAL_IDENTIFIER_NAMES = ['typeof', 'typeof_unqual', '__typeof_unqual', '__typeof_unqual__'];
 const VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES = ['va_arg', '__builtin_va_arg', ...CONTEXTUAL_IDENTIFIER_NAMES];
 
@@ -1848,9 +1851,31 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       co_return_statement: ($) => seq('co_return', optional(choice($.expression, $.initializer_list)), ';'),
 
-      // Qt's `emit` expands to nothing. Its token takes the whitespace after it, so that `emit(x);` stays a call of a
-      // function named `emit`.
-      emit_statement: ($) => seq(alias(token(seq('emit', /[ \t\r\n]+/)), 'emit'), $.expression, ';'),
+      // Qt's `emit` expands to nothing before a call of a signal, as in `emit changed(1);` or `emit this->changed(1);`.
+      // Its token takes the whitespace after it, so that `emit(x);` stays a call of a function named `emit`; `emit (x);`,
+      // which no signal emission spells, is such a call too.
+      emit_statement: ($) => seq(alias(EMIT, 'emit'), alias($._emitted_call, $.call_expression), ';'),
+
+      _emit_function_call_statement: ($) => seq(alias($._emit_function_call, $.call_expression), ';'),
+
+      _emit_function_call: ($) =>
+        seq(field('function', alias(EMIT, $.identifier)), field('arguments', $.argument_list)),
+
+      _emitted_call: ($) =>
+        seq(
+          field(
+            'function',
+            choice($.identifier, $.qualified_identifier, alias($._emitted_signal_member, $.field_expression))
+          ),
+          field('arguments', $.argument_list)
+        ),
+
+      _emitted_signal_member: ($) =>
+        seq(
+          field('argument', choice($.identifier, $.this, alias($._emitted_signal_member, $.field_expression))),
+          field('operator', choice('.', '->')),
+          field('field', $._field_identifier)
+        ),
 
       co_yield_statement: ($) => prec.dynamic(1, seq('co_yield', choice($.expression, $.initializer_list), ';')),
 
@@ -3086,7 +3111,7 @@ function isOldStyleFunctionDefinition(rule) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'co_return_statement' | 'co_yield_statement' | 'emit_statement' | 'for_range_loop' | 'expansion_statement' | 'try_statement' | 'throw_statement'>>} $
+ * @param {NoInfer<GrammarSymbols<'co_return_statement' | 'co_yield_statement' | 'emit_statement' | '_emit_function_call_statement' | 'expression_statement' | 'for_range_loop' | 'expansion_statement' | 'try_statement' | 'throw_statement'>>} $
  * @param {Rule} original
  */
 function withCppStatements($, original) {
@@ -3099,7 +3124,8 @@ function withCppStatements($, original) {
     $.expansion_statement,
     $.try_statement,
     $.throw_statement,
-    $.emit_statement
+    $.emit_statement,
+    alias($._emit_function_call_statement, $.expression_statement)
   );
 }
 

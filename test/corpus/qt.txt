@@ -42,6 +42,7 @@ void Widget::refresh() {
   emit changed(1);
   emit this->changed(2);
   emit(3);
+  emit (4);
 }
 
 --------------------------------------------------------------------------------
@@ -65,6 +66,11 @@ void Widget::refresh() {
           (field_expression
             (this)
             (field_identifier))
+          (argument_list
+            (number_literal))))
+      (expression_statement
+        (call_expression
+          (identifier)
           (argument_list
             (number_literal))))
       (expression_statement
