@@ -179,6 +179,7 @@ static bool scan_macro_name_rest(TSLexer *lexer, MacroName *name, bool has_name)
 static inline void reset(Scanner *scanner);
 static bool scan_qt_signals(TSLexer *lexer);
 static bool scan_qt_emit(TSLexer *lexer);
+static bool scan_qt_qualified_name(TSLexer *lexer);
 static bool scan_qt_signal_name(TSLexer *lexer);
 static bool skip_qt_subscripts(TSLexer *lexer);
 static bool scan_qt_emitted_arguments(TSLexer *lexer);
@@ -421,19 +422,27 @@ static bool scan_qt_emit(TSLexer *lexer) {
     lexer->mark_end(lexer);
     bool newline = false;
     if (!is_cpp_space(lexer->lookahead) && lexer->lookahead != '/') return false;
-    if (!skip_cpp_space(lexer, &newline, NULL) || !scan_qt_signal_name(lexer)) return false;
     // A call follows the name, while a declaration of a type named `emit`, as in `emit value;` or
     // `emit Counters::sent = 0;`, follows it otherwise.
+    if (!skip_cpp_space(lexer, &newline, NULL) || !scan_qt_qualified_name(lexer) || !skip_qt_subscripts(lexer)) {
+        return false;
+    }
+    int32_t c = lexer->lookahead;
+    if (c == '(' ? !scan_qt_emitted_arguments(lexer) : c != '.' && c != '-' && c != '<') return false;
+    lexer->result_symbol = QT_EMIT;
+    return true;
+}
+
+/// Scans a possibly qualified name, as `Slider::moved`, and the space after it.
+static bool scan_qt_qualified_name(TSLexer *lexer) {
+    if (!scan_qt_signal_name(lexer)) return false;
     while (lexer->lookahead == ':') {
         advance(lexer);
         if (lexer->lookahead != ':') return false;
         advance(lexer);
+        bool newline = false;
         if (!skip_cpp_space(lexer, &newline, NULL) || !scan_qt_signal_name(lexer)) return false;
     }
-    if (!skip_qt_subscripts(lexer)) return false;
-    int32_t c = lexer->lookahead;
-    if (c == '(' ? !scan_qt_emitted_arguments(lexer) : c != '.' && c != '-' && c != '<') return false;
-    lexer->result_symbol = QT_EMIT;
     return true;
 }
 
