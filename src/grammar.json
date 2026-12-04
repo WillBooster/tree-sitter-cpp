@@ -36383,29 +36383,8 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "_lambda_capture"
-                      },
-                      {
-                        "type": "REPEAT",
-                        "content": {
-                          "type": "SEQ",
-                          "members": [
-                            {
-                              "type": "STRING",
-                              "value": ","
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "_lambda_capture"
-                            }
-                          ]
-                        }
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "_lambda_capture_list"
                   },
                   {
                     "type": "BLANK"
@@ -36424,29 +36403,8 @@
                     "value": ","
                   },
                   {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "_lambda_capture"
-                      },
-                      {
-                        "type": "REPEAT",
-                        "content": {
-                          "type": "SEQ",
-                          "members": [
-                            {
-                              "type": "STRING",
-                              "value": ","
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "_lambda_capture"
-                            }
-                          ]
-                        }
-                      }
-                    ]
+                    "type": "SYMBOL",
+                    "name": "_lambda_capture_list"
                   }
                 ]
               }
@@ -36540,7 +36498,7 @@
         },
         {
           "type": "FIELD",
-          "name": "left",
+          "name": "capture",
           "content": {
             "type": "SYMBOL",
             "name": "_contextual_identifier"
@@ -36552,7 +36510,7 @@
         },
         {
           "type": "FIELD",
-          "name": "right",
+          "name": "value",
           "content": {
             "type": "SYMBOL",
             "name": "expression"
@@ -36560,37 +36518,67 @@
         }
       ]
     },
-    "_lambda_capture": {
-      "type": "CHOICE",
+    "_lambda_capture_list": {
+      "type": "SEQ",
       "members": [
         {
-          "type": "SEQ",
+          "type": "CHOICE",
           "members": [
             {
-              "type": "CHOICE",
+              "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "*"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "*"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
                 },
                 {
-                  "type": "BLANK"
+                  "type": "SYMBOL",
+                  "name": "this"
                 }
               ]
             },
             {
               "type": "SYMBOL",
-              "name": "this"
+              "name": "_lambda_capture_identifier"
+            },
+            {
+              "type": "FIELD",
+              "name": "capture",
+              "content": {
+                "type": "SYMBOL",
+                "name": "lambda_capture_initializer"
+              }
             }
           ]
         },
         {
-          "type": "SYMBOL",
-          "name": "_lambda_capture_identifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "lambda_capture_initializer"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": ","
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_lambda_capture_list"
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },
@@ -43965,7 +43953,7 @@
     ],
     [
       "expression",
-      "_lambda_capture"
+      "_lambda_capture_list"
     ],
     [
       "structured_binding_declarator",
@@ -44411,9 +44399,9 @@
         "field": "name"
       },
       {
-        "rule": "lambda_capture_initializer",
+        "rule": "_lambda_capture_list",
         "role": "value",
-        "field": "left"
+        "field": "capture*"
       },
       {
         "rule": "init_declarator",

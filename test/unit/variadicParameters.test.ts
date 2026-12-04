@@ -215,7 +215,7 @@ test('distinguishes forwarded argument packs from variadic function declarations
   template<class T, class... Args> void make(Args&&... args) {
     T value(std::forward<Args>(args)...);
     T tagged(tag, std::forward<Args>(args)...);
-    [...U = args]() mutable { T captured(U()...); }();
+    [...U = args, later = [] { T nested(U()...); }]() mutable { T captured(U()...); }();
   }`;
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(source)!;
@@ -231,8 +231,11 @@ test('distinguishes forwarded argument packs from variadic function declarations
       const [pack] = initializer.descendantsOfType('parameter_pack_expansion');
       expect(pack?.childForFieldName('pattern')?.type).toBe('call_expression');
     }
-    const [ellipsis] = tree.rootNode.descendantsOfType('variadic_parameter');
-    expect(ellipsis?.parent?.parent?.childForFieldName('declarator')?.text).toBe('declared');
+    const ellipses = tree.rootNode.descendantsOfType('variadic_parameter');
+    expect(ellipses.map((node) => node.parent?.parent?.childForFieldName('declarator')?.text)).toEqual([
+      'declared',
+      'nested',
+    ]);
   } finally {
     tree.delete();
     parser.delete();

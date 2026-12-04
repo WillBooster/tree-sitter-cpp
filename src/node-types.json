@@ -4772,7 +4772,7 @@
     "type": "lambda_capture_initializer",
     "named": true,
     "fields": {
-      "left": {
+      "capture": {
         "multiple": false,
         "required": true,
         "types": [
@@ -4782,7 +4782,7 @@
           }
         ]
       },
-      "right": {
+      "value": {
         "multiple": false,
         "required": true,
         "types": [
@@ -4797,17 +4797,24 @@
   {
     "type": "lambda_capture_specifier",
     "named": true,
-    "fields": {},
+    "fields": {
+      "capture": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "lambda_capture_initializer",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": false,
       "types": [
         {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "lambda_capture_initializer",
           "named": true
         },
         {

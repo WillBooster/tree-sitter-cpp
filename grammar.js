@@ -150,7 +150,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       bindings: [
         { rule: '_role_class_name', role: 'type', field: 'name' },
         { rule: 'alias_declaration', role: 'type', field: 'name' },
-        { rule: 'lambda_capture_initializer', role: 'value', field: 'left' },
+        { rule: '_lambda_capture_list', role: 'value', field: 'capture*' },
         { rule: 'init_declarator', role: 'value', field: 'declarator*' },
         { rule: '_role_parameter_name', role: 'value', field: 'declarator' },
         { rule: 'function_definition', role: 'value', field: 'declarator*' },
@@ -339,7 +339,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.expression, $.structured_binding_declarator],
       [$.expression, $.identifier_parameter_pack_expansion],
       [$.expression, $._lambda_capture_identifier],
-      [$.expression, $._lambda_capture],
+      [$.expression, sym('_lambda_capture_list')],
       [$.structured_binding_declarator, $._lambda_capture_identifier],
       [$.parameter_list, $.argument_list],
       [$._declarator, $.init_declarator],
@@ -2154,8 +2154,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             '[',
             choice(
               $.lambda_default_capture,
-              commaSep($._lambda_capture),
-              seq($.lambda_default_capture, ',', commaSep1($._lambda_capture))
+              optional(sym('_lambda_capture_list')),
+              seq($.lambda_default_capture, ',', sym('_lambda_capture_list'))
             ),
             ']'
           )
@@ -2174,10 +2174,23 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       lambda_capture_initializer: ($) =>
-        seq(optional('&'), optional('...'), field('left', $._contextual_identifier), '=', field('right', $.expression)),
+        seq(
+          optional('&'),
+          optional('...'),
+          field('capture', $._contextual_identifier),
+          '=',
+          field('value', $.expression)
+        ),
 
-      _lambda_capture: ($) =>
-        choice(seq(optional('*'), $.this), $._lambda_capture_identifier, $.lambda_capture_initializer),
+      _lambda_capture_list: ($) =>
+        seq(
+          choice(
+            seq(optional('*'), $.this),
+            $._lambda_capture_identifier,
+            field('capture', $.lambda_capture_initializer)
+          ),
+          optional(seq(',', sym('_lambda_capture_list')))
+        ),
 
       _fold_operator: () => choice(...FOLD_OPERATORS),
       _unary_left_fold: ($) =>
