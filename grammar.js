@@ -114,9 +114,6 @@ const ASSIGNMENT_OPERATORS = [
 
 const REFERENCE_OPERATORS = ['&', '&&'];
 
-// Qt's `emit` with the whitespace after it; see `emit_statement`.
-const EMIT = token(seq('emit', /[ \t\r\n]+/));
-
 const CONTEXTUAL_IDENTIFIER_NAMES = ['typeof', 'typeof_unqual', '__typeof_unqual', '__typeof_unqual__'];
 const VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES = ['va_arg', '__builtin_va_arg', ...CONTEXTUAL_IDENTIFIER_NAMES];
 
@@ -1190,6 +1187,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.alignof_expression,
           $.offsetof_expression,
           $.co_await_expression,
+          $.operator_name,
           alias($.keyword_led_call_expression, $.call_expression),
           alias($.keyword_led_subscript_expression, $.subscript_expression),
           alias($.keyword_led_field_expression, $.field_expression)
@@ -1266,7 +1264,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // A conversion function named in a member access such as `value.operator bool()`, where the parentheses that follow
       // are the call's arguments rather than a declarator.
       _member_operator_cast: ($) =>
-        prec.right(seq('operator', field('type', choice($.primitive_type, $._type_identifier)), repeat('*'))),
+        prec.right(
+          seq(
+            'operator',
+            field('type', choice($.primitive_type, $._type_identifier)),
+            optional(field('declarator', alias($._member_operator_cast_pointer, $.abstract_pointer_declarator)))
+          )
+        ),
+
+      _member_operator_cast_pointer: ($) =>
+        prec.right(
+          seq('*', optional(field('declarator', alias($._member_operator_cast_pointer, $.abstract_pointer_declarator))))
+        ),
 
       // Avoid ambiguity between compound statement and initializer list in a construct like:
       //   A b {};
@@ -1438,8 +1447,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      // Qt's moc reads `signals` and `slots`, which the preprocessor removes or turns into an access specifier.
-      access_specifier: () => choice(seq(choice('public', 'private', 'protected'), optional('slots')), 'signals'),
+      access_specifier: () => choice('public', 'private', 'protected'),
+
+      // Qt's moc reads `signals` and `slots`, which the preprocessor removes or turns into an access specifier. The colon
+      // is part of the `signals` token, so that `signals` stays a name everywhere else, as in `signals *pending;`.
+      _qt_slots_specifier: () => seq(choice('public', 'private', 'protected'), 'slots'),
 
       _unattributed_declarator: ($, original = missingOriginalRule()) =>
         choice(
@@ -1562,7 +1574,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                   'noexcept',
                   'not',
                   'compl',
-                  'operator'
+                  'operator',
+                  'emit'
                 ),
                 sym('type_identifier')
               )
@@ -1636,6 +1649,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       template_function: ($) =>
         seq(field('name', $._contextual_identifier), field('arguments', $.template_argument_list)),
+
+      // An explicit template argument list after an operator name, as in `operator+<Int>(a, 1)`, is never a comparison.
+      _operator_template_function: ($) =>
+        prec(2, seq(field('name', $.operator_name), field('arguments', $.template_argument_list))),
 
       template_argument_list: ($) =>
         seq(
@@ -1852,14 +1869,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       co_return_statement: ($) => seq('co_return', optional(choice($.expression, $.initializer_list)), ';'),
 
       // Qt's `emit` expands to nothing before a call of a signal, as in `emit changed(1);` or `emit this->changed(1);`.
-      // Its token takes the whitespace after it, so that `emit(x);` stays a call of a function named `emit`; `emit (x);`,
-      // which no signal emission spells, is such a call too.
-      emit_statement: ($) => seq(alias(EMIT, 'emit'), alias($._emitted_call, $.call_expression), ';'),
-
-      _emit_function_call_statement: ($) => seq(alias($._emit_function_call, $.call_expression), ';'),
-
-      _emit_function_call: ($) =>
-        seq(field('function', alias(EMIT, $.identifier)), field('arguments', $.argument_list)),
+      // Elsewhere `emit` is an identifier, as in `emit(x);` or `emit = true;`.
+      emit_statement: ($) => prec.dynamic(1, seq('emit', alias($._emitted_call, $.call_expression), ';')),
 
       _emitted_call: ($) =>
         seq(
@@ -2772,7 +2783,7 @@ function trailingAnnotationRule($, annotation) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'template_declaration' | 'inline_method_definition' | 'function_definition' | 'constructor_or_destructor_definition' | 'constructor_or_destructor_declaration' | 'declaration' | 'operator_cast_definition' | 'operator_cast_declaration' | 'friend_declaration' | 'access_specifier' | 'alias_declaration' | 'using_declaration' | 'type_definition' | 'static_assert_declaration' | 'consteval_block_declaration'>>} $
+ * @param {NoInfer<GrammarSymbols<'template_declaration' | 'inline_method_definition' | 'function_definition' | 'constructor_or_destructor_definition' | 'constructor_or_destructor_declaration' | 'declaration' | 'operator_cast_definition' | 'operator_cast_declaration' | 'friend_declaration' | 'access_specifier' | '_qt_slots_specifier' | 'alias_declaration' | 'using_declaration' | 'type_definition' | 'static_assert_declaration' | 'consteval_block_declaration'>>} $
  * @returns {RuleOrLiteral[]}
  */
 function cppClassMembers($) {
@@ -2784,7 +2795,8 @@ function cppClassMembers($) {
     alias($.operator_cast_definition, $.function_definition),
     alias($.operator_cast_declaration, $.declaration),
     $.friend_declaration,
-    seq($.access_specifier, ':'),
+    seq(choice($.access_specifier, alias($._qt_slots_specifier, $.access_specifier)), ':'),
+    alias(token(seq('signals', /[ \t\r\n]*/, ':')), $.access_specifier),
     $.alias_declaration,
     $.using_declaration,
     $.type_definition,
@@ -2795,7 +2807,7 @@ function cppClassMembers($) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'identifier' | 'co_await_expression' | 'requires_expression' | 'requires_clause' | 'template_function' | 'qualified_identifier' | 'operator_name' | 'new_expression' | 'delete_expression' | 'lambda_expression' | 'this' | 'user_defined_literal' | 'fold_expression' | 'reflect_expression'>>} $
+ * @param {NoInfer<GrammarSymbols<'identifier' | 'co_await_expression' | 'requires_expression' | 'requires_clause' | 'template_function' | 'qualified_identifier' | 'operator_name' | '_operator_template_function' | 'new_expression' | 'delete_expression' | 'lambda_expression' | 'this' | 'user_defined_literal' | 'fold_expression' | 'reflect_expression'>>} $
  * @param {Rule} original
  * @returns {Rule[]}
  */
@@ -2810,6 +2822,8 @@ function nonBinaryExpressions($, original) {
     $.template_function,
     $.qualified_identifier,
     $.operator_name,
+    alias($._operator_template_function, $.template_function),
+    alias('emit', $.identifier),
     $.new_expression,
     $.delete_expression,
     $.lambda_expression,
@@ -3111,7 +3125,7 @@ function isOldStyleFunctionDefinition(rule) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'co_return_statement' | 'co_yield_statement' | 'emit_statement' | '_emit_function_call_statement' | 'expression_statement' | 'for_range_loop' | 'expansion_statement' | 'try_statement' | 'throw_statement'>>} $
+ * @param {NoInfer<GrammarSymbols<'co_return_statement' | 'co_yield_statement' | 'emit_statement' | 'for_range_loop' | 'expansion_statement' | 'try_statement' | 'throw_statement'>>} $
  * @param {Rule} original
  */
 function withCppStatements($, original) {
@@ -3124,8 +3138,7 @@ function withCppStatements($, original) {
     $.expansion_statement,
     $.try_statement,
     $.throw_statement,
-    $.emit_statement,
-    alias($._emit_function_call_statement, $.expression_statement)
+    $.emit_statement
   );
 }
 

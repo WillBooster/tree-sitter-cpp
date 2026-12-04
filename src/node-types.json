@@ -8418,6 +8418,10 @@
           {
             "type": "identifier",
             "named": true
+          },
+          {
+            "type": "operator_name",
+            "named": true
           }
         ]
       }
@@ -10293,10 +10297,6 @@
   },
   {
     "type": "short",
-    "named": false
-  },
-  {
-    "type": "signals",
     "named": false
   },
   {

@@ -9,6 +9,10 @@ signals:
   void changed(int value);
 };
 
+struct S : public slots {
+  signals *pending;
+};
+
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -32,7 +36,17 @@ signals:
           (parameter_list
             (parameter_declaration
               (primitive_type)
-              (identifier))))))))
+              (identifier)))))))
+  (struct_specifier
+    (type_identifier)
+    (base_class_clause
+      (access_specifier)
+      (type_identifier))
+    (field_declaration_list
+      (field_declaration
+        (type_identifier)
+        (pointer_declarator
+          (field_identifier))))))
 
 ================================================================================
 Qt emit statements and calls of functions named emit
@@ -43,6 +57,7 @@ void Widget::refresh() {
   emit this->changed(2);
   emit(3);
   emit (4);
+  emit = true;
 }
 
 --------------------------------------------------------------------------------
@@ -77,4 +92,8 @@ void Widget::refresh() {
         (call_expression
           (identifier)
           (argument_list
-            (number_literal)))))))
+            (number_literal))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (true))))))
