@@ -144,10 +144,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       identifiers: ['identifier', 'type_identifier'],
       uses: {
         type: ['type_specifier', '_type_name_specifier', 'template_type'],
-        value: ['expression', 'template_function'],
+        value: 'expression',
+        templateValue: 'template_function',
         macro: ['macro_specifier'],
       },
       bindings: [
+        ...['_template_value_declaration', '_template_function_definition'].map((rule) => ({
+          rule,
+          role: 'templateValue',
+          field: 'declarator*',
+        })),
         { rule: '_role_class_name', role: 'type', field: 'name' },
         { rule: 'alias_declaration', role: 'type', field: 'name' },
         { rule: '_lambda_capture_list', role: 'value', field: 'capture*', nextScope: ']' },
@@ -900,9 +906,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(
             $._empty_declaration,
             $.alias_declaration,
-            $.declaration,
+            alias($._template_value_declaration, $.declaration),
             $.template_declaration,
-            $.function_definition,
+            alias($._template_function_definition, $.function_definition),
             $.concept_definition,
             $.friend_declaration,
             alias($.constructor_or_destructor_declaration, $.declaration),
@@ -911,6 +917,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             alias($.operator_cast_definition, $.function_definition)
           )
         ),
+
+      _template_value_declaration: ($) => cppDeclaration($),
+      _template_function_definition: ($) => functionDefinition($),
 
       template_instantiation: ($) =>
         prec(
