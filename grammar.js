@@ -290,7 +290,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.expression, $._lambda_capture],
       [$.structured_binding_declarator, $._lambda_capture_identifier],
       [$.parameter_list, $.argument_list],
-      [$.type_specifier, $._direct_initializer_arguments],
+      [$.expression, $._direct_initializer_arguments],
       [$.type_specifier, $.call_expression],
       [$.sized_type_specifier, $.expression, $.call_expression],
       [$.sized_type_specifier, $.expression],
@@ -1140,11 +1140,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       init_declarator: ($, original = missingOriginalRule()) =>
         choice(
           withDeclarator(replaceRuleField(original, 'value', $._initializer_value), $._declarator),
+          seq(field('declarator', $._declarator), field('value', choice($.argument_list, $.initializer_list))),
           prec.dynamic(
             1,
             seq(
               field('declarator', $._declarator),
-              field('value', choice(alias($._direct_initializer_arguments, $.argument_list), $.initializer_list))
+              field('value', alias($._direct_initializer_arguments, $.argument_list))
             )
           ),
           // A pointer or reference declarator takes the parameter list that follows its name, so `Foo* p(nullptr);`
@@ -2241,8 +2242,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
-      argument_list: ($) => choice(seq('(', ')'), $._direct_initializer_arguments),
-      _direct_initializer_arguments: ($) => seq('(', callArguments($), ')'),
+      argument_list: ($) => callArgumentList($),
+      _direct_initializer_arguments: ($) => seq('(', choice($.call_expression, $.assignment_expression), ')'),
 
       operator_argument: () =>
         choice(
@@ -2640,18 +2641,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // otherwise, so that `char *buf __counted_by(len)` is annotated. A sized type alone, as `long` in
       // `ATTR(int, long)`, ranks one below instead, so a sized type alone does not decide for the function declarator.
       _trailing_macro_argument_list: ($) =>
-        seq(
-          '(',
-          optional(
-            callArguments(
-              $,
-              choice(
-                prec.dynamic(-2, $.type_descriptor),
-                prec.dynamic(-1, alias($._sized_type_descriptor, $.type_descriptor))
-              )
-            )
-          ),
-          ')'
+        callArgumentList(
+          $,
+          choice(
+            prec.dynamic(-2, $.type_descriptor),
+            prec.dynamic(-1, alias($._sized_type_descriptor, $.type_descriptor))
+          )
         ),
 
       _sized_type_descriptor: ($) => field('type', $.sized_type_specifier),
@@ -2701,7 +2696,7 @@ function leadingMacroCallRule($, precedence, name) {
  * @param {NoInfer<GrammarSymbols<'expression' | 'parameter_pack_expansion' | 'initializer_list' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
  * @param {Rule} [extra]
  */
-function callArguments($, extra) {
+function callArgumentList($, extra) {
   const argument = choice(
     $.expression,
     $.parameter_pack_expansion,
@@ -2712,7 +2707,7 @@ function callArguments($, extra) {
     ...(extra ? [extra] : [])
   );
   const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
-  return choice(argument, seq(anyArgument, repeat1(seq(',', anyArgument))));
+  return seq('(', optional(choice(argument, seq(anyArgument, repeat1(seq(',', anyArgument))))), ')');
 }
 
 /**
