@@ -140,6 +140,12 @@ const preprocessor = C.preprocessor;
 module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
   grammar(C, {
     name: 'cpp',
+    nameRoles: {
+      identifiers: ['identifier', 'type_identifier'],
+      uses: { type: ['type_specifier', '_type_name_specifier'], value: 'expression' },
+      bindings: [{ rule: '_role_class_name', role: 'type', field: 'name' }],
+      scopes: [{ open: '{', close: '}' }],
+    },
 
     externals: (_, original) => [
       sym('raw_string_delimiter'),
@@ -154,6 +160,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [$._role_class_name, $.optional_type_parameter_declaration],
+      [$._class_declaration_item, $._role_class_name],
+      [$._role_class_name, $.template_type],
       [sym('storage_class_specifier'), sym('friend_declaration')],
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
       [sym('try_statement')],
@@ -597,9 +606,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec.right(
           seq(
             choice(
-              field('name', $._class_name),
+              $._declared_class_name,
               seq(
-                optional(field('name', $._class_name)),
+                optional($._declared_class_name),
                 optional($.virtual_specifier),
                 optional($.base_class_clause),
                 field('body', $.field_declaration_list)
@@ -611,7 +620,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 1,
                 seq(
                   repeat1($.identifier),
-                  field('name', $._class_name),
+                  $._declared_class_name,
                   choice(
                     seq(
                       choice(seq($.virtual_specifier, optional($.base_class_clause)), $.base_class_clause),
@@ -627,7 +636,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 -1,
                 seq(
                   repeat1($.identifier),
-                  field('name', $._class_name),
+                  $._declared_class_name,
                   field('body', alias($._empty_macro_class_body, $.field_declaration_list))
                 )
               )
@@ -648,6 +657,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _class_name: ($) =>
         prec.right(
           choice($._type_identifier, $.template_type, alias($.qualified_type_identifier, $.qualified_identifier))
+        ),
+
+      _role_class_name: ($) => field('name', $._type_identifier),
+      _declared_class_name: ($) =>
+        prec.right(
+          choice(
+            $._role_class_name,
+            field('name', $.template_type),
+            field('name', alias($.qualified_type_identifier, $.qualified_identifier))
+          )
         ),
 
       // The C grammar also starts definitions with macro-annotated specifiers and declarators that its scanner guards; in
@@ -1143,13 +1162,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           withDeclarator(replaceRuleField(original, 'value', $._initializer_value), $._declarator),
           seq(field('declarator', $._declarator), field('value', choice($.argument_list, $.initializer_list))),
-          prec.dynamic(
-            1,
-            seq(
-              field('declarator', $.parenthesized_declarator),
-              field('value', alias($._initializer_call_argument, $.argument_list))
-            )
-          ),
           prec.dynamic(
             1,
             seq(
@@ -2252,18 +2264,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
       argument_list: ($) => callArgumentList($),
-      _initializer_call_argument: ($) => seq('(', alias($._direct_initializer_call, $.call_expression), ')'),
-      _direct_initializer_call: ($) =>
-        prec.dynamic(
-          1,
-          seq(
-            field('function', $._contextual_identifier),
-            field('arguments', alias($._empty_initializer_arguments, $.argument_list))
-          )
-        ),
-      _empty_initializer_arguments: () => seq('(', ')'),
       _initializer_expression_argument: ($) =>
-        seq('(', choice($.assignment_expression, $.parameter_pack_expansion), ')'),
+        seq('(', choice($.call_expression, $.assignment_expression, $.parameter_pack_expansion), ')'),
 
       operator_argument: () =>
         choice(
