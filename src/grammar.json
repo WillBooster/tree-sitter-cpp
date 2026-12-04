@@ -30153,6 +30153,15 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
+            "name": "_operator_template_function"
+          },
+          "named": true,
+          "value": "template_function"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
             "name": "keyword_led_call_expression"
           },
           "named": true,

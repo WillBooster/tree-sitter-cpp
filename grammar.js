@@ -1190,6 +1190,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.offsetof_expression,
           $.co_await_expression,
           $.operator_name,
+          alias($._operator_template_function, $.template_function),
           alias($.keyword_led_call_expression, $.call_expression),
           alias($.keyword_led_subscript_expression, $.subscript_expression),
           alias($.keyword_led_field_expression, $.field_expression)

@@ -400,8 +400,8 @@ static bool scan_qt_signals(TSLexer *lexer) {
         advance(lexer);
     }
     lexer->mark_end(lexer);
-    while (is_cpp_space(lexer->lookahead)) advance(lexer);
-    if (lexer->lookahead != ':') return false;
+    bool newline = false;
+    if (!skip_cpp_space(lexer, &newline, NULL) || lexer->lookahead != ':') return false;
     advance(lexer);
     if (lexer->lookahead == ':') return false;
     lexer->result_symbol = QT_SIGNALS;
@@ -416,8 +416,9 @@ static bool scan_qt_emit(TSLexer *lexer) {
         advance(lexer);
     }
     lexer->mark_end(lexer);
-    if (!is_cpp_space(lexer->lookahead)) return false;
-    while (is_cpp_space(lexer->lookahead)) advance(lexer);
+    bool newline = false;
+    if (!is_cpp_space(lexer->lookahead) && lexer->lookahead != '/') return false;
+    if (!skip_cpp_space(lexer, &newline, NULL)) return false;
     int32_t c = lexer->lookahead;
     if (!((uint32_t)((c | 0x20) - 'a') < 26u || c == '_')) return false;
     // A call follows the name, while a declaration of a type named `emit`, as in `emit value;`, follows it otherwise.
@@ -425,7 +426,7 @@ static bool scan_qt_emit(TSLexer *lexer) {
         advance(lexer);
         c = lexer->lookahead;
     } while ((uint32_t)((c | 0x20) - 'a') < 26u || (uint32_t)(c - '0') < 10u || c == '_');
-    while (is_cpp_space(lexer->lookahead)) advance(lexer);
+    if (!skip_cpp_space(lexer, &newline, NULL)) return false;
     c = lexer->lookahead;
     if (c != '(' && c != '.' && c != '-' && c != ':' && c != '<' && c != '[') return false;
     lexer->result_symbol = QT_EMIT;
