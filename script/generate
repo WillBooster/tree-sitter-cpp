@@ -37,8 +37,8 @@ trap 'exit 130' INT
 trap 'exit 131' QUIT
 trap 'exit 143' TERM
 examples="$workspace/examples.z"
-# examples/README.md records the origins of the examples and is no input.
-git ls-files -z -- examples ':!examples/README.md' > "$examples"
+# Only C++ sources are inputs; examples/README.md records their origins and licenses.
+git ls-files -z -- 'examples/*.cc' 'examples/*.cpp' 'examples/*.cxx' 'examples/*.h' 'examples/*.hh' 'examples/*.hpp' > "$examples"
 
 training=(--corpus "$root/test/corpus")
 while IFS= read -r -d '' file; do
