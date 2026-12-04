@@ -13,17 +13,27 @@ fi
 # Each example repository is pinned to a commit so that the list of failures changes only with the grammar.
 # Moving a pin requires running this script without --check to update the list. The checkouts under
 # examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
-# The hosts occasionally answer with a server error, so each fetch is retried in place.
+# Patterns after the commit, in the syntax of .gitignore, limit a large repository to a sparse checkout whose files are
+# the only ones downloaded. The hosts occasionally answer with a server error, so each fetch is retried in place.
 clone() {
-  local dir=examples/$1
-  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$3" ]]; then
-    if [[ ! -d $dir/.git ]]; then
-      rm -rf "$dir"
-      git init -q "$dir"
-    fi
+  local dir=examples/$1 url=$2 commit=$3
+  shift 3
+  if [[ ! -d $dir/.git ]]; then
+    rm -rf "$dir"
+    git init -q "$dir"
+  fi
+  git -C "$dir" remote remove origin 2> /dev/null || true
+  git -C "$dir" remote add origin "$url"
+  if (($#)); then
+    git -C "$dir" sparse-checkout set --no-cone "$@"
+  else
+    git -C "$dir" sparse-checkout disable
+  fi
+  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ]]; then
     local attempt
     for attempt in 1 2 3 4; do
-      if git -C "$dir" fetch -q --depth=1 "$2" "$3"; then
+      if git -C "$dir" fetch -q --depth=1 --filter=blob:none origin "$commit" &&
+        git -C "$dir" checkout -q -f --detach "$commit"; then
         break
       fi
       if [[ $attempt == 4 ]]; then
@@ -31,7 +41,6 @@ clone() {
       fi
       sleep $((attempt * 15))
     done
-    git -C "$dir" checkout -q -f --detach "$3"
   fi
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -q -ffdx
@@ -42,9 +51,21 @@ cd "$(dirname "$0")/.."
 # than the sources, so another checkout's parser could be checked instead of this one.
 export TREE_SITTER_LIBDIR="$PWD/.tmp/tree-sitter-lib"
 
-clone fmt https://github.com/fmtlib/fmt 5da4e9a3fb15626ba92969199061e0169ebc8a00
-clone json https://github.com/nlohmann/json 373005f7accebb2eff11d2837c468094e3116b38
-clone leveldb https://github.com/google/leveldb 7ee830d02b623e8ffe0b95d59a74db1e58da04c5
+clone fmt https://github.com/fmtlib/fmt 5da4e9a3fb15626ba92969199061e0169ebc8a00 # MIT
+clone json https://github.com/nlohmann/json 373005f7accebb2eff11d2837c468094e3116b38 # MIT
+clone leveldb https://github.com/google/leveldb 7ee830d02b623e8ffe0b95d59a74db1e58da04c5 # BSD-3-Clause
+# A Qt application. Its Objective-C++ headers are left out.
+clone obs-studio https://github.com/obsproject/obs-studio d6101e1a8a38447f10eddc434c30f347ea827452 /frontend '!/frontend/utility/OBSSparkle.hpp' '!/frontend/utility/OBSUpdateDelegate.h' # GPL-2.0
+# A game engine application with its own reflection macros.
+clone godot https://github.com/godotengine/godot 5ba7e0ac415f3c73859c42241a0c4c174f7d29a1 /core/object /scene/main # MIT
+# A Windows application in MSVC style with C++/WinRT.
+clone terminal https://github.com/microsoft/terminal 69aede5a3f336606336cb0bbee758559a2680221 /src/cascadia/TerminalApp # MIT
+# C++20 coroutines.
+clone folly https://github.com/facebook/folly bb765b5524b42d1a79526449fcb826e2085f13ea /folly/coro '!test/' # Apache-2.0
+# C++20 concepts.
+clone stdexec https://github.com/NVIDIA/stdexec 0ebd5d5b8bf0887a94d972fa9249566ca9ea6911 /include/stdexec # Apache-2.0
+# A large codebase.
+clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 
 files=$(mktemp)
 output=$(mktemp)
