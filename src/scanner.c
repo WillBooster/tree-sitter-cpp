@@ -179,6 +179,9 @@ static bool scan_macro_name_rest(TSLexer *lexer, MacroName *name, bool has_name)
 static inline void reset(Scanner *scanner);
 static bool scan_qt_signals(TSLexer *lexer);
 static bool scan_qt_emit(TSLexer *lexer);
+static bool scan_qt_signal_name(TSLexer *lexer);
+static bool skip_qt_subscripts(TSLexer *lexer);
+static bool scan_qt_emitted_arguments(TSLexer *lexer);
 static inline void advance(TSLexer *lexer);
 
 void *tree_sitter_cpp_external_scanner_create(void) {
@@ -418,11 +421,26 @@ static bool scan_qt_emit(TSLexer *lexer) {
     lexer->mark_end(lexer);
     bool newline = false;
     if (!is_cpp_space(lexer->lookahead) && lexer->lookahead != '/') return false;
-    if (!skip_cpp_space(lexer, &newline, NULL)) return false;
+    if (!skip_cpp_space(lexer, &newline, NULL) || !scan_qt_signal_name(lexer)) return false;
+    // A call follows the name, while a declaration of a type named `emit`, as in `emit value;` or
+    // `emit Counters::sent = 0;`, follows it otherwise.
+    while (lexer->lookahead == ':') {
+        advance(lexer);
+        if (lexer->lookahead != ':') return false;
+        advance(lexer);
+        if (!skip_cpp_space(lexer, &newline, NULL) || !scan_qt_signal_name(lexer)) return false;
+    }
+    if (!skip_qt_subscripts(lexer)) return false;
+    int32_t c = lexer->lookahead;
+    if (c == '(' ? !scan_qt_emitted_arguments(lexer) : c != '.' && c != '-' && c != '<') return false;
+    lexer->result_symbol = QT_EMIT;
+    return true;
+}
+
+/// Scans a name and the space after it. An alternative operator token, as `and` in `emit and (ready);`, is no name.
+static bool scan_qt_signal_name(TSLexer *lexer) {
     int32_t c = lexer->lookahead;
     if (!((uint32_t)((c | 0x20) - 'a') < 26u || c == '_')) return false;
-    // A call follows the name, while a declaration of a type named `emit`, as in `emit value;`, follows it otherwise. An
-    // alternative operator token, as `and` in `emit and (ready);`, is no name.
     char word[8];
     uint32_t length = 0;
     do {
@@ -440,9 +458,13 @@ static bool scan_qt_emit(TSLexer *lexer) {
             if (strcmp(word, operators[i]) == 0) return false;
         }
     }
-    if (!skip_cpp_space(lexer, &newline, NULL)) return false;
-    // Subscripts lead to a member call, as in `emit objects[0]->changed(1);`, or end an array declaration. The scan stops
-    // at the end of the statement, so that scans from successive statements stay linear in total.
+    bool newline = false;
+    return skip_cpp_space(lexer, &newline, NULL);
+}
+
+/// Skips subscripts, which lead to a member call, as in `emit objects[0]->changed(1);`, or end an array declaration.
+/// The scan stops at the end of the statement, so that scans from successive statements stay linear in total.
+static bool skip_qt_subscripts(TSLexer *lexer) {
     while (lexer->lookahead == '[') {
         uint32_t depth = 0;
         do {
@@ -452,12 +474,27 @@ static bool scan_qt_emit(TSLexer *lexer) {
             if (look == ']') depth--;
             advance(lexer);
         } while (depth > 0);
+        bool newline = false;
         if (!skip_cpp_space(lexer, &newline, NULL)) return false;
     }
-    c = lexer->lookahead;
-    if (c != '(' && c != '.' && c != '-' && c != ':' && c != '<') return false;
-    lexer->result_symbol = QT_EMIT;
     return true;
+}
+
+/// Skips the arguments after the signal name and checks that the statement ends there, unlike the out-of-class
+/// definition `emit Counters::next() { ... }` of a function returning a type named `emit`.
+static bool scan_qt_emitted_arguments(TSLexer *lexer) {
+    uint32_t depth = 0;
+    do {
+        int32_t look = lexer->lookahead;
+        if (at_eof(lexer) || look == ';' || look == '{' || look == '}') return false;
+        if (look == '(') depth++;
+        if (look == ')') depth--;
+        advance(lexer);
+    } while (depth > 0);
+    bool newline = false;
+    if (!skip_cpp_space(lexer, &newline, NULL)) return false;
+    int32_t c = lexer->lookahead;
+    return c != '{' && c != ':' && !((uint32_t)((c | 0x20) - 'a') < 26u || c == '_');
 }
 
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols) {
