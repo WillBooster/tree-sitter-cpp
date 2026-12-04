@@ -276,6 +276,10 @@
         "named": true
       },
       {
+        "type": "operator_name",
+        "named": true
+      },
+      {
         "type": "parenthesized_expression",
         "named": true
       },
@@ -383,6 +387,10 @@
       },
       {
         "type": "do_statement",
+        "named": true
+      },
+      {
+        "type": "emit_statement",
         "named": true
       },
       {
@@ -1012,6 +1020,10 @@
           },
           {
             "type": "offsetof_expression",
+            "named": true
+          },
+          {
+            "type": "operator_name",
             "named": true
           },
           {
@@ -1891,6 +1903,10 @@
         {
           "type": "expression",
           "named": true
+        },
+        {
+          "type": "initializer_list",
+          "named": true
         }
       ]
     }
@@ -1905,6 +1921,10 @@
       "types": [
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "initializer_list",
           "named": true
         }
       ]
@@ -1962,6 +1982,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "dependent_type",
+            "named": true
+          },
           {
             "type": "primitive_type",
             "named": true
@@ -2591,6 +2615,10 @@
           "named": true
         },
         {
+          "type": "emit_statement",
+          "named": true
+        },
+        {
           "type": "expansion_statement",
           "named": true
         },
@@ -2905,6 +2933,21 @@
       "types": [
         {
           "type": "statement",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "emit_statement",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
           "named": true
         }
       ]
@@ -3516,6 +3559,10 @@
           },
           {
             "type": "field_identifier",
+            "named": true
+          },
+          {
+            "type": "operator_cast",
             "named": true
           },
           {
@@ -5409,7 +5456,7 @@
     "named": true,
     "fields": {
       "member": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -5428,6 +5475,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -5441,7 +5498,7 @@
     "fields": {
       "declarator": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "_abstract_declarator",
@@ -5649,7 +5706,7 @@
         "required": true,
         "types": [
           {
-            "type": "type_specifier",
+            "type": "type_descriptor",
             "named": true
           }
         ]
@@ -8658,6 +8715,10 @@
           "named": true
         },
         {
+          "type": "emit_statement",
+          "named": true
+        },
+        {
           "type": "expansion_statement",
           "named": true
         },
@@ -10025,6 +10086,10 @@
     "named": false
   },
   {
+    "type": "emit",
+    "named": false
+  },
+  {
     "type": "enum",
     "named": false
   },
@@ -10231,11 +10296,19 @@
     "named": false
   },
   {
+    "type": "signals",
+    "named": false
+  },
+  {
     "type": "signed",
     "named": false
   },
   {
     "type": "sizeof",
+    "named": false
+  },
+  {
+    "type": "slots",
     "named": false
   },
   {
