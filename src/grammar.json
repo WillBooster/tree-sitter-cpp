@@ -36280,33 +36280,69 @@
       ]
     },
     "lambda_expression": {
+      "type": "PREC",
+      "value": 18,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "["
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "]"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_lambda_declarator_and_body"
+                  }
+                ]
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "FIELD",
+                    "name": "captures",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "lambda_capture_specifier"
+                    }
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_lambda_tail"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "_lambda_tail": {
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_lambda_header"
+          "type": "STRING",
+          "value": "]"
         },
         {
-          "type": "FIELD",
-          "name": "body",
-          "content": {
-            "type": "SYMBOL",
-            "name": "compound_statement"
-          }
+          "type": "SYMBOL",
+          "name": "_lambda_declarator_and_body"
         }
       ]
     },
-    "_lambda_header": {
+    "_lambda_declarator_and_body": {
       "type": "SEQ",
       "members": [
-        {
-          "type": "FIELD",
-          "name": "captures",
-          "content": {
-            "type": "SYMBOL",
-            "name": "lambda_capture_specifier"
-          }
-        },
         {
           "type": "CHOICE",
           "members": [
@@ -36359,63 +36395,46 @@
               "type": "BLANK"
             }
           ]
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "SYMBOL",
+            "name": "compound_statement"
+          }
         }
       ]
     },
     "lambda_capture_specifier": {
-      "type": "PREC",
-      "value": 18,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "["
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "lambda_default_capture"
-              },
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_lambda_capture_list"
-                  },
-                  {
-                    "type": "BLANK"
-                  }
-                ]
-              },
-              {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "lambda_default_capture"
-                  },
-                  {
-                    "type": "STRING",
-                    "value": ","
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_lambda_capture_list"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "STRING",
-            "value": "]"
-          }
-        ]
-      }
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "lambda_default_capture"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_lambda_capture_list"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "lambda_default_capture"
+            },
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_lambda_capture_list"
+            }
+          ]
+        }
+      ]
     },
     "lambda_default_capture": {
       "type": "CHOICE",
@@ -39934,8 +39953,13 @@
           "value": "template"
         },
         {
-          "type": "SYMBOL",
-          "name": "template_function"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_qualified_template_function"
+          },
+          "named": true,
+          "value": "template_function"
         }
       ]
     },
@@ -39960,8 +39984,13 @@
           "value": "template"
         },
         {
-          "type": "SYMBOL",
-          "name": "template_type"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_qualified_template_type"
+          },
+          "named": true,
+          "value": "template_type"
         }
       ]
     },
@@ -40100,8 +40129,12 @@
                 "value": "dependent_name"
               },
               {
-                "type": "SYMBOL",
-                "name": "qualified_identifier"
+                "type": "PREC_DYNAMIC",
+                "value": 2,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "qualified_identifier"
+                }
               },
               {
                 "type": "ALIAS",
@@ -40182,13 +40215,17 @@
                 "value": "dependent_name"
               },
               {
-                "type": "ALIAS",
+                "type": "PREC_DYNAMIC",
+                "value": 2,
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "qualified_type_identifier"
-                },
-                "named": true,
-                "value": "qualified_identifier"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "qualified_type_identifier"
+                  },
+                  "named": true,
+                  "value": "qualified_identifier"
+                }
               },
               {
                 "type": "ALIAS",
@@ -42376,6 +42413,11 @@
   ],
   "conflicts": [
     [
+      "_qualified_template_type",
+      "_qualified_template_function",
+      "qualified_identifier"
+    ],
+    [
       "_declarator",
       "_file_variadic_function"
     ],
@@ -44401,7 +44443,8 @@
       {
         "rule": "_lambda_capture_list",
         "role": "value",
-        "field": "capture*"
+        "field": "capture*",
+        "nextScope": "]"
       },
       {
         "rule": "init_declarator",
@@ -44425,17 +44468,8 @@
         "close": "}"
       },
       {
-        "open": "[",
-        "close": "]",
-        "nextScope": "{",
-        "nextScopeIn": [
-          "lambda_capture_specifier"
-        ],
-        "nextScopeAt": {
-          "rule": "_lambda_header",
-          "scopeField": "captures",
-          "innerField": "declarator"
-        }
+        "open": "]",
+        "owner": "_lambda_tail"
       },
       {
         "open": "(",

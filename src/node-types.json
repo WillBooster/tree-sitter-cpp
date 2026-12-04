@@ -4907,7 +4907,7 @@
       },
       "captures": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "lambda_capture_specifier",

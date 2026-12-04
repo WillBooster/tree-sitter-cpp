@@ -150,20 +150,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       bindings: [
         { rule: '_role_class_name', role: 'type', field: 'name' },
         { rule: 'alias_declaration', role: 'type', field: 'name' },
-        { rule: '_lambda_capture_list', role: 'value', field: 'capture*' },
+        { rule: '_lambda_capture_list', role: 'value', field: 'capture*', nextScope: ']' },
         { rule: 'init_declarator', role: 'value', field: 'declarator*' },
         { rule: '_role_parameter_name', role: 'value', field: 'declarator' },
         { rule: 'function_definition', role: 'value', field: 'declarator*' },
       ],
       scopes: [
         { open: '{', close: '}' },
-        {
-          open: '[',
-          close: ']',
-          nextScope: '{',
-          nextScopeIn: ['lambda_capture_specifier'],
-          nextScopeAt: { rule: '_lambda_header', scopeField: 'captures', innerField: 'declarator' },
-        },
+        { open: ']', owner: '_lambda_tail' },
         {
           open: '(',
           close: ')',
@@ -191,6 +185,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_qualified_template_type'), sym('_qualified_template_function'), sym('qualified_identifier')],
       [sym('_declarator'), sym('_file_variadic_function')],
       [sym('_qualified_template_type'), sym('template_type')],
       [sym('_qualified_template_type'), sym('_qualified_template_function')],
@@ -2134,31 +2129,35 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      lambda_expression: ($) => seq(sym('_lambda_header'), field('body', $.compound_statement)),
-      _lambda_header: ($) =>
+      lambda_expression: ($) =>
+        prec(
+          PREC.LAMBDA,
+          seq(
+            '[',
+            choice(
+              seq(']', sym('_lambda_declarator_and_body')),
+              seq(field('captures', $.lambda_capture_specifier), sym('_lambda_tail'))
+            )
+          )
+        ),
+      _lambda_tail: () => seq(']', sym('_lambda_declarator_and_body')),
+      _lambda_declarator_and_body: ($) =>
         seq(
-          field('captures', $.lambda_capture_specifier),
           optional(
             seq(
               field('template_parameters', $.template_parameter_list),
               optional(field('constraint', $.requires_clause))
             )
           ),
-          optional(field('declarator', $.lambda_declarator))
+          optional(field('declarator', $.lambda_declarator)),
+          field('body', $.compound_statement)
         ),
 
       lambda_capture_specifier: ($) =>
-        prec(
-          PREC.LAMBDA,
-          seq(
-            '[',
-            choice(
-              $.lambda_default_capture,
-              optional(sym('_lambda_capture_list')),
-              seq($.lambda_default_capture, ',', sym('_lambda_capture_list'))
-            ),
-            ']'
-          )
+        choice(
+          $.lambda_default_capture,
+          sym('_lambda_capture_list'),
+          seq($.lambda_default_capture, ',', sym('_lambda_capture_list'))
         ),
 
       lambda_default_capture: () => choice('=', '&'),
@@ -2419,9 +2418,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      dependent_identifier: ($) => seq('template', $.template_function),
+      dependent_identifier: ($) => seq('template', alias(sym('_qualified_template_function'), $.template_function)),
       dependent_field_identifier: ($) => seq('template', $.template_method),
-      dependent_type_identifier: ($) => seq('template', $.template_type),
+      dependent_type_identifier: ($) => seq('template', alias(sym('_qualified_template_type'), $.template_type)),
 
       _scope_resolution: ($) =>
         prec(
@@ -2465,7 +2464,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             'name',
             choice(
               alias($.dependent_identifier, sym('dependent_name')),
-              $.qualified_identifier,
+              prec.dynamic(2, $.qualified_identifier),
               alias(sym('_qualified_template_function'), $.template_function),
               prec.dynamic(1, seq(optional('template'), $._contextual_identifier)),
               $.operator_name,
@@ -2482,7 +2481,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             'name',
             choice(
               alias($.dependent_type_identifier, sym('dependent_name')),
-              alias($.qualified_type_identifier, $.qualified_identifier),
+              prec.dynamic(2, alias($.qualified_type_identifier, $.qualified_identifier)),
               alias(sym('_qualified_template_type'), $.template_type),
               prec.dynamic(1, $._type_identifier)
             )

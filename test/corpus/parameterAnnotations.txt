@@ -340,7 +340,6 @@ int following(void) { return 0; }
     declarator: (init_declarator
       declarator: (identifier)
       value: (lambda_expression
-        captures: (lambda_capture_specifier)
         declarator: (lambda_declarator
           parameters: (parameter_list
             (parameter_declaration

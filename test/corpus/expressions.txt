@@ -449,7 +449,6 @@ auto f = [](int i) consteval static noexcept -> int { return i + 1; }(5);
     (init_declarator
       (identifier)
       (lambda_expression
-        (lambda_capture_specifier)
         (compound_statement
           (return_statement
             (false))))))
@@ -459,7 +458,6 @@ auto f = [](int i) consteval static noexcept -> int { return i + 1; }(5);
     (init_declarator
       (identifier)
       (lambda_expression
-        (lambda_capture_specifier)
         (template_parameter_list
           (type_parameter_declaration
             (type_identifier)))
@@ -476,7 +474,6 @@ auto f = [](int i) consteval static noexcept -> int { return i + 1; }(5);
     (init_declarator
       (identifier)
       (lambda_expression
-        (lambda_capture_specifier)
         (template_parameter_list
           (type_parameter_declaration
             (type_identifier)))
@@ -577,7 +574,6 @@ auto f = [](int i) consteval static noexcept -> int { return i + 1; }(5);
     (init_declarator
       (identifier)
       (lambda_expression
-        (lambda_capture_specifier)
         (lambda_declarator
           (trailing_return_type
             (type_descriptor
@@ -604,7 +600,6 @@ auto f = [](int i) consteval static noexcept -> int { return i + 1; }(5);
     (init_declarator
       (identifier)
       (lambda_expression
-        (lambda_capture_specifier)
         (lambda_declarator
           (attribute_declaration
             (attribute
@@ -623,7 +618,6 @@ auto f = [](int i) consteval static noexcept -> int { return i + 1; }(5);
           (identifier)
           (call_expression
             (lambda_expression
-              (lambda_capture_specifier)
               (lambda_declarator
                 (parameter_list
                   (parameter_declaration

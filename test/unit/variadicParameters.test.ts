@@ -215,7 +215,9 @@ test('distinguishes forwarded argument packs from variadic function declarations
   template<class T, class... Args> void make(Args&&... args) {
     T value(std::forward<Args>(args)...);
     T tagged(tag, std::forward<Args>(args)...);
-    [...U = args, later = [] { T nested(U()...); }]() mutable { T captured(U()...); }();
+    T global(::H<int>::forward<Args>(args)...);
+    T dependent(T::template forward<Args>(args)...);
+    [...U = args, later = [] { T nested(U()...); }]() -> decltype([&]() -> T { T trailing(U()...); return trailing; }()) { T captured(U()...); return captured; }();
   }`;
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(source)!;
@@ -225,6 +227,9 @@ test('distinguishes forwarded argument packs from variadic function declarations
     expect(initializers.map((node) => node.childForFieldName('declarator')?.text)).toEqual([
       'value',
       'tagged',
+      'global',
+      'dependent',
+      'trailing',
       'captured',
     ]);
     for (const initializer of initializers) {
