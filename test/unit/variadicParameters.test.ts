@@ -209,18 +209,24 @@ test('keeps conditional parameter prefixes and tails within the complete functio
 });
 
 test('distinguishes forwarded argument packs from variadic function declarations', () => {
-  const source = `using U = int; template<class> struct G {};
-  void declared(G<U>(a)...);
+  const source = `using U = int; using forward = int;
+  namespace ns { template<class> struct G {}; }
+  void declared(ns::G<U>(a)...);
   template<class T, class... Args> void make(Args&&... args) {
     T value(std::forward<Args>(args)...);
     T tagged(tag, std::forward<Args>(args)...);
+    [...U = args]() mutable { T captured(U()...); }();
   }`;
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
     const initializers = tree.rootNode.descendantsOfType('init_declarator');
-    expect(initializers.map((node) => node.childForFieldName('declarator')?.text)).toEqual(['value', 'tagged']);
+    expect(initializers.map((node) => node.childForFieldName('declarator')?.text)).toEqual([
+      'value',
+      'tagged',
+      'captured',
+    ]);
     for (const initializer of initializers) {
       const [pack] = initializer.descendantsOfType('parameter_pack_expansion');
       expect(pack?.childForFieldName('pattern')?.type).toBe('call_expression');

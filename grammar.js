@@ -143,17 +143,27 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     nameRoles: {
       identifiers: ['identifier', 'type_identifier'],
       uses: {
-        type: ['type_specifier', '_type_name_specifier', '_role_template_type'],
-        value: ['expression', '_role_template_function'],
+        type: ['type_specifier', '_type_name_specifier', 'template_type'],
+        value: ['expression', 'template_function'],
+        macro: ['macro_specifier'],
       },
       bindings: [
         { rule: '_role_class_name', role: 'type', field: 'name' },
         { rule: 'alias_declaration', role: 'type', field: 'name' },
+        { rule: 'lambda_capture_initializer', role: 'value', field: 'left' },
+        { rule: 'init_declarator', role: 'value', field: 'declarator*' },
         { rule: '_role_parameter_name', role: 'value', field: 'declarator' },
         { rule: 'function_definition', role: 'value', field: 'declarator*' },
       ],
       scopes: [
         { open: '{', close: '}' },
+        {
+          open: '[',
+          close: ']',
+          nextScope: '{',
+          nextScopeIn: ['lambda_capture_specifier'],
+          nextScopeAt: { rule: '_lambda_header', scopeField: 'captures', innerField: 'declarator' },
+        },
         {
           open: '(',
           close: ')',
@@ -181,18 +191,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
-      [$._enum_base_clause, $._role_template_type],
-      [$._role_template_type, $.template_method, $.qualified_field_identifier],
-      [$._role_template_type, $.template_method, $.sizeof_operand_field_expression],
-      [$.field_expression, $._role_template_type, $.template_method],
-      [$._role_template_type, $.template_method],
-      [$._role_template_type, $.qualified_type_identifier],
-      [$._role_class_name, $._role_template_type],
-      [$._role_template_type, $._role_template_function, $.qualified_identifier],
-      [$._class_name, $._role_template_type],
-      [$.type_specifier, $._role_template_type],
-      [$._role_template_type, $._role_template_function],
-      [$.expression, $._role_template_type, $._role_template_function],
+      [sym('_declarator'), sym('_file_variadic_function')],
+      [sym('_qualified_template_type'), sym('template_type')],
+      [sym('_qualified_template_type'), sym('_qualified_template_function')],
+      [sym('_qualified_template_type'), sym('template_type'), sym('qualified_type_identifier')],
+      [
+        sym('_qualified_template_type'),
+        sym('_qualified_template_function'),
+        sym('template_type'),
+        sym('qualified_identifier'),
+      ],
+      [sym('_declaration_specifiers'), sym('_empty_type_construction')],
       [$._role_class_name, $.optional_type_parameter_declaration],
       [$._class_declaration_item, $._role_class_name],
       [$._role_class_name, $.template_type],
@@ -455,6 +464,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ),
           sym('preproc_if'),
           sym('preproc_ifdef'),
+          alias(sym('_file_variadic_declaration'), $.declaration),
           $.namespace_definition,
           $.concept_definition,
           $.namespace_alias_definition,
@@ -475,6 +485,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._annotated_declaration, $.declaration),
           alias($._annotated_function_definition, $.function_definition)
         ),
+
+      _file_variadic_declaration: ($) =>
+        prec.dynamic(
+          4,
+          seq(
+            $._declaration_specifiers,
+            field('declarator', alias(sym('_file_variadic_function'), $.function_declarator)),
+            ';'
+          )
+        ),
+      _file_variadic_function: ($) =>
+        seq(
+          field('declarator', $.identifier),
+          field('parameters', alias(sym('_file_variadic_parameters'), $.parameter_list))
+        ),
+      _file_variadic_parameters: ($) => seq('(', commaSep1($.parameter_declaration), $.variadic_parameter, ')'),
 
       _block_item: ($) =>
         choice(
@@ -1671,16 +1697,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       throw_specifier: ($) => seq('throw', seq('(', commaSep($.type_descriptor), ')')),
 
-      _role_template_type: ($) => $._type_identifier,
-      template_type: ($) =>
-        prec(1, seq(field('name', $._role_template_type), field('arguments', $.template_argument_list))),
+      _qualified_template_type: ($) =>
+        seq(field('name', $._type_identifier), field('arguments', $.template_argument_list)),
+      _qualified_template_function: ($) =>
+        seq(field('name', $._contextual_identifier), field('arguments', $.template_argument_list)),
+
+      template_type: ($) => seq(field('name', $._type_identifier), field('arguments', $.template_argument_list)),
 
       template_method: ($) =>
         seq(field('name', choice($._field_identifier, $.operator_name)), field('arguments', $.template_argument_list)),
 
-      _role_template_function: ($) => $._contextual_identifier,
       template_function: ($) =>
-        seq(field('name', $._role_template_function), field('arguments', $.template_argument_list)),
+        seq(field('name', $._contextual_identifier), field('arguments', $.template_argument_list)),
 
       template_argument_list: ($) =>
         seq(
@@ -1706,11 +1734,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             'type',
             choice(
               $._type_identifier,
-              $.template_type,
+              alias($._template_argument_template_type, $.template_type),
               alias($._template_argument_qualified_type_identifier, $.qualified_identifier)
             )
           )
         ),
+
+      _template_argument_template_type: ($) =>
+        prec(1, seq(field('name', $._type_identifier), field('arguments', $.template_argument_list))),
 
       _template_argument_qualified_type_identifier: ($) =>
         prec(
@@ -1721,7 +1752,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               'name',
               choice(
                 $._type_identifier,
-                $.template_type,
+                alias($._template_argument_template_type, $.template_type),
                 alias($._template_argument_qualified_type_identifier, $.qualified_identifier)
               )
             )
@@ -1944,6 +1975,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       subscript_argument_list: ($) =>
         seq('[', commaSep(choice($.expression, $.parameter_pack_expansion, $.initializer_list)), ']'),
 
+      _empty_construction_arguments: () => seq('(', ')'),
+      _empty_type_construction: ($) =>
+        seq(
+          field('function', $.type_specifier),
+          field('arguments', alias($._empty_construction_arguments, $.argument_list))
+        ),
       call_expression: ($, original = missingOriginalRule()) =>
         choice(
           prec.dynamic(1, original),
@@ -2097,7 +2134,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      lambda_expression: ($) =>
+      lambda_expression: ($) => seq(sym('_lambda_header'), field('body', $.compound_statement)),
+      _lambda_header: ($) =>
         seq(
           field('captures', $.lambda_capture_specifier),
           optional(
@@ -2106,8 +2144,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               optional(field('constraint', $.requires_clause))
             )
           ),
-          optional(field('declarator', $.lambda_declarator)),
-          field('body', $.compound_statement)
+          optional(field('declarator', $.lambda_declarator))
         ),
 
       lambda_capture_specifier: ($) =>
@@ -2416,7 +2453,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             choice(
               alias($.dependent_identifier, sym('dependent_name')),
               $.qualified_identifier,
-              $.template_function,
+              alias(sym('_qualified_template_function'), $.template_function),
               prec.dynamic(1, seq(optional('template'), $._contextual_identifier)),
               $.operator_name,
               $.destructor_name,
@@ -2433,7 +2470,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             choice(
               alias($.dependent_type_identifier, sym('dependent_name')),
               alias($.qualified_type_identifier, $.qualified_identifier),
-              $.template_type,
+              alias(sym('_qualified_template_type'), $.template_type),
               prec.dynamic(1, $._type_identifier)
             )
           )
@@ -2739,7 +2776,7 @@ function leadingMacroCallRule($, precedence, name) {
 
 /**
  * The arguments of a call, and `extra` as a further argument form.
- * @param {NoInfer<GrammarSymbols<'expression' | 'parameter_pack_expansion' | 'initializer_list' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
+ * @param {NoInfer<GrammarSymbols<'expression' | 'parameter_pack_expansion' | 'initializer_list' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | '_empty_type_construction' | 'call_expression' | 'identifier' | 'primitive_type'>>} $
  * @param {Rule} [extra]
  */
 function callArgumentList($, extra) {
@@ -2753,7 +2790,20 @@ function callArgumentList($, extra) {
     ...(extra ? [extra] : [])
   );
   const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
-  return seq('(', optional(choice(argument, seq(anyArgument, repeat1(seq(',', anyArgument))))), ')');
+  const construction = alias($._empty_type_construction, $.call_expression);
+  const remaining = repeat(seq(',', anyArgument));
+  return seq(
+    '(',
+    optional(
+      choice(
+        argument,
+        seq(anyArgument, repeat1(seq(',', anyArgument))),
+        prec.dynamic(2, seq(construction, ',', anyArgument, remaining)),
+        prec.dynamic(2, seq(anyArgument, ',', construction, remaining))
+      )
+    ),
+    ')'
+  );
 }
 
 /**
@@ -2821,7 +2871,7 @@ function nonBinaryExpressions($, original) {
  */
 function fieldExpressionMember($) {
   return choice(
-    $._field_identifier,
+    prec.dynamic(1, $._field_identifier),
     alias($.qualified_field_identifier, $.qualified_identifier),
     $.destructor_name,
     alias($._template_destructor_name, $.destructor_name),
