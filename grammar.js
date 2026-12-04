@@ -199,6 +199,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.declaration, $._statement_declaration],
       [$._sized_type_identifier, $._enum_base_clause],
       [$._dependent_class_name, $.type_requirement],
+      [$.expression, $.emit_statement],
       [$._non_pack_unnamed_parameter, $._non_pack_sized_type],
       [$._statement_declaration_modifiers, $._declaration_specifiers],
       [$._initialized_declarator, $.condition_declaration],
@@ -1870,23 +1871,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // Qt's `emit` expands to nothing before a call of a signal, as in `emit changed(1);` or `emit this->changed(1);`.
       // Elsewhere `emit` is an identifier, as in `emit(x);` or `emit = true;`.
-      emit_statement: ($) => prec.dynamic(1, seq('emit', alias($._emitted_call, $.call_expression), ';')),
-
-      _emitted_call: ($) =>
-        seq(
-          field(
-            'function',
-            choice($.identifier, $.qualified_identifier, alias($._emitted_signal_member, $.field_expression))
-          ),
-          field('arguments', $.argument_list)
-        ),
-
-      _emitted_signal_member: ($) =>
-        seq(
-          field('argument', choice($.identifier, $.this, alias($._emitted_signal_member, $.field_expression))),
-          field('operator', choice('.', '->')),
-          field('field', $._field_identifier)
-        ),
+      emit_statement: ($) => prec.dynamic(1, seq('emit', $.call_expression, ';')),
 
       co_yield_statement: ($) => prec.dynamic(1, seq('co_yield', choice($.expression, $.initializer_list), ';')),
 

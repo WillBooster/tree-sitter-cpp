@@ -55,6 +55,7 @@ Qt emit statements and calls of functions named emit
 void Widget::refresh() {
   emit changed(1);
   emit this->changed(2);
+  emit sender()->changed(3);
   emit(3);
   emit (4);
   emit = true;
@@ -80,6 +81,15 @@ void Widget::refresh() {
         (call_expression
           (field_expression
             (this)
+            (field_identifier))
+          (argument_list
+            (number_literal))))
+      (emit_statement
+        (call_expression
+          (field_expression
+            (call_expression
+              (identifier)
+              (argument_list))
             (field_identifier))
           (argument_list
             (number_literal))))

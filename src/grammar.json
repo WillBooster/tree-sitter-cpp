@@ -34698,13 +34698,8 @@
             "value": "emit"
           },
           {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_emitted_call"
-            },
-            "named": true,
-            "value": "call_expression"
+            "type": "SYMBOL",
+            "name": "call_expression"
           },
           {
             "type": "STRING",
@@ -34712,101 +34707,6 @@
           }
         ]
       }
-    },
-    "_emitted_call": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "function",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "qualified_identifier"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_emitted_signal_member"
-                },
-                "named": true,
-                "value": "field_expression"
-              }
-            ]
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "arguments",
-          "content": {
-            "type": "SYMBOL",
-            "name": "argument_list"
-          }
-        }
-      ]
-    },
-    "_emitted_signal_member": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "argument",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "this"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_emitted_signal_member"
-                },
-                "named": true,
-                "value": "field_expression"
-              }
-            ]
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "operator",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "STRING",
-                "value": "."
-              },
-              {
-                "type": "STRING",
-                "value": "->"
-              }
-            ]
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "field",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_field_identifier"
-          }
-        }
-      ]
     },
     "co_yield_statement": {
       "type": "PREC_DYNAMIC",
@@ -42241,6 +42141,10 @@
     [
       "_dependent_class_name",
       "type_requirement"
+    ],
+    [
+      "expression",
+      "emit_statement"
     ],
     [
       "_non_pack_unnamed_parameter",
