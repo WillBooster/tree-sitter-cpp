@@ -427,8 +427,19 @@ static bool scan_qt_emit(TSLexer *lexer) {
         c = lexer->lookahead;
     } while ((uint32_t)((c | 0x20) - 'a') < 26u || (uint32_t)(c - '0') < 10u || c == '_');
     if (!skip_cpp_space(lexer, &newline, NULL)) return false;
+    // Subscripts lead to a member call, as in `emit objects[0]->changed(1);`, or end an array declaration.
+    while (lexer->lookahead == '[') {
+        uint32_t depth = 0;
+        do {
+            if (at_eof(lexer)) return false;
+            if (lexer->lookahead == '[') depth++;
+            if (lexer->lookahead == ']') depth--;
+            advance(lexer);
+        } while (depth > 0);
+        if (!skip_cpp_space(lexer, &newline, NULL)) return false;
+    }
     c = lexer->lookahead;
-    if (c != '(' && c != '.' && c != '-' && c != ':' && c != '<' && c != '[') return false;
+    if (c != '(' && c != '.' && c != '-' && c != ':' && c != '<') return false;
     lexer->result_symbol = QT_EMIT;
     return true;
 }
