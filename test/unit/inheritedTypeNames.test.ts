@@ -119,3 +119,19 @@ test('dispatches inherited macro guards without consuming C++ declarators', () =
     parser.delete();
   }
 });
+
+test('distinguishes a class template declaration from a function template call', () => {
+  const source = `template<class> struct G {};
+    template<class T> void F(T) {}
+    void f(int y) { G<int>(x); F<int>(y); }`;
+  const parser = new Parser().setLanguage(language);
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const body = tree.rootNode.lastNamedChild?.childForFieldName('body');
+    expect(body?.namedChildren.map((node) => node.type)).toEqual(['declaration', 'expression_statement']);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});

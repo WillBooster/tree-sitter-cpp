@@ -339,7 +339,6 @@ consteval { TCls<void>::sfn(); }
             (requires_clause
               (call_expression
                 (lambda_expression
-                  (lambda_capture_specifier)
                   (compound_statement
                     (struct_specifier
                       (type_identifier))

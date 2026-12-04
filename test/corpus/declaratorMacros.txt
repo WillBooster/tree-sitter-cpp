@@ -230,7 +230,6 @@ auto lambda = [](int x) NOEXCEPT { return x; };
     declarator: (init_declarator
       declarator: (identifier)
       value: (lambda_expression
-        captures: (lambda_capture_specifier)
         declarator: (lambda_declarator
           parameters: (parameter_list
             (parameter_declaration

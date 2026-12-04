@@ -52,3 +52,20 @@ function enclosedDeclarators(root: Node): Node[] {
     .descendantsOfType(['parenthesized_declarator', 'abstract_parenthesized_declarator'])
     .flatMap((node) => fieldChild(node, 'declarator') ?? []);
 }
+
+test('distinguishes a visible class name from a function call in a direct initializer', async () => {
+  const parser = new Parser().setLanguage(await loadCurrentWasmBuild());
+  const tree = parser.parse(`struct Clock {}; struct Timer {};
+    void f(int value) { Timer t(Clock()); Timer x(std::move(value)); }`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const body = tree.rootNode.descendantsOfType('compound_statement')[0]!;
+    expect(body.namedChildren.map((node) => node.childForFieldName('declarator')?.type)).toEqual([
+      'function_declarator',
+      'init_declarator',
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});

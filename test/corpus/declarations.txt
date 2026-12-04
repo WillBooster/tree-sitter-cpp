@@ -1578,7 +1578,7 @@ int main() {
           (auto))
         declarator: (init_declarator
           declarator: (reference_declarator
-            (structured_binding_declarator
+            declarator: (structured_binding_declarator
               (identifier)
               (identifier)))
           value: (call_expression
@@ -1606,7 +1606,7 @@ int main() {
         type: (placeholder_type_specifier
           (auto))
         declarator: (reference_declarator
-          (structured_binding_declarator
+          declarator: (structured_binding_declarator
             (identifier)
             (identifier)))
         right: (identifier)

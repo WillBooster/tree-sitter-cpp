@@ -280,13 +280,13 @@ int following(void) { return 0; }
             scope: (namespace_identifier)
             name: (type_identifier))
           declarator: (reference_declarator
-            (identifier))
+            declarator: (identifier))
           (macro_specifier
             name: (identifier)))
         (parameter_declaration
           type: (type_identifier)
           declarator: (reference_declarator
-            (identifier))
+            declarator: (identifier))
           (macro_specifier
             name: (identifier)))
         (optional_parameter_declaration
@@ -307,21 +307,21 @@ int following(void) { return 0; }
           (variadic_parameter_declaration
             type: (type_identifier)
             declarator: (variadic_declarator
-              (identifier))
+              declarator: (identifier))
             (macro_specifier
               name: (identifier)))
           (variadic_parameter_declaration
             type: (type_identifier)
             declarator: (reference_declarator
               (variadic_declarator
-                (identifier)))
+                declarator: (identifier)))
             (macro_specifier
               name: (identifier)))
           (variadic_parameter_declaration
             type: (type_identifier)
             declarator: (pointer_declarator
               declarator: (variadic_declarator
-                (identifier)))
+                declarator: (identifier)))
             (macro_specifier
               name: (identifier)))
           (parameter_declaration
@@ -340,7 +340,6 @@ int following(void) { return 0; }
     declarator: (init_declarator
       declarator: (identifier)
       value: (lambda_expression
-        captures: (lambda_capture_specifier)
         declarator: (lambda_declarator
           parameters: (parameter_list
             (parameter_declaration
