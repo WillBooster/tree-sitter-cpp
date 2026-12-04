@@ -421,11 +421,25 @@ static bool scan_qt_emit(TSLexer *lexer) {
     if (!skip_cpp_space(lexer, &newline, NULL)) return false;
     int32_t c = lexer->lookahead;
     if (!((uint32_t)((c | 0x20) - 'a') < 26u || c == '_')) return false;
-    // A call follows the name, while a declaration of a type named `emit`, as in `emit value;`, follows it otherwise.
+    // A call follows the name, while a declaration of a type named `emit`, as in `emit value;`, follows it otherwise. An
+    // alternative operator token, as `and` in `emit and (ready);`, is no name.
+    char word[8];
+    uint32_t length = 0;
     do {
+        if (length < sizeof word) word[length] = (char)c;
+        length++;
         advance(lexer);
         c = lexer->lookahead;
     } while ((uint32_t)((c | 0x20) - 'a') < 26u || (uint32_t)(c - '0') < 10u || c == '_');
+    if (length < sizeof word) {
+        word[length] = '\0';
+        static const char *const operators[] = {
+            "and", "and_eq", "bitand", "bitor", "compl", "not", "not_eq", "or", "or_eq", "xor", "xor_eq",
+        };
+        for (size_t i = 0; i < sizeof operators / sizeof *operators; i++) {
+            if (strcmp(word, operators[i]) == 0) return false;
+        }
+    }
     if (!skip_cpp_space(lexer, &newline, NULL)) return false;
     // Subscripts lead to a member call, as in `emit objects[0]->changed(1);`, or end an array declaration. The scan stops
     // at the end of the statement, so that scans from successive statements stay linear in total.
