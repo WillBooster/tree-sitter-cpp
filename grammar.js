@@ -1608,7 +1608,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // Without the postfix of a function declarator, so that a requires clause after a trailing return type such as
       // `-> int (*)(T)` belongs to the declared function.
       abstract_function_declarator: ($) =>
-        prec(1, seq(field('declarator', optional($._abstract_declarator)), $._function_declarator_core)),
+        prec.dynamic(
+          -1,
+          prec(1, seq(field('declarator', optional($._abstract_declarator)), $._function_declarator_core))
+        ),
 
       trailing_return_type: ($) => seq('->', $.type_descriptor),
 
