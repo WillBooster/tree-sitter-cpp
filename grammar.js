@@ -142,9 +142,30 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     name: 'cpp',
     nameRoles: {
       identifiers: ['identifier', 'type_identifier'],
-      uses: { type: ['type_specifier', '_type_name_specifier'], value: 'expression' },
-      bindings: [{ rule: '_role_class_name', role: 'type', field: 'name' }],
-      scopes: [{ open: '{', close: '}' }],
+      uses: {
+        type: ['type_specifier', '_type_name_specifier', '_role_template_type'],
+        value: ['expression', '_role_template_function'],
+      },
+      bindings: [
+        { rule: '_role_class_name', role: 'type', field: 'name' },
+        { rule: 'alias_declaration', role: 'type', field: 'name' },
+        { rule: '_role_parameter_name', role: 'value', field: 'declarator' },
+        { rule: 'function_definition', role: 'value', field: 'declarator*' },
+      ],
+      scopes: [
+        { open: '{', close: '}' },
+        {
+          open: '(',
+          close: ')',
+          nextScope: '{',
+          nextScopeIn: ['parameter_list'],
+          nextScopeAt: {
+            rule: ['_function_declarator_core', 'function_declarator'],
+            scopeField: 'parameters',
+            innerField: 'declarator',
+          },
+        },
+      ],
     },
 
     externals: (_, original) => [
@@ -160,6 +181,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [$._enum_base_clause, $._role_template_type],
+      [$._role_template_type, $.template_method, $.qualified_field_identifier],
+      [$._role_template_type, $.template_method, $.sizeof_operand_field_expression],
+      [$.field_expression, $._role_template_type, $.template_method],
+      [$._role_template_type, $.template_method],
+      [$._role_template_type, $.qualified_type_identifier],
+      [$._role_class_name, $._role_template_type],
+      [$._role_template_type, $._role_template_function, $.qualified_identifier],
+      [$._class_name, $._role_template_type],
+      [$.type_specifier, $._role_template_type],
+      [$._role_template_type, $._role_template_function],
+      [$.expression, $._role_template_type, $._role_template_function],
       [$._role_class_name, $.optional_type_parameter_declaration],
       [$._class_declaration_item, $._role_class_name],
       [$._role_class_name, $.template_type],
@@ -197,6 +230,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         $.variadic_pointer_declarator,
       ],
       [$.macro_specifier, $._parameter_declarator],
+      [$.macro_specifier, $._role_parameter_name],
       [$._annotatable_variadic_pointer_declarator],
       [$.variadic_declarator, $._named_variadic_declarator],
       [
@@ -300,8 +334,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.structured_binding_declarator, $._lambda_capture_identifier],
       [$.parameter_list, $.argument_list],
       [$._declarator, $.init_declarator],
-      [$.expression, $._initializer_expression_argument],
-      [$.argument_list, $._initializer_expression_argument],
       [$.type_specifier, $.call_expression],
       [$.sized_type_specifier, $.expression, $.call_expression],
       [$.sized_type_specifier, $.expression],
@@ -1033,7 +1065,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      // `_declarator` whose pointer declarators take leading markers, as in `const void *__sized_by(n) buffer`.
+      _declarator: (_, original = missingOriginalRule()) => field('declarator', original),
+
       _parameter_declarator: ($) =>
         choice(
           $.attributed_declarator,
@@ -1041,8 +1074,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.function_declarator,
           $.array_declarator,
           $.parenthesized_declarator,
-          $.identifier,
-          alias(choice('va_arg', '__builtin_va_arg', ...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
+          $._role_parameter_name,
           $.reference_declarator,
           alias($.qualified_pointer_declarator, $.qualified_identifier),
           $.qualified_identifier,
@@ -1124,7 +1156,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      variadic_declarator: ($) => seq('...', optional($._contextual_identifier)),
+      variadic_declarator: ($) => seq('...', optional($._role_parameter_name)),
+      _role_parameter_name: ($) => field('declarator', $._contextual_identifier),
 
       // `_variadic_declarator` whose pack is named, as in `T&&... args`.
       _annotatable_variadic_declarator: ($) =>
@@ -1135,7 +1168,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._annotatable_variadic_reference_declarator, $.reference_declarator)
         ),
 
-      _named_variadic_declarator: ($) => seq('...', $._contextual_identifier),
+      _named_variadic_declarator: ($) => seq('...', $._role_parameter_name),
 
       _annotatable_variadic_array_declarator: ($) =>
         withDeclarator(C.grammar.rules.array_declarator, $._annotatable_variadic_declarator),
@@ -1162,13 +1195,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           withDeclarator(replaceRuleField(original, 'value', $._initializer_value), $._declarator),
           seq(field('declarator', $._declarator), field('value', choice($.argument_list, $.initializer_list))),
-          prec.dynamic(
-            1,
-            seq(
-              field('declarator', $._declarator),
-              field('value', alias($._initializer_expression_argument, $.argument_list))
-            )
-          ),
           // A pointer or reference declarator takes the parameter list that follows its name, so `Foo* p(nullptr);`
           // would otherwise read only as a function taking a parameter of type `nullptr`. These alternatives reduce the
           // declarator before the argument list instead: outranking the expression reading when the argument is one
@@ -1645,13 +1671,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       throw_specifier: ($) => seq('throw', seq('(', commaSep($.type_descriptor), ')')),
 
-      template_type: ($) => seq(field('name', $._type_identifier), field('arguments', $.template_argument_list)),
+      _role_template_type: ($) => $._type_identifier,
+      template_type: ($) =>
+        prec(1, seq(field('name', $._role_template_type), field('arguments', $.template_argument_list))),
 
       template_method: ($) =>
         seq(field('name', choice($._field_identifier, $.operator_name)), field('arguments', $.template_argument_list)),
 
+      _role_template_function: ($) => $._contextual_identifier,
       template_function: ($) =>
-        seq(field('name', $._contextual_identifier), field('arguments', $.template_argument_list)),
+        seq(field('name', $._role_template_function), field('arguments', $.template_argument_list)),
 
       template_argument_list: ($) =>
         seq(
@@ -1677,14 +1706,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             'type',
             choice(
               $._type_identifier,
-              alias($._template_argument_template_type, $.template_type),
+              $.template_type,
               alias($._template_argument_qualified_type_identifier, $.qualified_identifier)
             )
           )
         ),
-
-      _template_argument_template_type: ($) =>
-        prec(1, seq(field('name', $._type_identifier), field('arguments', $.template_argument_list))),
 
       _template_argument_qualified_type_identifier: ($) =>
         prec(
@@ -1695,7 +1721,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               'name',
               choice(
                 $._type_identifier,
-                alias($._template_argument_template_type, $.template_type),
+                $.template_type,
                 alias($._template_argument_qualified_type_identifier, $.qualified_identifier)
               )
             )
@@ -2264,8 +2290,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
       argument_list: ($) => callArgumentList($),
-      _initializer_expression_argument: ($) =>
-        seq('(', choice($.call_expression, $.assignment_expression, $.parameter_pack_expansion), ')'),
 
       operator_argument: () =>
         choice(
@@ -2797,7 +2821,7 @@ function nonBinaryExpressions($, original) {
  */
 function fieldExpressionMember($) {
   return choice(
-    prec.dynamic(1, $._field_identifier),
+    $._field_identifier,
     alias($.qualified_field_identifier, $.qualified_identifier),
     $.destructor_name,
     alias($._template_destructor_name, $.destructor_name),

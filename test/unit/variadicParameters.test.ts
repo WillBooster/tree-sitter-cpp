@@ -208,18 +208,25 @@ test('keeps conditional parameter prefixes and tails within the complete functio
   }
 });
 
-test('recognizes a forwarded argument pack as a variable initializer', () => {
-  const source = `template<class T, class... Args> void make(Args&&... args) {
+test('distinguishes forwarded argument packs from variadic function declarations', () => {
+  const source = `using U = int; template<class> struct G {};
+  void declared(G<U>(a)...);
+  template<class T, class... Args> void make(Args&&... args) {
     T value(std::forward<Args>(args)...);
+    T tagged(tag, std::forward<Args>(args)...);
   }`;
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
-    const [initializer] = tree.rootNode.descendantsOfType('init_declarator');
-    expect(initializer?.childForFieldName('declarator')?.text).toBe('value');
-    const [pack] = initializer?.descendantsOfType('parameter_pack_expansion') ?? [];
-    expect(pack?.childForFieldName('pattern')?.type).toBe('call_expression');
+    const initializers = tree.rootNode.descendantsOfType('init_declarator');
+    expect(initializers.map((node) => node.childForFieldName('declarator')?.text)).toEqual(['value', 'tagged']);
+    for (const initializer of initializers) {
+      const [pack] = initializer.descendantsOfType('parameter_pack_expansion');
+      expect(pack?.childForFieldName('pattern')?.type).toBe('call_expression');
+    }
+    const [ellipsis] = tree.rootNode.descendantsOfType('variadic_parameter');
+    expect(ellipsis?.parent?.parent?.childForFieldName('declarator')?.text).toBe('declared');
   } finally {
     tree.delete();
     parser.delete();

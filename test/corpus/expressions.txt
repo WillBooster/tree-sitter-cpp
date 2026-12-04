@@ -1266,7 +1266,7 @@ void f(T...) {}
               type: (type_identifier)
               declarator: (reference_declarator
                 (variadic_declarator
-                  (identifier))))))
+                  declarator: (identifier))))))
         (field_initializer_list
           (field_initializer
             (field_identifier)
@@ -1286,7 +1286,7 @@ void f(T...) {}
             type: (type_identifier)
             declarator: (reference_declarator
               (variadic_declarator
-                (identifier))))))
+                declarator: (identifier))))))
       body: (compound_statement
         (expression_statement
           (call_expression

@@ -136,7 +136,7 @@ template <class... T> void fold(T... args) {
           (variadic_parameter_declaration
             type: (type_identifier)
             declarator: (variadic_declarator
-              (identifier)))))
+              declarator: (identifier)))))
       body: (compound_statement
         (expression_statement
           (fold_expression
