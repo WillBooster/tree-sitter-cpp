@@ -15607,29 +15607,22 @@
           ]
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "TOKEN",
-            "content": {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "signals"
-                },
-                {
-                  "type": "PATTERN",
-                  "value": "[ \\t\\r\\n]*"
-                },
-                {
-                  "type": "STRING",
-                  "value": ":"
-                }
-              ]
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_qt_signals"
+              },
+              "named": true,
+              "value": "access_specifier"
+            },
+            {
+              "type": "STRING",
+              "value": ":"
             }
-          },
-          "named": true,
-          "value": "access_specifier"
+          ]
         },
         {
           "type": "SYMBOL",
@@ -18284,15 +18277,6 @@
           "value": "template_function"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "STRING",
-            "value": "emit"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
           "type": "SYMBOL",
           "name": "new_expression"
         },
@@ -18744,15 +18728,6 @@
           },
           "named": true,
           "value": "template_function"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "STRING",
-            "value": "emit"
-          },
-          "named": true,
-          "value": "identifier"
         },
         {
           "type": "SYMBOL",
@@ -33295,10 +33270,6 @@
                   {
                     "type": "STRING",
                     "value": "operator"
-                  },
-                  {
-                    "type": "STRING",
-                    "value": "emit"
                   }
                 ]
               },
@@ -34688,25 +34659,26 @@
       ]
     },
     "emit_statement": {
-      "type": "PREC_DYNAMIC",
-      "value": 1,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "emit"
-          },
-          {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
             "type": "SYMBOL",
-            "name": "call_expression"
+            "name": "_qt_emit"
           },
-          {
-            "type": "STRING",
-            "value": ";"
-          }
-        ]
-      }
+          "named": false,
+          "value": "emit"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "call_expression"
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
     },
     "co_yield_statement": {
       "type": "PREC_DYNAMIC",
@@ -42143,10 +42115,6 @@
       "type_requirement"
     ],
     [
-      "expression",
-      "emit_statement"
-    ],
-    [
       "_non_pack_unnamed_parameter",
       "_non_pack_sized_type"
     ],
@@ -43917,6 +43885,14 @@
     {
       "type": "SYMBOL",
       "name": "_annotation_close"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_qt_signals"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_qt_emit"
     }
   ],
   "inline": [

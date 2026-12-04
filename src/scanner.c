@@ -50,6 +50,8 @@ enum TokenType {
     MACRO_IDENTIFIER_END,
     DECLARATOR_MACRO_NAME,
     ANNOTATION_CLOSE,
+    QT_SIGNALS,
+    QT_EMIT,
     TOKEN_COUNT
 };
 
@@ -175,6 +177,8 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
 static bool scan_macro_name_rest(TSLexer *lexer, MacroName *name, bool has_name);
 static inline void reset(Scanner *scanner);
+static bool scan_qt_signals(TSLexer *lexer);
+static bool scan_qt_emit(TSLexer *lexer);
 static inline void advance(TSLexer *lexer);
 
 void *tree_sitter_cpp_external_scanner_create(void) {
@@ -266,7 +270,8 @@ static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner
     if (c == '>') return valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE];
     if (c == '/') return valid_symbols[DECLARATOR_MACRO_NAME];
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
-    return any_attribute_valid(valid_symbols) ||
+    return (c == 's' && valid_symbols[QT_SIGNALS]) || (c == 'e' && valid_symbols[QT_EMIT]) ||
+        any_attribute_valid(valid_symbols) ||
         (valid_symbols[DECLARATOR_MACRO_NAME] && ((c - 'A') < 26u || c == '_')) ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)c)) ||
         (c == '_' && valid_symbols[PRAGMA_OPERATOR] && scanner->directives.pragmas);
@@ -382,7 +387,49 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
     if (valid_symbols[DECLARATOR_MACRO_NAME] && starts_declarator_macro_scan(lexer->lookahead)) {
         return scan_declarator_macro_name(scanner, lexer, valid_symbols, newline);
     }
+    if (valid_symbols[QT_SIGNALS] && lexer->lookahead == 's') return scan_qt_signals(lexer);
+    if (valid_symbols[QT_EMIT] && lexer->lookahead == 'e') return scan_qt_emit(lexer);
     return scan_declaration_attribute(scanner, lexer, valid_symbols, false);
+}
+
+/// Scans Qt's `signals` before the single colon of a class section, leaving `signals::` and other uses of the name to
+/// the parser.
+static bool scan_qt_signals(TSLexer *lexer) {
+    for (const char *c = "signals"; *c; c++) {
+        if (lexer->lookahead != *c) return false;
+        advance(lexer);
+    }
+    lexer->mark_end(lexer);
+    while (is_cpp_space(lexer->lookahead)) advance(lexer);
+    if (lexer->lookahead != ':') return false;
+    advance(lexer);
+    if (lexer->lookahead == ':') return false;
+    lexer->result_symbol = QT_SIGNALS;
+    return true;
+}
+
+/// Scans Qt's `emit` before whitespace and a name that a call or member access continues, as in `emit changed(1);`,
+/// leaving `emit(x)`, `emit = x` and other uses of the name to the parser.
+static bool scan_qt_emit(TSLexer *lexer) {
+    for (const char *c = "emit"; *c; c++) {
+        if (lexer->lookahead != *c) return false;
+        advance(lexer);
+    }
+    lexer->mark_end(lexer);
+    if (!is_cpp_space(lexer->lookahead)) return false;
+    while (is_cpp_space(lexer->lookahead)) advance(lexer);
+    int32_t c = lexer->lookahead;
+    if (!((uint32_t)((c | 0x20) - 'a') < 26u || c == '_')) return false;
+    // A call follows the name, while a declaration of a type named `emit`, as in `emit value;`, follows it otherwise.
+    do {
+        advance(lexer);
+        c = lexer->lookahead;
+    } while ((uint32_t)((c | 0x20) - 'a') < 26u || (uint32_t)(c - '0') < 10u || c == '_');
+    while (is_cpp_space(lexer->lookahead)) advance(lexer);
+    c = lexer->lookahead;
+    if (c != '(' && c != '.' && c != '-' && c != ':' && c != '<' && c != '[') return false;
+    lexer->result_symbol = QT_EMIT;
+    return true;
 }
 
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols) {
@@ -391,7 +438,8 @@ static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner
     if (peeked == '>') return valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE];
     if (peeked == '/') return valid_symbols[DECLARATOR_MACRO_NAME];
     if (!starts_macro_scan(peeked, false)) return false;
-    return any_attribute_valid(valid_symbols) ||
+    return (peeked == 's' && valid_symbols[QT_SIGNALS]) || (peeked == 'e' && valid_symbols[QT_EMIT]) ||
+        any_attribute_valid(valid_symbols) ||
         (valid_symbols[DECLARATOR_MACRO_NAME] && ((peeked >= 'A' && peeked <= 'Z') || peeked == '_')) ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
         (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(&scanner->directives));
@@ -498,10 +546,10 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 41, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 43, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || valid_symbols[DECLARATOR_MACRO_NAME] ||
-        valid_symbols[ANNOTATION_CLOSE]) {
+        valid_symbols[ANNOTATION_CLOSE] || valid_symbols[QT_SIGNALS] || valid_symbols[QT_EMIT]) {
         return false;
     }
     return empty_directives_only_valid(valid_symbols, extras, sizeof extras);

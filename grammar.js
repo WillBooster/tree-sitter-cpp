@@ -151,6 +151,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_macro_identifier_end'),
       sym('_declarator_macro_name'),
       sym('_annotation_close'),
+      sym('_qt_signals'),
+      sym('_qt_emit'),
     ],
 
     conflicts: ($, original) => [
@@ -199,7 +201,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.declaration, $._statement_declaration],
       [$._sized_type_identifier, $._enum_base_clause],
       [$._dependent_class_name, $.type_requirement],
-      [$.expression, $.emit_statement],
       [$._non_pack_unnamed_parameter, $._non_pack_sized_type],
       [$._statement_declaration_modifiers, $._declaration_specifiers],
       [$._initialized_declarator, $.condition_declaration],
@@ -1450,8 +1451,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       access_specifier: () => choice('public', 'private', 'protected'),
 
-      // Qt's moc reads `signals` and `slots`, which the preprocessor removes or turns into an access specifier. The colon
-      // is part of the `signals` token, so that `signals` stays a name everywhere else, as in `signals *pending;`.
+      // Qt's moc reads `signals` and `slots`, which the preprocessor removes or turns into an access specifier. The
+      // scanner admits `signals` only before a single colon, so that it stays a name elsewhere, as in `signals *pending;`
+      // or `signals::Connection c;`.
       _qt_slots_specifier: () => seq(choice('public', 'private', 'protected'), 'slots'),
 
       _unattributed_declarator: ($, original = missingOriginalRule()) =>
@@ -1575,8 +1577,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                   'noexcept',
                   'not',
                   'compl',
-                  'operator',
-                  'emit'
+                  'operator'
                 ),
                 sym('type_identifier')
               )
@@ -1869,9 +1870,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       co_return_statement: ($) => seq('co_return', optional(choice($.expression, $.initializer_list)), ';'),
 
-      // Qt's `emit` expands to nothing before a call of a signal, as in `emit changed(1);` or `emit this->changed(1);`.
-      // Elsewhere `emit` is an identifier, as in `emit(x);` or `emit = true;`.
-      emit_statement: ($) => prec.dynamic(1, seq('emit', $.call_expression, ';')),
+      // Qt's `emit` expands to nothing before a call of a signal, as in `emit changed(1);`. The scanner admits `emit` only
+      // before whitespace and a name, so that it stays a name elsewhere, as in `emit(x);`, `emit = true;` or `emit<T>(x)`.
+      emit_statement: ($) => seq(alias(sym('_qt_emit'), 'emit'), $.call_expression, ';'),
 
       co_yield_statement: ($) => prec.dynamic(1, seq('co_yield', choice($.expression, $.initializer_list), ';')),
 
@@ -2781,7 +2782,7 @@ function cppClassMembers($) {
     alias($.operator_cast_declaration, $.declaration),
     $.friend_declaration,
     seq(choice($.access_specifier, alias($._qt_slots_specifier, $.access_specifier)), ':'),
-    alias(token(seq('signals', /[ \t\r\n]*/, ':')), $.access_specifier),
+    seq(alias(sym('_qt_signals'), $.access_specifier), ':'),
     $.alias_declaration,
     $.using_declaration,
     $.type_definition,
@@ -2808,7 +2809,6 @@ function nonBinaryExpressions($, original) {
     $.qualified_identifier,
     $.operator_name,
     alias($._operator_template_function, $.template_function),
-    alias('emit', $.identifier),
     $.new_expression,
     $.delete_expression,
     $.lambda_expression,

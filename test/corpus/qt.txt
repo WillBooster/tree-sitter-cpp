@@ -11,6 +11,7 @@ signals:
 
 struct S : public slots {
   signals *pending;
+  signals::Connection connection;
 };
 
 --------------------------------------------------------------------------------
@@ -46,7 +47,12 @@ struct S : public slots {
       (field_declaration
         (type_identifier)
         (pointer_declarator
-          (field_identifier))))))
+          (field_identifier)))
+      (field_declaration
+        (qualified_identifier
+          (namespace_identifier)
+          (type_identifier))
+        (field_identifier)))))
 
 ================================================================================
 Qt emit statements and calls of functions named emit
@@ -59,6 +65,7 @@ void Widget::refresh() {
   emit(3);
   emit (4);
   emit = true;
+  emit<int>(5);
 }
 
 --------------------------------------------------------------------------------
@@ -106,4 +113,13 @@ void Widget::refresh() {
       (expression_statement
         (assignment_expression
           (identifier)
-          (true))))))
+          (true)))
+      (expression_statement
+        (call_expression
+          (template_function
+            (identifier)
+            (template_argument_list
+              (type_descriptor
+                (primitive_type))))
+          (argument_list
+            (number_literal)))))))
