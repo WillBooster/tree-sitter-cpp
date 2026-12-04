@@ -208,6 +208,24 @@ test('keeps conditional parameter prefixes and tails within the complete functio
   }
 });
 
+test('recognizes a forwarded argument pack as a variable initializer', () => {
+  const source = `template<class T, class... Args> void make(Args&&... args) {
+    T value(std::forward<Args>(args)...);
+  }`;
+  const parser = new Parser().setLanguage(language);
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    const [initializer] = tree.rootNode.descendantsOfType('init_declarator');
+    expect(initializer?.childForFieldName('declarator')?.text).toBe('value');
+    const [pack] = initializer?.descendantsOfType('parameter_pack_expansion') ?? [];
+    expect(pack?.childForFieldName('pattern')?.type).toBe('call_expression');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 function functionDeclarations(root: Node): { declaration: Node; name: Node }[] {
   return root.descendantsOfType('declaration').flatMap((declaration) =>
     fieldChildren(declaration, 'declarator', 'function_declarator').flatMap((declarator) => {

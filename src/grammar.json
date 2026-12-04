@@ -12954,7 +12954,7 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_initializer_assignment_argument"
+                    "name": "_initializer_expression_argument"
                   },
                   "named": true,
                   "value": "argument_list"
@@ -39357,7 +39357,7 @@
         }
       ]
     },
-    "_initializer_assignment_argument": {
+    "_initializer_expression_argument": {
       "type": "SEQ",
       "members": [
         {
@@ -39365,8 +39365,17 @@
           "value": "("
         },
         {
-          "type": "SYMBOL",
-          "name": "assignment_expression"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "assignment_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "parameter_pack_expansion"
+            }
+          ]
         },
         {
           "type": "STRING",
@@ -43253,7 +43262,11 @@
     ],
     [
       "expression",
-      "_initializer_assignment_argument"
+      "_initializer_expression_argument"
+    ],
+    [
+      "argument_list",
+      "_initializer_expression_argument"
     ],
     [
       "type_specifier",

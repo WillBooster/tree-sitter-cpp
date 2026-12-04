@@ -291,7 +291,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.structured_binding_declarator, $._lambda_capture_identifier],
       [$.parameter_list, $.argument_list],
       [$._declarator, $.init_declarator],
-      [$.expression, $._initializer_assignment_argument],
+      [$.expression, $._initializer_expression_argument],
+      [$.argument_list, $._initializer_expression_argument],
       [$.type_specifier, $.call_expression],
       [$.sized_type_specifier, $.expression, $.call_expression],
       [$.sized_type_specifier, $.expression],
@@ -1153,7 +1154,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             1,
             seq(
               field('declarator', $._declarator),
-              field('value', alias($._initializer_assignment_argument, $.argument_list))
+              field('value', alias($._initializer_expression_argument, $.argument_list))
             )
           ),
           // A pointer or reference declarator takes the parameter list that follows its name, so `Foo* p(nullptr);`
@@ -2261,7 +2262,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
       _empty_initializer_arguments: () => seq('(', ')'),
-      _initializer_assignment_argument: ($) => seq('(', $.assignment_expression, ')'),
+      _initializer_expression_argument: ($) =>
+        seq('(', choice($.assignment_expression, $.parameter_pack_expansion), ')'),
 
       operator_argument: () =>
         choice(
