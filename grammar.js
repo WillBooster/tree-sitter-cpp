@@ -290,7 +290,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.expression, $._lambda_capture],
       [$.structured_binding_declarator, $._lambda_capture_identifier],
       [$.parameter_list, $.argument_list],
-      [$.expression, $._direct_initializer_arguments],
+      [$._declarator, $.init_declarator],
+      [$.expression, $._initializer_assignment_argument],
       [$.type_specifier, $.call_expression],
       [$.sized_type_specifier, $.expression, $.call_expression],
       [$.sized_type_specifier, $.expression],
@@ -1144,8 +1145,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           prec.dynamic(
             1,
             seq(
+              field('declarator', $.parenthesized_declarator),
+              field('value', alias($._initializer_call_argument, $.argument_list))
+            )
+          ),
+          prec.dynamic(
+            1,
+            seq(
               field('declarator', $._declarator),
-              field('value', alias($._direct_initializer_arguments, $.argument_list))
+              field('value', alias($._initializer_assignment_argument, $.argument_list))
             )
           ),
           // A pointer or reference declarator takes the parameter list that follows its name, so `Foo* p(nullptr);`
@@ -2243,7 +2251,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
       argument_list: ($) => callArgumentList($),
-      _direct_initializer_arguments: ($) => seq('(', choice($.call_expression, $.assignment_expression), ')'),
+      _initializer_call_argument: ($) => seq('(', alias($._direct_initializer_call, $.call_expression), ')'),
+      _direct_initializer_call: ($) =>
+        prec.dynamic(
+          1,
+          seq(
+            field('function', $._contextual_identifier),
+            field('arguments', alias($._empty_initializer_arguments, $.argument_list))
+          )
+        ),
+      _empty_initializer_arguments: () => seq('(', ')'),
+      _initializer_assignment_argument: ($) => seq('(', $.assignment_expression, ')'),
 
       operator_argument: () =>
         choice(
