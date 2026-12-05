@@ -165,11 +165,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._field_declaration_list_item, $.bitfield_clause],
       [$._declarator, $.init_declarator],
+      [$.parameter_or_argument, $._direct_operand],
       [$._qualified_ambiguous_name, $.qualified_identifier],
       [$._ambiguous_name, $.qualified_identifier],
       [$._ambiguous_name, $.qualified_identifier, $.qualified_type_identifier],
       [$._type_name_specifier, $.expression, $._ambiguous_name],
-      [$.parameter_or_argument, $._declaration_or_expression_operand],
       [$.type_specifier, $.expression, $.macro_specifier, $._ambiguous_name],
       [$.type_specifier, $.expression, $._ambiguous_name],
       [$.expression, $._ambiguous_name],
@@ -744,26 +744,21 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       parenthesized_operands: ($) => seq('(', commaSep($._declaration_or_expression_operand), ')'),
 
-      _declaration_or_expression_operand: ($) =>
-        choice($._ambiguous_name, $.parenthesized_operands, $.operator_operand, $.postfix_operand),
+      _declaration_or_expression_operand: ($) => choice($._declarator_operand, $.operator_operand),
 
-      operator_operand: ($) =>
-        prec.right(
-          PREC.UNARY,
-          seq(
-            optional(field('left', $._ambiguous_name)),
-            field('operator', choice('*', '&', '&&')),
-            field('right', $._declaration_or_expression_operand)
-          )
-        ),
+      _declarator_operand: ($) => choice($._direct_operand, alias($._prefix_operand, $.operator_operand)),
+
+      _direct_operand: ($) => choice($._ambiguous_name, $.parenthesized_operands, $.postfix_operand),
+
+      operator_operand: ($) => seq(field('left', $._ambiguous_name), $._prefix_operand),
+
+      _prefix_operand: ($) =>
+        prec.right(PREC.UNARY, seq(field('operator', choice('*', '&', '&&')), field('right', $._declarator_operand))),
 
       postfix_operand: ($) =>
         prec.left(
           PREC.CALL,
-          seq(
-            field('operand', $._declaration_or_expression_operand),
-            choice($.parenthesized_operands, $.bracketed_operands)
-          )
+          seq(field('operand', $._direct_operand), choice($.parenthesized_operands, $.bracketed_operands))
         ),
 
       bracketed_operands: ($) => seq('[', $.expression, ']'),
@@ -1133,7 +1128,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               choice(
                 field('declarator', $._parameter_declarator),
                 seq(
-                  choice($.macro_specifier, alias($._leading_macro_call_expression, $.call_expression)),
+                  // A bare pointer annotation competes with arithmetic such as `i*j*mask` in a direct initializer.
+                  choice(
+                    prec.dynamic(-2, $.macro_specifier),
+                    alias($._leading_macro_call_expression, $.call_expression)
+                  ),
                   repeat(choice(modifier, $.macro_specifier)),
                   field('declarator', $._parameter_declarator)
                 )

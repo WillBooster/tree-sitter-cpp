@@ -37,7 +37,7 @@ void directInitialization(Grid grid) {
   Point point{};
   Box result(access::operator+(point) = 0);
   Box integer(slot(index) = 0);
-  Box expression(slot(+index) = 0);
+  Box expression(slot(index * index & index) = 0);
   Box keyword(slot(sizeof(index)) = 0);
   Box cell(slot(grid[index, index]) = 0);
   Box list(slot(index) = {});
@@ -486,7 +486,10 @@ void directInitialization(Grid grid) {
               (call_expression
                 (identifier)
                 (argument_list
-                  (unary_expression
+                  (binary_expression
+                    (binary_expression
+                      (identifier)
+                      (identifier))
                     (identifier))))
               (number_literal)))))
       (declaration

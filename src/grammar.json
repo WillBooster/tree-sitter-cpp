@@ -10719,8 +10719,12 @@
                       "type": "CHOICE",
                       "members": [
                         {
-                          "type": "SYMBOL",
-                          "name": "macro_specifier"
+                          "type": "PREC_DYNAMIC",
+                          "value": -2,
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "macro_specifier"
+                          }
                         },
                         {
                           "type": "ALIAS",
@@ -26797,6 +26801,37 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "_declarator_operand"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "operator_operand"
+        }
+      ]
+    },
+    "_declarator_operand": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_direct_operand"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_prefix_operand"
+          },
+          "named": true,
+          "value": "operator_operand"
+        }
+      ]
+    },
+    "_direct_operand": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "_ambiguous_name"
         },
         {
@@ -26805,36 +26840,33 @@
         },
         {
           "type": "SYMBOL",
-          "name": "operator_operand"
-        },
-        {
-          "type": "SYMBOL",
           "name": "postfix_operand"
         }
       ]
     },
     "operator_operand": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "left",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_ambiguous_name"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_prefix_operand"
+        }
+      ]
+    },
+    "_prefix_operand": {
       "type": "PREC_RIGHT",
       "value": 14,
       "content": {
         "type": "SEQ",
         "members": [
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "FIELD",
-                "name": "left",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_ambiguous_name"
-                }
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
-          },
           {
             "type": "FIELD",
             "name": "operator",
@@ -26861,7 +26893,7 @@
             "name": "right",
             "content": {
               "type": "SYMBOL",
-              "name": "_declaration_or_expression_operand"
+              "name": "_declarator_operand"
             }
           }
         ]
@@ -26878,7 +26910,7 @@
             "name": "operand",
             "content": {
               "type": "SYMBOL",
-              "name": "_declaration_or_expression_operand"
+              "name": "_direct_operand"
             }
           },
           {
@@ -42493,6 +42525,10 @@
       "init_declarator"
     ],
     [
+      "parameter_or_argument",
+      "_direct_operand"
+    ],
+    [
       "_qualified_ambiguous_name",
       "qualified_identifier"
     ],
@@ -42509,10 +42545,6 @@
       "_type_name_specifier",
       "expression",
       "_ambiguous_name"
-    ],
-    [
-      "parameter_or_argument",
-      "_declaration_or_expression_operand"
     ],
     [
       "type_specifier",
