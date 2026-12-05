@@ -15663,8 +15663,26 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_declaration_specifiers"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_declaration_specifiers"
+            },
+            {
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_qt_signals"
+                },
+                "named": true,
+                "value": "type_identifier"
+              }
+            }
+          ]
         },
         {
           "type": "CHOICE",
@@ -15673,55 +15691,64 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "SEQ",
+                  "type": "CHOICE",
                   "members": [
                     {
-                      "type": "FIELD",
-                      "name": "declarator",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_field_declarator"
-                      }
+                      "type": "SYMBOL",
+                      "name": "bitfield_clause"
                     },
                     {
-                      "type": "CHOICE",
+                      "type": "SEQ",
                       "members": [
+                        {
+                          "type": "FIELD",
+                          "name": "declarator",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_field_declarator"
+                          }
+                        },
                         {
                           "type": "CHOICE",
                           "members": [
                             {
-                              "type": "SYMBOL",
-                              "name": "bitfield_clause"
-                            },
-                            {
-                              "type": "FIELD",
-                              "name": "default_value",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "initializer_list"
-                              }
-                            },
-                            {
-                              "type": "SEQ",
+                              "type": "CHOICE",
                               "members": [
                                 {
-                                  "type": "STRING",
-                                  "value": "="
+                                  "type": "SYMBOL",
+                                  "name": "bitfield_clause"
                                 },
                                 {
                                   "type": "FIELD",
                                   "name": "default_value",
                                   "content": {
                                     "type": "SYMBOL",
-                                    "name": "_initializer_value"
+                                    "name": "initializer_list"
                                   }
+                                },
+                                {
+                                  "type": "SEQ",
+                                  "members": [
+                                    {
+                                      "type": "STRING",
+                                      "value": "="
+                                    },
+                                    {
+                                      "type": "FIELD",
+                                      "name": "default_value",
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "_initializer_value"
+                                      }
+                                    }
+                                  ]
                                 }
                               ]
+                            },
+                            {
+                              "type": "BLANK"
                             }
                           ]
-                        },
-                        {
-                          "type": "BLANK"
                         }
                       ]
                     }
@@ -15737,55 +15764,64 @@
                         "value": ","
                       },
                       {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "FIELD",
-                            "name": "declarator",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_field_declarator"
-                            }
+                            "type": "SYMBOL",
+                            "name": "bitfield_clause"
                           },
                           {
-                            "type": "CHOICE",
+                            "type": "SEQ",
                             "members": [
+                              {
+                                "type": "FIELD",
+                                "name": "declarator",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_field_declarator"
+                                }
+                              },
                               {
                                 "type": "CHOICE",
                                 "members": [
                                   {
-                                    "type": "SYMBOL",
-                                    "name": "bitfield_clause"
-                                  },
-                                  {
-                                    "type": "FIELD",
-                                    "name": "default_value",
-                                    "content": {
-                                      "type": "SYMBOL",
-                                      "name": "initializer_list"
-                                    }
-                                  },
-                                  {
-                                    "type": "SEQ",
+                                    "type": "CHOICE",
                                     "members": [
                                       {
-                                        "type": "STRING",
-                                        "value": "="
+                                        "type": "SYMBOL",
+                                        "name": "bitfield_clause"
                                       },
                                       {
                                         "type": "FIELD",
                                         "name": "default_value",
                                         "content": {
                                           "type": "SYMBOL",
-                                          "name": "_initializer_value"
+                                          "name": "initializer_list"
                                         }
+                                      },
+                                      {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "STRING",
+                                            "value": "="
+                                          },
+                                          {
+                                            "type": "FIELD",
+                                            "name": "default_value",
+                                            "content": {
+                                              "type": "SYMBOL",
+                                              "name": "_initializer_value"
+                                            }
+                                          }
+                                        ]
                                       }
                                     ]
+                                  },
+                                  {
+                                    "type": "BLANK"
                                   }
                                 ]
-                              },
-                              {
-                                "type": "BLANK"
                               }
                             ]
                           }
@@ -42016,6 +42052,10 @@
     [
       "type_specifier",
       "_nonempty_argument_list"
+    ],
+    [
+      "_field_declaration_list_item",
+      "bitfield_clause"
     ],
     [
       "expression",

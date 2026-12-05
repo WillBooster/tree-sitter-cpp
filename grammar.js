@@ -163,6 +163,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('expression'), sym('parenthesized_qualified_identifier')],
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
+      [$._field_declaration_list_item, $.bitfield_clause],
       [sym('expression'), sym('_keyword_led_expression')],
       [sym('_type_name_specifier'), sym('qualified_type_descriptor')],
       [sym('_for_statement_body'), sym('init_statement')],
@@ -1359,15 +1360,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       field_declaration: ($) =>
         seq(
-          $._declaration_specifiers,
+          choice($._declaration_specifiers, field('type', alias(sym('_qt_signals'), sym('type_identifier')))),
           commaSep(
-            seq(
-              field('declarator', $._field_declarator),
-              optional(
-                choice(
-                  $.bitfield_clause,
-                  field('default_value', $.initializer_list),
-                  seq('=', field('default_value', $._initializer_value))
+            choice(
+              $.bitfield_clause,
+              seq(
+                field('declarator', $._field_declarator),
+                optional(
+                  choice(
+                    $.bitfield_clause,
+                    field('default_value', $.initializer_list),
+                    seq('=', field('default_value', $._initializer_value))
+                  )
                 )
               )
             )
