@@ -10367,6 +10367,10 @@
             "members": [
               {
                 "type": "STRING",
+                "value": "co_yield"
+              },
+              {
+                "type": "STRING",
                 "value": "typeof"
               },
               {
@@ -10557,6 +10561,10 @@
           "content": {
             "type": "CHOICE",
             "members": [
+              {
+                "type": "STRING",
+                "value": "co_yield"
+              },
               {
                 "type": "STRING",
                 "value": "va_arg"
@@ -34056,8 +34064,22 @@
           "type": "FIELD",
           "name": "name",
           "content": {
-            "type": "SYMBOL",
-            "name": "_contextual_identifier"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_contextual_identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
+                  "value": "co_yield"
+                },
+                "named": true,
+                "value": "identifier"
+              }
+            ]
           }
         },
         {
@@ -42609,6 +42631,10 @@
     [
       "_declarator",
       "init_declarator"
+    ],
+    [
+      "_declarator",
+      "expression_keyword_parameter"
     ],
     [
       "expression",

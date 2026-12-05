@@ -165,6 +165,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._field_declaration_list_item, $.bitfield_clause],
       [$._declarator, $.init_declarator],
+      [$._declarator, $.expression_keyword_parameter],
       [$.expression, $.assignment_expression],
       [$.expression, $.contextual_co_yield_expression],
       [$._array_bound, $.structured_binding_declarator],
@@ -1112,7 +1113,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.array_declarator,
           $.parenthesized_declarator,
           $.identifier,
-          alias(choice('va_arg', '__builtin_va_arg', ...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
+          alias(choice('co_yield', ...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
           $.reference_declarator,
           alias($.qualified_pointer_declarator, $.qualified_identifier),
           $.qualified_identifier,
@@ -1559,7 +1560,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _unattributed_declarator: ($, original = missingOriginalRule()) =>
         choice(
           original,
-          alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
+          alias(choice('co_yield', ...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
           $.reference_declarator,
           alias($.qualified_pointer_declarator, $.qualified_identifier),
           $.qualified_identifier,
@@ -1711,7 +1712,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(field('name', choice($._field_identifier, $.operator_name)), field('arguments', $.template_argument_list)),
 
       template_function: ($) =>
-        seq(field('name', $._contextual_identifier), field('arguments', $.template_argument_list)),
+        seq(
+          field('name', choice($._contextual_identifier, alias('co_yield', $.identifier))),
+          field('arguments', $.template_argument_list)
+        ),
 
       // An explicit template argument list after an operator name, as in `operator+<Int>(a, 1)`, is never a comparison.
       _operator_template_function: ($) =>
