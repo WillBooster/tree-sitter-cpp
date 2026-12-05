@@ -23579,31 +23579,53 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "STRING",
-                    "value": "va_arg"
+                    "type": "SYMBOL",
+                    "name": "identifier"
                   },
                   {
-                    "type": "STRING",
-                    "value": "__builtin_va_arg"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "va_arg"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "__builtin_va_arg"
+                      }
+                    ]
                   }
                 ]
+              },
+              "named": true,
+              "value": "field_identifier"
+            },
+            {
+              "type": "PREC",
+              "value": -2,
+              "content": {
+                "type": "PREC_DYNAMIC",
+                "value": -4,
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "STRING",
+                    "value": "co_yield"
+                  },
+                  "named": true,
+                  "value": "field_identifier"
+                }
               }
-            ]
-          },
-          "named": true,
-          "value": "field_identifier"
+            }
+          ]
         },
         {
           "type": "ALIAS",
@@ -23668,6 +23690,10 @@
           "content": {
             "type": "CHOICE",
             "members": [
+              {
+                "type": "STRING",
+                "value": "co_yield"
+              },
               {
                 "type": "STRING",
                 "value": "typeof"
@@ -33906,8 +33932,69 @@
           "type": "FIELD",
           "name": "name",
           "content": {
-            "type": "SYMBOL",
-            "name": "_contextual_identifier"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "va_arg"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "__builtin_va_arg"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "typeof"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "typeof_unqual"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "__typeof_unqual"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "__typeof_unqual__"
+                        }
+                      ]
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                ]
+              },
+              {
+                "type": "PREC",
+                "value": -2,
+                "content": {
+                  "type": "PREC_DYNAMIC",
+                  "value": -4,
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "STRING",
+                      "value": "co_yield"
+                    },
+                    "named": true,
+                    "value": "identifier"
+                  }
+                }
+              }
+            ]
           }
         },
         {
@@ -40618,8 +40705,69 @@
                       ]
                     },
                     {
-                      "type": "SYMBOL",
-                      "name": "_contextual_identifier"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "identifier"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "va_arg"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "__builtin_va_arg"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "typeof"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "typeof_unqual"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "__typeof_unqual"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": "__typeof_unqual__"
+                                  }
+                                ]
+                              },
+                              "named": true,
+                              "value": "identifier"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "PREC",
+                          "value": -2,
+                          "content": {
+                            "type": "PREC_DYNAMIC",
+                            "value": -4,
+                            "content": {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "STRING",
+                                "value": "co_yield"
+                              },
+                              "named": true,
+                              "value": "identifier"
+                            }
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -42837,6 +42985,11 @@
     [
       "_declarator",
       "init_declarator"
+    ],
+    [
+      "_template_argument_qualified_type_identifier",
+      "qualified_identifier",
+      "qualified_type_identifier"
     ],
     [
       "type_specifier",

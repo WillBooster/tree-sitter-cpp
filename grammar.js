@@ -115,6 +115,7 @@ const ASSIGNMENT_OPERATORS = [
 const REFERENCE_OPERATORS = ['&', '&&'];
 
 const CONTEXTUAL_IDENTIFIER_NAMES = ['typeof', 'typeof_unqual', '__typeof_unqual', '__typeof_unqual__'];
+const LEGACY_IDENTIFIER_NAMES = ['co_yield', ...CONTEXTUAL_IDENTIFIER_NAMES];
 const VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES = ['va_arg', '__builtin_va_arg', ...CONTEXTUAL_IDENTIFIER_NAMES];
 
 const BUILTIN_TYPE_KEYWORDS = [
@@ -163,6 +164,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$._template_argument_qualified_type_identifier, $.qualified_identifier, $.qualified_type_identifier],
       [$.type_specifier, $._type_name_specifier, $.contextual_co_yield_expression, $._logical_or_expression],
       [$.type_specifier, $.type_parameter_declaration],
       [$._type_name_specifier, $._template_argument_type_identifier, $._logical_or_expression],
@@ -1590,7 +1592,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _unattributed_declarator: ($, original = missingOriginalRule()) =>
         choice(
           original,
-          alias(choice('co_yield', ...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
+          alias(choice(...LEGACY_IDENTIFIER_NAMES), $.identifier),
           $.reference_declarator,
           alias($.qualified_pointer_declarator, $.qualified_identifier),
           $.qualified_identifier,
@@ -1742,7 +1744,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(field('name', choice($._field_identifier, $.operator_name)), field('arguments', $.template_argument_list)),
 
       template_function: ($) =>
-        seq(field('name', $._contextual_identifier), field('arguments', $.template_argument_list)),
+        seq(field('name', templateOrQualifiedName($)), field('arguments', $.template_argument_list)),
 
       // An explicit template argument list after an operator name, as in `operator+<Int>(a, 1)`, is never a comparison.
       _operator_template_function: ($) =>
@@ -2550,7 +2552,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               alias($.dependent_identifier, sym('dependent_name')),
               $.qualified_identifier,
               $.template_function,
-              prec.dynamic(1, seq(optional('template'), $._contextual_identifier)),
+              prec.dynamic(1, seq(optional('template'), templateOrQualifiedName($))),
               $.operator_name,
               $.destructor_name,
               alias($._template_destructor_name, $.destructor_name)
@@ -2791,15 +2793,21 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       user_defined_literal: ($) => seq(choice($.number_literal, $.char_literal), $.literal_suffix),
 
       _type_identifier: ($, original = missingOriginalRule()) =>
-        choice(legacyTypeIdentifier(original), alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))),
+        choice(
+          legacyIdentifier(original, sym('type_identifier')),
+          alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))
+        ),
 
       _contextual_identifier: ($) => identifierWithKeywords($, ['co_yield', ...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES]),
 
       _field_identifier: ($, original = missingOriginalRule()) =>
-        choice(original, alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('field_identifier'))),
+        choice(
+          legacyIdentifier(original, sym('field_identifier')),
+          alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('field_identifier'))
+        ),
 
       _statement_identifier: ($, original = missingOriginalRule()) =>
-        choice(original, alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('statement_identifier'))),
+        choice(original, alias(choice(...LEGACY_IDENTIFIER_NAMES), sym('statement_identifier'))),
 
       _namespace_identifier: ($) =>
         choice(
@@ -2839,9 +2847,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
   })
 );
 
-/** @param {Rule} ordinary */
-function legacyTypeIdentifier(ordinary) {
-  return choice(ordinary, legacyYieldName(sym('type_identifier')));
+/** @param {NoInfer<GrammarSymbols<'identifier'>>} $ */
+function templateOrQualifiedName($) {
+  return legacyIdentifier(identifierWithKeywords($, VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES), $.identifier);
+}
+
+/** @param {Rule} ordinary @param {SymbolRule<string>} name */
+function legacyIdentifier(ordinary, name) {
+  return choice(ordinary, legacyYieldName(name));
 }
 
 /** @param {SymbolRule<string>} name */
@@ -3082,7 +3095,7 @@ function cppTypeSpecifier($, sized) {
     prec.right(
       choice(
         alias($.qualified_type_identifier, $.qualified_identifier),
-        legacyTypeIdentifier(C.grammar.rules._type_identifier)
+        legacyIdentifier(C.grammar.rules._type_identifier, sym('type_identifier'))
       )
     ),
     alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))
