@@ -36,7 +36,9 @@ examples of the forms it accepts:
 The tree describes the written source. Preprocessing branches remain in the tree; macro expansion, condition
 evaluation and header inclusion are left to a preprocessor. Name lookup, type checking and other semantic validation
 are left to a compiler. In ambiguous declaration and expression syntax, the chosen tree can therefore differ from
-the compiler's interpretation.
+the compiler's interpretation. In `T x(N(i) = value);`, `N` can name a type in a defaulted parameter
+or a callable whose result receives an assignment. The `ambiguous_declarator` node preserves the name of `x`
+and each `parameter_or_argument` until the consumer can resolve `N`.
 
 Syntax that real-world code hardly uses is left out where it would enlarge or slow down the parser: working-draft
 splices, function contracts and pack indexing; alternative tokens such as `bitand` used as reference declarators;

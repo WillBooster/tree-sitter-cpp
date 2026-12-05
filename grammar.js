@@ -165,6 +165,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._field_declaration_list_item, $.bitfield_clause],
       [$._declarator, $.init_declarator],
+      [$.type_specifier, $.expression, $.parameter_or_argument],
+      [$.expression, $.parameter_or_argument],
       [sym('expression'), sym('_keyword_led_expression')],
       [sym('_type_name_specifier'), sym('qualified_type_descriptor')],
       [sym('_for_statement_body'), sym('init_statement')],
@@ -458,7 +460,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                   ))
               )
           ),
-          alias($._statement_declaration, $.declaration),
+          $.declaration,
           $.type_definition,
           $._empty_declaration,
           $.namespace_alias_definition,
@@ -693,16 +695,21 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ';'
         ),
 
-      _statement_declaration: ($) => cppDeclaration($, alias($._assignment_initialized_declarator, $.init_declarator)),
+      _statement_declaration: ($) => cppDeclaration($),
 
-      // A local object may take an assignment to a call result, as in `Box value(slot(i) = 0);`.
-      _assignment_initialized_declarator: ($) =>
-        prec.dynamic(
-          1,
-          seq(field('declarator', $._declarator), field('value', alias($._assignment_argument_list, $.argument_list)))
+      // In `T x(N(i) = v);`, only name lookup can tell whether N is a type or a callable.
+      ambiguous_declarator: ($) =>
+        prec.dynamic(3, seq(field('declarator', $._declarator), '(', commaSep1($.parameter_or_argument), ')')),
+
+      parameter_or_argument: ($) =>
+        seq(
+          field('name', choice($.identifier, $.qualified_identifier)),
+          '(',
+          field('operand', $.identifier),
+          ')',
+          '=',
+          field('value', choice($.expression, $.initializer_list))
         ),
-
-      _assignment_argument_list: ($) => prec(1, seq('(', $.assignment_expression, ')')),
 
       // A typedef's tokens before its `;` are a rule of their own so that every context a typedef appears in shares their
       // parse states; only the state after the `;` differs by what may follow the typedef.
@@ -2885,16 +2892,10 @@ function leadingCallAnnotation($) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'_declaration_specifiers' | 'init_declarator' | '_declarator' | 'gnu_asm_expression' | 'ms_call_modifier'>>} $
- * @param {Rule} [localInitializer]
+ * @param {NoInfer<GrammarSymbols<'_declaration_specifiers' | 'init_declarator' | '_declarator' | 'gnu_asm_expression' | 'ms_call_modifier' | 'ambiguous_declarator'>>} $
  */
-function cppDeclaration($, localInitializer) {
-  const item = declarationItem($);
-  return seq(
-    $._declaration_specifiers,
-    commaSep1(field('declarator', localInitializer ? choice(item, localInitializer) : item)),
-    ';'
-  );
+function cppDeclaration($) {
+  return choice(seq($._declaration_specifiers, commaSep1(field('declarator', declarationItem($))), ';'));
 }
 
 /**
@@ -3000,11 +3001,15 @@ function initializerArms() {
 /**
  * C's declaration uses _declaration_declarator, whose function declarators take macro attributes; that causes a world of
  * pain for C++, so C++ uses the plain _declarator.
- * @param {NoInfer<GrammarSymbols<'_declarator' | 'gnu_asm_expression' | 'init_declarator' | 'ms_call_modifier'>>} $
+ * @param {NoInfer<GrammarSymbols<'_declarator' | 'gnu_asm_expression' | 'init_declarator' | 'ms_call_modifier' | 'ambiguous_declarator'>>} $
  * @returns {Rule}
  */
 function declarationItem($) {
-  return choice(seq(optional($.ms_call_modifier), $._declarator, optional($.gnu_asm_expression)), $.init_declarator);
+  return choice(
+    seq(optional($.ms_call_modifier), $._declarator, optional($.gnu_asm_expression)),
+    $.init_declarator,
+    $.ambiguous_declarator
+  );
 }
 
 /**

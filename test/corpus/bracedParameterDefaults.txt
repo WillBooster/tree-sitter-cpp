@@ -389,16 +389,12 @@ void directInitialization() {
             (parameter_list))))))
   (declaration
     (type_identifier)
-    (function_declarator
+    (ambiguous_declarator
       (identifier)
-      (parameter_list
-        (optional_parameter_declaration
-          (type_identifier)
-          (abstract_function_declarator
-            (parameter_list
-              (parameter_declaration
-                (type_identifier))))
-          (number_literal)))))
+      (parameter_or_argument
+        (identifier)
+        (identifier)
+        (number_literal))))
   (declaration
     (primitive_type)
     (reference_declarator
@@ -420,23 +416,17 @@ void directInitialization() {
           (number_literal)))
       (declaration
         (type_identifier)
-        (init_declarator
+        (ambiguous_declarator
           (identifier)
-          (argument_list
-            (assignment_expression
-              (call_expression
-                (identifier)
-                (argument_list
-                  (identifier)))
-              (number_literal)))))
+          (parameter_or_argument
+            (identifier)
+            (identifier)
+            (number_literal))))
       (declaration
         (type_identifier)
-        (init_declarator
+        (ambiguous_declarator
           (identifier)
-          (argument_list
-            (assignment_expression
-              (call_expression
-                (identifier)
-                (argument_list
-                  (identifier)))
-              (initializer_list))))))))
+          (parameter_or_argument
+            (identifier)
+            (identifier)
+            (initializer_list)))))))
