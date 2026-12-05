@@ -4,10 +4,14 @@ import path from 'node:path';
 
 export function generationInputMtime(root: string): number {
   const corpus = path.join(root, 'test/corpus');
-  const examples = execFileSync('git', ['ls-files', '-z', '--', 'examples'], {
-    cwd: root,
-    encoding: 'utf8',
-  })
+  const examples = execFileSync(
+    'git',
+    ['ls-files', '-z', '--', ...['cc', 'cpp', 'cxx', 'h', 'hh', 'hpp'].map((extension) => `examples/*.${extension}`)],
+    {
+      cwd: root,
+      encoding: 'utf8',
+    }
+  )
     .split('\0')
     .filter(Boolean);
   const recordedPath = path.join(root, '.tmp/generation-profiles/examples.z');
