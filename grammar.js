@@ -458,7 +458,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                   ))
               )
           ),
-          $.declaration,
+          alias($._statement_declaration, $.declaration),
           $.type_definition,
           $._empty_declaration,
           $.namespace_alias_definition,
@@ -693,7 +693,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ';'
         ),
 
-      _statement_declaration: ($) => cppDeclaration($),
+      _statement_declaration: ($) => cppDeclaration($, alias($._assignment_initialized_declarator, $.init_declarator)),
+
+      // A local object may take an assignment to a call result, as in `Box value(slot(i) = 0);`.
+      _assignment_initialized_declarator: ($) =>
+        prec.dynamic(
+          1,
+          seq(field('declarator', $._declarator), field('value', alias($._assignment_argument_list, $.argument_list)))
+        ),
+
+      _assignment_argument_list: ($) => prec(1, seq('(', $.assignment_expression, ')')),
 
       // A typedef's tokens before its `;` are a rule of their own so that every context a typedef appears in shares their
       // parse states; only the state after the `;` differs by what may follow the typedef.
@@ -1090,19 +1099,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      // In `Box x(slot(i) = 0);` the assignment to a call result competes with a defaulted parameter.
       optional_parameter_declaration: ($) =>
-        prec.dynamic(
-          -1,
-          seq(
-            $._declaration_specifiers,
-            choice(
-              seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
-              seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
-            ),
-            '=',
-            field('default_value', choice($.expression, $.initializer_list))
-          )
+        seq(
+          $._declaration_specifiers,
+          choice(
+            seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
+            seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
+          ),
+          '=',
+          field('default_value', choice($.expression, $.initializer_list))
         ),
 
       // Only a named pack takes annotations, so that after `...` a name such as `I` in `size_t... I` lexes as the pack's
@@ -2881,9 +2886,15 @@ function leadingCallAnnotation($) {
 
 /**
  * @param {NoInfer<GrammarSymbols<'_declaration_specifiers' | 'init_declarator' | '_declarator' | 'gnu_asm_expression' | 'ms_call_modifier'>>} $
+ * @param {Rule} [localInitializer]
  */
-function cppDeclaration($) {
-  return choice(seq($._declaration_specifiers, commaSep1(field('declarator', declarationItem($))), ';'));
+function cppDeclaration($, localInitializer) {
+  const item = declarationItem($);
+  return seq(
+    $._declaration_specifiers,
+    commaSep1(field('declarator', localInitializer ? choice(item, localInitializer) : item)),
+    ';'
+  );
 }
 
 /**
