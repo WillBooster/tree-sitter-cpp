@@ -184,12 +184,15 @@ static bool scan_qt_signal_name(TSLexer *lexer);
 static bool skip_qt_subscripts(TSLexer *lexer);
 static inline bool is_hex_digit(int32_t c);
 static bool scan_qt_emitted_arguments(TSLexer *lexer);
-static void skip_qt_literal(TSLexer *lexer, int32_t look, int32_t previous, uint32_t *budget);
+static void skip_qt_literal(TSLexer *lexer, int32_t look, int32_t previous, bool raw, uint32_t *budget);
 static void skip_qt_quoted(TSLexer *lexer, int32_t quote, uint32_t *budget);
 static void skip_qt_raw_string(TSLexer *lexer, uint32_t *budget);
 static void skip_qt_comment(TSLexer *lexer, uint32_t *budget);
 static bool advance_qt(TSLexer *lexer, uint32_t *budget);
-static bool is_qt_raw_suffix_char(int32_t c);
+static bool is_qt_raw_prefix(const char *word, uint32_t length);
+static bool is_qt_word_char(int32_t c);
+static bool skip_qt_raw_close(TSLexer *lexer, const char *delimiter, uint32_t length, uint32_t *budget);
+static uint32_t append_qt_word(char *word, uint32_t length, int32_t c);
 static bool ends_qt_emission(TSLexer *lexer);
 static inline void advance(TSLexer *lexer);
 
@@ -508,37 +511,46 @@ static inline bool is_hex_digit(int32_t c) {
 static bool scan_qt_emitted_arguments(TSLexer *lexer) {
     uint32_t depth = 0;
     uint32_t budget = 1024;
-    // The two characters before `look`, which tell a raw string prefix and a digit separator.
     int32_t previous = 0;
-    int32_t before = 0;
+    // The name-like run of characters before `look`, which tells a raw string prefix such as `u8R`.
+    char word[4];
+    uint32_t word_length = 0;
     while (budget > 0 && !at_eof(lexer)) {
         int32_t look = lexer->lookahead;
         advance_qt(lexer, &budget);
         if (look == '/' && (lexer->lookahead == '/' || lexer->lookahead == '*')) {
             skip_qt_comment(lexer, &budget);
-            previous = before = 0;
+            previous = 0;
+            word_length = 0;
             continue;
         }
-        skip_qt_literal(lexer, look, previous == 'R' && is_qt_raw_suffix_char(before) ? 0 : previous, &budget);
+        skip_qt_literal(lexer, look, previous, is_qt_raw_prefix(word, word_length), &budget);
         if (look == '(') depth++;
         if (look == ')' && --depth == 0) return ends_qt_emission(lexer);
-        before = previous;
+        word_length = is_qt_word_char(look) ? append_qt_word(word, word_length, look) : 0;
         previous = look;
     }
     return !at_eof(lexer);
 }
 
-/// Checks whether `c` before an `R` makes it end a name or a literal suffix, as in `"msg"_R"(x)"`, rather than a raw
-/// string prefix; the encoding prefixes `u8R`, `uR`, `UR` and `LR` keep it a prefix.
-static bool is_qt_raw_suffix_char(int32_t c) {
-    if (c == 'u' || c == 'U' || c == 'L' || c == '8') return false;
+/// Checks whether a name-like run is a raw string prefix (`R`, `uR`, `UR`, `LR` or `u8R`) rather than a name or a
+/// literal suffix ending in `R`, as in `"msg"_R"(x)"`.
+static bool is_qt_raw_prefix(const char *word, uint32_t length) {
+    if (length == 0 || length > 3 || word[length - 1] != 'R') return false;
+    if (length == 1) return true;
+    if (length == 2) return word[0] == 'u' || word[0] == 'U' || word[0] == 'L';
+    return word[0] == 'u' && word[1] == '8';
+}
+
+static bool is_qt_word_char(int32_t c) {
     return (uint32_t)((c | 0x20) - 'a') < 26u || (uint32_t)(c - '0') < 10u || c == '_';
 }
 
-/// Skips the rest of the literal that the quote `look` after `previous` opens, if any.
-static void skip_qt_literal(TSLexer *lexer, int32_t look, int32_t previous, uint32_t *budget) {
+/// Skips the rest of the literal that the quote `look` after `previous` opens, if any; `raw` tells that a raw string
+/// prefix precedes it.
+static void skip_qt_literal(TSLexer *lexer, int32_t look, int32_t previous, bool raw, uint32_t *budget) {
     if (look == '"') {
-        if (previous == 'R') {
+        if (raw) {
             skip_qt_raw_string(lexer, budget);
         } else {
             skip_qt_quoted(lexer, look, budget);
@@ -559,10 +571,10 @@ static void skip_qt_quoted(TSLexer *lexer, int32_t quote, uint32_t *budget) {
 
 /// Skips the rest of a raw string literal after its opening quote, as in `R"q(text)q"`.
 static void skip_qt_raw_string(TSLexer *lexer, uint32_t *budget) {
-    char delimiter[17];
+    char delimiter[16];
     uint32_t length = 0;
     while (lexer->lookahead != '(') {
-        if (length == 16) return;
+        if (length == sizeof delimiter) return;
         delimiter[length++] = (char)lexer->lookahead;
         if (!advance_qt(lexer, budget)) return;
     }
@@ -570,17 +582,22 @@ static void skip_qt_raw_string(TSLexer *lexer, uint32_t *budget) {
     for (;;) {
         int32_t c = lexer->lookahead;
         if (!advance_qt(lexer, budget)) return;
-        if (c != ')') continue;
-        uint32_t matched = 0;
-        while (matched < length && lexer->lookahead == delimiter[matched]) {
-            if (!advance_qt(lexer, budget)) return;
-            matched++;
-        }
-        if (matched == length && lexer->lookahead == '"') {
-            advance_qt(lexer, budget);
-            return;
-        }
+        if (c == ')' && skip_qt_raw_close(lexer, delimiter, length, budget)) return;
     }
+}
+
+/// Skips the delimiter and quote after a `)` in a raw string, telling whether they close it.
+static bool skip_qt_raw_close(TSLexer *lexer, const char *delimiter, uint32_t length, uint32_t *budget) {
+    for (uint32_t matched = 0; matched < length; matched++) {
+        if (lexer->lookahead != delimiter[matched] || !advance_qt(lexer, budget)) return false;
+    }
+    return lexer->lookahead == '"' && advance_qt(lexer, budget);
+}
+
+/// Appends `c` to the name-like run of `length` characters, keeping only its first characters.
+static uint32_t append_qt_word(char *word, uint32_t length, int32_t c) {
+    if (length < 4) word[length] = (char)c;
+    return length + 1;
 }
 
 /// Skips the rest of a comment after its slash.
