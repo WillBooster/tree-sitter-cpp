@@ -463,6 +463,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq($._conditional_attributes, $._top_level_item),
           sym('preproc_if'),
           sym('preproc_ifdef'),
+          $._namespace_legacy_type_item,
           $.namespace_definition,
           $.concept_definition,
           $.namespace_alias_definition,
@@ -483,6 +484,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._annotated_declaration, $.declaration),
           alias($._annotated_function_definition, $.function_definition)
         ),
+
+      _namespace_legacy_type_item: ($) =>
+        choice(
+          alias($._declaration_with_legacy_type, $.declaration),
+          alias($._definition_with_legacy_type, $.function_definition)
+        ),
+      _declaration_with_legacy_type: ($) => cppDeclaration($, field('type', $._namespace_legacy_type)),
+      _definition_with_legacy_type: ($) => functionDefinition($, field('type', $._namespace_legacy_type)),
+      // Only declarations and definitions can begin with a parenthesized declarator at namespace scope.
+      // In a function, the same tokens can instead start a yield expression.
+      _namespace_legacy_type: () => prec(PREC.CALL, alias('co_yield', sym('type_identifier'))),
 
       _block_item: ($) =>
         choice(
@@ -970,6 +982,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             $._empty_declaration,
             $.alias_declaration,
             $.declaration,
+            $._namespace_legacy_type_item,
             $.template_declaration,
             $.function_definition,
             $.concept_definition,
@@ -3107,9 +3120,10 @@ function fieldExpressionMember($) {
 
 /**
  * @param {NoInfer<GrammarSymbols<'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
+ * @param {Rule} [specifiers]
  */
-function functionDefinition($) {
-  const head = [optional($.ms_call_modifier), $._declaration_specifiers, optional($.ms_call_modifier)];
+function functionDefinition($, specifiers = $._declaration_specifiers) {
+  const head = [optional($.ms_call_modifier), specifiers, optional($.ms_call_modifier)];
   return choice(
     seq(...head, field('declarator', $._declarator), field('body', choice($.compound_statement, $.try_statement))),
     // Only declarators that end in a parameter list take `= default;` or `= delete;`; offering the clause after any
@@ -3130,9 +3144,10 @@ function leadingCallAnnotation($) {
 
 /**
  * @param {NoInfer<GrammarSymbols<'_declaration_specifiers' | 'init_declarator' | '_declarator' | 'gnu_asm_expression' | 'ms_call_modifier' | 'ambiguous_declarator'>>} $
+ * @param {Rule} [specifiers]
  */
-function cppDeclaration($) {
-  return choice(seq($._declaration_specifiers, commaSep1(field('declarator', declarationItem($))), ';'));
+function cppDeclaration($, specifiers = $._declaration_specifiers) {
+  return seq(specifiers, commaSep1(field('declarator', declarationItem($))), ';');
 }
 
 /**

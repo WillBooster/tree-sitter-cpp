@@ -3941,3 +3941,49 @@ struct Events {
         (function_declarator
           (field_identifier)
           (parameter_list))))))
+
+================================================================================
+Pre-C++20 type aliases with parenthesized namespace declarators
+================================================================================
+
+using co_yield = int;
+co_yield (value) = 0;
+co_yield (*callback)();
+template<class T> co_yield (read)(T x) { return x; }
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (alias_declaration
+    (type_identifier)
+    (type_descriptor
+      (primitive_type)))
+  (declaration
+    (type_identifier)
+    (init_declarator
+      (parenthesized_declarator
+        (identifier))
+      (number_literal)))
+  (declaration
+    (type_identifier)
+    (function_declarator
+      (parenthesized_declarator
+        (pointer_declarator
+          (identifier)))
+      (parameter_list)))
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      (type_identifier)
+      (function_declarator
+        (parenthesized_declarator
+          (identifier))
+        (parameter_list
+          (parameter_declaration
+            (type_identifier)
+            (identifier))))
+      (compound_statement
+        (return_statement
+          (identifier))))))
