@@ -558,11 +558,16 @@ catch (char) {}
 #endif
 #if TRACE
 #pragma clang diagnostic push
-catch (...) {}
+catch (float) {}
 #pragma clang diagnostic pop
 #endif
 #if TRACE
 #undef CODE
+#endif
+#if RECOVER
+catch (...) {}
+#else
+int fallback();
 #endif
 int next();
 #endif
@@ -617,7 +622,8 @@ int next();
             (preproc_arg))
           (catch_clause
             (parameter_list
-              (variadic_parameter))
+              (parameter_declaration
+                (primitive_type)))
             (compound_statement))
           (preproc_call
             (preproc_directive)
@@ -627,6 +633,18 @@ int next();
       (preproc_call
         (preproc_directive)
         (preproc_arg)))
+    (preproc_if
+      (identifier)
+      (catch_clause
+        (parameter_list
+          (variadic_parameter))
+        (compound_statement))
+      (preproc_else
+        (declaration
+          (primitive_type)
+          (function_declarator
+            (identifier)
+            (parameter_list)))))
     (declaration
       (primitive_type)
       (function_declarator

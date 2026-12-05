@@ -175,6 +175,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$._block_item, $._initializer_directive, $._standalone_preproc_directive],
+      [$._field_declaration_list_item, $._standalone_preproc_directive],
+      [$._block_item, $._standalone_preproc_directive],
+      [$._top_level_item, $._standalone_preproc_directive],
       [$.constructor_try_statement],
       [
         $._constructor_initializers,
@@ -675,8 +679,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _conditional_attribute: ($) =>
         prec(-1, choice($.attribute_specifier, $.attribute_declaration, $._conditional_attributes)),
       ...preprocIf('_in_attributes', () => sym('_conditional_attribute'), -1),
-      ...preprocIf('', () => sym('_top_level_item')),
-      ...preprocIf('_in_block', () => sym('_block_item')),
+      _catch_with_directives: ($) => seq(repeat($._standalone_preproc_directive), $.catch_clause),
+      _namespace_conditional_item: ($) => conditionalScopeItems($._top_level_item),
+      _block_conditional_item: ($) => conditionalScopeItems($._block_item),
+      _field_conditional_item: ($) => conditionalScopeItems($._field_declaration_list_item),
+      ...preprocIf('', () => sym('_namespace_conditional_item'), 0, false),
+      ...preprocIf('_in_block', () => sym('_block_conditional_item'), 0, false),
+      ...preprocIf('_in_field_declaration_list', () => sym('_field_conditional_item'), 0, false),
 
       placeholder_type_specifier: ($) =>
         prec(
@@ -2139,7 +2148,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // A trailing conditional that only defines macros belongs to the enclosing scope.
       _catch_item: ($) =>
-        seq(repeat($._standalone_preproc_directive), choice($.catch_clause, prec.dynamic(-1, $._catch_conditional))),
+        choice(
+          $._catch_with_directives,
+          prec.dynamic(-1, seq(repeat($._standalone_preproc_directive), $._catch_conditional))
+        ),
       _catch_conditional: () =>
         choice(
           alias(sym('preproc_if_in_catch_clauses'), sym('preproc_if')),
@@ -3679,6 +3691,13 @@ function commaSep(rule) {
 /** @param {Rule} rule */
 function commaSep1(rule) {
   return seq(rule, repeat(seq(',', rule)));
+}
+
+// A guard can select a handler in one arm and a class member or other sibling in the next.
+// Prefer keeping a group of only handlers with its try statement.
+/** @param {Rule} item */
+function conditionalScopeItems(item) {
+  return choice(repeat1(item), prec.dynamic(-2, seq(repeat1(sym('_catch_with_directives')), repeat(item))));
 }
 
 /**
