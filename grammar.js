@@ -1502,7 +1502,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _constructor_initializer_branch: ($) => seq($._constructor_initializers, optional(',')),
+      _constructor_initializer_branch: ($) =>
+        choice(
+          repeat1($._constructor_preproc_directive),
+          seq(
+            repeat($._constructor_preproc_directive),
+            $._constructor_initializers,
+            optional(','),
+            repeat($._constructor_preproc_directive)
+          )
+        ),
+      _constructor_preproc_directive: ($) =>
+        choice($.preproc_include, $.preproc_def, $.preproc_function_def, $.preproc_call),
       ...preprocIf('_in_constructor_initializers', () => sym('_constructor_initializer_branch'), 0, false),
 
       field_initializer_list: ($) => seq(':', $._field_initializer_sequence),
@@ -1521,8 +1532,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _field_initializer_continuation: ($) => seq(optional(','), $._field_initializer_sequence),
 
-      _field_initializer_conditional: () =>
+      _field_initializer_conditional: ($) =>
         choice(
+          $._constructor_preproc_directive,
           alias(sym('preproc_if_in_field_initializer_list'), sym('preproc_if')),
           alias(sym('preproc_ifdef_in_field_initializer_list'), sym('preproc_ifdef'))
         ),

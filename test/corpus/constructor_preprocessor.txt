@@ -425,7 +425,9 @@ struct S {
   int count, extra;
   S() noexcept
 #ifdef SMALL
-      : count(0)
+#define SMALL_COUNT 0
+      : count(SMALL_COUNT)
+#undef SMALL_COUNT
 #else
       : count(1)
 #endif
@@ -460,11 +462,17 @@ int independent();
             (noexcept))
           (preproc_ifdef
             (identifier)
+            (preproc_def
+              (identifier)
+              (preproc_arg))
             (field_initializer_list
               (field_initializer
                 (field_identifier)
                 (argument_list
-                  (number_literal))))
+                  (identifier)))
+              (preproc_call
+                (preproc_directive)
+                (preproc_arg)))
             (preproc_else
               (field_initializer_list
                 (field_initializer
