@@ -549,6 +549,7 @@ co_return 1;
 co_return;
 co_yield 1;
 co_return ready ? grid[co_yield(i) + offset] : throw unavailable();
+int legacy(int i) { return i + co_yield(i); }
 
 --------------------------------------------------------------------------------
 
@@ -573,7 +574,23 @@ co_return ready ? grid[co_yield(i) + offset] : throw unavailable();
       (throw_expression
         (call_expression
           (identifier)
-          (argument_list))))))
+          (argument_list)))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (return_statement
+        (binary_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier))))))))
 
 ================================================================================
 Switch statements

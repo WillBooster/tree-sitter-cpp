@@ -130,57 +130,11 @@
     ]
   },
   {
-    "type": "_type_declarator",
-    "named": true,
-    "subtypes": [
-      {
-        "type": "array_declarator",
-        "named": true
-      },
-      {
-        "type": "attributed_declarator",
-        "named": true
-      },
-      {
-        "type": "function_declarator",
-        "named": true
-      },
-      {
-        "type": "parenthesized_declarator",
-        "named": true
-      },
-      {
-        "type": "pointer_declarator",
-        "named": true
-      },
-      {
-        "type": "primitive_type",
-        "named": true
-      },
-      {
-        "type": "qualified_identifier",
-        "named": true
-      },
-      {
-        "type": "reference_declarator",
-        "named": true
-      },
-      {
-        "type": "type_identifier",
-        "named": true
-      }
-    ]
-  },
-  {
-    "type": "expression",
+    "type": "_logical_or_expression",
     "named": true,
     "subtypes": [
       {
         "type": "alignof_expression",
-        "named": true
-      },
-      {
-        "type": "assignment_expression",
         "named": true
       },
       {
@@ -213,14 +167,6 @@
       },
       {
         "type": "concatenated_string",
-        "named": true
-      },
-      {
-        "type": "conditional_expression",
-        "named": true
-      },
-      {
-        "type": "contextual_co_yield_expression",
         "named": true
       },
       {
@@ -332,10 +278,6 @@
         "named": true
       },
       {
-        "type": "throw_expression",
-        "named": true
-      },
-      {
         "type": "true",
         "named": true
       },
@@ -357,6 +299,74 @@
       },
       {
         "type": "va_arg_expression",
+        "named": true
+      }
+    ]
+  },
+  {
+    "type": "_type_declarator",
+    "named": true,
+    "subtypes": [
+      {
+        "type": "array_declarator",
+        "named": true
+      },
+      {
+        "type": "attributed_declarator",
+        "named": true
+      },
+      {
+        "type": "function_declarator",
+        "named": true
+      },
+      {
+        "type": "parenthesized_declarator",
+        "named": true
+      },
+      {
+        "type": "pointer_declarator",
+        "named": true
+      },
+      {
+        "type": "primitive_type",
+        "named": true
+      },
+      {
+        "type": "qualified_identifier",
+        "named": true
+      },
+      {
+        "type": "reference_declarator",
+        "named": true
+      },
+      {
+        "type": "type_identifier",
+        "named": true
+      }
+    ]
+  },
+  {
+    "type": "expression",
+    "named": true,
+    "subtypes": [
+      {
+        "type": "_logical_or_expression",
+        "named": true
+      },
+      {
+        "type": "assignment_expression",
+        "named": true
+      },
+      {
+        "type": "conditional_expression",
+        "named": true
+      },
+      {
+        "type": "contextual_co_yield_expression",
+        "named": true
+      },
+      {
+        "type": "throw_expression",
         "named": true
       }
     ]
@@ -540,175 +550,11 @@
             "named": false
           },
           {
-            "type": "alignof_expression",
-            "named": true
-          },
-          {
-            "type": "binary_expression",
-            "named": true
-          },
-          {
-            "type": "builtin_available_expression",
-            "named": true
-          },
-          {
-            "type": "call_expression",
-            "named": true
-          },
-          {
-            "type": "cast_expression",
-            "named": true
-          },
-          {
-            "type": "char_literal",
-            "named": true
-          },
-          {
-            "type": "co_await_expression",
-            "named": true
-          },
-          {
-            "type": "compound_literal_expression",
-            "named": true
-          },
-          {
-            "type": "concatenated_string",
+            "type": "_logical_or_expression",
             "named": true
           },
           {
             "type": "conditional_expression",
-            "named": true
-          },
-          {
-            "type": "delete_expression",
-            "named": true
-          },
-          {
-            "type": "extension_expression",
-            "named": true
-          },
-          {
-            "type": "false",
-            "named": true
-          },
-          {
-            "type": "field_expression",
-            "named": true
-          },
-          {
-            "type": "fold_expression",
-            "named": true
-          },
-          {
-            "type": "generic_expression",
-            "named": true
-          },
-          {
-            "type": "gnu_asm_expression",
-            "named": true
-          },
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "lambda_expression",
-            "named": true
-          },
-          {
-            "type": "named_cast_expression",
-            "named": true
-          },
-          {
-            "type": "new_expression",
-            "named": true
-          },
-          {
-            "type": "null",
-            "named": true
-          },
-          {
-            "type": "number_literal",
-            "named": true
-          },
-          {
-            "type": "offsetof_expression",
-            "named": true
-          },
-          {
-            "type": "operator_name",
-            "named": true
-          },
-          {
-            "type": "parenthesized_expression",
-            "named": true
-          },
-          {
-            "type": "pointer_expression",
-            "named": true
-          },
-          {
-            "type": "qualified_identifier",
-            "named": true
-          },
-          {
-            "type": "raw_string_literal",
-            "named": true
-          },
-          {
-            "type": "reflect_expression",
-            "named": true
-          },
-          {
-            "type": "requires_clause",
-            "named": true
-          },
-          {
-            "type": "requires_expression",
-            "named": true
-          },
-          {
-            "type": "sizeof_expression",
-            "named": true
-          },
-          {
-            "type": "string_literal",
-            "named": true
-          },
-          {
-            "type": "subscript_expression",
-            "named": true
-          },
-          {
-            "type": "template_function",
-            "named": true
-          },
-          {
-            "type": "this",
-            "named": true
-          },
-          {
-            "type": "true",
-            "named": true
-          },
-          {
-            "type": "typeid_expression",
-            "named": true
-          },
-          {
-            "type": "unary_expression",
-            "named": true
-          },
-          {
-            "type": "update_expression",
-            "named": true
-          },
-          {
-            "type": "user_defined_literal",
-            "named": true
-          },
-          {
-            "type": "va_arg_expression",
             "named": true
           }
         ]
@@ -934,7 +780,11 @@
       "required": true,
       "types": [
         {
-          "type": "expression",
+          "type": "_logical_or_expression",
+          "named": true
+        },
+        {
+          "type": "conditional_expression",
           "named": true
         },
         {
@@ -1042,11 +892,43 @@
       "required": false,
       "types": [
         {
+          "type": "alignof_expression",
+          "named": true
+        },
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "call_expression",
+          "named": true
+        },
+        {
+          "type": "char_literal",
+          "named": true
+        },
+        {
+          "type": "co_await_expression",
+          "named": true
+        },
+        {
           "type": "compound_statement",
           "named": true
         },
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "false",
+          "named": true
+        },
+        {
+          "type": "field_expression",
+          "named": true
+        },
+        {
+          "type": "identifier",
           "named": true
         },
         {
@@ -1058,7 +940,31 @@
           "named": true
         },
         {
+          "type": "named_cast_expression",
+          "named": true
+        },
+        {
+          "type": "new_expression",
+          "named": true
+        },
+        {
+          "type": "null",
+          "named": true
+        },
+        {
+          "type": "number_literal",
+          "named": true
+        },
+        {
+          "type": "offsetof_expression",
+          "named": true
+        },
+        {
           "type": "operator_argument",
+          "named": true
+        },
+        {
+          "type": "operator_name",
           "named": true
         },
         {
@@ -1070,6 +976,10 @@
           "named": true
         },
         {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
           "type": "preproc_defined",
           "named": true
         },
@@ -1078,11 +988,43 @@
           "named": true
         },
         {
+          "type": "sizeof_expression",
+          "named": true
+        },
+        {
+          "type": "string_literal",
+          "named": true
+        },
+        {
+          "type": "subscript_expression",
+          "named": true
+        },
+        {
           "type": "system_lib_string",
           "named": true
         },
         {
+          "type": "template_function",
+          "named": true
+        },
+        {
+          "type": "this",
+          "named": true
+        },
+        {
+          "type": "true",
+          "named": true
+        },
+        {
           "type": "type_descriptor",
+          "named": true
+        },
+        {
+          "type": "typeid_expression",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
           "named": true
         }
       ]
@@ -1123,175 +1065,11 @@
             "named": false
           },
           {
-            "type": "alignof_expression",
-            "named": true
-          },
-          {
-            "type": "binary_expression",
-            "named": true
-          },
-          {
-            "type": "builtin_available_expression",
-            "named": true
-          },
-          {
-            "type": "call_expression",
-            "named": true
-          },
-          {
-            "type": "cast_expression",
-            "named": true
-          },
-          {
-            "type": "char_literal",
-            "named": true
-          },
-          {
-            "type": "co_await_expression",
-            "named": true
-          },
-          {
-            "type": "compound_literal_expression",
-            "named": true
-          },
-          {
-            "type": "concatenated_string",
+            "type": "_logical_or_expression",
             "named": true
           },
           {
             "type": "conditional_expression",
-            "named": true
-          },
-          {
-            "type": "delete_expression",
-            "named": true
-          },
-          {
-            "type": "extension_expression",
-            "named": true
-          },
-          {
-            "type": "false",
-            "named": true
-          },
-          {
-            "type": "field_expression",
-            "named": true
-          },
-          {
-            "type": "fold_expression",
-            "named": true
-          },
-          {
-            "type": "generic_expression",
-            "named": true
-          },
-          {
-            "type": "gnu_asm_expression",
-            "named": true
-          },
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "lambda_expression",
-            "named": true
-          },
-          {
-            "type": "named_cast_expression",
-            "named": true
-          },
-          {
-            "type": "new_expression",
-            "named": true
-          },
-          {
-            "type": "null",
-            "named": true
-          },
-          {
-            "type": "number_literal",
-            "named": true
-          },
-          {
-            "type": "offsetof_expression",
-            "named": true
-          },
-          {
-            "type": "operator_name",
-            "named": true
-          },
-          {
-            "type": "parenthesized_expression",
-            "named": true
-          },
-          {
-            "type": "pointer_expression",
-            "named": true
-          },
-          {
-            "type": "qualified_identifier",
-            "named": true
-          },
-          {
-            "type": "raw_string_literal",
-            "named": true
-          },
-          {
-            "type": "reflect_expression",
-            "named": true
-          },
-          {
-            "type": "requires_clause",
-            "named": true
-          },
-          {
-            "type": "requires_expression",
-            "named": true
-          },
-          {
-            "type": "sizeof_expression",
-            "named": true
-          },
-          {
-            "type": "string_literal",
-            "named": true
-          },
-          {
-            "type": "subscript_expression",
-            "named": true
-          },
-          {
-            "type": "template_function",
-            "named": true
-          },
-          {
-            "type": "this",
-            "named": true
-          },
-          {
-            "type": "true",
-            "named": true
-          },
-          {
-            "type": "typeid_expression",
-            "named": true
-          },
-          {
-            "type": "unary_expression",
-            "named": true
-          },
-          {
-            "type": "update_expression",
-            "named": true
-          },
-          {
-            "type": "user_defined_literal",
-            "named": true
-          },
-          {
-            "type": "va_arg_expression",
             "named": true
           }
         ]
@@ -1317,171 +1095,7 @@
         "required": true,
         "types": [
           {
-            "type": "alignof_expression",
-            "named": true
-          },
-          {
-            "type": "binary_expression",
-            "named": true
-          },
-          {
-            "type": "builtin_available_expression",
-            "named": true
-          },
-          {
-            "type": "call_expression",
-            "named": true
-          },
-          {
-            "type": "cast_expression",
-            "named": true
-          },
-          {
-            "type": "char_literal",
-            "named": true
-          },
-          {
-            "type": "co_await_expression",
-            "named": true
-          },
-          {
-            "type": "compound_literal_expression",
-            "named": true
-          },
-          {
-            "type": "concatenated_string",
-            "named": true
-          },
-          {
-            "type": "delete_expression",
-            "named": true
-          },
-          {
-            "type": "extension_expression",
-            "named": true
-          },
-          {
-            "type": "false",
-            "named": true
-          },
-          {
-            "type": "field_expression",
-            "named": true
-          },
-          {
-            "type": "fold_expression",
-            "named": true
-          },
-          {
-            "type": "generic_expression",
-            "named": true
-          },
-          {
-            "type": "gnu_asm_expression",
-            "named": true
-          },
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "lambda_expression",
-            "named": true
-          },
-          {
-            "type": "named_cast_expression",
-            "named": true
-          },
-          {
-            "type": "new_expression",
-            "named": true
-          },
-          {
-            "type": "null",
-            "named": true
-          },
-          {
-            "type": "number_literal",
-            "named": true
-          },
-          {
-            "type": "offsetof_expression",
-            "named": true
-          },
-          {
-            "type": "operator_name",
-            "named": true
-          },
-          {
-            "type": "parenthesized_expression",
-            "named": true
-          },
-          {
-            "type": "pointer_expression",
-            "named": true
-          },
-          {
-            "type": "qualified_identifier",
-            "named": true
-          },
-          {
-            "type": "raw_string_literal",
-            "named": true
-          },
-          {
-            "type": "reflect_expression",
-            "named": true
-          },
-          {
-            "type": "requires_clause",
-            "named": true
-          },
-          {
-            "type": "requires_expression",
-            "named": true
-          },
-          {
-            "type": "sizeof_expression",
-            "named": true
-          },
-          {
-            "type": "string_literal",
-            "named": true
-          },
-          {
-            "type": "subscript_expression",
-            "named": true
-          },
-          {
-            "type": "template_function",
-            "named": true
-          },
-          {
-            "type": "this",
-            "named": true
-          },
-          {
-            "type": "true",
-            "named": true
-          },
-          {
-            "type": "typeid_expression",
-            "named": true
-          },
-          {
-            "type": "unary_expression",
-            "named": true
-          },
-          {
-            "type": "update_expression",
-            "named": true
-          },
-          {
-            "type": "user_defined_literal",
-            "named": true
-          },
-          {
-            "type": "va_arg_expression",
+            "type": "_logical_or_expression",
             "named": true
           }
         ]
@@ -1665,7 +1279,7 @@
         "required": false,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           },
           {
@@ -1834,7 +1448,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           },
           {
@@ -1962,7 +1576,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           },
           {
@@ -1997,7 +1611,11 @@
       "required": true,
       "types": [
         {
-          "type": "expression",
+          "type": "_logical_or_expression",
+          "named": true
+        },
+        {
+          "type": "conditional_expression",
           "named": true
         }
       ]
@@ -2012,175 +1630,11 @@
       "required": false,
       "types": [
         {
-          "type": "alignof_expression",
-          "named": true
-        },
-        {
-          "type": "binary_expression",
-          "named": true
-        },
-        {
-          "type": "builtin_available_expression",
-          "named": true
-        },
-        {
-          "type": "call_expression",
-          "named": true
-        },
-        {
-          "type": "cast_expression",
-          "named": true
-        },
-        {
-          "type": "char_literal",
-          "named": true
-        },
-        {
-          "type": "co_await_expression",
-          "named": true
-        },
-        {
-          "type": "compound_literal_expression",
-          "named": true
-        },
-        {
-          "type": "concatenated_string",
+          "type": "_logical_or_expression",
           "named": true
         },
         {
           "type": "conditional_expression",
-          "named": true
-        },
-        {
-          "type": "delete_expression",
-          "named": true
-        },
-        {
-          "type": "extension_expression",
-          "named": true
-        },
-        {
-          "type": "false",
-          "named": true
-        },
-        {
-          "type": "field_expression",
-          "named": true
-        },
-        {
-          "type": "fold_expression",
-          "named": true
-        },
-        {
-          "type": "generic_expression",
-          "named": true
-        },
-        {
-          "type": "gnu_asm_expression",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "lambda_expression",
-          "named": true
-        },
-        {
-          "type": "named_cast_expression",
-          "named": true
-        },
-        {
-          "type": "new_expression",
-          "named": true
-        },
-        {
-          "type": "null",
-          "named": true
-        },
-        {
-          "type": "number_literal",
-          "named": true
-        },
-        {
-          "type": "offsetof_expression",
-          "named": true
-        },
-        {
-          "type": "operator_name",
-          "named": true
-        },
-        {
-          "type": "parenthesized_expression",
-          "named": true
-        },
-        {
-          "type": "pointer_expression",
-          "named": true
-        },
-        {
-          "type": "qualified_identifier",
-          "named": true
-        },
-        {
-          "type": "raw_string_literal",
-          "named": true
-        },
-        {
-          "type": "reflect_expression",
-          "named": true
-        },
-        {
-          "type": "requires_clause",
-          "named": true
-        },
-        {
-          "type": "requires_expression",
-          "named": true
-        },
-        {
-          "type": "sizeof_expression",
-          "named": true
-        },
-        {
-          "type": "string_literal",
-          "named": true
-        },
-        {
-          "type": "subscript_expression",
-          "named": true
-        },
-        {
-          "type": "template_function",
-          "named": true
-        },
-        {
-          "type": "this",
-          "named": true
-        },
-        {
-          "type": "true",
-          "named": true
-        },
-        {
-          "type": "typeid_expression",
-          "named": true
-        },
-        {
-          "type": "unary_expression",
-          "named": true
-        },
-        {
-          "type": "update_expression",
-          "named": true
-        },
-        {
-          "type": "user_defined_literal",
-          "named": true
-        },
-        {
-          "type": "va_arg_expression",
           "named": true
         }
       ]
@@ -2225,7 +1679,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           },
           {
@@ -2249,7 +1703,11 @@
         "required": false,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
+            "named": true
+          },
+          {
+            "type": "conditional_expression",
             "named": true
           }
         ]
@@ -2259,7 +1717,11 @@
         "required": false,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
+            "named": true
+          },
+          {
+            "type": "conditional_expression",
             "named": true
           }
         ]
@@ -2315,7 +1777,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           }
         ]
@@ -2444,7 +1906,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           }
         ]
@@ -2727,7 +2189,11 @@
       "required": true,
       "types": [
         {
-          "type": "expression",
+          "type": "_logical_or_expression",
+          "named": true
+        },
+        {
+          "type": "conditional_expression",
           "named": true
         }
       ]
@@ -2776,7 +2242,23 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
+            "named": true
+          },
+          {
+            "type": "assignment_expression",
+            "named": true
+          },
+          {
+            "type": "conditional_expression",
+            "named": true
+          },
+          {
+            "type": "contextual_co_yield_expression",
+            "named": true
+          },
+          {
+            "type": "throw_expression",
             "named": true
           }
         ]
@@ -2786,7 +2268,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           }
         ]
@@ -2852,7 +2334,31 @@
             "named": true
           },
           {
+            "type": "false",
+            "named": true
+          },
+          {
+            "type": "fold_expression",
+            "named": true
+          },
+          {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "qualified_identifier",
+            "named": true
+          },
+          {
+            "type": "requires_expression",
+            "named": true
+          },
+          {
             "type": "template_type",
+            "named": true
+          },
+          {
+            "type": "true",
             "named": true
           },
           {
@@ -2900,7 +2406,31 @@
             "named": true
           },
           {
+            "type": "false",
+            "named": true
+          },
+          {
+            "type": "fold_expression",
+            "named": true
+          },
+          {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "qualified_identifier",
+            "named": true
+          },
+          {
+            "type": "requires_expression",
+            "named": true
+          },
+          {
             "type": "template_type",
+            "named": true
+          },
+          {
+            "type": "true",
             "named": true
           },
           {
@@ -2940,7 +2470,31 @@
             "named": true
           },
           {
+            "type": "false",
+            "named": true
+          },
+          {
+            "type": "fold_expression",
+            "named": true
+          },
+          {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "qualified_identifier",
+            "named": true
+          },
+          {
+            "type": "requires_expression",
+            "named": true
+          },
+          {
             "type": "template_type",
+            "named": true
+          },
+          {
+            "type": "true",
             "named": true
           },
           {
@@ -2988,7 +2542,31 @@
             "named": true
           },
           {
+            "type": "false",
+            "named": true
+          },
+          {
+            "type": "fold_expression",
+            "named": true
+          },
+          {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "qualified_identifier",
+            "named": true
+          },
+          {
+            "type": "requires_expression",
+            "named": true
+          },
+          {
             "type": "template_type",
+            "named": true
+          },
+          {
+            "type": "true",
             "named": true
           },
           {
@@ -3371,7 +2949,7 @@
       "required": true,
       "types": [
         {
-          "type": "expression",
+          "type": "_logical_or_expression",
           "named": true
         }
       ]
@@ -3592,7 +3170,11 @@
         "required": false,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
+            "named": true
+          },
+          {
+            "type": "conditional_expression",
             "named": true
           }
         ]
@@ -3747,7 +3329,11 @@
       "required": false,
       "types": [
         {
-          "type": "expression",
+          "type": "_logical_or_expression",
+          "named": true
+        },
+        {
+          "type": "conditional_expression",
           "named": true
         }
       ]
@@ -3872,7 +3458,35 @@
       "required": false,
       "types": [
         {
+          "type": "alignof_expression",
+          "named": true
+        },
+        {
+          "type": "builtin_available_expression",
+          "named": true
+        },
+        {
+          "type": "call_expression",
+          "named": true
+        },
+        {
+          "type": "cast_expression",
+          "named": true
+        },
+        {
+          "type": "char_literal",
+          "named": true
+        },
+        {
+          "type": "co_await_expression",
+          "named": true
+        },
+        {
           "type": "comma_expression",
+          "named": true
+        },
+        {
+          "type": "compound_literal_expression",
           "named": true
         },
         {
@@ -3880,7 +3494,135 @@
           "named": true
         },
         {
+          "type": "concatenated_string",
+          "named": true
+        },
+        {
+          "type": "delete_expression",
+          "named": true
+        },
+        {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "extension_expression",
+          "named": true
+        },
+        {
+          "type": "false",
+          "named": true
+        },
+        {
+          "type": "field_expression",
+          "named": true
+        },
+        {
+          "type": "fold_expression",
+          "named": true
+        },
+        {
+          "type": "generic_expression",
+          "named": true
+        },
+        {
+          "type": "gnu_asm_expression",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "lambda_expression",
+          "named": true
+        },
+        {
+          "type": "new_expression",
+          "named": true
+        },
+        {
+          "type": "null",
+          "named": true
+        },
+        {
+          "type": "number_literal",
+          "named": true
+        },
+        {
+          "type": "offsetof_expression",
+          "named": true
+        },
+        {
+          "type": "operator_name",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "pointer_expression",
+          "named": true
+        },
+        {
+          "type": "qualified_identifier",
+          "named": true
+        },
+        {
+          "type": "raw_string_literal",
+          "named": true
+        },
+        {
+          "type": "reflect_expression",
+          "named": true
+        },
+        {
+          "type": "requires_clause",
+          "named": true
+        },
+        {
+          "type": "requires_expression",
+          "named": true
+        },
+        {
+          "type": "sizeof_expression",
+          "named": true
+        },
+        {
+          "type": "string_literal",
+          "named": true
+        },
+        {
+          "type": "subscript_expression",
+          "named": true
+        },
+        {
+          "type": "template_function",
+          "named": true
+        },
+        {
+          "type": "this",
+          "named": true
+        },
+        {
+          "type": "true",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        },
+        {
+          "type": "update_expression",
+          "named": true
+        },
+        {
+          "type": "user_defined_literal",
+          "named": true
+        },
+        {
+          "type": "va_arg_expression",
           "named": true
         }
       ]
@@ -4090,7 +3832,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           }
         ]
@@ -4212,7 +3954,7 @@
             "named": false
           },
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           }
         ]
@@ -4384,7 +4126,7 @@
             "named": false
           },
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           }
         ]
@@ -5990,7 +5732,11 @@
       "required": false,
       "types": [
         {
-          "type": "expression",
+          "type": "_logical_or_expression",
+          "named": true
+        },
+        {
+          "type": "conditional_expression",
           "named": true
         }
       ]
@@ -6442,6 +6188,10 @@
           "named": true
         },
         {
+          "type": "number_literal",
+          "named": true
+        },
+        {
           "type": "optional_parameter_declaration",
           "named": true
         },
@@ -6533,6 +6283,10 @@
             "named": true
           },
           {
+            "type": "identifier",
+            "named": true
+          },
+          {
             "type": "type_descriptor",
             "named": true
           }
@@ -6583,6 +6337,18 @@
       "required": true,
       "types": [
         {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "call_expression",
+          "named": true
+        },
+        {
+          "type": "char_literal",
+          "named": true
+        },
+        {
           "type": "comma_expression",
           "named": true
         },
@@ -6595,7 +6361,31 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "number_literal",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
           "type": "preproc_defined",
+          "named": true
+        },
+        {
+          "type": "qualified_identifier",
+          "named": true
+        },
+        {
+          "type": "template_function",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
           "named": true
         }
       ]
@@ -6779,7 +6569,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           }
         ]
@@ -7015,6 +6805,10 @@
           "named": true
         },
         {
+          "type": "call_expression",
+          "named": true
+        },
+        {
           "type": "catch_clause",
           "named": true
         },
@@ -7243,6 +7037,10 @@
           "named": true
         },
         {
+          "type": "call_expression",
+          "named": true
+        },
+        {
           "type": "catch_clause",
           "named": true
         },
@@ -7439,6 +7237,10 @@
         },
         {
           "type": "alias_declaration",
+          "named": true
+        },
+        {
+          "type": "call_expression",
           "named": true
         },
         {
@@ -7748,6 +7550,10 @@
           "named": true
         },
         {
+          "type": "call_expression",
+          "named": true
+        },
+        {
           "type": "catch_clause",
           "named": true
         },
@@ -7973,6 +7779,10 @@
         },
         {
           "type": "alias_declaration",
+          "named": true
+        },
+        {
+          "type": "call_expression",
           "named": true
         },
         {
@@ -8456,7 +8266,7 @@
       "required": false,
       "types": [
         {
-          "type": "expression",
+          "type": "_logical_or_expression",
           "named": true
         },
         {
@@ -8518,7 +8328,31 @@
             "named": true
           },
           {
+            "type": "false",
+            "named": true
+          },
+          {
+            "type": "fold_expression",
+            "named": true
+          },
+          {
+            "type": "lambda_expression",
+            "named": true
+          },
+          {
+            "type": "qualified_identifier",
+            "named": true
+          },
+          {
+            "type": "requires_expression",
+            "named": true
+          },
+          {
             "type": "template_type",
+            "named": true
+          },
+          {
+            "type": "true",
             "named": true
           },
           {
@@ -8731,7 +8565,7 @@
         "required": false,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           }
         ]
@@ -8747,7 +8581,11 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
+            "named": true
+          },
+          {
+            "type": "conditional_expression",
             "named": true
           }
         ]
@@ -8934,7 +8772,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           }
         ]
@@ -9911,7 +9749,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           },
           {
@@ -10029,7 +9867,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
             "named": true
           }
         ]

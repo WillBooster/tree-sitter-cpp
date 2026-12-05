@@ -160,25 +160,29 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('try_statement')],
       [sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('template_type'), sym('template_method'), sym('sizeof_operand_field_expression')],
-      [sym('expression'), sym('parenthesized_qualified_identifier')],
+      [sym('_logical_or_expression'), sym('parenthesized_qualified_identifier')],
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._field_declaration_list_item, $.bitfield_clause],
       [$._declarator, $.init_declarator],
+      [$.compound_literal_expression, $._logical_or_expression],
+      [$._class_name, $._logical_or_expression],
+      [$.lambda_capture_initializer, $._logical_or_expression],
+      [$.expression, $._unary_right_fold, $._binary_fold],
       [$.template_function, $.qualified_identifier],
       [$._declarator, $.expression_keyword_parameter],
-      [$.expression, $.assignment_expression],
-      [$.expression, $.contextual_co_yield_expression],
-      [$._array_bound, $.structured_binding_declarator],
+      [$._logical_or_expression, $.assignment_expression],
+      [$._logical_or_expression, $.contextual_co_yield_expression],
+      [$._constant_expression, $.structured_binding_declarator],
       [$.parameter_or_argument, $._direct_operand],
       [$._qualified_ambiguous_name, $.qualified_identifier],
       [$._ambiguous_name, $.qualified_identifier],
       [$._ambiguous_name, $.qualified_identifier, $.qualified_type_identifier],
-      [$._type_name_specifier, $.expression, $._ambiguous_name],
-      [$.type_specifier, $.expression, $.macro_specifier, $._ambiguous_name],
-      [$.type_specifier, $.expression, $._ambiguous_name],
-      [$.expression, $._ambiguous_name],
-      [sym('expression'), sym('_keyword_led_expression')],
+      [$._type_name_specifier, $._logical_or_expression, $._ambiguous_name],
+      [$.type_specifier, $._logical_or_expression, $.macro_specifier, $._ambiguous_name],
+      [$.type_specifier, $._logical_or_expression, $._ambiguous_name],
+      [$._logical_or_expression, $._ambiguous_name],
+      [sym('_logical_or_expression'), sym('_keyword_led_expression')],
       [sym('_type_name_specifier'), sym('qualified_type_descriptor')],
       [sym('_for_statement_body'), sym('init_statement')],
       [sym('type_specifier'), sym('_type_name_specifier'), sym('call_expression')],
@@ -186,7 +190,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_declaration_specifiers'), sym('_constructor_specifiers')],
       [$._type_name_specifier, $._sized_type_name, $.sized_type_specifier],
       [$._sized_type_name, $.sized_type_specifier],
-      [$._sized_type_name, $.sized_type_specifier, $.expression],
+      [$._sized_type_name, $.sized_type_specifier, $._logical_or_expression],
       [$._declarator, $.macro_specifier, $._leading_macro_call_expression],
       [$.pointer_declarator, $._parameter_pointer_declarator],
       [$.pointer_declarator, $.abstract_pointer_declarator, $._parameter_pointer_declarator],
@@ -234,20 +238,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declaration_modifiers, $.attributed_statement, $.case_statement],
       [$._type_name_specifier, $.typeof_specifier],
       [$._conditional_function_specifiers],
-      [$._type_name_specifier, $.typeof_specifier, $.expression],
-      [$._type_name_specifier, $.expression, $.va_arg_expression],
+      [$._type_name_specifier, $.typeof_specifier, $._logical_or_expression],
+      [$._type_name_specifier, $._logical_or_expression, $.va_arg_expression],
       [$._macro_declaration_specifiers],
       [$._type_definition_head, $._declaration_modifiers, $._statement_empty_declaration],
       [$._declaration_modifiers, $._statement_declaration_modifiers],
       [$._type_name_specifier, $.call_expression],
-      [$._sized_type_name, $.expression, $.call_expression],
-      [$._sized_type_name, $.expression],
-      [$._declarator, $._type_name_specifier, $.typeof_specifier, $.expression],
-      [$._declarator, $.attributed_declarator, $._type_name_specifier, $.expression],
-      [$._declarator, $._type_name_specifier, $.expression],
-      [$._declarator, $._type_name_specifier, $.expression, $.va_arg_expression],
-      [$._declarator, $.attributed_declarator, $.expression, $.macro_specifier],
-      [$._declarator, $.expression, $.macro_specifier],
+      [$._sized_type_name, $._logical_or_expression, $.call_expression],
+      [$._sized_type_name, $._logical_or_expression],
+      [$._declarator, $._type_name_specifier, $.typeof_specifier, $._logical_or_expression],
+      [$._declarator, $.attributed_declarator, $._type_name_specifier, $._logical_or_expression],
+      [$._declarator, $._type_name_specifier, $._logical_or_expression],
+      [$._declarator, $._type_name_specifier, $._logical_or_expression, $.va_arg_expression],
+      [$._declarator, $.attributed_declarator, $._logical_or_expression, $.macro_specifier],
+      [$._declarator, $._logical_or_expression, $.macro_specifier],
       [$._conditional_function_specifiers, $._declaration_specifiers],
       [$._declaration_modifiers, $._statement_empty_declaration],
       [$._declaration_modifiers, $._empty_declaration, $._statement_empty_declaration],
@@ -258,17 +262,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         $.case_statement,
         $.using_declaration,
       ],
-      [$._declarator, $.type_specifier, $.expression, $.macro_specifier],
-      [$.type_specifier, $.expression, $.macro_specifier],
+      [$._declarator, $.type_specifier, $._logical_or_expression, $.macro_specifier],
+      [$.type_specifier, $._logical_or_expression, $.macro_specifier],
       [$._class_declaration_item, $._class_name],
       [$.attribute, $._scope_resolution],
-      [$.expression, $.explicit_object_parameter_declaration],
-      [$._declarator, $.attributed_declarator, $.expression],
-      ...withTypeDefinitionHeads(original),
+      [$._logical_or_expression, $.explicit_object_parameter_declaration],
+      [$._declarator, $.attributed_declarator, $._logical_or_expression],
+      ...inheritedCppConflicts(original),
       [$.parameter_declaration, $.variadic_parameter_declaration],
       [$.sized_type_specifier, $._non_pack_sized_type],
-      [$.sized_type_specifier, $.expression, $._non_pack_sized_type],
-      [$.sized_type_specifier, $.expression, $.call_expression, $._non_pack_sized_type],
+      [$.sized_type_specifier, $._logical_or_expression, $._non_pack_sized_type],
+      [$.sized_type_specifier, $._logical_or_expression, $.call_expression, $._non_pack_sized_type],
       [$.primitive_type, $._non_pack_unnamed_parameter],
       [$.primitive_type, $._non_pack_sized_type],
       [$._class_declaration, $._instantiated_class_name],
@@ -281,36 +285,36 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('preproc_ifdef_in_initializer_list'), sym('preproc_ifdef_in_block')],
       [$.comma_expression, $._initializer_element],
       [$._block_item, $._initializer_directive],
-      [$.type_specifier, $.expression, $.va_arg_expression],
-      [$._declarator, $.type_specifier, $.typeof_specifier, $.expression],
+      [$.type_specifier, $._logical_or_expression, $.va_arg_expression],
+      [$._declarator, $.type_specifier, $.typeof_specifier, $._logical_or_expression],
       [$.typeof_specifier, $.type_specifier],
       [$.type_specifier, $.template_type],
       [$.type_specifier, $.optional_type_parameter_declaration],
-      [$.type_specifier, $.typeof_specifier, $.expression],
+      [$.type_specifier, $.typeof_specifier, $._logical_or_expression],
       [$._declarator, $.type_specifier, $.typeof_specifier],
-      [$._declarator, $.expression, $.va_arg_expression],
-      [$.storage_class_specifier, $.expression],
-      [$._declarator, $.type_specifier, $.expression, $.va_arg_expression],
+      [$._declarator, $._logical_or_expression, $.va_arg_expression],
+      [$.storage_class_specifier, $._logical_or_expression],
+      [$._declarator, $.type_specifier, $._logical_or_expression, $.va_arg_expression],
       [$._declaration_modifiers, $.friend_declaration],
       [$._declaration_modifiers, $.friend_declaration, $.using_declaration],
       [$._declaration_modifiers, $.attributed_statement, $.case_statement, $.using_declaration],
 
       [$.template_function, $.template_type],
-      [$.template_function, $.template_type, $.expression],
+      [$.template_function, $.template_type, $._logical_or_expression],
       [$.template_function, $.template_type, $.qualified_identifier],
       [$.template_type, $.qualified_type_identifier],
       [$.qualified_type_identifier, $.qualified_identifier],
-      [$.expression, $._declarator],
-      [$.expression, $.structured_binding_declarator],
-      [$.expression, $.identifier_parameter_pack_expansion],
-      [$.expression, $._lambda_capture_identifier],
-      [$.expression, $._lambda_capture],
+      [$._logical_or_expression, $._declarator],
+      [$._logical_or_expression, $.structured_binding_declarator],
+      [$._logical_or_expression, $.identifier_parameter_pack_expansion],
+      [$._logical_or_expression, $._lambda_capture_identifier],
+      [$._logical_or_expression, $._lambda_capture],
       [$.structured_binding_declarator, $._lambda_capture_identifier],
       [$.type_specifier, $.call_expression],
-      [$.sized_type_specifier, $.expression, $.call_expression],
-      [$.sized_type_specifier, $.expression],
+      [$.sized_type_specifier, $._logical_or_expression, $.call_expression],
+      [$.sized_type_specifier, $._logical_or_expression],
       [$.sized_type_specifier, $._top_level_expression_statement],
-      [$.expression, $.call_expression],
+      [$._logical_or_expression, $.call_expression],
       [$._function_declarator_core],
       [$.function_definition_pointer_declarator],
       [$.argument_initialized_pointer_declarator],
@@ -320,7 +324,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.qualified_pointer_type_declarator],
       [$.qualified_pointer_field_declarator],
       [$.null, $.expression_keyword_parameter],
-      [$.expression, $.expression_keyword_parameter],
+      [$._logical_or_expression, $.expression_keyword_parameter],
       [$.expression_keyword_parameter, $.operator_argument],
       [$._declarator, $._argument_initialized_name],
       [$.initializer_pair, $.comma_expression],
@@ -330,15 +334,21 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.qualified_field_identifier, $.template_method, $.template_type],
       [$.destructor_name, $._template_destructor_name],
       [$._declarator, $._function_definition_declarator],
-      [$._declarator, $.type_specifier, $.expression, $.va_arg_expression, $.macro_type_specifier],
-      [$._annotation_type_specifier, $._declarator, $.attributed_declarator, $.type_specifier, $.expression],
-      [$._declarator, $.type_specifier, $.expression, $.macro_specifier, $.macro_type_specifier],
+      [$._declarator, $.type_specifier, $._logical_or_expression, $.va_arg_expression, $.macro_type_specifier],
       [
         $._annotation_type_specifier,
         $._declarator,
         $.attributed_declarator,
         $.type_specifier,
-        $.expression,
+        $._logical_or_expression,
+      ],
+      [$._declarator, $.type_specifier, $._logical_or_expression, $.macro_specifier, $.macro_type_specifier],
+      [
+        $._annotation_type_specifier,
+        $._declarator,
+        $.attributed_declarator,
+        $.type_specifier,
+        $._logical_or_expression,
         $.macro_specifier,
       ],
       [$._macro_only_declaration, $._macro_declaration_specifiers, $._declaration_modifiers],
@@ -362,12 +372,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         $._statement_empty_declaration,
         $._type_definition_head,
       ],
-      [$.type_specifier, $._type_name_specifier, $.expression, $.va_arg_expression],
-      [$.type_specifier, $._type_name_specifier, $.typeof_specifier, $.expression],
-      [$._sized_type_name, $.sized_type_specifier, $.expression, $.call_expression],
+      [$.type_specifier, $._type_name_specifier, $._logical_or_expression, $.va_arg_expression],
+      [$.type_specifier, $._type_name_specifier, $.typeof_specifier, $._logical_or_expression],
+      [$._sized_type_name, $.sized_type_specifier, $._logical_or_expression, $.call_expression],
     ],
 
     inline: ($, original) => [...original, $._namespace_identifier, $._contextual_identifier, $._block_statement_item],
+
+    supertypes: ($, original) => [...original, $._logical_or_expression],
 
     precedences: ($) => [
       [$.argument_list, $.type_qualifier],
@@ -573,15 +585,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       type_descriptor: (_, original = missingOriginalRule()) => prec.right(original),
 
-      alignas_qualifier: ($, original = missingOriginalRule()) =>
-        choice(
-          original,
-          seq(
-            choice('alignas', '_Alignas'),
-            '(',
-            choice($.parameter_pack_expansion, alias($.type_parameter_pack_expansion, $.parameter_pack_expansion)),
-            ')'
-          )
+      alignas_qualifier: ($) =>
+        seq(
+          choice('alignas', '_Alignas'),
+          '(',
+          choice(
+            $._constant_expression,
+            $.type_descriptor,
+            $.parameter_pack_expansion,
+            alias($.type_parameter_pack_expansion, $.parameter_pack_expansion)
+          ),
+          ')'
         ),
 
       attribute: (_, original = missingOriginalRule()) => prec(1, original),
@@ -767,10 +781,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(field('operand', $._direct_operand), choice($.parenthesized_operands, $.bracketed_operands))
         ),
 
-      bracketed_operands: ($) => seq('[', optional($._array_bound), ']'),
+      bracketed_operands: ($) => seq('[', optional($._constant_expression), ']'),
 
-      // A C++ array bound is a conditional-expression. An assignment can occur inside parentheses.
-      _array_bound: ($) => choice($._assignment_left_expression, $.conditional_expression),
+      // A constant-expression starts at conditional precedence, so legacy co_yield(i) here calls the named function.
+      _constant_expression: ($) => choice($._logical_or_expression, $.conditional_expression),
 
       array_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
       abstract_array_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
@@ -790,7 +804,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _non_macro_declaration_modifiers: ($, original = missingOriginalRule()) => choice(original, 'virtual'),
 
-      explicit_function_specifier: ($) => choice('explicit', prec(PREC.CALL, seq('explicit', '(', $.expression, ')'))),
+      explicit_function_specifier: ($) =>
+        choice('explicit', prec(PREC.CALL, seq('explicit', '(', $._constant_expression, ')'))),
 
       base_class_clause: ($) =>
         seq(
@@ -1389,7 +1404,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ),
           repeat($.attribute_specifier),
           repeat($.attribute_declaration),
-          optional(seq('=', field('value', $.expression)))
+          optional(seq('=', field('value', $._constant_expression)))
         ),
       _initializer_element: ($, original = missingOriginalRule()) => choice(original, $.parameter_pack_expansion),
 
@@ -1450,6 +1465,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _field_declaration_list_item: ($, original = missingOriginalRule()) => choice(original, ...cppClassMembers($)),
 
+      bitfield_clause: ($) => seq(':', $._constant_expression),
+
       field_declaration: ($) =>
         seq(
           choice($._declaration_specifiers, field('type', alias(sym('_qt_signals'), sym('type_identifier')))),
@@ -1458,9 +1475,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               $.bitfield_clause,
               seq(
                 field('declarator', $._field_declarator),
+                optional($.bitfield_clause),
                 optional(
                   choice(
-                    $.bitfield_clause,
                     field('default_value', $.initializer_list),
                     seq('=', field('default_value', $._initializer_value))
                   )
@@ -1702,7 +1719,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       trailing_return_type: ($) => seq('->', $.type_descriptor),
 
-      noexcept: ($) => prec.right(seq('noexcept', optional(seq('(', optional($.expression), ')')))),
+      noexcept: ($) => prec.right(seq('noexcept', optional(seq('(', optional($._constant_expression), ')')))),
 
       throw_specifier: ($) => seq('throw', seq('(', commaSep($.type_descriptor), ')')),
 
@@ -1832,7 +1849,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(
           'static_assert',
           '(',
-          field('condition', $.expression),
+          field('condition', $._constant_expression),
           optional(seq(',', field('message', $._string))),
           ')',
           ';'
@@ -1840,9 +1857,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       consteval_block_declaration: ($) => seq('consteval', field('body', $.compound_statement)),
 
-      concept_definition: ($) => seq('concept', field('name', $._contextual_identifier), '=', $.expression, ';'),
+      concept_definition: ($) =>
+        seq('concept', field('name', $._contextual_identifier), '=', $._constant_expression, ';'),
 
       _top_level_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
+
+      case_statement: (_, original = missingOriginalRule()) => cppCaseValues(original),
+      _single_case_statement: (_, original = missingOriginalRule()) => cppCaseValues(original),
 
       _unlabeled_non_case_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
 
@@ -1981,14 +2002,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       subscript_expression: ($) =>
-        prec(PREC.SUBSCRIPT, seq(field('argument', $.expression), field('indices', $.subscript_argument_list))),
+        prec(
+          PREC.SUBSCRIPT,
+          seq(field('argument', $._logical_or_expression), field('indices', $.subscript_argument_list))
+        ),
 
       subscript_argument_list: ($) =>
         seq('[', commaSep(choice($.expression, $.parameter_pack_expansion, $.initializer_list)), ']'),
 
       call_expression: ($, original = missingOriginalRule()) =>
         choice(
-          prec.dynamic(1, original),
+          prec.dynamic(1, replaceRuleField(original, 'function', $._logical_or_expression)),
           prec.dynamic(
             PREC.BUILT_IN_CAST,
             seq(
@@ -2020,7 +2044,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       co_await_expression: ($) =>
-        prec.left(PREC.UNARY, seq(field('operator', 'co_await'), field('argument', $.expression))),
+        prec.left(PREC.UNARY, seq(field('operator', 'co_await'), field('argument', $._logical_or_expression))),
 
       new_expression: ($) =>
         prec.right(
@@ -2058,11 +2082,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // `[]` as one token keeps `delete[] P;` from reading as `delete` of a lambda whose all-caps `P` is a macro.
       _array_delete_operator: () => prec(PREC.LAMBDA + 1, seq(optional('::'), 'delete', choice('[]', seq('[', ']')))),
 
-      delete_expression: ($) => seq(choice(seq(optional('::'), 'delete'), $._array_delete_operator), $.expression),
+      delete_expression: ($) =>
+        seq(choice(seq(optional('::'), 'delete'), $._array_delete_operator), $._logical_or_expression),
 
       field_expression: ($) =>
         seq(
-          prec(PREC.FIELD, seq(field('argument', $.expression), field('operator', choice('.', '->')))),
+          prec(PREC.FIELD, seq(field('argument', $._logical_or_expression), field('operator', choice('.', '->')))),
           field('field', fieldExpressionMember($))
         ),
 
@@ -2205,22 +2230,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _fold_operator: () => choice(...FOLD_OPERATORS),
       _unary_left_fold: ($) =>
-        seq(field('left', '...'), field('operator', $._fold_operator), field('right', $.expression)),
+        seq(field('left', '...'), field('operator', $._fold_operator), field('right', $._logical_or_expression)),
       _unary_right_fold: ($) =>
         choice(
           ...FOLD_OPERATORS.map((operator) =>
-            seq(field('left', assignmentFoldOperand($, operator)), field('operator', operator), field('right', '...'))
+            seq(field('left', $._logical_or_expression), field('operator', operator), field('right', '...'))
           )
         ),
       _binary_fold: ($) =>
         choice(
           ...FOLD_OPERATORS.map((operator) =>
             seq(
-              field('left', assignmentFoldOperand($, operator)),
+              field('left', $._logical_or_expression),
               field('operator', operator),
               '...',
               operator,
-              field('right', $.expression)
+              field('right', $._logical_or_expression)
             )
           )
         ),
@@ -2237,7 +2262,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec.right(
           PREC.SIZEOF,
           choice(
-            seq('sizeof', field('value', $.expression)),
+            seq('sizeof', field('value', $._logical_or_expression)),
             // `sizeof(x)` reads `x` as an expression rather than as a type when it can be either, but `sizeof(ns::T)`
             // and `sizeof(T<int>)` read a type.
             prec.dynamic(-1, seq('sizeof', '(', field('type', $.type_descriptor), ')')),
@@ -2309,15 +2334,23 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       unary_expression: ($, original = missingOriginalRule()) =>
         choice(
-          original,
-          prec.left(PREC.UNARY, seq(field('operator', choice('not', 'compl')), field('argument', $.expression)))
+          replaceRuleField(original, 'argument', $._logical_or_expression),
+          prec.left(
+            PREC.UNARY,
+            seq(field('operator', choice('not', 'compl')), field('argument', $._logical_or_expression))
+          )
         ),
 
       binary_expression: ($, original = missingOriginalRule()) => {
         /** @type {[string, number][]} */
         const table = [['<=>', PREC.THREE_WAY], ...ALTERNATIVE_BINARY_OPERATORS];
 
-        const inherited = ruleMembers(original, 'CHOICE').map((rule) => {
+        const operands = replaceRuleField(
+          replaceRuleField(original, 'left', $._logical_or_expression),
+          'right',
+          $._logical_or_expression
+        );
+        const inherited = ruleMembers(operands, 'CHOICE').map((rule) => {
           if (rule.type !== 'PREC_LEFT') return rule;
           const body = rule.content.type === 'PREC_DYNAMIC' ? rule.content.content : rule.content;
           if (body.type !== 'SEQ') return { ...rule, content: body };
@@ -2340,13 +2373,32 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ...table.map(([operator, precedence]) => {
             return prec.left(
               precedence,
-              seq(field('left', $.expression), field('operator', operator), field('right', $.expression))
+              seq(
+                field('left', $._logical_or_expression),
+                field('operator', operator),
+                field('right', $._logical_or_expression)
+              )
             );
           })
         );
       },
 
-      cast_expression: (_, original = missingOriginalRule()) => prec.left(PREC.CAST, original),
+      cast_expression: ($, original = missingOriginalRule()) =>
+        prec.left(PREC.CAST, replaceRuleField(original, 'value', $._logical_or_expression)),
+
+      pointer_expression: ($, original = missingOriginalRule()) =>
+        replaceRuleField(original, 'argument', $._logical_or_expression),
+
+      update_expression: ($, original = missingOriginalRule()) =>
+        replaceRuleField(original, 'argument', $._logical_or_expression),
+
+      conditional_expression: ($, original = missingOriginalRule()) =>
+        replaceRuleField(
+          replaceRuleField(original, 'condition', $._logical_or_expression),
+          'alternative',
+          // A bit-field width consumes the longest conditional-expression, including an assignment in this arm.
+          cppExpression($, prec(PREC.ASSIGNMENT - 1, $._logical_or_expression))
+        ),
 
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
@@ -2508,7 +2560,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('name', choice(alias($.qualified_operator_cast_identifier, $.qualified_identifier), $.operator_cast))
         ),
 
-      _assignment_left_expression: ($) =>
+      _logical_or_expression: ($) =>
         choice(
           ...nonBinaryExpressions($, C.grammar.rules._expression_not_binary).filter(
             (rule) => rule.type !== 'SYMBOL' || !['conditional_expression', 'assignment_expression'].includes(rule.name)
@@ -2519,15 +2571,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.typeid_expression
         ),
 
-      expression: ($, original = missingOriginalRule()) =>
-        choice(
-          original,
-          $.contextual_co_yield_expression,
-          alias($._throw_expression, sym('throw_expression')),
-          alias($.pointer_to_member_expression, $.binary_expression),
-          $.named_cast_expression,
-          $.typeid_expression
-        ),
+      expression: ($) => cppExpression($, $._logical_or_expression),
 
       named_cast_expression: ($) =>
         prec.dynamic(
@@ -2563,14 +2607,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       pointer_to_member_expression: ($) =>
         prec.left(
           PREC.POINTER_TO_MEMBER,
-          seq(field('left', $.expression), field('operator', choice('.*', '->*')), field('right', $.expression))
+          seq(
+            field('left', $._logical_or_expression),
+            field('operator', choice('.*', '->*')),
+            field('right', $._logical_or_expression)
+          )
         ),
 
       assignment_expression: ($) =>
         prec.right(
           PREC.ASSIGNMENT,
           seq(
-            field('left', $._assignment_left_expression),
+            field('left', $._logical_or_expression),
             field('operator', choice(...ASSIGNMENT_OPERATORS)),
             field('right', choice($.expression, $.initializer_list))
           )
@@ -2588,7 +2636,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       parenthesized_expression: ($) =>
         seq('(', choice($.expression, $.compound_statement, alias($._parenthesized_comma, $.comma_expression)), ')'),
 
-      reflect_expression: ($) => prec.right(PREC.UNARY, seq('^^', choice('::', $.expression, $.primitive_type))),
+      reflect_expression: ($) =>
+        prec.right(PREC.UNARY, seq('^^', choice('::', $._logical_or_expression, $.primitive_type))),
 
       expansion_statement: ($) =>
         seq('template', 'for', '(', $._for_range_loop_body, ')', field('body', $._single_statement)),
@@ -3114,7 +3163,7 @@ function pointerToMember($, self, pointer) {
 
 /** @param {Rule} original */
 function withCppArrayBound(original) {
-  return replaceRuleField(original, 'size', optional(choice(sym('_array_bound'), '*')));
+  return replaceRuleField(original, 'size', optional(choice(sym('_constant_expression'), '*')));
 }
 
 /**
@@ -3253,11 +3302,27 @@ function withCppStatements($, original) {
   );
 }
 
-/** @param {GrammarSymbols<'_assignment_left_expression' | 'expression'>} $ @param {string} operator */
-function assignmentFoldOperand($, operator) {
-  return ASSIGNMENT_OPERATORS.some((assignment) => assignment === operator)
-    ? $._assignment_left_expression
-    : $.expression;
+/**
+ * @param {GrammarSymbols<'conditional_expression' | 'assignment_expression' | 'contextual_co_yield_expression' | '_throw_expression'>} $
+ * @param {Rule} logicalOr
+ */
+function cppExpression($, logicalOr) {
+  return choice(
+    logicalOr,
+    $.conditional_expression,
+    $.assignment_expression,
+    $.contextual_co_yield_expression,
+    alias($._throw_expression, sym('throw_expression'))
+  );
+}
+
+/** @param {Rule} rule */
+function cppCaseValues(rule) {
+  return replaceRuleField(
+    replaceRuleField(rule, 'value', sym('_constant_expression')),
+    'end_value',
+    sym('_constant_expression')
+  );
 }
 
 /** @returns {never} */
@@ -3275,16 +3340,16 @@ function ruleMembers(rule, expectedType) {
 }
 
 /**
- * Points the inherited conflicts at the rules that hold a typedef's tokens before its `;`.
  * @param {SymbolRule<string>[][]} conflicts
  */
-function withTypeDefinitionHeads(conflicts) {
+function inheritedCppConflicts(conflicts) {
   /** @type {Record<string, string>} */
-  const heads = {
+  const replacements = {
+    expression: '_logical_or_expression',
     type_definition: '_type_definition_head',
     _statement_type_definition: '_statement_type_definition_head',
   };
-  return conflicts.map((rules) => rules.map((rule) => sym(heads[rule.name] ?? rule.name)));
+  return conflicts.map((rules) => rules.map((rule) => sym(replacements[rule.name] ?? rule.name)));
 }
 
 /**
