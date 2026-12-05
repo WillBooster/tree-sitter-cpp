@@ -3894,6 +3894,7 @@ struct Bits {
 struct Events {
   handler_group:
     void onEvent(int value);
+  unsigned long co_yield : 2;
   protected event_handlers:
     void react();
 };
@@ -3927,6 +3928,11 @@ struct Events {
             (parameter_declaration
               (primitive_type)
               (identifier)))))
+      (field_declaration
+        (sized_type_specifier)
+        (field_identifier)
+        (bitfield_clause
+          (number_literal)))
       (class_member_label
         (access_specifier)
         (identifier))

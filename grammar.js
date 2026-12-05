@@ -2846,10 +2846,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _contextual_identifier: ($) => contextualIdentifier($),
 
       _field_identifier: ($, original = missingOriginalRule()) =>
-        choice(
-          legacyIdentifier(original, sym('field_identifier')),
-          alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('field_identifier'))
-        ),
+        choice(original, alias(choice(...LEGACY_IDENTIFIER_NAMES), sym('field_identifier'))),
 
       _statement_identifier: ($, original = missingOriginalRule()) =>
         choice(original, alias(choice(...LEGACY_IDENTIFIER_NAMES), sym('statement_identifier'))),

@@ -23596,59 +23596,41 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              {
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "identifier"
+                    "type": "STRING",
+                    "value": "va_arg"
                   },
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "va_arg"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "__builtin_va_arg"
-                      }
-                    ]
+                    "type": "STRING",
+                    "value": "__builtin_va_arg"
                   }
                 ]
-              },
-              "named": true,
-              "value": "field_identifier"
-            },
-            {
-              "type": "PREC",
-              "value": -2,
-              "content": {
-                "type": "PREC_DYNAMIC",
-                "value": -4,
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "STRING",
-                    "value": "co_yield"
-                  },
-                  "named": true,
-                  "value": "field_identifier"
-                }
               }
-            }
-          ]
+            ]
+          },
+          "named": true,
+          "value": "field_identifier"
         },
         {
           "type": "ALIAS",
           "content": {
             "type": "CHOICE",
             "members": [
+              {
+                "type": "STRING",
+                "value": "co_yield"
+              },
               {
                 "type": "STRING",
                 "value": "typeof"
