@@ -184,6 +184,9 @@ static bool scan_qt_signal_name(TSLexer *lexer);
 static bool skip_qt_subscripts(TSLexer *lexer);
 static bool scan_qt_emitted_arguments(TSLexer *lexer);
 static void skip_qt_quoted(TSLexer *lexer, int32_t quote);
+static void skip_qt_raw_string(TSLexer *lexer);
+static void skip_qt_literal(TSLexer *lexer, int32_t look, int32_t previous);
+static inline bool is_hex_digit(int32_t c);
 static bool ends_qt_emission(TSLexer *lexer);
 static inline void advance(TSLexer *lexer);
 
@@ -491,6 +494,10 @@ static bool skip_qt_subscripts(TSLexer *lexer) {
     return true;
 }
 
+static inline bool is_hex_digit(int32_t c) {
+    return (uint32_t)(c - '0') < 10u || (uint32_t)((c | 0x20) - 'a') < 6u;
+}
+
 /// Skips the rest of a string or character literal, or of the line for one left open.
 static void skip_qt_quoted(TSLexer *lexer, int32_t quote) {
     while (!at_eof(lexer) && lexer->lookahead != quote && lexer->lookahead != '\n') {
@@ -507,19 +514,60 @@ static void skip_qt_quoted(TSLexer *lexer, int32_t quote) {
 static bool scan_qt_emitted_arguments(TSLexer *lexer) {
     uint32_t depth = 0;
     bool newline = false;
+    int32_t previous = 0;
     for (uint32_t length = 0; length < 256 && !at_eof(lexer); length++) {
         int32_t look = lexer->lookahead;
         if (look == '/') {
-            // A slash that starts no comment divides, which only an emission's arguments do.
-            if (!skip_cpp_comment(lexer, &newline)) return true;
+            skip_cpp_comment(lexer, &newline);
+            previous = 0;
             continue;
         }
         advance(lexer);
-        if (look == '"' || look == '\'') skip_qt_quoted(lexer, look);
+        skip_qt_literal(lexer, look, previous);
         if (look == '(') depth++;
         if (look == ')' && --depth == 0) return ends_qt_emission(lexer);
+        previous = look;
     }
     return !at_eof(lexer);
+}
+
+/// Skips the rest of the literal that the quote `look` after `previous` opens, if any.
+static void skip_qt_literal(TSLexer *lexer, int32_t look, int32_t previous) {
+    if (look == '"') {
+        if (previous == 'R') {
+            skip_qt_raw_string(lexer);
+        } else {
+            skip_qt_quoted(lexer, look);
+        }
+    }
+    // A quote after a digit or hexadecimal letter separates digits, as in `1'000`.
+    if (look == '\'' && !is_hex_digit(previous)) skip_qt_quoted(lexer, look);
+}
+
+/// Skips the rest of a raw string literal after its opening quote, as in `R"q(text)q"`.
+static void skip_qt_raw_string(TSLexer *lexer) {
+    char delimiter[17];
+    uint32_t length = 0;
+    while (lexer->lookahead != '(') {
+        if (at_eof(lexer) || length == 16) return;
+        delimiter[length++] = (char)lexer->lookahead;
+        advance(lexer);
+    }
+    advance(lexer);
+    while (!at_eof(lexer)) {
+        int32_t c = lexer->lookahead;
+        advance(lexer);
+        if (c != ')') continue;
+        uint32_t matched = 0;
+        while (matched < length && lexer->lookahead == delimiter[matched]) {
+            advance(lexer);
+            matched++;
+        }
+        if (matched == length && lexer->lookahead == '"') {
+            advance(lexer);
+            return;
+        }
+    }
 }
 
 /// Checks that what follows the arguments is no function body, ref-qualifier, or other declarator continuation.
