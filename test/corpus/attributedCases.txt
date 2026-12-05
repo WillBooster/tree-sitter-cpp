@@ -110,8 +110,9 @@ void f(int x) {
                   (variadic_parameter))
                 (compound_statement
                   (throw_statement))))
-            (co_yield_statement
-              (identifier))
+            (expression_statement
+              (contextual_co_yield_expression
+                (identifier)))
             (co_return_statement))
           (case_statement
             (attribute_declaration
@@ -212,8 +213,9 @@ void f(int x) {
           (throw_statement
             (identifier))))
       (do_statement
-        (co_yield_statement
-          (identifier))
+        (expression_statement
+          (contextual_co_yield_expression
+            (identifier)))
         (parenthesized_expression
           (identifier)))
       (do_statement

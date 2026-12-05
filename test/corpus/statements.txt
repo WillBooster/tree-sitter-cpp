@@ -548,7 +548,7 @@ Coroutines
 co_return 1;
 co_return;
 co_yield 1;
-co_return ready ? grid[co_yield(i)] : throw unavailable();
+co_return ready ? grid[co_yield(i) + offset] : throw unavailable();
 
 --------------------------------------------------------------------------------
 
@@ -556,16 +556,19 @@ co_return ready ? grid[co_yield(i)] : throw unavailable();
   (co_return_statement
     (number_literal))
   (co_return_statement)
-  (co_yield_statement
-    (number_literal))
+  (expression_statement
+    (contextual_co_yield_expression
+      (number_literal)))
   (co_return_statement
     (conditional_expression
       (identifier)
       (subscript_expression
         (identifier)
         (subscript_argument_list
-          (co_yield_or_call_expression
-            (parenthesized_operands
+          (contextual_co_yield_expression
+            (binary_expression
+              (parenthesized_expression
+                (identifier))
               (identifier)))))
       (throw_expression
         (call_expression
@@ -631,8 +634,9 @@ void foo(int a) {
             (number_literal)
             (co_return_statement))
           (case_statement
-            (co_yield_statement
-              (identifier))))))))
+            (expression_statement
+              (contextual_co_yield_expression
+                (identifier)))))))))
 
 ================================================================================
 Explicit calls to overloaded operators
@@ -826,9 +830,10 @@ Task<S> f() {
       (identifier)
       (parameter_list))
     (compound_statement
-      (co_yield_statement
-        (initializer_list
-          (number_literal)
-          (number_literal)))
+      (expression_statement
+        (contextual_co_yield_expression
+          (initializer_list
+            (number_literal)
+            (number_literal))))
       (co_return_statement
         (initializer_list)))))

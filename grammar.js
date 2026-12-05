@@ -165,9 +165,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._field_declaration_list_item, $.bitfield_clause],
       [$._declarator, $.init_declarator],
-      [$._nonempty_argument_list, $._parenthesized_comma],
-      [$.parenthesized_expression, $._nonempty_argument_list],
-      [$._type_name_specifier, $._nonempty_argument_list],
+      [$.expression, $.assignment_expression],
+      [$.expression, $.contextual_co_yield_expression],
       [$._array_bound, $.structured_binding_declarator],
       [$.parameter_or_argument, $._direct_operand],
       [$._qualified_ambiguous_name, $.qualified_identifier],
@@ -403,6 +402,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _top_level_expression_statement: ($, original = missingOriginalRule()) =>
         choice(
           original,
+          seq($.contextual_co_yield_expression, ';'),
           prec.dynamic(
             -1,
             choice(seq($.call_expression, sym('_macro_call_end')), seq($.identifier, sym('_macro_identifier_end')))
@@ -1931,13 +1931,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       co_return_statement: ($) => seq('co_return', optional(choice($.expression, $.initializer_list)), ';'),
 
-      co_yield_statement: ($) => prec(1, seq($._co_yield_expression, ';')),
-
-      _co_yield_expression: ($) =>
+      contextual_co_yield_expression: ($) =>
         prec.right(PREC.ASSIGNMENT, seq('co_yield', choice($.expression, $.initializer_list))),
-
-      co_yield_or_call_expression: ($) =>
-        prec.dynamic(1, prec(PREC.CALL, seq('co_yield', alias($._nonempty_argument_list, $.parenthesized_operands)))),
 
       throw_statement: ($) => prec(1, seq($._throw_expression, ';')),
 
@@ -1993,13 +1988,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       call_expression: ($, original = missingOriginalRule()) =>
         choice(
           prec.dynamic(1, original),
-          prec(
-            PREC.CALL,
-            seq(
-              field('function', alias('co_yield', $.identifier)),
-              field('arguments', alias($._empty_argument_list, $.argument_list))
-            )
-          ),
           prec.dynamic(
             PREC.BUILT_IN_CAST,
             seq(
@@ -2361,8 +2349,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
-      argument_list: ($) => choice($._empty_argument_list, $._nonempty_argument_list),
-      _empty_argument_list: () => seq('(', ')'),
+      argument_list: ($) => choice(seq('(', ')'), $._nonempty_argument_list),
       _nonempty_argument_list: ($) => seq('(', callArguments($), ')'),
 
       operator_argument: () =>
@@ -2534,10 +2521,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       expression: ($, original = missingOriginalRule()) =>
         choice(
           original,
-          // A bare co_yield is a pre-C++20 name. An operand can start a yield-expression.
-          prec(PREC.ASSIGNMENT - 1, alias('co_yield', $.identifier)),
-          $.co_yield_or_call_expression,
-          alias($._co_yield_expression, sym('co_yield_expression')),
+          $.contextual_co_yield_expression,
           alias($._throw_expression, sym('throw_expression')),
           alias($.pointer_to_member_expression, $.binary_expression),
           $.named_cast_expression,
@@ -2928,6 +2912,8 @@ function nonBinaryExpressions($, original) {
   return [
     ...ruleMembers(original, 'CHOICE').filter((rule) => rule.type !== 'SYMBOL' || rule.name !== 'countof_expression'),
     prec.dynamic(PREC.MACRO_TYPE_ARGUMENT, alias(choice('unsigned', 'signed', 'long', 'short'), $.identifier)),
+    // Share assignment precedence to retain both readings; the legacy name also loses to a neutral declarator (+3).
+    prec(PREC.ASSIGNMENT, prec.dynamic(-4, alias('co_yield', $.identifier))),
     alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
     $.co_await_expression,
     $.requires_expression,
@@ -3246,7 +3232,7 @@ function isOldStyleFunctionDefinition(rule) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'co_return_statement' | 'co_yield_statement' | 'for_range_loop' | 'expansion_statement' | 'try_statement' | 'throw_statement'>>} $
+ * @param {NoInfer<GrammarSymbols<'co_return_statement' | 'for_range_loop' | 'expansion_statement' | 'try_statement' | 'throw_statement'>>} $
  * @param {Rule} original
  */
 function withCppStatements($, original) {
@@ -3254,7 +3240,6 @@ function withCppStatements($, original) {
     // C2y's `_Defer` is a reserved identifier in C++, where implementations may define it as a macro.
     withoutAlternativesNeeding(original, ['defer_statement']),
     $.co_return_statement,
-    $.co_yield_statement,
     $.for_range_loop,
     $.expansion_statement,
     $.try_statement,

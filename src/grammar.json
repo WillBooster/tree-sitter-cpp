@@ -16443,10 +16443,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "co_yield_statement"
-        },
-        {
-          "type": "SYMBOL",
           "name": "for_range_loop"
         },
         {
@@ -16538,10 +16534,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "co_yield_statement"
-        },
-        {
-          "type": "SYMBOL",
           "name": "for_range_loop"
         },
         {
@@ -16610,6 +16602,19 @@
                   "type": "BLANK"
                 }
               ]
+            },
+            {
+              "type": "STRING",
+              "value": ";"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "contextual_co_yield_expression"
             },
             {
               "type": "STRING",
@@ -17035,10 +17040,6 @@
         {
           "type": "SYMBOL",
           "name": "co_return_statement"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "co_yield_statement"
         },
         {
           "type": "SYMBOL",
@@ -18105,30 +18106,8 @@
           ]
         },
         {
-          "type": "PREC",
-          "value": -3,
-          "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "STRING",
-              "value": "co_yield"
-            },
-            "named": true,
-            "value": "identifier"
-          }
-        },
-        {
           "type": "SYMBOL",
-          "name": "co_yield_or_call_expression"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_co_yield_expression"
-          },
-          "named": true,
-          "value": "co_yield_expression"
+          "name": "contextual_co_yield_expression"
         },
         {
           "type": "ALIAS",
@@ -18320,6 +18299,23 @@
             },
             "named": true,
             "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -2,
+          "content": {
+            "type": "PREC_DYNAMIC",
+            "value": -4,
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "co_yield"
+              },
+              "named": true,
+              "value": "identifier"
+            }
           }
         },
         {
@@ -18773,6 +18769,23 @@
             },
             "named": true,
             "value": "identifier"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -2,
+          "content": {
+            "type": "PREC_DYNAMIC",
+            "value": -4,
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "co_yield"
+              },
+              "named": true,
+              "value": "identifier"
+            }
           }
         },
         {
@@ -20698,41 +20711,6 @@
           }
         },
         {
-          "type": "PREC",
-          "value": 15,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "FIELD",
-                "name": "function",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "STRING",
-                    "value": "co_yield"
-                  },
-                  "named": true,
-                  "value": "identifier"
-                }
-              },
-              {
-                "type": "FIELD",
-                "name": "arguments",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_empty_argument_list"
-                  },
-                  "named": true,
-                  "value": "argument_list"
-                }
-              }
-            ]
-          }
-        },
-        {
           "type": "PREC_DYNAMIC",
           "value": -30,
           "content": {
@@ -21382,8 +21360,17 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_empty_argument_list"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "("
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -35105,24 +35092,7 @@
         }
       ]
     },
-    "co_yield_statement": {
-      "type": "PREC",
-      "value": 1,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "_co_yield_expression"
-          },
-          {
-            "type": "STRING",
-            "value": ";"
-          }
-        ]
-      }
-    },
-    "_co_yield_expression": {
+    "contextual_co_yield_expression": {
       "type": "PREC_RIGHT",
       "value": -2,
       "content": {
@@ -35146,32 +35116,6 @@
             ]
           }
         ]
-      }
-    },
-    "co_yield_or_call_expression": {
-      "type": "PREC_DYNAMIC",
-      "value": 1,
-      "content": {
-        "type": "PREC",
-        "value": 15,
-        "content": {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "co_yield"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_nonempty_argument_list"
-              },
-              "named": true,
-              "value": "parenthesized_operands"
-            }
-          ]
-        }
       }
     },
     "throw_statement": {
@@ -40135,19 +40079,6 @@
         ]
       }
     },
-    "_empty_argument_list": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "("
-        },
-        {
-          "type": "STRING",
-          "value": ")"
-        }
-      ]
-    },
     "_nonempty_argument_list": {
       "type": "SEQ",
       "members": [
@@ -42680,16 +42611,12 @@
       "init_declarator"
     ],
     [
-      "_nonempty_argument_list",
-      "_parenthesized_comma"
+      "expression",
+      "assignment_expression"
     ],
     [
-      "parenthesized_expression",
-      "_nonempty_argument_list"
-    ],
-    [
-      "_type_name_specifier",
-      "_nonempty_argument_list"
+      "expression",
+      "contextual_co_yield_expression"
     ],
     [
       "_array_bound",
