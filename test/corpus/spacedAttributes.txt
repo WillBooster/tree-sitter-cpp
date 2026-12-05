@@ -108,3 +108,60 @@ int following() { return reference; }
     (compound_statement
       (return_statement
         (identifier)))))
+
+==================
+Conditional template attributes inside an include guard
+==================
+
+#ifndef LIB_HPP
+#define LIB_HPP
+template <class T>
+#if TRACE
+__attribute__((no_sanitize("undefined")))
+#else
+[[nodiscard]]
+#endif
+T identity(T value) { return value; }
+int independent();
+#endif
+
+---
+
+(translation_unit
+  (preproc_ifdef
+    (identifier)
+    (preproc_def
+      (identifier))
+    (template_declaration
+      (template_parameter_list
+        (type_parameter_declaration
+          (type_identifier)))
+      (preproc_if
+        (identifier)
+        (attribute_specifier
+          (argument_list
+            (call_expression
+              (identifier)
+              (argument_list
+                (string_literal
+                  (string_content))))))
+        (preproc_else
+          (attribute_declaration
+            (attribute
+              (identifier)))))
+      (function_definition
+        (type_identifier)
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (type_identifier)
+              (identifier))))
+        (compound_statement
+          (return_statement
+            (identifier)))))
+    (declaration
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list)))))

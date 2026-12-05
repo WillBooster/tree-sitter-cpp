@@ -566,6 +566,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       _preproc_include_token: ($, original = missingOriginalRule()) => choice(original, $.raw_string_literal),
 
+      _conditional_attributes: () =>
+        choice(
+          alias(sym('preproc_if_in_attributes'), sym('preproc_if')),
+          alias(sym('preproc_ifdef_in_attributes'), sym('preproc_ifdef'))
+        ),
+      _conditional_attribute: ($) => choice($.attribute_specifier, $.attribute_declaration, $._conditional_attributes),
+      ...preprocIf('_in_attributes', () => sym('_conditional_attribute')),
       ...preprocIf('', () => sym('_top_level_item')),
       ...preprocIf('_in_block', () => sym('_block_item')),
 
@@ -948,6 +955,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           'template',
           field('parameters', $.template_parameter_list),
           optional($.requires_clause),
+          repeat($._conditional_attributes),
           choice(
             $._empty_declaration,
             $.alias_declaration,
