@@ -175,6 +175,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$._field_declaration_list_item, $._field_conditional_item],
+      [$._block_item, $._block_conditional_item],
+      [$._top_level_item, $._namespace_conditional_item],
       [$._qualified_legacy_type, $._scope_resolution],
       [$._field_declaration_specifiers, $.attributed_declarator],
       [$._field_declaration_specifiers, $._declarator, $.attributed_declarator],
@@ -215,14 +218,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef_in_field_initializer_list')],
       [sym('preproc_else_in_constructor_initializers'), sym('preproc_else_in_field_initializer_list')],
       [$._constructor_initializers, $._field_initializer_conditional],
-      [$._type_name_specifier, $._ambiguous_name, $.contextual_co_yield_expression, $._logical_or_expression],
       [$.type_specifier, $._ambiguous_name, $.contextual_co_yield_expression, $._logical_or_expression],
       [$._constructor_initializers],
-      [$._type_name_specifier, $.typeof_specifier, $._ambiguous_name, $._logical_or_expression],
-      [$._type_name_specifier, $.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
       [$.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
       [$.type_specifier, $.typeof_specifier, $._ambiguous_name, $._logical_or_expression],
-      [$._ambiguous_name, $.expression_keyword_parameter],
       [$.type_specifier, $.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
       [$._parameter_or_argument_head, $._named_operand],
       [$._declarator, $.ambiguous_declarator],
@@ -232,7 +231,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.type_specifier, $.type_parameter_declaration],
       [$._type_name_specifier, $._template_argument_type_identifier, $._logical_or_expression],
       [$._type_name_specifier, $.contextual_co_yield_expression, $._logical_or_expression],
-      [$._annotation_type_specifier, $.type_specifier, $.contextual_co_yield_expression],
       [$.type_specifier, $.contextual_co_yield_expression, $._logical_or_expression],
       [$._scope_resolution, $.qualified_type_identifier],
       [$._class_name, $.contextual_co_yield_expression, $._logical_or_expression],
@@ -243,15 +241,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._class_name, $._logical_or_expression],
       [$.lambda_capture_initializer, $._logical_or_expression],
       [$.expression, $._unary_right_fold, $._binary_fold],
-      [$.template_function, $.qualified_identifier],
       [$._declarator, $.expression_keyword_parameter],
-      [$._logical_or_expression, $.assignment_expression],
       [$._logical_or_expression, $.contextual_co_yield_expression],
-      [$._constant_expression, $.structured_binding_declarator],
       [$._qualified_ambiguous_name, $.qualified_identifier],
       [$._ambiguous_name, $.qualified_identifier],
       [$._ambiguous_name, $.qualified_identifier, $.qualified_type_identifier],
-      [$._type_name_specifier, $._logical_or_expression, $._ambiguous_name],
       [$.type_specifier, $._logical_or_expression, $.macro_specifier, $._ambiguous_name],
       [$.type_specifier, $._logical_or_expression, $._ambiguous_name],
       [$._logical_or_expression, $._ambiguous_name],
@@ -681,9 +675,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec(-1, choice($.attribute_specifier, $.attribute_declaration, $._conditional_attributes)),
       ...preprocIf('_in_attributes', () => sym('_conditional_attribute'), -1),
       _catch_with_directives: ($) => seq(repeat($._standalone_preproc_directive), $.catch_clause),
-      _namespace_conditional_item: ($) => conditionalScopeItems($._top_level_item),
-      _block_conditional_item: ($) => conditionalScopeItems($._block_item),
-      _field_conditional_item: ($) => conditionalScopeItems($._field_declaration_list_item),
+      _namespace_conditional_item: ($) => conditionalScopeItems('', $._top_level_item),
+      _block_conditional_item: ($) => conditionalScopeItems('_in_block', $._block_item),
+      _field_conditional_item: ($) =>
+        conditionalScopeItems('_in_field_declaration_list', $._field_declaration_list_item),
       ...preprocIf('', () => sym('_namespace_conditional_item'), 0, false),
       ...preprocIf('_in_block', () => sym('_block_conditional_item'), 0, false),
       ...preprocIf('_in_field_declaration_list', () => sym('_field_conditional_item'), 0, false),
@@ -2192,10 +2187,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // A trailing conditional that only defines macros belongs to the enclosing scope.
       _catch_item: ($) =>
-        choice(
-          $._catch_with_directives,
-          prec.dynamic(-1, seq(repeat($._standalone_preproc_directive), $._catch_conditional))
-        ),
+        seq(repeat($._standalone_preproc_directive), choice($.catch_clause, prec.dynamic(-1, $._catch_conditional))),
       _catch_conditional: () =>
         choice(
           alias(sym('preproc_if_in_catch_clauses'), sym('preproc_if')),
@@ -3788,9 +3780,16 @@ function commaSep1(rule) {
 
 // A guard can select a handler in one arm and a class member or other sibling in the next.
 // Prefer keeping a group of only handlers with its try statement.
-/** @param {Rule} item */
-function conditionalScopeItems(item) {
-  return choice(repeat1(item), prec.dynamic(-2, seq(repeat1(sym('_catch_with_directives')), repeat(item))));
+/**
+ * @param {string} suffix
+ * @param {Rule} item
+ */
+function conditionalScopeItems(suffix, item) {
+  const guards = ['preproc_if', 'preproc_ifdef'].map((name) =>
+    suffix ? alias(sym(name + suffix), sym(name)) : sym(name)
+  );
+  const handlers = repeat1(choice(...guards, sym('_catch_with_directives')));
+  return choice(repeat1(item), prec.dynamic(-2, seq(handlers, repeat(item))));
 }
 
 /**

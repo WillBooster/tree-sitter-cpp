@@ -198,3 +198,35 @@ test('validates #ifdef, #elifdef, #else, and #endif line ends across comments, p
     parser.delete();
   }
 });
+
+test('keeps declarations inside nested handler guards at their physical scope', () => {
+  const parser = new Parser().setLanguage(language);
+  try {
+    for (const nested of ['catch (float) {}', '#define C 1']) {
+      const branch = `#if A
+#if B
+${nested}
+#endif
+catch (double) {}
+int next = 0;
+#endif`;
+      const tree = parser.parse(`void read() {
+try {} catch (int) {}
+${branch}
+int after = 1;
+}`)!;
+      try {
+        expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
+        const [outer, inner] = tree.rootNode.descendantsOfType('preproc_if');
+        expect(outer?.text).toBe(branch);
+        expect(inner?.text).toBe(`#if B\n${nested}\n#endif`);
+        expect(outer?.lastNamedChild?.text).toBe('int next = 0;');
+        expect(outer?.nextNamedSibling?.text).toBe('int after = 1;');
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});

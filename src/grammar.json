@@ -26618,8 +26618,21 @@
               {
                 "type": "REPEAT1",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "_catch_with_directives"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "preproc_if"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "preproc_ifdef"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_catch_with_directives"
+                    }
+                  ]
                 }
               },
               {
@@ -26653,8 +26666,31 @@
               {
                 "type": "REPEAT1",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "_catch_with_directives"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "preproc_if_in_block"
+                      },
+                      "named": true,
+                      "value": "preproc_if"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "preproc_ifdef_in_block"
+                      },
+                      "named": true,
+                      "value": "preproc_ifdef"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_catch_with_directives"
+                    }
+                  ]
                 }
               },
               {
@@ -26688,8 +26724,31 @@
               {
                 "type": "REPEAT1",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "_catch_with_directives"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "preproc_if_in_field_declaration_list"
+                      },
+                      "named": true,
+                      "value": "preproc_if"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "preproc_ifdef_in_field_declaration_list"
+                      },
+                      "named": true,
+                      "value": "preproc_ifdef"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_catch_with_directives"
+                    }
+                  ]
                 }
               },
               {
@@ -38539,31 +38598,31 @@
       ]
     },
     "_catch_item": {
-      "type": "CHOICE",
+      "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_catch_with_directives"
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_standalone_preproc_directive"
+          }
         },
         {
-          "type": "PREC_DYNAMIC",
-          "value": -1,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "REPEAT",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_standalone_preproc_directive"
-                }
-              },
-              {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "catch_clause"
+            },
+            {
+              "type": "PREC_DYNAMIC",
+              "value": -1,
+              "content": {
                 "type": "SYMBOL",
                 "name": "_catch_conditional"
               }
-            ]
-          }
+            }
+          ]
         }
       ]
     },
@@ -46358,6 +46417,18 @@
       "init_declarator"
     ],
     [
+      "_field_declaration_list_item",
+      "_field_conditional_item"
+    ],
+    [
+      "_block_item",
+      "_block_conditional_item"
+    ],
+    [
+      "_top_level_item",
+      "_namespace_conditional_item"
+    ],
+    [
       "_qualified_legacy_type",
       "_scope_resolution"
     ],
@@ -46472,12 +46543,6 @@
       "_field_initializer_conditional"
     ],
     [
-      "_type_name_specifier",
-      "_ambiguous_name",
-      "contextual_co_yield_expression",
-      "_logical_or_expression"
-    ],
-    [
       "type_specifier",
       "_ambiguous_name",
       "contextual_co_yield_expression",
@@ -46487,18 +46552,6 @@
       "_constructor_initializers"
     ],
     [
-      "_type_name_specifier",
-      "typeof_specifier",
-      "_ambiguous_name",
-      "_logical_or_expression"
-    ],
-    [
-      "_type_name_specifier",
-      "va_arg_expression",
-      "_ambiguous_name",
-      "_logical_or_expression"
-    ],
-    [
       "va_arg_expression",
       "_ambiguous_name",
       "_logical_or_expression"
@@ -46508,10 +46561,6 @@
       "typeof_specifier",
       "_ambiguous_name",
       "_logical_or_expression"
-    ],
-    [
-      "_ambiguous_name",
-      "expression_keyword_parameter"
     ],
     [
       "type_specifier",
@@ -46557,11 +46606,6 @@
       "_logical_or_expression"
     ],
     [
-      "_annotation_type_specifier",
-      "type_specifier",
-      "contextual_co_yield_expression"
-    ],
-    [
       "type_specifier",
       "contextual_co_yield_expression",
       "_logical_or_expression"
@@ -46604,24 +46648,12 @@
       "_binary_fold"
     ],
     [
-      "template_function",
-      "qualified_identifier"
-    ],
-    [
       "_declarator",
       "expression_keyword_parameter"
     ],
     [
       "_logical_or_expression",
-      "assignment_expression"
-    ],
-    [
-      "_logical_or_expression",
       "contextual_co_yield_expression"
-    ],
-    [
-      "_constant_expression",
-      "structured_binding_declarator"
     ],
     [
       "_qualified_ambiguous_name",
@@ -46635,11 +46667,6 @@
       "_ambiguous_name",
       "qualified_identifier",
       "qualified_type_identifier"
-    ],
-    [
-      "_type_name_specifier",
-      "_logical_or_expression",
-      "_ambiguous_name"
     ],
     [
       "type_specifier",
