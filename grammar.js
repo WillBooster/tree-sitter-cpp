@@ -1448,6 +1448,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(field('designator', $.field_designator), field('value', $.initializer_list))
         ),
 
+      _constructor_initializers: ($) =>
+        choice(
+          $.field_initializer_list,
+          alias(sym('preproc_if_in_constructor_initializers'), sym('preproc_if')),
+          alias(sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef'))
+        ),
+
+      ...preprocIf('_in_constructor_initializers', () => sym('_constructor_initializers'), 0, false),
+
       field_initializer_list: ($) => seq(':', $._field_initializer_sequence),
 
       _field_initializer_sequence: ($) =>
@@ -1561,14 +1570,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       constructor_try_statement: ($) =>
-        seq('try', optional($.field_initializer_list), field('body', $.compound_statement), repeat1($.catch_clause)),
+        seq('try', optional($._constructor_initializers), field('body', $.compound_statement), repeat1($.catch_clause)),
 
       constructor_or_destructor_definition: ($) =>
         seq(
           repeat($._constructor_specifiers),
           field('declarator', $.function_declarator),
           choice(
-            seq(optional($.field_initializer_list), field('body', $.compound_statement)),
+            seq(optional($._constructor_initializers), field('body', $.compound_statement)),
             alias($.constructor_try_statement, $.try_statement),
             $.default_method_clause,
             $.delete_method_clause,

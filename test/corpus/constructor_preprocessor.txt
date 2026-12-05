@@ -414,3 +414,60 @@ int main() { return after() < 0; }
             (identifier)
             (argument_list))
           (number_literal))))))
+
+==================
+Guarded constructor initializer colons inside an include guard
+==================
+
+#ifndef EXAMPLE_HPP
+#define EXAMPLE_HPP
+struct S {
+  int count;
+  S() noexcept
+#ifdef SMALL
+      : count(0)
+#else
+      : count(1)
+#endif
+  {}
+};
+int independent();
+#endif
+
+---
+
+(translation_unit
+  (preproc_ifdef
+    (identifier)
+    (preproc_def
+      (identifier))
+    (struct_specifier
+      (type_identifier)
+      (field_declaration_list
+        (field_declaration
+          (primitive_type)
+          (field_identifier))
+        (function_definition
+          (function_declarator
+            (identifier)
+            (parameter_list)
+            (noexcept))
+          (preproc_ifdef
+            (identifier)
+            (field_initializer_list
+              (field_initializer
+                (field_identifier)
+                (argument_list
+                  (number_literal))))
+            (preproc_else
+              (field_initializer_list
+                (field_initializer
+                  (field_identifier)
+                  (argument_list
+                    (number_literal))))))
+          (compound_statement))))
+    (declaration
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list)))))
