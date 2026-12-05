@@ -2884,6 +2884,7 @@ function parameterOrArgumentList($, required) {
     repeat(seq($._declaration_or_expression_operand, ',')),
     required,
     repeat(seq(',', choice($.parameter_or_argument, $._declaration_or_expression_operand))),
+    optional('...'),
     ')'
   );
 }

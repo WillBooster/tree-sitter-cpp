@@ -28,6 +28,7 @@ void explicitFunctionType(Point (int) = {});
 void qualified(const Point (*points)[3] = {});
 struct Box { Box(int); };
 Box callback(Arg());
+template<class... Args> void forwardAll(Args&&... args) { Box values(std::forward<Args>(args)...); }
 Box defaulted(Arg((Point, Point)) = 0);
 int& slot(int);
 namespace access { int& operator+(Point); }
@@ -394,6 +395,36 @@ void directInitialization(Grid grid) {
         (parameter_or_argument
           (identifier)
           (parenthesized_operands)))))
+  (template_declaration
+    (template_parameter_list
+      (variadic_type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (variadic_parameter_declaration
+            (type_identifier)
+            (reference_declarator
+              (variadic_declarator
+                (identifier))))))
+      (compound_statement
+        (declaration
+          (type_identifier)
+          (ambiguous_declarator
+            (identifier)
+            (parameter_or_argument_list
+              (parameter_or_argument
+                (qualified_identifier
+                  (namespace_identifier)
+                  (template_id
+                    (identifier)
+                    (template_argument_list
+                      (type_descriptor
+                        (type_identifier)))))
+                (parenthesized_operands
+                  (identifier)))))))))
   (declaration
     (type_identifier)
     (ambiguous_declarator
