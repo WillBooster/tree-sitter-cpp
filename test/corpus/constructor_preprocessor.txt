@@ -434,6 +434,7 @@ struct S {
 #endif
 #ifdef SMALL
 #define SMALL_COUNT 0
+      __attribute__((noinline))
       : count(SMALL_COUNT)
 #undef SMALL_COUNT
 #else
@@ -492,6 +493,9 @@ int independent();
             (preproc_def
               (identifier)
               (preproc_arg))
+            (attribute_specifier
+              (argument_list
+                (identifier)))
             (field_initializer_list
               (field_initializer
                 (field_identifier)
