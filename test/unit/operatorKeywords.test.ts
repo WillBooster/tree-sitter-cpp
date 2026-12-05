@@ -57,6 +57,27 @@ test('parses operator declarations and conversions without splitting literal or 
     parser.delete();
   }
 });
+
+test('exposes the head and complete operand of a coroutine yield', async () => {
+  const parser = new Parser().setLanguage(await loadCurrentWasmBuild());
+  const tree = parser.parse(`Generator f() {
+  co_yield /* between */ ::value + 1;
+}
+int following;`)!;
+  try {
+    assert.equal(tree.rootNode.hasError, false);
+    const yields = tree.rootNode.descendantsOfType('co_yield_expression');
+    assert.deepEqual(
+      yields.map((node) => [node.childForFieldName('head')?.text, node.childForFieldName('operand')?.text]),
+      [['co_yield', '::value + 1']]
+    );
+    assert.equal(tree.rootNode.lastNamedChild?.text, 'int following;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 function point(source: string, index: number): { row: number; column: number } {
   const prefix = source.slice(0, index);
   return { row: prefix.split('\n').length - 1, column: prefix.length - prefix.lastIndexOf('\n') - 1 };

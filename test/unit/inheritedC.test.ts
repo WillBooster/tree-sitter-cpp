@@ -105,7 +105,7 @@ int read(int *a) { return _Countof(a); }`;
   try {
     expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
     expect(tree.rootNode.descendantsOfType('throw_statement').map((node) => node.text)).toEqual(['throw x;']);
-    expect(tree.rootNode.descendantsOfType('co_yield_statement').map((node) => node.text)).toEqual(['co_yield x;']);
+    expect(tree.rootNode.descendantsOfType('co_yield_expression').map((node) => node.text)).toEqual(['co_yield x']);
     expect(tree.rootNode.descendantsOfType('reference_declarator').map((node) => node.text)).toEqual(['&& t(U())']);
     expect(tree.rootNode.descendantsOfType('call_expression').map((node) => node.text)).toContain('_Countof(a)');
     expect(tree.rootNode.descendantsOfType('cast_expression').map((node) => node.text)).toEqual(['(void)_Countof']);

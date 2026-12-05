@@ -52,3 +52,31 @@ function enclosedDeclarators(root: Node): Node[] {
     .descendantsOfType(['parenthesized_declarator', 'abstract_parenthesized_declarator'])
     .flatMap((node) => fieldChild(node, 'declarator') ?? []);
 }
+
+test('preserves assignment expressions as GNU variable-length array sizes', async () => {
+  const parser = new Parser().setLanguage(await loadCurrentWasmBuild());
+  const tree = parser.parse(`void read(int n) {
+    char buffer[n += 1];
+    using Buffer = char[n = n < 1 ? 1 : n];
+    auto bytes = sizeof(char[n += 2]);
+    int following;
+  }`)!;
+  try {
+    expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
+    const arrays = tree.rootNode.descendantsOfType(['array_declarator', 'abstract_array_declarator']);
+    expect(
+      arrays.map((node) => {
+        const size = fieldChild(node, 'size');
+        return [size?.type, size?.text];
+      })
+    ).toEqual([
+      ['assignment_expression', 'n += 1'],
+      ['assignment_expression', 'n = n < 1 ? 1 : n'],
+      ['assignment_expression', 'n += 2'],
+    ]);
+    expect(tree.rootNode.descendantsOfType('declaration').at(-1)?.text).toBe('int following;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});

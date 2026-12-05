@@ -17,9 +17,12 @@ This fork fixes parsing bugs and raises conformance with the ISO C++ standard
 
 ## Language coverage
 
-The parser uses one grammar for syntax from C++98 onward, including syntax from the linked working draft. It has no
-compiler-style `-std` selection and does not guarantee complete conformance to any edition. The corpus provides
-examples of the forms it accepts:
+The parser uses one grammar across C++ editions and gives current C++ syntax priority where editions conflict.
+It also supports syntax from the linked working draft. A `co_yield_expression` has a `head` field for the keyword
+and an `operand` field for its complete operand. In `co_yield(i) + j`, the addition belongs to that operand.
+Code that used `co_yield` as a name before C++20 may receive this keyword reading or a syntax diagnostic.
+
+The corpus provides examples of the forms it accepts:
 
 | Syntax                                                    | Examples                                          |
 | --------------------------------------------------------- | ------------------------------------------------- |
@@ -35,11 +38,23 @@ examples of the forms it accepts:
 The tree describes the written source. Preprocessing branches remain in the tree; macro expansion, condition
 evaluation and header inclusion are left to a preprocessor. Name lookup, type checking and other semantic validation
 are left to a compiler. In ambiguous declaration and expression syntax, the chosen tree can therefore differ from
-the compiler's interpretation.
+the compiler's interpretation. In `T x(N());`, `N` can name a type in a function declaration or a function called
+to initialize `x`. In `T x(N(i) = value);`, it can introduce a defaulted parameter or a call whose result receives
+an assignment. The `ambiguous_declarator` node retains the declared name. Its `parameter_or_argument_list`
+spans the parentheses and contains each operand, including any value after `=`, until the consumer can resolve the name.
 
-Syntax that real-world code hardly uses is left out where it would enlarge or slow down the parser: working-draft
-splices, function contracts and pack indexing; alternative tokens such as `bitand` used as reference declarators;
-and conditional groups that split one statement, such as a `try` block or an `else if` chain.
+A class member label such as `handlers:` or `public handlers:` preserves the colon and the following members.
+A valid unnamed bit-field keeps its width expression. For example, `Count : sizeof(int);` is one field.
+Qt expands `emit` during preprocessing. In written source, `emit changed();` can form a C++ declaration.
+Formatters can use syntax ranges together with the original tokens to preserve the spelling.
+
+A preprocessing conditional can supply a call argument after a comma. Its branches and closing `#endif` stay inside
+the argument list. A conditional can also enclose catch handlers. A branch that includes a handler and a following
+declaration keeps both in their enclosing scope.
+
+Some directive placements still produce diagnostics, including splitting a `try` body's braces between conditional
+groups or starting an `if` condition inside each branch and finishing it after `#endif`. Other omitted forms include
+working-draft splices, function contracts, pack indexing and alternative tokens such as `bitand` in reference declarators.
 
 ## Support Scope
 
@@ -54,7 +69,7 @@ field names, and the trees that error recovery produces may change; such changes
 
 The npm package ships `tree-sitter-cpp.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js, Bun,
-browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` 23.1.0 or later in the 23.x series. The parser uses
+browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` 28.0.1 or later in the 28.x series. The parser uses
 WillBooster/tree-sitter ABI `0x5742000e`, which upstream Tree-sitter runtimes reject; upgrade
 the grammar and runtime together. Install both:
 
@@ -104,11 +119,11 @@ The package also ships the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-cpp) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with. Use `willbooster-tree-sitter` 23.1.0 or later in the 23.x series; upstream Tree-sitter runtimes reject ABI
+fuzzed with. Use `willbooster-tree-sitter` 28.0.1 or later in the 28.x series; upstream Tree-sitter runtimes reject ABI
 `0x5742000e`:
 
 ```sh
-cargo add --rename tree-sitter willbooster-tree-sitter@23.1.0
+cargo add --rename tree-sitter willbooster-tree-sitter@28.0.1
 cargo add --rename tree-sitter-cpp willbooster-tree-sitter-cpp
 ```
 

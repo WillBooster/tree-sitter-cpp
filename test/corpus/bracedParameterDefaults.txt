@@ -27,10 +27,27 @@ void abstractExpression(Point (Arg) = nullptr) {}
 void explicitFunctionType(Point (int) = {});
 void qualified(const Point (*points)[3] = {});
 struct Box { Box(int); };
+Box callback(Arg());
+template<class... Args> void forwardAll(Args&&... args) {
+  Box values(std::forward<Args>(args)...);
+  Box nested(count(args...));
+  Box integer(co_yield(1));
+}
+Box defaulted(Arg((Point, Point)) = 0);
 int& slot(int);
-void directInitialization() {
+namespace access { int& operator+(Point); }
+struct Grid { int operator[](int); int operator[](int, int); };
+void directInitialization(Grid grid) {
   int index = 0;
+  Point point{};
+  Box result(access::operator+(point) = 0);
+  Box range(pick(*first, *last));
+  Box pointer(pick(*first));
   Box integer(slot(index) = 0);
+  Box expression(slot(index * index & index) = 0);
+  Box keyword(slot(sizeof(index)) = 0);
+  Box cell(slot(grid[index, index]) = 0);
+  Box assigned(slot(grid[index = 0]) = 0);
   Box list(slot(index) = {});
 }
 
@@ -377,6 +394,73 @@ void directInitialization() {
             (parameter_declaration
               (primitive_type)))))))
   (declaration
+    (type_identifier)
+    (ambiguous_declarator
+      (identifier)
+      (parameter_or_argument_list
+        (parameter_or_argument
+          (identifier)
+          (parenthesized_operands)))))
+  (template_declaration
+    (template_parameter_list
+      (variadic_type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (variadic_parameter_declaration
+            (type_identifier)
+            (reference_declarator
+              (variadic_declarator
+                (identifier))))))
+      (compound_statement
+        (declaration
+          (type_identifier)
+          (ambiguous_declarator
+            (identifier)
+            (parameter_or_argument_list
+              (parameter_or_argument
+                (qualified_identifier
+                  (namespace_identifier)
+                  (template_id
+                    (identifier)
+                    (template_argument_list
+                      (type_descriptor
+                        (type_identifier)))))
+                (parenthesized_operands
+                  (identifier))))))
+        (declaration
+          (type_identifier)
+          (ambiguous_declarator
+            (identifier)
+            (parameter_or_argument_list
+              (parameter_or_argument
+                (identifier)
+                (parenthesized_operands
+                  (identifier))))))
+        (declaration
+          (type_identifier)
+          (init_declarator
+            (identifier)
+            (argument_list
+              (co_yield_expression
+                (parenthesized_expression
+                  (number_literal)))))))))
+  (declaration
+    (type_identifier)
+    (ambiguous_declarator
+      (identifier)
+      (parameter_or_argument_list
+        (parameter_or_argument
+          (identifier)
+          (parenthesized_operands
+            (parenthesized_operands
+              (identifier)
+              (identifier)))
+          (number_literal)))))
+  (declaration
     (primitive_type)
     (reference_declarator
       (function_declarator
@@ -384,11 +468,44 @@ void directInitialization() {
         (parameter_list
           (parameter_declaration
             (primitive_type))))))
+  (namespace_definition
+    (namespace_identifier)
+    (declaration_list
+      (declaration
+        (primitive_type)
+        (reference_declarator
+          (function_declarator
+            (operator_name)
+            (parameter_list
+              (parameter_declaration
+                (type_identifier))))))))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (operator_name)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)))))
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (operator_name)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type))
+            (parameter_declaration
+              (primitive_type)))))))
   (function_definition
     (primitive_type)
     (function_declarator
       (identifier)
-      (parameter_list))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (identifier))))
     (compound_statement
       (declaration
         (primitive_type)
@@ -399,12 +516,51 @@ void directInitialization() {
         (type_identifier)
         (init_declarator
           (identifier)
+          (initializer_list)))
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (identifier)
           (argument_list
             (assignment_expression
               (call_expression
-                (identifier)
+                (qualified_identifier
+                  (namespace_identifier)
+                  (operator_name))
                 (argument_list
                   (identifier)))
+              (number_literal)))))
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (identifier)
+          (argument_list
+            (call_expression
+              (identifier)
+              (argument_list
+                (pointer_expression
+                  (identifier))
+                (pointer_expression
+                  (identifier)))))))
+      (declaration
+        (type_identifier)
+        (ambiguous_declarator
+          (identifier)
+          (parameter_or_argument_list
+            (parameter_or_argument
+              (identifier)
+              (parenthesized_operands
+                (operator_operand
+                  (identifier)))))))
+      (declaration
+        (type_identifier)
+        (ambiguous_declarator
+          (identifier)
+          (parameter_or_argument_list
+            (parameter_or_argument
+              (identifier)
+              (parenthesized_operands
+                (identifier))
               (number_literal)))))
       (declaration
         (type_identifier)
@@ -415,5 +571,63 @@ void directInitialization() {
               (call_expression
                 (identifier)
                 (argument_list
-                  (identifier)))
+                  (binary_expression
+                    (binary_expression
+                      (identifier)
+                      (identifier))
+                    (identifier))))
+              (number_literal)))))
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (identifier)
+          (argument_list
+            (assignment_expression
+              (call_expression
+                (identifier)
+                (argument_list
+                  (sizeof_expression
+                    (parenthesized_expression
+                      (identifier)))))
+              (number_literal)))))
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (identifier)
+          (argument_list
+            (assignment_expression
+              (call_expression
+                (identifier)
+                (argument_list
+                  (subscript_expression
+                    (identifier)
+                    (subscript_argument_list
+                      (identifier)
+                      (identifier)))))
+              (number_literal)))))
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (identifier)
+          (argument_list
+            (assignment_expression
+              (call_expression
+                (identifier)
+                (argument_list
+                  (subscript_expression
+                    (identifier)
+                    (subscript_argument_list
+                      (assignment_expression
+                        (identifier)
+                        (number_literal))))))
+              (number_literal)))))
+      (declaration
+        (type_identifier)
+        (ambiguous_declarator
+          (identifier)
+          (parameter_or_argument_list
+            (parameter_or_argument
+              (identifier)
+              (parenthesized_operands
+                (identifier))
               (initializer_list))))))))

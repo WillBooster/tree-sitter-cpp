@@ -414,3 +414,279 @@ int main() { return after() < 0; }
             (identifier)
             (argument_list))
           (number_literal))))))
+
+==================
+Guarded constructor initializer colons inside an include guard
+==================
+
+#ifndef EXAMPLE_HPP
+#define EXAMPLE_HPP
+struct S {
+  int count, extra;
+  S() noexcept
+#if defined(__clang__)
+#pragma clang diagnostic push
+      __attribute__((deprecated))
+#pragma clang diagnostic pop
+#define FALLBACK 1
+#else
+#define FALLBACK 2
+#endif
+#ifdef SMALL
+#if SECOND
+#define SMALL_COUNT 0
+#else
+#define SMALL_COUNT 1
+#endif
+      __attribute__((noinline))
+      : count(SMALL_COUNT)
+#undef SMALL_COUNT
+#else
+      : count(FALLBACK)
+#endif
+#if SECOND
+      , extra(1)
+#else
+      , extra(2)
+#endif
+  {}
+};
+int independent();
+#endif
+
+---
+
+(translation_unit
+  (preproc_ifdef
+    (identifier)
+    (preproc_def
+      (identifier))
+    (struct_specifier
+      (type_identifier)
+      (field_declaration_list
+        (field_declaration
+          (primitive_type)
+          (field_identifier)
+          (field_identifier))
+        (function_definition
+          (function_declarator
+            (identifier)
+            (parameter_list)
+            (noexcept))
+          (preproc_if
+            (preproc_defined
+              (identifier))
+            (preproc_call
+              (preproc_directive)
+              (preproc_arg))
+            (attribute_specifier
+              (argument_list
+                (identifier)))
+            (preproc_call
+              (preproc_directive)
+              (preproc_arg))
+            (preproc_def
+              (identifier)
+              (preproc_arg))
+            (preproc_else
+              (preproc_def
+                (identifier)
+                (preproc_arg))))
+          (preproc_ifdef
+            (identifier)
+            (preproc_if
+              (identifier)
+              (preproc_def
+                (identifier)
+                (preproc_arg))
+              (preproc_else
+                (preproc_def
+                  (identifier)
+                  (preproc_arg))))
+            (attribute_specifier
+              (argument_list
+                (identifier)))
+            (field_initializer_list
+              (field_initializer
+                (field_identifier)
+                (argument_list
+                  (identifier)))
+              (preproc_call
+                (preproc_directive)
+                (preproc_arg)))
+            (preproc_else
+              (field_initializer_list
+                (field_initializer
+                  (field_identifier)
+                  (argument_list
+                    (identifier))))))
+          (preproc_if
+            (identifier)
+            (field_initializer
+              (field_identifier)
+              (argument_list
+                (number_literal)))
+            (preproc_else
+              (field_initializer
+                (field_identifier)
+                (argument_list
+                  (number_literal)))))
+          (compound_statement))))
+    (declaration
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list)))))
+
+==================
+Guarded attributes before an out-of-class constructor function-try-block
+==================
+
+#ifndef COUNTER_HPP
+#define COUNTER_HPP
+struct Counter { Counter(); };
+Counter::Counter()
+#if TRACE
+__attribute__((noinline))
+#endif
+try {}
+#if TRACE
+#define CODE int
+catch (CODE) {}
+#else
+catch (char) {}
+#endif
+#if TRACE
+#pragma clang diagnostic push
+catch (float) {}
+#pragma clang diagnostic pop
+#endif
+#if TRACE
+#undef CODE
+#endif
+#if RECOVER
+catch (...) {}
+#else
+int fallback();
+#endif
+int next();
+void read() {
+  try {}
+#if TRACE
+  catch (int) {}
+  int fallback = 0;
+#else
+  catch (...) {}
+#endif
+  int next = 1;
+}
+#endif
+
+---
+
+(translation_unit
+  (preproc_ifdef
+    (identifier)
+    (preproc_def
+      (identifier))
+    (struct_specifier
+      (type_identifier)
+      (field_declaration_list
+        (declaration
+          (function_declarator
+            (identifier)
+            (parameter_list)))))
+    (function_definition
+      (function_declarator
+        (qualified_identifier
+          (namespace_identifier)
+          (identifier))
+        (parameter_list))
+      (preproc_if
+        (identifier)
+        (attribute_specifier
+          (argument_list
+            (identifier))))
+      (try_statement
+        (compound_statement)
+        (preproc_if
+          (identifier)
+          (preproc_def
+            (identifier)
+            (preproc_arg))
+          (catch_clause
+            (parameter_list
+              (parameter_declaration
+                (type_identifier)))
+            (compound_statement))
+          (preproc_else
+            (catch_clause
+              (parameter_list
+                (parameter_declaration
+                  (primitive_type)))
+              (compound_statement))))
+        (preproc_if
+          (identifier)
+          (preproc_call
+            (preproc_directive)
+            (preproc_arg))
+          (catch_clause
+            (parameter_list
+              (parameter_declaration
+                (primitive_type)))
+            (compound_statement))
+          (preproc_call
+            (preproc_directive)
+            (preproc_arg)))))
+    (preproc_if
+      (identifier)
+      (preproc_call
+        (preproc_directive)
+        (preproc_arg)))
+    (preproc_if
+      (identifier)
+      (catch_clause
+        (parameter_list
+          (variadic_parameter))
+        (compound_statement))
+      (preproc_else
+        (declaration
+          (primitive_type)
+          (function_declarator
+            (identifier)
+            (parameter_list)))))
+    (declaration
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list)))
+    (function_definition
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list))
+      (compound_statement
+        (try_statement
+          (compound_statement))
+        (preproc_if
+          (identifier)
+          (catch_clause
+            (parameter_list
+              (parameter_declaration
+                (primitive_type)))
+            (compound_statement))
+          (declaration
+            (primitive_type)
+            (init_declarator
+              (identifier)
+              (number_literal)))
+          (preproc_else
+            (catch_clause
+              (parameter_list
+                (variadic_parameter))
+              (compound_statement))))
+        (declaration
+          (primitive_type)
+          (init_declarator
+            (identifier)
+            (number_literal)))))))

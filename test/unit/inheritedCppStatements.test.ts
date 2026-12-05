@@ -20,7 +20,7 @@ test('preserves C++ attributed substatement kinds and source ranges', () => {
       ['for_range_loop', 'for (int value : values) { (void)value; }'],
       ['throw_statement', 'throw 2;'],
       ['throw_statement', 'throw 3;'],
-      ['co_yield_statement', 'co_yield 1;'],
+      ['expression_statement', 'co_yield 1;'],
       ['co_return_statement', 'co_return;'],
     ]);
     for (const [, text, start, end] of attributedSubstatementCaptures(tree)) {
@@ -45,7 +45,7 @@ function attributedSubstatementCaptures(parsed: Tree): [string, string, number, 
   return parsed.rootNode
     .descendantsOfType('attributed_statement')
     .flatMap((node) =>
-      childrenOfType(node, ['throw_statement', 'for_range_loop', 'co_yield_statement', 'co_return_statement'])
+      childrenOfType(node, ['throw_statement', 'for_range_loop', 'expression_statement', 'co_return_statement'])
     )
     .map((node) => [node.type, node.text, node.startIndex, node.endIndex]);
 }

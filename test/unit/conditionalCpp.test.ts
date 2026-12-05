@@ -11,6 +11,29 @@ const language = await loadCurrentWasmBuild();
 const fixture = (name: string): string =>
   fs.readFileSync(new URL(`../fixtures/conditionalCpp/${name}`, import.meta.url), 'utf8');
 
+test('preserves physical guards and the scopes of their surrounding C++ constructs', () => {
+  const parser = new Parser().setLanguage(language);
+  const source = fixture('guardedFragments.cpp');
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
+    const guards = tree.rootNode.descendantsOfType('preproc_if');
+    expect(guards.map((guard) => guard.parent?.type)).toEqual([
+      'field_declaration_list',
+      'alias_declaration',
+      'template_argument_list',
+      'argument_list',
+    ]);
+    expect(guards.map((guard) => guard.children.find((child) => child?.type === '#endif')?.startIndex)).toEqual(
+      [...source.matchAll(/^#endif/gm)].map((match) => match.index)
+    );
+    expect(guards[0]?.nextNamedSibling?.text).toBe('int next;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('preserves canonical C++ declarations after conditional annotation blocks', () => {
   const parser = new Parser().setLanguage(language);
   const cases: [string, string[]][] = [
@@ -171,6 +194,39 @@ test('validates #ifdef, #elifdef, #else, and #endif line ends across comments, p
     const withHeaderPragma = parser.parse('#ifdef FOO _Pragma("once")\nATTR\n#endif\nint f();\n')!;
     expect(withHeaderPragma.rootNode.namedChildren.map((node) => node.type)).toEqual(['preproc_ifdef', 'declaration']);
     withHeaderPragma.delete();
+  } finally {
+    parser.delete();
+  }
+});
+
+test('keeps declarations inside nested handler guards at their physical scope', () => {
+  const parser = new Parser().setLanguage(language);
+  try {
+    for (const nested of ['catch (float) {}', '#define C 1']) {
+      const branch = `#if A
+#pragma message("nested handlers")
+#if B
+${nested}
+#endif
+catch (double) {}
+int next = 0;
+#endif`;
+      const tree = parser.parse(`void read() {
+try {} catch (int) {}
+${branch}
+int after = 1;
+}`)!;
+      try {
+        expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
+        const [outer, inner] = tree.rootNode.descendantsOfType('preproc_if');
+        expect(outer?.text).toBe(branch);
+        expect(inner?.text).toBe(`#if B\n${nested}\n#endif`);
+        expect(outer?.lastNamedChild?.text).toBe('int next = 0;');
+        expect(outer?.nextNamedSibling?.text).toBe('int after = 1;');
+      } finally {
+        tree.delete();
+      }
+    }
   } finally {
     parser.delete();
   }
