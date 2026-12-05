@@ -26692,10 +26692,6 @@
           "name": "identifier"
         },
         {
-          "type": "SYMBOL",
-          "name": "qualified_identifier"
-        },
-        {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
@@ -26703,6 +26699,46 @@
           },
           "named": true,
           "value": "template_id"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_qualified_ambiguous_name"
+          },
+          "named": true,
+          "value": "qualified_identifier"
+        }
+      ]
+    },
+    "_qualified_ambiguous_name": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_scope_resolution"
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_ambiguous_name"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "dependent_identifier"
+                },
+                "named": true,
+                "value": "dependent_name"
+              }
+            ]
+          }
         }
       ]
     },
@@ -42439,6 +42475,19 @@
     [
       "_declarator",
       "init_declarator"
+    ],
+    [
+      "_qualified_ambiguous_name",
+      "qualified_identifier"
+    ],
+    [
+      "_ambiguous_name",
+      "qualified_identifier"
+    ],
+    [
+      "_ambiguous_name",
+      "qualified_identifier",
+      "qualified_type_identifier"
     ],
     [
       "_type_name_specifier",

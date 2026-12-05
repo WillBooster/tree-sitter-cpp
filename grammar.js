@@ -165,6 +165,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._field_declaration_list_item, $.bitfield_clause],
       [$._declarator, $.init_declarator],
+      [$._qualified_ambiguous_name, $.qualified_identifier],
+      [$._ambiguous_name, $.qualified_identifier],
+      [$._ambiguous_name, $.qualified_identifier, $.qualified_type_identifier],
       [$._type_name_specifier, $.expression, $._ambiguous_name],
       [$.parameter_or_argument, $._declaration_or_expression_operand],
       [$.type_specifier, $.expression, $.macro_specifier, $._ambiguous_name],
@@ -723,7 +726,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _ambiguous_name: ($) =>
-        choice($.identifier, $.qualified_identifier, alias($.template_function, sym('template_id'))),
+        choice(
+          $.identifier,
+          alias($.template_function, sym('template_id')),
+          alias($._qualified_ambiguous_name, $.qualified_identifier)
+        ),
+
+      _qualified_ambiguous_name: ($) =>
+        seq(
+          $._scope_resolution,
+          field('name', choice($._ambiguous_name, alias($.dependent_identifier, sym('dependent_name'))))
+        ),
 
       parenthesized_operands: ($) => seq('(', commaSep($._declaration_or_expression_operand), ')'),
 

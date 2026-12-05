@@ -7838,6 +7838,10 @@
             "named": true
           },
           {
+            "type": "template_id",
+            "named": true
+          },
+          {
             "type": "template_method",
             "named": true
           },

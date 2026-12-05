@@ -30,8 +30,11 @@ struct Box { Box(int); };
 Box callback(Arg());
 Box defaulted(Arg((Point, Point)) = 0);
 int& slot(int);
+namespace access { int& operator+(Point); }
 void directInitialization() {
   int index = 0;
+  Point point{};
+  Box result(access::operator+(point) = 0);
   Box integer(slot(index) = 0);
   Box expression(slot(+index) = 0);
   Box list(slot(index) = {});
@@ -407,6 +410,17 @@ void directInitialization() {
         (parameter_list
           (parameter_declaration
             (primitive_type))))))
+  (namespace_definition
+    (namespace_identifier)
+    (declaration_list
+      (declaration
+        (primitive_type)
+        (reference_declarator
+          (function_declarator
+            (operator_name)
+            (parameter_list
+              (parameter_declaration
+                (type_identifier))))))))
   (function_definition
     (primitive_type)
     (function_declarator
@@ -418,6 +432,24 @@ void directInitialization() {
         (init_declarator
           (identifier)
           (number_literal)))
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (identifier)
+          (initializer_list)))
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (identifier)
+          (argument_list
+            (assignment_expression
+              (call_expression
+                (qualified_identifier
+                  (namespace_identifier)
+                  (operator_name))
+                (argument_list
+                  (identifier)))
+              (number_literal)))))
       (declaration
         (type_identifier)
         (ambiguous_declarator
