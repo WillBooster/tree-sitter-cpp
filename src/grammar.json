@@ -12852,7 +12852,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "expression"
+                      "name": "_array_bound"
                     },
                     {
                       "type": "STRING",
@@ -26937,12 +26937,33 @@
           "value": "["
         },
         {
-          "type": "SYMBOL",
-          "name": "expression"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_array_bound"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "STRING",
           "value": "]"
+        }
+      ]
+    },
+    "_array_bound": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_assignment_left_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "conditional_expression"
         }
       ]
     },
@@ -42523,6 +42544,10 @@
     [
       "_declarator",
       "init_declarator"
+    ],
+    [
+      "_array_bound",
+      "structured_binding_declarator"
     ],
     [
       "parameter_or_argument",

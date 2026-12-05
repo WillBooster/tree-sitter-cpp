@@ -165,6 +165,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._field_declaration_list_item, $.bitfield_clause],
       [$._declarator, $.init_declarator],
+      [$._array_bound, $.structured_binding_declarator],
       [$.parameter_or_argument, $._direct_operand],
       [$._qualified_ambiguous_name, $.qualified_identifier],
       [$._ambiguous_name, $.qualified_identifier],
@@ -761,7 +762,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(field('operand', $._direct_operand), choice($.parenthesized_operands, $.bracketed_operands))
         ),
 
-      bracketed_operands: ($) => seq('[', $.expression, ']'),
+      bracketed_operands: ($) => seq('[', optional($._array_bound), ']'),
+
+      // A C++ array bound is a conditional-expression. An assignment can occur inside parentheses.
+      _array_bound: ($) => choice($._assignment_left_expression, $.conditional_expression),
+
+      abstract_array_declarator: ($, original = missingOriginalRule()) =>
+        replaceRuleField(original, 'size', optional(choice($._array_bound, '*'))),
 
       // A typedef's tokens before its `;` are a rule of their own so that every context a typedef appears in shares their
       // parse states; only the state after the `;` differs by what may follow the typedef.

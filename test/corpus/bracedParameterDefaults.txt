@@ -31,7 +31,7 @@ Box callback(Arg());
 Box defaulted(Arg((Point, Point)) = 0);
 int& slot(int);
 namespace access { int& operator+(Point); }
-struct Grid { int operator[](int, int); };
+struct Grid { int operator[](int); int operator[](int, int); };
 void directInitialization(Grid grid) {
   int index = 0;
   Point point{};
@@ -40,6 +40,7 @@ void directInitialization(Grid grid) {
   Box expression(slot(index * index & index) = 0);
   Box keyword(slot(sizeof(index)) = 0);
   Box cell(slot(grid[index, index]) = 0);
+  Box assigned(slot(grid[index = 0]) = 0);
   Box list(slot(index) = {});
 }
 
@@ -433,6 +434,13 @@ void directInitialization(Grid grid) {
           (operator_name)
           (parameter_list
             (parameter_declaration
+              (primitive_type)))))
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (operator_name)
+          (parameter_list
+            (parameter_declaration
               (primitive_type))
             (parameter_declaration
               (primitive_type)))))))
@@ -519,6 +527,22 @@ void directInitialization(Grid grid) {
                     (subscript_argument_list
                       (identifier)
                       (identifier)))))
+              (number_literal)))))
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (identifier)
+          (argument_list
+            (assignment_expression
+              (call_expression
+                (identifier)
+                (argument_list
+                  (subscript_expression
+                    (identifier)
+                    (subscript_argument_list
+                      (assignment_expression
+                        (identifier)
+                        (number_literal))))))
               (number_literal)))))
       (declaration
         (type_identifier)
