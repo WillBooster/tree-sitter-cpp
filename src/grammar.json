@@ -34662,7 +34662,7 @@
           "type": "REPEAT1",
           "content": {
             "type": "SYMBOL",
-            "name": "catch_clause"
+            "name": "_catch_item"
           }
         }
       ]
@@ -37281,11 +37281,7 @@
           }
         },
         {
-          "type": "SYMBOL",
-          "name": "catch_clause"
-        },
-        {
-          "type": "REPEAT",
+          "type": "REPEAT1",
           "content": {
             "type": "SYMBOL",
             "name": "_catch_item"
@@ -37724,34 +37720,38 @@
       }
     },
     "catch_clause": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "catch"
-        },
-        {
-          "type": "FIELD",
-          "name": "parameters",
-          "content": {
-            "type": "ALIAS",
+      "type": "PREC_DYNAMIC",
+      "value": 2,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "catch"
+          },
+          {
+            "type": "FIELD",
+            "name": "parameters",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_catch_parameter_list"
+              },
+              "named": true,
+              "value": "parameter_list"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "body",
             "content": {
               "type": "SYMBOL",
-              "name": "_catch_parameter_list"
-            },
-            "named": true,
-            "value": "parameter_list"
+              "name": "compound_statement"
+            }
           }
-        },
-        {
-          "type": "FIELD",
-          "name": "body",
-          "content": {
-            "type": "SYMBOL",
-            "name": "compound_statement"
-          }
-        }
-      ]
+        ]
+      }
     },
     "_catch_parameter_list": {
       "type": "SEQ",
@@ -45161,6 +45161,9 @@
     [
       "_declarator",
       "init_declarator"
+    ],
+    [
+      "constructor_try_statement"
     ],
     [
       "_constructor_initializers",

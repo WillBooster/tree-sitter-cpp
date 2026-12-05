@@ -175,6 +175,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$.constructor_try_statement],
       [
         $._constructor_initializers,
         $._field_initializer_conditional,
@@ -1693,7 +1694,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       constructor_try_statement: ($) =>
-        seq('try', optional($._constructor_initializers), field('body', $.compound_statement), repeat1($.catch_clause)),
+        seq('try', optional($._constructor_initializers), field('body', $.compound_statement), repeat1($._catch_item)),
 
       constructor_or_destructor_definition: ($) =>
         seq(
@@ -2133,8 +2134,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _throw_expression: ($) => prec.right(PREC.ASSIGNMENT, seq('throw', optional($.expression))),
 
-      // Later handlers may be conditional, as in `catch (int) {}` / `#ifdef X` / `catch (...) {}` / `#endif`.
-      try_statement: ($) => seq('try', field('body', $.compound_statement), $.catch_clause, repeat($._catch_item)),
+      try_statement: ($) => seq('try', field('body', $.compound_statement), repeat1($._catch_item)),
 
       _catch_item: ($) =>
         choice(
@@ -2145,11 +2145,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       ...preprocIf('_in_catch_clauses', () => sym('_catch_item')),
 
+      // A handler after #if also fits a separate function named catch, whose declarator has dynamic precedence 1.
       catch_clause: ($) =>
-        seq(
-          'catch',
-          field('parameters', alias($._catch_parameter_list, $.parameter_list)),
-          field('body', $.compound_statement)
+        prec.dynamic(
+          2,
+          seq(
+            'catch',
+            field('parameters', alias($._catch_parameter_list, $.parameter_list)),
+            field('body', $.compound_statement)
+          )
         ),
 
       _catch_parameter_list: ($) => seq('(', choice($.parameter_declaration, $.variadic_parameter), ')'),

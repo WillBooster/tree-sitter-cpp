@@ -549,7 +549,15 @@ Counter::Counter()
 #if TRACE
 __attribute__((noinline))
 #endif
-try {} catch (...) {}
+try {}
+#if TRACE
+catch (int) {}
+#else
+catch (char) {}
+#endif
+#if TRACE
+catch (...) {}
+#endif
 int next();
 #endif
 
@@ -580,10 +588,25 @@ int next();
             (identifier))))
       (try_statement
         (compound_statement)
-        (catch_clause
-          (parameter_list
-            (variadic_parameter))
-          (compound_statement))))
+        (preproc_if
+          (identifier)
+          (catch_clause
+            (parameter_list
+              (parameter_declaration
+                (primitive_type)))
+            (compound_statement))
+          (preproc_else
+            (catch_clause
+              (parameter_list
+                (parameter_declaration
+                  (primitive_type)))
+              (compound_statement))))
+        (preproc_if
+          (identifier)
+          (catch_clause
+            (parameter_list
+              (variadic_parameter))
+            (compound_statement)))))
     (declaration
       (primitive_type)
       (function_declarator
