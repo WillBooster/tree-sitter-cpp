@@ -219,7 +219,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.type_specifier, $.typeof_specifier, $._ambiguous_name, $._logical_or_expression],
       [$._ambiguous_name, $.expression_keyword_parameter],
       [$.type_specifier, $.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
-      [$._parameter_or_argument_head, $._direct_operand],
+      [$._parameter_or_argument_head, $._named_operand],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$._template_argument_qualified_type_identifier, $.qualified_identifier, $.qualified_type_identifier],
@@ -243,7 +243,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._logical_or_expression, $.assignment_expression],
       [$._logical_or_expression, $.contextual_co_yield_expression],
       [$._constant_expression, $.structured_binding_declarator],
-      [$.parameter_or_argument, $._direct_operand],
       [$._qualified_ambiguous_name, $.qualified_identifier],
       [$._ambiguous_name, $.qualified_identifier],
       [$._ambiguous_name, $.qualified_identifier, $.qualified_type_identifier],
@@ -899,24 +898,26 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       parenthesized_operands: ($) =>
-        seq('(', commaSep(seq($._declaration_or_expression_operand, optional('...'))), ')'),
+        seq('(', choice($._untyped_operand, commaSep(seq($._declaration_or_expression_operand, optional('...')))), ')'),
 
-      _declaration_or_expression_operand: ($) => choice($._declarator_operand, $.operator_operand),
+      _declaration_or_expression_operand: ($) => choice($._named_operand, $.operator_operand),
 
-      _declarator_operand: ($) => choice($._direct_operand, alias($._prefix_operand, $.operator_operand)),
+      _named_operand: ($) => choice($._ambiguous_name, $.postfix_operand),
 
-      _direct_operand: ($) => choice($._ambiguous_name, $.parenthesized_operands, $.postfix_operand),
+      _declarator_operand: ($) => choice($._named_operand, $._untyped_operand),
+
+      _untyped_operand: ($) => choice($._grouped_operand, alias($._prefix_operand, $.operator_operand)),
+
+      _grouped_operand: ($) => choice($.parenthesized_operands, alias($._grouped_postfix_operand, $.postfix_operand)),
 
       operator_operand: ($) => seq(field('left', $._ambiguous_name), $._prefix_operand),
 
       _prefix_operand: ($) =>
         prec.right(PREC.UNARY, seq(field('operator', choice('*', '&', '&&')), field('right', $._declarator_operand))),
 
-      postfix_operand: ($) =>
-        prec.left(
-          PREC.CALL,
-          seq(field('operand', $._direct_operand), choice($.parenthesized_operands, $.bracketed_operands))
-        ),
+      postfix_operand: ($) => postfixOperand($, $._named_operand),
+
+      _grouped_postfix_operand: ($) => postfixOperand($, $._grouped_operand),
 
       bracketed_operands: ($) => seq('[', optional($._constant_expression), ']'),
 
@@ -3058,6 +3059,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     },
   })
 );
+
+/** @param {NoInfer<GrammarSymbols<'parenthesized_operands' | 'bracketed_operands'>>} $ @param {Rule} operand */
+function postfixOperand($, operand) {
+  return prec.left(PREC.CALL, seq(field('operand', operand), choice($.parenthesized_operands, $.bracketed_operands)));
+}
 
 /** @param {NoInfer<GrammarSymbols<'_declaration_or_expression_operand' | 'parameter_or_argument'>>} $ @param {Rule} required */
 function parameterOrArgumentList($, required) {

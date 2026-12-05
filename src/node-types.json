@@ -6393,10 +6393,6 @@
           "named": true
         },
         {
-          "type": "parenthesized_operands",
-          "named": true
-        },
-        {
           "type": "postfix_operand",
           "named": true
         },

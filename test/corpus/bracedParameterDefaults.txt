@@ -43,6 +43,8 @@ void directInitialization(Grid grid) {
   int index = 0;
   Point point{};
   Box result(access::operator+(point) = 0);
+  Box range(pick(*first, *last));
+  Box pointer(pick(*first));
   Box integer(slot(index) = 0);
   Box expression(slot(index * index & index) = 0);
   Box keyword(slot(sizeof(index)) = 0);
@@ -550,6 +552,28 @@ void directInitialization(Grid grid) {
                 (argument_list
                   (identifier)))
               (number_literal)))))
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (identifier)
+          (argument_list
+            (call_expression
+              (identifier)
+              (argument_list
+                (pointer_expression
+                  (identifier))
+                (pointer_expression
+                  (identifier)))))))
+      (declaration
+        (type_identifier)
+        (ambiguous_declarator
+          (identifier)
+          (parameter_or_argument_list
+            (parameter_or_argument
+              (identifier)
+              (parenthesized_operands
+                (operator_operand
+                  (identifier)))))))
       (declaration
         (type_identifier)
         (ambiguous_declarator
