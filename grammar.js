@@ -373,7 +373,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     // The built-in type keywords never lex as names, so that `record(int(x));` cannot declare a function named `int`,
     // except as the name of a macro, as in `#define bool int` and `#if defined(int)`.
     reserved: {
-      global: ($) => [...reservedBuiltinTypes($), 'co_yield', 'throw'],
+      global: ($) => reservedBuiltinTypes($),
       marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type],
       macro_name: () => [],
       declarator_operand: ($) => [...reservedBuiltinTypes($), $.this, ...expressionOnlyKeywords($)],

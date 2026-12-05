@@ -44588,14 +44588,6 @@
       {
         "type": "STRING",
         "value": "short"
-      },
-      {
-        "type": "STRING",
-        "value": "co_yield"
-      },
-      {
-        "type": "STRING",
-        "value": "throw"
       }
     ],
     "marker": [
