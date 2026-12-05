@@ -208,6 +208,10 @@
         "named": true
       },
       {
+        "type": "co_yield_expression",
+        "named": true
+      },
+      {
         "type": "compound_literal_expression",
         "named": true
       },
@@ -325,6 +329,10 @@
       },
       {
         "type": "this",
+        "named": true
+      },
+      {
+        "type": "throw_expression",
         "named": true
       },
       {
@@ -2464,6 +2472,25 @@
     "children": {
       "multiple": false,
       "required": false,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "initializer_list",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "co_yield_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
       "types": [
         {
           "type": "expression",
@@ -9395,6 +9422,21 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "throw_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        }
+      ]
     }
   },
   {

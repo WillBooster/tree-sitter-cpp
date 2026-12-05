@@ -18108,6 +18108,24 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
+            "name": "_co_yield_expression"
+          },
+          "named": true,
+          "value": "co_yield_expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_throw_expression"
+          },
+          "named": true,
+          "value": "throw_expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
             "name": "pointer_to_member_expression"
           },
           "named": true,
@@ -35045,8 +35063,25 @@
       ]
     },
     "co_yield_statement": {
-      "type": "PREC_DYNAMIC",
+      "type": "PREC",
       "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_co_yield_expression"
+          },
+          {
+            "type": "STRING",
+            "value": ";"
+          }
+        ]
+      }
+    },
+    "_co_yield_expression": {
+      "type": "PREC_RIGHT",
+      "value": -2,
       "content": {
         "type": "SEQ",
         "members": [
@@ -35066,6 +35101,19 @@
                 "name": "initializer_list"
               }
             ]
+          }
+        ]
+      }
+    },
+    "throw_statement": {
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_throw_expression"
           },
           {
             "type": "STRING",
@@ -35074,9 +35122,9 @@
         ]
       }
     },
-    "throw_statement": {
-      "type": "PREC_DYNAMIC",
-      "value": 1,
+    "_throw_expression": {
+      "type": "PREC_RIGHT",
+      "value": -2,
       "content": {
         "type": "SEQ",
         "members": [
@@ -35095,10 +35143,6 @@
                 "type": "BLANK"
               }
             ]
-          },
-          {
-            "type": "STRING",
-            "value": ";"
           }
         ]
       }
@@ -44544,6 +44588,14 @@
       {
         "type": "STRING",
         "value": "short"
+      },
+      {
+        "type": "STRING",
+        "value": "co_yield"
+      },
+      {
+        "type": "STRING",
+        "value": "throw"
       }
     ],
     "marker": [

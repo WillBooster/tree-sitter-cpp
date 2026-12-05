@@ -373,7 +373,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     // The built-in type keywords never lex as names, so that `record(int(x));` cannot declare a function named `int`,
     // except as the name of a macro, as in `#define bool int` and `#if defined(int)`.
     reserved: {
-      global: ($) => reservedBuiltinTypes($),
+      global: ($) => [...reservedBuiltinTypes($), 'co_yield', 'throw'],
       marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type],
       macro_name: () => [],
       declarator_operand: ($) => [...reservedBuiltinTypes($), $.this, ...expressionOnlyKeywords($)],
@@ -1928,9 +1928,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       co_return_statement: ($) => seq('co_return', optional(choice($.expression, $.initializer_list)), ';'),
 
-      co_yield_statement: ($) => prec.dynamic(1, seq('co_yield', choice($.expression, $.initializer_list), ';')),
+      co_yield_statement: ($) => prec(1, seq($._co_yield_expression, ';')),
 
-      throw_statement: ($) => prec.dynamic(1, seq('throw', optional($.expression), ';')),
+      _co_yield_expression: ($) =>
+        prec.right(PREC.ASSIGNMENT, seq('co_yield', choice($.expression, $.initializer_list))),
+
+      throw_statement: ($) => prec(1, seq($._throw_expression, ';')),
+
+      _throw_expression: ($) => prec.right(PREC.ASSIGNMENT, seq('throw', optional($.expression))),
 
       // Later handlers may be conditional, as in `catch (int) {}` / `#ifdef X` / `catch (...) {}` / `#endif`.
       try_statement: ($) => seq('try', field('body', $.compound_statement), $.catch_clause, repeat($._catch_item)),
@@ -2515,6 +2520,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       expression: ($, original = missingOriginalRule()) =>
         choice(
           original,
+          alias($._co_yield_expression, sym('co_yield_expression')),
+          alias($._throw_expression, sym('throw_expression')),
           alias($.pointer_to_member_expression, $.binary_expression),
           $.named_cast_expression,
           $.typeid_expression

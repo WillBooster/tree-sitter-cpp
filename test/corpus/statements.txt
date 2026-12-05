@@ -548,6 +548,7 @@ Coroutines
 co_return 1;
 co_return;
 co_yield 1;
+co_return ready ? grid[co_yield(i)] : throw unavailable();
 
 --------------------------------------------------------------------------------
 
@@ -556,7 +557,20 @@ co_yield 1;
     (number_literal))
   (co_return_statement)
   (co_yield_statement
-    (number_literal)))
+    (number_literal))
+  (co_return_statement
+    (conditional_expression
+      (identifier)
+      (subscript_expression
+        (identifier)
+        (subscript_argument_list
+          (co_yield_expression
+            (parenthesized_expression
+              (identifier)))))
+      (throw_expression
+        (call_expression
+          (identifier)
+          (argument_list))))))
 
 ================================================================================
 Switch statements
