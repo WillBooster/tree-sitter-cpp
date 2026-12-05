@@ -537,3 +537,55 @@ int independent();
       (function_declarator
         (identifier)
         (parameter_list)))))
+
+==================
+Guarded attributes before an out-of-class constructor function-try-block
+==================
+
+#ifndef COUNTER_HPP
+#define COUNTER_HPP
+struct Counter { Counter(); };
+Counter::Counter()
+#if TRACE
+__attribute__((noinline))
+#endif
+try {} catch (...) {}
+int next();
+#endif
+
+---
+
+(translation_unit
+  (preproc_ifdef
+    (identifier)
+    (preproc_def
+      (identifier))
+    (struct_specifier
+      (type_identifier)
+      (field_declaration_list
+        (declaration
+          (function_declarator
+            (identifier)
+            (parameter_list)))))
+    (function_definition
+      (function_declarator
+        (qualified_identifier
+          (namespace_identifier)
+          (identifier))
+        (parameter_list))
+      (preproc_if
+        (identifier)
+        (attribute_specifier
+          (argument_list
+            (identifier))))
+      (try_statement
+        (compound_statement)
+        (catch_clause
+          (parameter_list
+            (variadic_parameter))
+          (compound_statement))))
+    (declaration
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list)))))

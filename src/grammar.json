@@ -33131,42 +33131,8 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "REPEAT1",
-              "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "attribute_specifier"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "attribute_declaration"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_constructor_preproc_directive"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "preproc_if_in_constructor_initializers"
-                    },
-                    "named": true,
-                    "value": "preproc_if"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "preproc_ifdef_in_constructor_initializers"
-                    },
-                    "named": true,
-                    "value": "preproc_ifdef"
-                  }
-                ]
-              }
+              "type": "SYMBOL",
+              "name": "_constructor_prefix"
             },
             {
               "type": "CHOICE",
@@ -33192,6 +33158,44 @@
           ]
         }
       ]
+    },
+    "_constructor_prefix": {
+      "type": "REPEAT1",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "attribute_specifier"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "attribute_declaration"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_constructor_preproc_directive"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "preproc_if_in_constructor_initializers"
+            },
+            "named": true,
+            "value": "preproc_if"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "preproc_ifdef_in_constructor_initializers"
+            },
+            "named": true,
+            "value": "preproc_ifdef"
+          }
+        ]
+      }
     },
     "_constructor_initializer_branch": {
       "type": "SEQ",
@@ -34710,25 +34714,47 @@
               ]
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "constructor_try_statement"
-              },
-              "named": true,
-              "value": "try_statement"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "default_method_clause"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "delete_method_clause"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "pure_virtual_clause"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_constructor_prefix"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "constructor_try_statement"
+                      },
+                      "named": true,
+                      "value": "try_statement"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "default_method_clause"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "delete_method_clause"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "pure_virtual_clause"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -34751,6 +34777,18 @@
             "type": "SYMBOL",
             "name": "function_declarator"
           }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_constructor_prefix"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "STRING",
@@ -45125,8 +45163,32 @@
       "init_declarator"
     ],
     [
+      "_constructor_initializers",
+      "_field_initializer_conditional",
+      "constructor_or_destructor_definition",
+      "constructor_or_destructor_declaration"
+    ],
+    [
       "attributed_declarator",
-      "_constructor_initializers"
+      "_constructor_initializers",
+      "constructor_or_destructor_definition",
+      "constructor_or_destructor_declaration"
+    ],
+    [
+      "_constructor_initializers",
+      "_field_initializer_conditional",
+      "constructor_or_destructor_definition"
+    ],
+    [
+      "_declarator",
+      "attributed_declarator",
+      "constructor_or_destructor_definition",
+      "constructor_or_destructor_declaration"
+    ],
+    [
+      "attributed_declarator",
+      "_constructor_initializers",
+      "constructor_or_destructor_definition"
     ],
     [
       "_declarator",

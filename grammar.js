@@ -175,7 +175,26 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
-      [$.attributed_declarator, $._constructor_initializers],
+      [
+        $._constructor_initializers,
+        $._field_initializer_conditional,
+        $.constructor_or_destructor_definition,
+        $.constructor_or_destructor_declaration,
+      ],
+      [
+        $.attributed_declarator,
+        $._constructor_initializers,
+        $.constructor_or_destructor_definition,
+        $.constructor_or_destructor_declaration,
+      ],
+      [$._constructor_initializers, $._field_initializer_conditional, $.constructor_or_destructor_definition],
+      [
+        $._declarator,
+        $.attributed_declarator,
+        $.constructor_or_destructor_definition,
+        $.constructor_or_destructor_declaration,
+      ],
+      [$.attributed_declarator, $._constructor_initializers, $.constructor_or_destructor_definition],
       [$._declarator, $.attributed_declarator, $.constructor_or_destructor_definition],
       [$._field_initializer_sequence, $._field_initializers_ending_in_field, $._field_initializer_conditionals],
       [sym('preproc_elif_in_constructor_initializers'), sym('preproc_elif_in_field_initializer_list')],
@@ -1538,20 +1557,19 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _constructor_initializers: ($) =>
         choice(
           $.field_initializer_list,
-          seq(
-            repeat1(
-              choice(
-                $.attribute_specifier,
-                $.attribute_declaration,
-                $._constructor_preproc_directive,
-                alias(sym('preproc_if_in_constructor_initializers'), sym('preproc_if')),
-                alias(sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef'))
-              )
-            ),
-            optional(choice($.field_initializer_list, $._field_initializer_continuation))
-          )
+          seq($._constructor_prefix, optional(choice($.field_initializer_list, $._field_initializer_continuation)))
         ),
 
+      _constructor_prefix: ($) =>
+        repeat1(
+          choice(
+            $.attribute_specifier,
+            $.attribute_declaration,
+            $._constructor_preproc_directive,
+            alias(sym('preproc_if_in_constructor_initializers'), sym('preproc_if')),
+            alias(sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef'))
+          )
+        ),
       _constructor_initializer_branch: ($) => seq($._constructor_initializers, optional(',')),
       _constructor_preproc_directive: ($) =>
         choice($.preproc_include, $.preproc_def, $.preproc_function_def, $.preproc_call),
@@ -1683,15 +1701,25 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('declarator', $.function_declarator),
           choice(
             seq(optional($._constructor_initializers), field('body', $.compound_statement)),
-            alias($.constructor_try_statement, $.try_statement),
-            $.default_method_clause,
-            $.delete_method_clause,
-            $.pure_virtual_clause
+            seq(
+              optional($._constructor_prefix),
+              choice(
+                alias($.constructor_try_statement, $.try_statement),
+                $.default_method_clause,
+                $.delete_method_clause,
+                $.pure_virtual_clause
+              )
+            )
           )
         ),
 
       constructor_or_destructor_declaration: ($) =>
-        seq(repeat($._constructor_specifiers), field('declarator', $.function_declarator), ';'),
+        seq(
+          repeat($._constructor_specifiers),
+          field('declarator', $.function_declarator),
+          optional($._constructor_prefix),
+          ';'
+        ),
 
       // Outranks the call expression in `X::~X() = default;`, whose assignment reading lexes `default` as an identifier.
       default_method_clause: () => prec.dynamic(1, seq('=', 'default', ';')),
