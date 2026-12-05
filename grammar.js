@@ -165,8 +165,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._field_declaration_list_item, $.bitfield_clause],
       [$._declarator, $.init_declarator],
-      [$.type_specifier, $.expression, $.parameter_or_argument],
-      [$.expression, $.parameter_or_argument],
+      [$._type_name_specifier, $.expression, $._ambiguous_name],
+      [$.parameter_or_argument, $._declaration_or_expression_operand],
+      [$.type_specifier, $.expression, $.macro_specifier, $._ambiguous_name],
+      [$.type_specifier, $.expression, $._ambiguous_name],
+      [$.expression, $._ambiguous_name],
       [sym('expression'), sym('_keyword_led_expression')],
       [sym('_type_name_specifier'), sym('qualified_type_descriptor')],
       [sym('_for_statement_body'), sym('init_statement')],
@@ -699,16 +702,51 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // In `T x(N(i) = v);`, only name lookup can tell whether N is a type or a callable.
       ambiguous_declarator: ($) =>
-        prec.dynamic(3, seq(field('declarator', $._declarator), '(', commaSep1($.parameter_or_argument), ')')),
+        prec.dynamic(
+          3,
+          seq(
+            field('declarator', $._declarator),
+            '(',
+            repeat(seq($._declaration_or_expression_operand, ',')),
+            $.parameter_or_argument,
+            repeat(seq(',', choice($.parameter_or_argument, $._declaration_or_expression_operand))),
+            ')'
+          )
+        ),
 
       parameter_or_argument: ($) =>
         seq(
-          field('name', choice($.identifier, $.qualified_identifier)),
-          '(',
-          field('operand', $.identifier),
-          ')',
+          field('name', $._ambiguous_name),
+          field('operands', $.parenthesized_operands),
           '=',
           field('value', choice($.expression, $.initializer_list))
+        ),
+
+      _ambiguous_name: ($) =>
+        choice($.identifier, $.qualified_identifier, alias($.template_function, sym('template_id'))),
+
+      parenthesized_operands: ($) => seq('(', commaSep($._declaration_or_expression_operand), ')'),
+
+      _declaration_or_expression_operand: ($) =>
+        choice($._ambiguous_name, $.parenthesized_operands, $.operator_operand, $.postfix_operand),
+
+      operator_operand: ($) =>
+        prec.right(
+          PREC.UNARY,
+          seq(
+            optional(field('left', $._ambiguous_name)),
+            field('operator', choice('*', '&', '&&')),
+            field('right', $._declaration_or_expression_operand)
+          )
+        ),
+
+      postfix_operand: ($) =>
+        prec.left(
+          PREC.CALL,
+          seq(
+            field('operand', $._declaration_or_expression_operand),
+            choice($.parenthesized_operands, alias($.subscript_argument_list, sym('bracketed_operands')))
+          )
         ),
 
       // A typedef's tokens before its `;` are a rule of their own so that every context a typedef appears in shares their

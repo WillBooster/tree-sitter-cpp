@@ -38,7 +38,7 @@ evaluation and header inclusion are left to a preprocessor. Name lookup, type ch
 are left to a compiler. In ambiguous declaration and expression syntax, the chosen tree can therefore differ from
 the compiler's interpretation. In `T x(N(i) = value);`, `N` can name a type in a defaulted parameter
 or a callable whose result receives an assignment. The `ambiguous_declarator` node preserves the name of `x`
-and each `parameter_or_argument` until the consumer can resolve `N`.
+and each `parameter_or_argument`, including its parenthesized operands and the value after `=`, until the consumer can resolve `N`.
 
 Syntax that real-world code hardly uses is left out where it would enlarge or slow down the parser: working-draft
 splices, function contracts and pack indexing; alternative tokens such as `bitand` used as reference declarators;
