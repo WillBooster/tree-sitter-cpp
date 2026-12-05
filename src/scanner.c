@@ -570,12 +570,13 @@ static void skip_qt_raw_string(TSLexer *lexer) {
     }
 }
 
-/// Checks that what follows the arguments is no function body, ref-qualifier, or other declarator continuation.
+/// Checks that what follows the arguments is no function body, ref-qualifier, `= delete`, or other declarator
+/// continuation.
 static bool ends_qt_emission(TSLexer *lexer) {
     bool newline = false;
     if (!skip_cpp_space(lexer, &newline, NULL)) return false;
     int32_t c = lexer->lookahead;
-    return c != '{' && c != ':' && c != '&' && !((uint32_t)((c | 0x20) - 'a') < 26u || c == '_');
+    return c != '{' && c != ':' && c != '&' && c != '=' && !((uint32_t)((c | 0x20) - 'a') < 26u || c == '_');
 }
 
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols) {
