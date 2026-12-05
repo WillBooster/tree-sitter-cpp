@@ -372,9 +372,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     // The built-in type keywords never lex as names, so that `record(int(x));` cannot declare a function named `int`,
     // except as the name of a macro, as in `#define bool int` and `#if defined(int)`.
     reserved: {
-      global: ($) => [$._non_pack_builtin_type, 'unsigned', 'signed', 'long', 'short'],
+      global: ($) => reservedBuiltinTypes($),
       marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type],
       macro_name: () => [],
+      declarator_operand: ($) => [...reservedBuiltinTypes($), $.this, ...expressionOnlyKeywords($)],
     },
 
     rules: {
@@ -726,10 +727,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _ambiguous_name: ($) =>
-        choice(
-          $.identifier,
-          alias($.template_function, sym('template_id')),
-          alias($._qualified_ambiguous_name, $.qualified_identifier)
+        reserved(
+          'declarator_operand',
+          choice(
+            $.identifier,
+            alias($.template_function, sym('template_id')),
+            alias($._qualified_ambiguous_name, $.qualified_identifier)
+          )
         ),
 
       _qualified_ambiguous_name: ($) =>
@@ -758,9 +762,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           PREC.CALL,
           seq(
             field('operand', $._declaration_or_expression_operand),
-            choice($.parenthesized_operands, alias($.subscript_argument_list, sym('bracketed_operands')))
+            choice($.parenthesized_operands, $.bracketed_operands)
           )
         ),
+
+      bracketed_operands: ($) => seq('[', $.expression, ']'),
 
       // A typedef's tokens before its `;` are a rule of their own so that every context a typedef appears in shares their
       // parse states; only the state after the `;` differs by what may follow the typedef.
@@ -1623,46 +1629,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       expression_keyword_parameter: ($) =>
         prec.dynamic(
           PREC.EXPRESSION_KEYWORD_PARAMETER,
-          seq(
-            optional('::'),
-            field(
-              'type',
-              alias(
-                choice(
-                  'nullptr',
-                  'NULL',
-                  $.true,
-                  $.false,
-                  'sizeof',
-                  'alignof',
-                  '_Alignof',
-                  '__alignof__',
-                  '__alignof',
-                  '_alignof',
-                  'offsetof',
-                  '_Generic',
-                  '__builtin_available',
-                  'asm',
-                  '__asm__',
-                  '__asm',
-                  'new',
-                  'delete',
-                  'co_await',
-                  'requires',
-                  'static_cast',
-                  'dynamic_cast',
-                  'const_cast',
-                  'reinterpret_cast',
-                  'typeid',
-                  'noexcept',
-                  'not',
-                  'compl',
-                  'operator'
-                ),
-                sym('type_identifier')
-              )
-            )
-          )
+          seq(optional('::'), field('type', alias(choice(...expressionOnlyKeywords($)), sym('type_identifier'))))
         ),
 
       _function_attributes_start: ($) =>
@@ -2783,6 +2750,46 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     },
   })
 );
+
+/** @param {NoInfer<GrammarSymbols<'_non_pack_builtin_type'>>} $ */
+function reservedBuiltinTypes($) {
+  return [$._non_pack_builtin_type, 'unsigned', 'signed', 'long', 'short'];
+}
+
+/** @param {NoInfer<GrammarSymbols<'true' | 'false'>>} $ */
+function expressionOnlyKeywords($) {
+  return [
+    'nullptr',
+    'NULL',
+    $.true,
+    $.false,
+    'sizeof',
+    'alignof',
+    '_Alignof',
+    '__alignof__',
+    '__alignof',
+    '_alignof',
+    'offsetof',
+    '_Generic',
+    '__builtin_available',
+    'asm',
+    '__asm__',
+    '__asm',
+    'new',
+    'delete',
+    'co_await',
+    'requires',
+    'static_cast',
+    'dynamic_cast',
+    'const_cast',
+    'reinterpret_cast',
+    'typeid',
+    'noexcept',
+    'not',
+    'compl',
+    'operator',
+  ];
+}
 
 /** @param {GrammarSymbols<'string_literal' | 'raw_string_literal' | '_suffixed_string' | 'user_defined_literal'>} $ */
 function stringComponent($) {

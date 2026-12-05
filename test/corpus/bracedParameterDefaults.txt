@@ -31,12 +31,15 @@ Box callback(Arg());
 Box defaulted(Arg((Point, Point)) = 0);
 int& slot(int);
 namespace access { int& operator+(Point); }
-void directInitialization() {
+struct Grid { int operator[](int, int); };
+void directInitialization(Grid grid) {
   int index = 0;
   Point point{};
   Box result(access::operator+(point) = 0);
   Box integer(slot(index) = 0);
   Box expression(slot(+index) = 0);
+  Box keyword(slot(sizeof(index)) = 0);
+  Box cell(slot(grid[index, index]) = 0);
   Box list(slot(index) = {});
 }
 
@@ -421,11 +424,26 @@ void directInitialization() {
             (parameter_list
               (parameter_declaration
                 (type_identifier))))))))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (operator_name)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type))
+            (parameter_declaration
+              (primitive_type)))))))
   (function_definition
     (primitive_type)
     (function_declarator
       (identifier)
-      (parameter_list))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (identifier))))
     (compound_statement
       (declaration
         (primitive_type)
@@ -470,6 +488,34 @@ void directInitialization() {
                 (argument_list
                   (unary_expression
                     (identifier))))
+              (number_literal)))))
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (identifier)
+          (argument_list
+            (assignment_expression
+              (call_expression
+                (identifier)
+                (argument_list
+                  (sizeof_expression
+                    (parenthesized_expression
+                      (identifier)))))
+              (number_literal)))))
+      (declaration
+        (type_identifier)
+        (init_declarator
+          (identifier)
+          (argument_list
+            (assignment_expression
+              (call_expression
+                (identifier)
+                (argument_list
+                  (subscript_expression
+                    (identifier)
+                    (subscript_argument_list
+                      (identifier)
+                      (identifier)))))
               (number_literal)))))
       (declaration
         (type_identifier)

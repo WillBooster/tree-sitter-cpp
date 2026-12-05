@@ -26685,31 +26685,35 @@
       ]
     },
     "_ambiguous_name": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
+      "type": "RESERVED",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
             "type": "SYMBOL",
-            "name": "template_function"
+            "name": "identifier"
           },
-          "named": true,
-          "value": "template_id"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_qualified_ambiguous_name"
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "template_function"
+            },
+            "named": true,
+            "value": "template_id"
           },
-          "named": true,
-          "value": "qualified_identifier"
-        }
-      ]
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_qualified_ambiguous_name"
+            },
+            "named": true,
+            "value": "qualified_identifier"
+          }
+        ]
+      },
+      "context_name": "declarator_operand"
     },
     "_qualified_ambiguous_name": {
       "type": "SEQ",
@@ -26885,18 +26889,30 @@
                 "name": "parenthesized_operands"
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "subscript_argument_list"
-                },
-                "named": true,
-                "value": "bracketed_operands"
+                "type": "SYMBOL",
+                "name": "bracketed_operands"
               }
             ]
           }
         ]
       }
+    },
+    "bracketed_operands": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "["
+        },
+        {
+          "type": "SYMBOL",
+          "name": "expression"
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
     },
     "_type_definition_head": {
       "type": "SEQ",
@@ -44475,6 +44491,148 @@
         "name": "_non_pack_builtin_type"
       }
     ],
-    "macro_name": []
+    "macro_name": [],
+    "declarator_operand": [
+      {
+        "type": "SYMBOL",
+        "name": "_non_pack_builtin_type"
+      },
+      {
+        "type": "STRING",
+        "value": "unsigned"
+      },
+      {
+        "type": "STRING",
+        "value": "signed"
+      },
+      {
+        "type": "STRING",
+        "value": "long"
+      },
+      {
+        "type": "STRING",
+        "value": "short"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "this"
+      },
+      {
+        "type": "STRING",
+        "value": "nullptr"
+      },
+      {
+        "type": "STRING",
+        "value": "NULL"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "true"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "false"
+      },
+      {
+        "type": "STRING",
+        "value": "sizeof"
+      },
+      {
+        "type": "STRING",
+        "value": "alignof"
+      },
+      {
+        "type": "STRING",
+        "value": "_Alignof"
+      },
+      {
+        "type": "STRING",
+        "value": "__alignof__"
+      },
+      {
+        "type": "STRING",
+        "value": "__alignof"
+      },
+      {
+        "type": "STRING",
+        "value": "_alignof"
+      },
+      {
+        "type": "STRING",
+        "value": "offsetof"
+      },
+      {
+        "type": "STRING",
+        "value": "_Generic"
+      },
+      {
+        "type": "STRING",
+        "value": "__builtin_available"
+      },
+      {
+        "type": "STRING",
+        "value": "asm"
+      },
+      {
+        "type": "STRING",
+        "value": "__asm__"
+      },
+      {
+        "type": "STRING",
+        "value": "__asm"
+      },
+      {
+        "type": "STRING",
+        "value": "new"
+      },
+      {
+        "type": "STRING",
+        "value": "delete"
+      },
+      {
+        "type": "STRING",
+        "value": "co_await"
+      },
+      {
+        "type": "STRING",
+        "value": "requires"
+      },
+      {
+        "type": "STRING",
+        "value": "static_cast"
+      },
+      {
+        "type": "STRING",
+        "value": "dynamic_cast"
+      },
+      {
+        "type": "STRING",
+        "value": "const_cast"
+      },
+      {
+        "type": "STRING",
+        "value": "reinterpret_cast"
+      },
+      {
+        "type": "STRING",
+        "value": "typeid"
+      },
+      {
+        "type": "STRING",
+        "value": "noexcept"
+      },
+      {
+        "type": "STRING",
+        "value": "not"
+      },
+      {
+        "type": "STRING",
+        "value": "compl"
+      },
+      {
+        "type": "STRING",
+        "value": "operator"
+      }
+    ]
   }
 }
