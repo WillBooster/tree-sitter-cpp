@@ -164,6 +164,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._field_declaration_list_item, $.bitfield_clause],
+      [$._declarator, $.init_declarator],
       [sym('expression'), sym('_keyword_led_expression')],
       [sym('_type_name_specifier'), sym('qualified_type_descriptor')],
       [sym('_for_statement_body'), sym('init_statement')],
@@ -1084,15 +1085,19 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
+      // In `Box x(slot(i) = 0);` the assignment to a call result competes with a defaulted parameter.
       optional_parameter_declaration: ($) =>
-        seq(
-          $._declaration_specifiers,
-          choice(
-            seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
-            seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
-          ),
-          '=',
-          field('default_value', choice($.expression, $.initializer_list))
+        prec.dynamic(
+          -1,
+          seq(
+            $._declaration_specifiers,
+            choice(
+              seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
+              seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
+            ),
+            '=',
+            field('default_value', choice($.expression, $.initializer_list))
+          )
         ),
 
       // Only a named pack takes annotations, so that after `...` a name such as `I` in `size_t... I` lexes as the pack's
@@ -1143,12 +1148,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       init_declarator: ($, original = missingOriginalRule()) =>
         choice(
           withDeclarator(replaceRuleField(original, 'value', $._initializer_value), $._declarator),
-          prec.dynamic(
-            1,
-            seq(
-              field('declarator', $._declarator),
-              field('value', choice(alias($._nonempty_argument_list, $.argument_list), $.initializer_list))
-            )
+          seq(
+            // Parenthesized names in `long(x)(f());` compete with a cast. A plain `Box x(Arg());` declares a function.
+            field('declarator', choice($._declarator, prec.dynamic(1, $.parenthesized_declarator))),
+            field('value', choice(alias($._nonempty_argument_list, $.argument_list), $.initializer_list))
           ),
           // A pointer or reference declarator takes the parameter list that follows its name, so `Foo* p(nullptr);`
           // would otherwise read only as a function taking a parameter of type `nullptr`. These alternatives reduce the

@@ -616,12 +616,11 @@ void f() {
             (alignof_expression
               (type_descriptor
                 (type_identifier))))))
-      (expression_statement
-        (call_expression
-          (call_expression
-            (primitive_type)
-            (argument_list
-              (identifier)))
+      (declaration
+        (primitive_type)
+        (init_declarator
+          (parenthesized_declarator
+            (identifier))
           (argument_list
             (call_expression
               (identifier)

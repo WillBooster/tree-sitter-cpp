@@ -27,6 +27,7 @@ void abstractExpression(Point (Arg) = nullptr) {}
 void explicitFunctionType(Point (int) = {});
 void qualified(const Point (*points)[3] = {});
 struct Box { Box(int); };
+Box callback(Arg());
 int& slot(int);
 void directInitialization() {
   int index = 0;
@@ -376,6 +377,15 @@ void directInitialization() {
           (parameter_list
             (parameter_declaration
               (primitive_type)))))))
+  (declaration
+    (type_identifier)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (abstract_function_declarator
+            (parameter_list))))))
   (declaration
     (primitive_type)
     (reference_declarator
