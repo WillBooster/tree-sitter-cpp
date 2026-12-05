@@ -49,9 +49,13 @@ A valid unnamed bit-field keeps its width expression. For example, `Count : size
 Qt expands `emit` during preprocessing. In written source, `emit changed();` can form a C++ declaration.
 Formatters can use syntax ranges together with the original tokens to preserve the spelling.
 
-Syntax that real-world code hardly uses is left out where it would enlarge or slow down the parser: working-draft
-splices, function contracts and pack indexing; alternative tokens such as `bitand` used as reference declarators;
-and conditional groups that split one statement, such as a `try` block or an `else if` chain.
+A preprocessing conditional can supply a call argument after a comma. Its branches and closing `#endif` stay inside
+the argument list. A conditional can also enclose catch handlers. A branch that includes a handler and a following
+declaration keeps both in their enclosing scope.
+
+Some directive placements still produce diagnostics, including splitting a `try` body's braces between conditional
+groups or starting an `if` condition inside each branch and finishing it after `#endif`. Other omitted forms include
+working-draft splices, function contracts, pack indexing and alternative tokens such as `bitand` in reference declarators.
 
 ## Support Scope
 
