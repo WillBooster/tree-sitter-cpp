@@ -165,6 +165,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._field_declaration_list_item, $.bitfield_clause],
       [$._declarator, $.init_declarator],
+      [$._nonempty_argument_list, $._parenthesized_comma],
+      [$.parenthesized_expression, $._nonempty_argument_list],
+      [$._type_name_specifier, $._nonempty_argument_list],
       [$._array_bound, $.structured_binding_declarator],
       [$.parameter_or_argument, $._direct_operand],
       [$._qualified_ambiguous_name, $.qualified_identifier],
@@ -1933,6 +1936,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _co_yield_expression: ($) =>
         prec.right(PREC.ASSIGNMENT, seq('co_yield', choice($.expression, $.initializer_list))),
 
+      co_yield_or_call_expression: ($) =>
+        prec.dynamic(1, prec(PREC.CALL, seq('co_yield', alias($._nonempty_argument_list, $.parenthesized_operands)))),
+
       throw_statement: ($) => prec(1, seq($._throw_expression, ';')),
 
       _throw_expression: ($) => prec.right(PREC.ASSIGNMENT, seq('throw', optional($.expression))),
@@ -1987,6 +1993,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       call_expression: ($, original = missingOriginalRule()) =>
         choice(
           prec.dynamic(1, original),
+          prec(
+            PREC.CALL,
+            seq(
+              field('function', alias('co_yield', $.identifier)),
+              field('arguments', alias($._empty_argument_list, $.argument_list))
+            )
+          ),
           prec.dynamic(
             PREC.BUILT_IN_CAST,
             seq(
@@ -2348,7 +2361,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
-      argument_list: ($) => choice(seq('(', ')'), $._nonempty_argument_list),
+      argument_list: ($) => choice($._empty_argument_list, $._nonempty_argument_list),
+      _empty_argument_list: () => seq('(', ')'),
       _nonempty_argument_list: ($) => seq('(', callArguments($), ')'),
 
       operator_argument: () =>
@@ -2520,6 +2534,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       expression: ($, original = missingOriginalRule()) =>
         choice(
           original,
+          // A bare co_yield is a pre-C++20 name. An operand can start a yield-expression.
+          prec(PREC.ASSIGNMENT - 1, alias('co_yield', $.identifier)),
+          $.co_yield_or_call_expression,
           alias($._co_yield_expression, sym('co_yield_expression')),
           alias($._throw_expression, sym('throw_expression')),
           alias($.pointer_to_member_expression, $.binary_expression),

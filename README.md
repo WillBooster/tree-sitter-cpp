@@ -18,8 +18,9 @@ This fork fixes parsing bugs and raises conformance with the ISO C++ standard
 ## Language coverage
 
 The parser uses one grammar for syntax from C++98 onward, including syntax from the linked working draft. It has no
-compiler-style `-std` selection and does not guarantee complete conformance to any edition. The corpus provides
-examples of the forms it accepts:
+compiler-style `-std` selection and does not guarantee complete conformance to any edition. A declaration can use
+`co_yield` as a pre-C++20 name. An unqualified `co_yield(x)` can also introduce a C++20 yield expression. Its
+`co_yield_or_call_expression` node preserves the parenthesized operand for either reading. The corpus provides examples of the forms it accepts:
 
 | Syntax                                                    | Examples                                          |
 | --------------------------------------------------------- | ------------------------------------------------- |

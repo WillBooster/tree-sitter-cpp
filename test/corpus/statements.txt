@@ -564,8 +564,8 @@ co_return ready ? grid[co_yield(i)] : throw unavailable();
       (subscript_expression
         (identifier)
         (subscript_argument_list
-          (co_yield_expression
-            (parenthesized_expression
+          (co_yield_or_call_expression
+            (parenthesized_operands
               (identifier)))))
       (throw_expression
         (call_expression
