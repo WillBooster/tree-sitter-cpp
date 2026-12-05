@@ -6283,10 +6283,6 @@
             "named": true
           },
           {
-            "type": "identifier",
-            "named": true
-          },
-          {
             "type": "type_descriptor",
             "named": true
           }
@@ -8902,7 +8898,11 @@
       "required": false,
       "types": [
         {
-          "type": "expression",
+          "type": "_logical_or_expression",
+          "named": true
+        },
+        {
+          "type": "conditional_expression",
           "named": true
         },
         {

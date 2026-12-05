@@ -988,7 +988,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           commaSep(
             choice(
               $.parameter_declaration,
-              $.optional_parameter_declaration,
+              alias($._optional_template_parameter, $.optional_parameter_declaration),
               $.type_parameter_declaration,
               $.variadic_parameter_declaration,
               $.variadic_type_parameter_declaration,
@@ -1191,14 +1191,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       optional_parameter_declaration: ($) =>
+        seq($._parameter_default_head, field('default_value', choice($.expression, $.initializer_list))),
+      _optional_template_parameter: ($) =>
+        seq($._parameter_default_head, field('default_value', choice($._constant_expression, $.initializer_list))),
+      _parameter_default_head: ($) =>
         seq(
           $._declaration_specifiers,
           choice(
             seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
             seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
           ),
-          '=',
-          field('default_value', choice($.expression, $.initializer_list))
+          '='
         ),
 
       // Only a named pack takes annotations, so that after `...` a name such as `I` in `size_t... I` lexes as the pack's
@@ -1736,7 +1739,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               prec.dynamic(3, alias($._template_argument_type_identifier, $.type_descriptor)),
               prec.dynamic(3, $.type_descriptor),
               prec.dynamic(2, alias($.type_parameter_pack_expansion, $.parameter_pack_expansion)),
-              prec.dynamic(1, choice($.expression, $.parameter_pack_expansion))
+              prec.dynamic(
+                1,
+                choice($._constant_expression, alias($._constant_pack_expansion, $.parameter_pack_expansion))
+              )
             )
           ),
           alias(sym('_template_close'), '>')
@@ -2070,7 +2076,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             field('declarator', optional($._new_declarator))
           )
         ),
-      new_declarator: ($) => prec.right(seq('[', field('length', $.expression), ']', optional($.new_declarator))),
+      new_declarator: ($) => newArrayDimension($, $.expression),
+      _new_array_dimension: ($) => newArrayDimension($, $._constant_expression),
 
       // `[]` as one token keeps `delete[] P;` from reading as `delete` of a lambda whose all-caps `P` is a macro.
       _array_delete_operator: () => prec(PREC.LAMBDA + 1, seq(optional('::'), 'delete', choice('[]', seq('[', ']')))),
@@ -2245,7 +2252,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       fold_expression: ($) => seq('(', choice($._unary_right_fold, $._unary_left_fold, $._binary_fold), ')'),
 
-      parameter_pack_expansion: ($) => prec(-1, seq(field('pattern', $.expression), '...')),
+      parameter_pack_expansion: ($) => packExpansion($.expression),
+      _constant_pack_expansion: ($) => packExpansion($._constant_expression),
 
       type_parameter_pack_expansion: ($) => seq(field('pattern', $.type_descriptor), '...'),
 
@@ -3306,6 +3314,16 @@ function cppExpression($, logicalOr) {
     $.contextual_co_yield_expression,
     alias($._throw_expression, sym('throw_expression'))
   );
+}
+
+/** @param {Rule} pattern */
+function packExpansion(pattern) {
+  return prec(-1, seq(field('pattern', pattern), '...'));
+}
+
+/** @param {GrammarSymbols<'_new_array_dimension' | 'new_declarator'>} $ @param {Rule} length */
+function newArrayDimension($, length) {
+  return prec.right(seq('[', field('length', length), ']', optional(alias($._new_array_dimension, $.new_declarator))));
 }
 
 /** @param {Rule} rule */
