@@ -204,6 +204,7 @@ test('keeps declarations inside nested handler guards at their physical scope', 
   try {
     for (const nested of ['catch (float) {}', '#define C 1']) {
       const branch = `#if A
+#pragma message("nested handlers")
 #if B
 ${nested}
 #endif

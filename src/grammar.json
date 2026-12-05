@@ -25688,24 +25688,37 @@
             "type": "SEQ",
             "members": [
               {
-                "type": "REPEAT1",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "preproc_if"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "preproc_ifdef"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_catch_with_directives"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "preproc_if"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "preproc_ifdef"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_standalone_preproc_directive"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "catch_clause"
+                        }
+                      ]
                     }
-                  ]
-                }
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "catch_clause"
+                  }
+                ]
               },
               {
                 "type": "REPEAT",
@@ -25736,34 +25749,47 @@
             "type": "SEQ",
             "members": [
               {
-                "type": "REPEAT1",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_if_in_block"
-                      },
-                      "named": true,
-                      "value": "preproc_if"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_ifdef_in_block"
-                      },
-                      "named": true,
-                      "value": "preproc_ifdef"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_catch_with_directives"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "preproc_if_in_block"
+                          },
+                          "named": true,
+                          "value": "preproc_if"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "preproc_ifdef_in_block"
+                          },
+                          "named": true,
+                          "value": "preproc_ifdef"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_standalone_preproc_directive"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "catch_clause"
+                        }
+                      ]
                     }
-                  ]
-                }
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "catch_clause"
+                  }
+                ]
               },
               {
                 "type": "REPEAT",
@@ -25794,34 +25820,47 @@
             "type": "SEQ",
             "members": [
               {
-                "type": "REPEAT1",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_if_in_field_declaration_list"
-                      },
-                      "named": true,
-                      "value": "preproc_if"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_ifdef_in_field_declaration_list"
-                      },
-                      "named": true,
-                      "value": "preproc_ifdef"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_catch_with_directives"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "preproc_if_in_field_declaration_list"
+                          },
+                          "named": true,
+                          "value": "preproc_if"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "preproc_ifdef_in_field_declaration_list"
+                          },
+                          "named": true,
+                          "value": "preproc_ifdef"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_standalone_preproc_directive"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "catch_clause"
+                        }
+                      ]
                     }
-                  ]
-                }
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "catch_clause"
+                  }
+                ]
               },
               {
                 "type": "REPEAT",
@@ -45370,6 +45409,15 @@
     [
       "_declarator",
       "init_declarator"
+    ],
+    [
+      "_field_conditional_item"
+    ],
+    [
+      "_block_conditional_item"
+    ],
+    [
+      "_namespace_conditional_item"
     ],
     [
       "_field_declaration_list_item",

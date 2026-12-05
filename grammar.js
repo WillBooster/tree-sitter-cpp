@@ -163,6 +163,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$._field_conditional_item],
+      [$._block_conditional_item],
+      [$._namespace_conditional_item],
       [$._field_declaration_list_item, $._field_conditional_item],
       [$._block_item, $._block_conditional_item],
       [$._top_level_item, $._namespace_conditional_item],
@@ -3643,7 +3646,8 @@ function conditionalScopeItems(suffix, item) {
   const guards = ['preproc_if', 'preproc_ifdef'].map((name) =>
     suffix ? alias(sym(name + suffix), sym(name)) : sym(name)
   );
-  const handlers = repeat1(choice(...guards, sym('_catch_with_directives')));
+  const catchClause = sym('catch_clause');
+  const handlers = seq(repeat(choice(...guards, sym('_standalone_preproc_directive'), catchClause)), catchClause);
   return choice(repeat1(item), prec.dynamic(-2, seq(handlers, repeat(item))));
 }
 
