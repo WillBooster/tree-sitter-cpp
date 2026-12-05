@@ -2,8 +2,6 @@
 examples/obs-studio/frontend/OBSApp_Themes.cpp
 examples/obs-studio/frontend/components/AbsoluteSlider.cpp
 examples/obs-studio/frontend/components/AlignmentSelector.cpp
-examples/obs-studio/frontend/components/BalanceSlider.hpp
-examples/obs-studio/frontend/components/ClickableLabel.hpp
 examples/obs-studio/frontend/components/FocusList.cpp
 examples/obs-studio/frontend/components/MenuButton.cpp
 examples/obs-studio/frontend/components/SceneTree.cpp
@@ -27,13 +25,11 @@ examples/obs-studio/frontend/utility/RemoteTextThread.cpp
 examples/obs-studio/frontend/utility/RemuxEntryPathItemDelegate.cpp
 examples/obs-studio/frontend/utility/RemuxQueueModel.cpp
 examples/obs-studio/frontend/utility/RemuxWorker.cpp
-examples/obs-studio/frontend/utility/ResizeSignaler.hpp
 examples/obs-studio/frontend/utility/ScreenshotObj.cpp
 examples/obs-studio/frontend/utility/ThumbnailItem.cpp
 examples/obs-studio/frontend/utility/ThumbnailView.cpp
 examples/obs-studio/frontend/utility/WhatsNewBrowserInitThread.cpp
 examples/obs-studio/frontend/utility/WhatsNewInfoThread.cpp
-examples/obs-studio/frontend/widgets/OBSBasicPreview.hpp
 examples/obs-studio/frontend/widgets/OBSBasic_Dropfiles.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_OutputHandler.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_Recording.cpp

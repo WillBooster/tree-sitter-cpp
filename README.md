@@ -34,7 +34,6 @@ The corpus provides examples of the forms it accepts:
 | C++23 consteval if statements                             | [Statements](test/corpus/statements.txt)          |
 | Working-draft reflection operator and annotations         | [Reflection](test/corpus/reflection.txt)          |
 | Microsoft declaration specifiers and calling conventions  | [Microsoft extensions](test/corpus/microsoft.txt) |
-| Qt `signals` and `slots` sections                         | [Qt](test/corpus/qt.txt)                          |
 
 The tree describes the written source. Preprocessing branches remain in the tree; macro expansion, condition
 evaluation and header inclusion are left to a preprocessor. Name lookup, type checking and other semantic validation
@@ -42,6 +41,10 @@ are left to a compiler. In ambiguous declaration and expression syntax, the chos
 the compiler's interpretation. In `T x(N(i) = value);`, `N` can name a type in a defaulted parameter
 or a callable whose result receives an assignment. The `ambiguous_declarator` node preserves the name of `x`
 and each `parameter_or_argument`, including its parenthesized operands and the value after `=`, until the consumer can resolve `N`.
+
+Qt expands `emit`, `signals` and `slots` during preprocessing. In unexpanded source, `emit changed();` can form a
+C++ declaration and a section such as `public slots:` can produce a diagnostic. Formatters that preserve Qt macros
+can use the original tokens and the source ranges of syntax nodes, including error nodes.
 
 Syntax that real-world code hardly uses is left out where it would enlarge or slow down the parser: working-draft
 splices, function contracts and pack indexing; alternative tokens such as `bitand` used as reference declarators;

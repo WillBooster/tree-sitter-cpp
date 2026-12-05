@@ -15563,40 +15563,8 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "access_specifier"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_qt_slots_specifier"
-                  },
-                  "named": true,
-                  "value": "access_specifier"
-                }
-              ]
-            },
-            {
-              "type": "STRING",
-              "value": ":"
-            }
-          ]
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_qt_signals"
-              },
-              "named": true,
-              "value": "access_specifier"
+              "type": "SYMBOL",
+              "name": "access_specifier"
             },
             {
               "type": "STRING",
@@ -15634,26 +15602,8 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_declaration_specifiers"
-            },
-            {
-              "type": "FIELD",
-              "name": "type",
-              "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_qt_signals"
-                },
-                "named": true,
-                "value": "type_identifier"
-              }
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "_declaration_specifiers"
         },
         {
           "type": "CHOICE",
@@ -32801,32 +32751,6 @@
         }
       ]
     },
-    "_qt_slots_specifier": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "public"
-            },
-            {
-              "type": "STRING",
-              "value": "private"
-            },
-            {
-              "type": "STRING",
-              "value": "protected"
-            }
-          ]
-        },
-        {
-          "type": "STRING",
-          "value": "slots"
-        }
-      ]
-    },
     "reference_declarator": {
       "type": "PREC_DYNAMIC",
       "value": 1,
@@ -42733,10 +42657,6 @@
       "_nonempty_argument_list"
     ],
     [
-      "_field_declaration_list_item",
-      "bitfield_clause"
-    ],
-    [
       "_declarator",
       "init_declarator"
     ],
@@ -44676,10 +44596,6 @@
     {
       "type": "SYMBOL",
       "name": "_annotation_close"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_qt_signals"
     }
   ],
   "inline": [

@@ -151,7 +151,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_macro_identifier_end'),
       sym('_declarator_macro_name'),
       sym('_annotation_close'),
-      sym('_qt_signals'),
     ],
 
     conflicts: ($, original) => [
@@ -163,7 +162,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_logical_or_expression'), sym('parenthesized_qualified_identifier')],
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
-      [$._field_declaration_list_item, $.bitfield_clause],
       [$._declarator, $.init_declarator],
       [$.compound_literal_expression, $._logical_or_expression],
       [$._class_name, $._logical_or_expression],
@@ -1469,7 +1467,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       field_declaration: ($) =>
         seq(
-          choice($._declaration_specifiers, field('type', alias(sym('_qt_signals'), sym('type_identifier')))),
+          $._declaration_specifiers,
           commaSep(
             choice(
               $.bitfield_clause,
@@ -1568,11 +1566,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       access_specifier: () => choice('public', 'private', 'protected'),
-
-      // Qt's moc reads `signals` and `slots`, which the preprocessor removes or turns into an access specifier. The
-      // scanner admits `signals` only before a single colon, so that it stays a name elsewhere, as in `signals *pending;`
-      // or `signals::Connection c;`.
-      _qt_slots_specifier: () => seq(choice('public', 'private', 'protected'), 'slots'),
 
       _unattributed_declarator: ($, original = missingOriginalRule()) =>
         choice(
@@ -2935,7 +2928,7 @@ function trailingAnnotationRule($, annotation) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'template_declaration' | 'inline_method_definition' | 'function_definition' | 'constructor_or_destructor_definition' | 'constructor_or_destructor_declaration' | 'declaration' | 'operator_cast_definition' | 'operator_cast_declaration' | 'friend_declaration' | 'access_specifier' | '_qt_slots_specifier' | 'alias_declaration' | 'using_declaration' | 'type_definition' | 'static_assert_declaration' | 'consteval_block_declaration'>>} $
+ * @param {NoInfer<GrammarSymbols<'template_declaration' | 'inline_method_definition' | 'function_definition' | 'constructor_or_destructor_definition' | 'constructor_or_destructor_declaration' | 'declaration' | 'operator_cast_definition' | 'operator_cast_declaration' | 'friend_declaration' | 'access_specifier' | 'alias_declaration' | 'using_declaration' | 'type_definition' | 'static_assert_declaration' | 'consteval_block_declaration'>>} $
  * @returns {RuleOrLiteral[]}
  */
 function cppClassMembers($) {
@@ -2947,8 +2940,7 @@ function cppClassMembers($) {
     alias($.operator_cast_definition, $.function_definition),
     alias($.operator_cast_declaration, $.declaration),
     $.friend_declaration,
-    seq(choice($.access_specifier, alias($._qt_slots_specifier, $.access_specifier)), ':'),
-    seq(alias(sym('_qt_signals'), $.access_specifier), ':'),
+    seq($.access_specifier, ':'),
     $.alias_declaration,
     $.using_declaration,
     $.type_definition,

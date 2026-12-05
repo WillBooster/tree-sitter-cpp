@@ -10930,10 +10930,6 @@
     "named": false
   },
   {
-    "type": "slots",
-    "named": false
-  },
-  {
     "type": "statement_identifier",
     "named": true
   },

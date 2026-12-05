@@ -50,7 +50,6 @@ enum TokenType {
     MACRO_IDENTIFIER_END,
     DECLARATOR_MACRO_NAME,
     ANNOTATION_CLOSE,
-    QT_SIGNALS,
     TOKEN_COUNT
 };
 
@@ -176,10 +175,6 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
 static bool scan_macro_name_rest(TSLexer *lexer, MacroName *name, bool has_name);
 static inline void reset(Scanner *scanner);
-static bool scan_qt_signals(TSLexer *lexer);
-static bool scan_qt_section_colon(TSLexer *lexer);
-static bool skip_qt_comment(TSLexer *lexer, uint32_t *budget);
-static int32_t next_qt_character(TSLexer *lexer, uint32_t *budget, bool line_comment);
 static inline void advance(TSLexer *lexer);
 
 void *tree_sitter_cpp_external_scanner_create(void) {
@@ -271,8 +266,7 @@ static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner
     if (c == '>') return valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE];
     if (c == '/') return valid_symbols[DECLARATOR_MACRO_NAME];
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
-    return (c == 's' && valid_symbols[QT_SIGNALS]) ||
-        any_attribute_valid(valid_symbols) ||
+    return any_attribute_valid(valid_symbols) ||
         (valid_symbols[DECLARATOR_MACRO_NAME] && ((c - 'A') < 26u || c == '_')) ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)c)) ||
         (c == '_' && valid_symbols[PRAGMA_OPERATOR] && scanner->directives.pragmas);
@@ -388,67 +382,7 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
     if (valid_symbols[DECLARATOR_MACRO_NAME] && starts_declarator_macro_scan(lexer->lookahead)) {
         return scan_declarator_macro_name(scanner, lexer, valid_symbols, newline);
     }
-    if (valid_symbols[QT_SIGNALS] && lexer->lookahead == 's') return scan_qt_signals(lexer);
     return scan_declaration_attribute(scanner, lexer, valid_symbols, false);
-}
-
-/// Scans Qt's `signals` before the single colon of a class section, leaving `signals::` and other uses of the name to
-/// the parser.
-static bool scan_qt_signals(TSLexer *lexer) {
-    for (const char *c = "signals"; *c; c++) {
-        if (lexer->lookahead != *c) return false;
-        advance(lexer);
-    }
-    lexer->mark_end(lexer);
-    if (!scan_qt_section_colon(lexer)) return false;
-    lexer->result_symbol = QT_SIGNALS;
-    return true;
-}
-
-static bool scan_qt_section_colon(TSLexer *lexer) {
-    uint32_t budget = 1024;
-    for (;;) {
-        int32_t c = next_qt_character(lexer, &budget, false);
-        if (c == ':') {
-            int32_t next = next_qt_character(lexer, &budget, false);
-            return next >= 0 && next != ':';
-        }
-        if (is_cpp_space(c)) continue;
-        if (c != '/' || !skip_qt_comment(lexer, &budget)) return false;
-    }
-}
-
-static bool skip_qt_comment(TSLexer *lexer, uint32_t *budget) {
-    int32_t delimiter = next_qt_character(lexer, budget, false);
-    if (delimiter != '/' && delimiter != '*') return false;
-    bool line_comment = delimiter == '/';
-    int32_t previous = 0;
-    for (int32_t c = next_qt_character(lexer, budget, line_comment); c > 0; c = next_qt_character(lexer, budget, line_comment)) {
-        if (line_comment ? (c == '\n' || c == '\r') : (previous == '*' && c == '/')) return true;
-        previous = c;
-    }
-    return false;
-}
-
-// C++ joins spliced lines before recognizing comments, including in the delimiters and in a following scope operator.
-static int32_t next_qt_character(TSLexer *lexer, uint32_t *budget, bool line_comment) {
-    while (*budget > 0) {
-        if (at_eof(lexer)) return 0;
-        (*budget)--;
-        int32_t c = lexer->lookahead;
-        advance(lexer);
-        if (c != '\\') return c;
-        bool spaced = directive_horizontal(lexer->lookahead);
-        while (directive_horizontal(lexer->lookahead)) {
-            if (*budget == 0) return -1;
-            (*budget)--;
-            advance(lexer);
-        }
-        if (!scan_preproc_newline(lexer, false)) return c;
-        // Only line comments recognize C++23 splices with intervening horizontal whitespace in the grammar.
-        if (spaced && !line_comment) return -1;
-    }
-    return -1;
 }
 
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols) {
@@ -457,8 +391,7 @@ static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner
     if (peeked == '>') return valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE];
     if (peeked == '/') return valid_symbols[DECLARATOR_MACRO_NAME];
     if (!starts_macro_scan(peeked, false)) return false;
-    return (peeked == 's' && valid_symbols[QT_SIGNALS]) ||
-        any_attribute_valid(valid_symbols) ||
+    return any_attribute_valid(valid_symbols) ||
         (valid_symbols[DECLARATOR_MACRO_NAME] && ((peeked >= 'A' && peeked <= 'Z') || peeked == '_')) ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
         (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(&scanner->directives));
@@ -565,10 +498,10 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 42, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 41, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || valid_symbols[DECLARATOR_MACRO_NAME] ||
-        valid_symbols[ANNOTATION_CLOSE] || valid_symbols[QT_SIGNALS]) {
+        valid_symbols[ANNOTATION_CLOSE]) {
         return false;
     }
     return empty_directives_only_valid(valid_symbols, extras, sizeof extras);

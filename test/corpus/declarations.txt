@@ -3882,3 +3882,29 @@ struct S {
           (qualified_identifier
             (namespace_identifier)
             (type_identifier)))))))
+
+================================================================================
+An unnamed bit-field with a type named signals
+================================================================================
+
+using signals = unsigned;
+struct Bits {
+  signals : sizeof(int);
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (alias_declaration
+    (type_identifier)
+    (type_descriptor
+      (sized_type_specifier)))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (type_identifier)
+        (bitfield_clause
+          (sizeof_expression
+            (type_descriptor
+              (primitive_type))))))))
