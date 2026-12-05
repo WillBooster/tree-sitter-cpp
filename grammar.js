@@ -788,7 +788,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('name', choice($._ambiguous_name, alias($.dependent_identifier, sym('dependent_name'))))
         ),
 
-      parenthesized_operands: ($) => seq('(', commaSep($._declaration_or_expression_operand), ')'),
+      parenthesized_operands: ($) =>
+        seq('(', commaSep(seq($._declaration_or_expression_operand, optional('...'))), ')'),
 
       _declaration_or_expression_operand: ($) => choice($._declarator_operand, $.operator_operand),
 
