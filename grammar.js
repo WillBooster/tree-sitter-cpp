@@ -175,6 +175,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [
+        $._declarator,
+        $.attributed_declarator,
+        $._type_name_specifier,
+        $.contextual_co_yield_expression,
+        $._logical_or_expression,
+      ],
+      [$._declarator, $._type_name_specifier, $.contextual_co_yield_expression, $._logical_or_expression],
       [$.macro_specifier, $._class_name],
       [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier],
       [$._block_item, $._initializer_directive, $._standalone_preproc_directive],
@@ -1766,7 +1774,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _unattributed_declarator: ($, original = missingOriginalRule()) =>
         choice(
           original,
-          alias(choice(...LEGACY_IDENTIFIER_NAMES), $.identifier),
+          legacyYieldName($.identifier),
+          alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
           $.reference_declarator,
           alias($.qualified_pointer_declarator, $.qualified_identifier),
           $.qualified_identifier,

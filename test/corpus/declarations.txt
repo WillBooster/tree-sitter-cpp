@@ -3952,6 +3952,10 @@ co_yield (value) = 0;
 namespace N { [[maybe_unused]] co_yield first, ((annotated)) = 0; }
 static const co_yield (qualified) = 0;
 co_yield (*callback)();
+struct Callbacks {
+  co_yield (*read)(int) = nullptr;
+  int count;
+};
 template<class T> [[nodiscard]] co_yield (read)(T x) { return x; }
 namespace legacy {
   struct co_yield { using value_type = int; co_yield(); };
@@ -4006,6 +4010,22 @@ namespace legacy {
         (pointer_declarator
           (identifier)))
       (parameter_list)))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (type_identifier)
+        (function_declarator
+          (parenthesized_declarator
+            (pointer_declarator
+              (field_identifier)))
+          (parameter_list
+            (parameter_declaration
+              (primitive_type))))
+        (null))
+      (field_declaration
+        (primitive_type)
+        (field_identifier))))
   (template_declaration
     (template_parameter_list
       (type_parameter_declaration
