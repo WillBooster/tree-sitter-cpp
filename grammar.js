@@ -1995,7 +1995,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       new_declarator: ($) => prec.right(seq('[', field('length', $.expression), ']', optional($.new_declarator))),
 
-      // `[]` as one token keeps `delete[] p;` from reading as `delete` of a lambda whose `p` is a macro.
+      // `[]` as one token keeps `delete[] P;` from reading as `delete` of a lambda whose all-caps `P` is a macro.
       _array_delete_operator: () => prec(PREC.LAMBDA + 1, seq(optional('::'), 'delete', choice('[]', seq('[', ']')))),
 
       delete_expression: ($) => seq(choice(seq(optional('::'), 'delete'), $._array_delete_operator), $.expression),
