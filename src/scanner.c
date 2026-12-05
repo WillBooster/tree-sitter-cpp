@@ -184,6 +184,7 @@ static bool scan_qt_signal_name(TSLexer *lexer);
 static bool skip_qt_subscripts(TSLexer *lexer);
 static bool scan_qt_emitted_arguments(TSLexer *lexer);
 static void skip_qt_quoted(TSLexer *lexer, int32_t quote);
+static bool ends_qt_emission(TSLexer *lexer);
 static inline void advance(TSLexer *lexer);
 
 void *tree_sitter_cpp_external_scanner_create(void) {
@@ -506,8 +507,7 @@ static void skip_qt_quoted(TSLexer *lexer, int32_t quote) {
 static bool scan_qt_emitted_arguments(TSLexer *lexer) {
     uint32_t depth = 0;
     bool newline = false;
-    for (uint32_t length = 0; length < 256; length++) {
-        if (at_eof(lexer)) return false;
+    for (uint32_t length = 0; length < 256 && !at_eof(lexer); length++) {
         int32_t look = lexer->lookahead;
         if (look == '/') {
             // A slash that starts no comment divides, which only an emission's arguments do.
@@ -517,13 +517,17 @@ static bool scan_qt_emitted_arguments(TSLexer *lexer) {
         advance(lexer);
         if (look == '"' || look == '\'') skip_qt_quoted(lexer, look);
         if (look == '(') depth++;
-        if (look == ')' && --depth == 0) {
-            if (!skip_cpp_space(lexer, &newline, NULL)) return false;
-            int32_t c = lexer->lookahead;
-            return c != '{' && c != ':' && c != '&' && !((uint32_t)((c | 0x20) - 'a') < 26u || c == '_');
-        }
+        if (look == ')' && --depth == 0) return ends_qt_emission(lexer);
     }
-    return true;
+    return !at_eof(lexer);
+}
+
+/// Checks that what follows the arguments is no function body, ref-qualifier, or other declarator continuation.
+static bool ends_qt_emission(TSLexer *lexer) {
+    bool newline = false;
+    if (!skip_cpp_space(lexer, &newline, NULL)) return false;
+    int32_t c = lexer->lookahead;
+    return c != '{' && c != ':' && c != '&' && !((uint32_t)((c | 0x20) - 'a') < 26u || c == '_');
 }
 
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols) {
