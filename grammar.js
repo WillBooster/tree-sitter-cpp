@@ -163,6 +163,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$._scope_resolution, $.qualified_type_identifier],
+      [$._class_name, $.contextual_co_yield_expression, $._logical_or_expression],
+      [$._class_name, $.type_parameter_declaration],
+      [$._template_argument_type_identifier, $._logical_or_expression],
+      [$._sized_type_identifier, $.contextual_co_yield_expression],
+      [$._annotation_type_specifier, $.contextual_co_yield_expression],
+      [$._scope_resolution],
       [$.compound_literal_expression, $._logical_or_expression],
       [$._class_name, $._logical_or_expression],
       [$.lambda_capture_initializer, $._logical_or_expression],
@@ -2774,7 +2781,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       user_defined_literal: ($) => seq(choice($.number_literal, $.char_literal), $.literal_suffix),
 
       _type_identifier: ($, original = missingOriginalRule()) =>
-        choice(original, alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))),
+        choice(
+          original,
+          alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier')),
+          legacyYieldName(sym('type_identifier'))
+        ),
 
       _contextual_identifier: ($) => identifierWithKeywords($, ['co_yield', ...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES]),
 
@@ -2787,7 +2798,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _namespace_identifier: ($) =>
         choice(
           alias($.identifier, sym('namespace_identifier')),
-          alias(choice(...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES), sym('namespace_identifier'))
+          alias(choice(...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES), sym('namespace_identifier')),
+          legacyYieldName(sym('namespace_identifier'))
         ),
 
       _trailing_macro_specifier: ($) => trailingAnnotationRule($, (name) => field('name', name)),
@@ -2820,6 +2832,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     },
   })
 );
+
+/** @param {SymbolRule<string>} name */
+function legacyYieldName(name) {
+  // Share assignment precedence to retain both readings; the legacy name also loses to a neutral declarator (+3).
+  return prec(PREC.ASSIGNMENT, prec.dynamic(-4, alias('co_yield', name)));
+}
 
 /** @param {NoInfer<GrammarSymbols<'identifier'>>} $ @param {string[]} keywords */
 function identifierWithKeywords($, keywords) {
@@ -2967,8 +2985,7 @@ function nonBinaryExpressions($, original) {
   return [
     ...ruleMembers(original, 'CHOICE').filter((rule) => rule.type !== 'SYMBOL' || rule.name !== 'countof_expression'),
     prec.dynamic(PREC.MACRO_TYPE_ARGUMENT, alias(choice('unsigned', 'signed', 'long', 'short'), $.identifier)),
-    // Share assignment precedence to retain both readings; the legacy name also loses to a neutral declarator (+3).
-    prec(PREC.ASSIGNMENT, prec.dynamic(-4, alias('co_yield', $.identifier))),
+    legacyYieldName($.identifier),
     alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
     $.co_await_expression,
     $.requires_expression,
