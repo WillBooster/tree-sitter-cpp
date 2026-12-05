@@ -31,7 +31,7 @@ examples of the forms it accepts:
 | C++23 consteval if statements                             | [Statements](test/corpus/statements.txt)          |
 | Working-draft reflection operator and annotations         | [Reflection](test/corpus/reflection.txt)          |
 | Microsoft declaration specifiers and calling conventions  | [Microsoft extensions](test/corpus/microsoft.txt) |
-| Qt `signals` and `slots` sections and `emit` statements   | [Qt](test/corpus/qt.txt)                          |
+| Qt `signals` and `slots` sections                         | [Qt](test/corpus/qt.txt)                          |
 
 The tree describes the written source. Preprocessing branches remain in the tree; macro expansion, condition
 evaluation and header inclusion are left to a preprocessor. Name lookup, type checking and other semantic validation
@@ -55,7 +55,7 @@ field names, and the trees that error recovery produces may change; such changes
 
 The npm package ships `tree-sitter-cpp.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js, Bun,
-browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` 23.1.0 or later in the 23.x series. The parser uses
+browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` 28.0.1 or later in the 28.x series. The parser uses
 WillBooster/tree-sitter ABI `0x5742000e`, which upstream Tree-sitter runtimes reject; upgrade
 the grammar and runtime together. Install both:
 
@@ -105,11 +105,11 @@ The package also ships the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-cpp) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with. Use `willbooster-tree-sitter` 23.1.0 or later in the 23.x series; upstream Tree-sitter runtimes reject ABI
+fuzzed with. Use `willbooster-tree-sitter` 28.0.1 or later in the 28.x series; upstream Tree-sitter runtimes reject ABI
 `0x5742000e`:
 
 ```sh
-cargo add --rename tree-sitter willbooster-tree-sitter@23.1.0
+cargo add --rename tree-sitter willbooster-tree-sitter@28.0.1
 cargo add --rename tree-sitter-cpp willbooster-tree-sitter-cpp
 ```
 
@@ -148,7 +148,7 @@ and the release build regenerate the parsers before compiling them.
 
 - the corpus in `test/corpus`, with the native build and with the Wasm build (the first run downloads the WASI SDK);
 - a check that the real-world C++ files in `examples/`, the checked-in ones and those of the cloned repositories,
-  fail to parse exactly as listed in `script/known-failures.txt`. The first run clones the repositories. The example
+  produce diagnostics or known incorrect trees exactly as listed in `script/known-failures.txt`. The first run clones the repositories. The example
   repositories are pinned to commits in `script/parse-examples`. After a grammar change or a moved pin alters that
   list, `script/parse-examples` rewrites it; review its diff before committing;
 - a performance check (`test/unit/performance.test.ts`) that recovering from an error on each line takes linear

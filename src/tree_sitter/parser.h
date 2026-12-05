@@ -51,6 +51,10 @@ typedef struct {
 
 #define TS_LANGUAGE_FLAG_WASM 0x01u
 #define TS_LANGUAGE_FLAG_UNPARSEABLE 0x02u
+#define TS_LANGUAGE_FLAG_WIDE_ACTIONS 0x04u
+#define TS_LANGUAGE_FLAG_EXTRA_RETURNS 0x08u
+#define TS_LANGUAGE_FLAG_BLOCK_TABLE 0x10u
+#define TS_LANGUAGE_FLAG_ROLE_SITE_OFFSETS 0x20u
 
 typedef struct TSLexer TSLexer;
 
@@ -113,6 +117,8 @@ typedef union {
     uint8_t type;
     TSStateId state;
     bool extra;
+    bool starts_extra;
+    bool snapshot_role;
   } shift;
   struct {
     uint8_t type;
@@ -127,18 +133,35 @@ typedef union {
 typedef struct {
   uint16_t lex_state;
   uint16_t lex_state_after_extra;
-  uint16_t external_lex_state;
-  uint16_t external_lex_state_after_extra;
+  union {
+    uint16_t external_lex_state;
+    // For a no-lookahead mode, the ordinary return action when physical EOF has a different action.
+    uint16_t extra_return_action;
+  };
+  union {
+    uint16_t external_lex_state_after_extra;
+    uint16_t extra_eof_lex_state;
+  };
   uint16_t reserved_word_set_id;
 } TSLexerMode;
 
 // `parse_actions` packs each action list into one word per action. Every word holds an action's type in bits
-// 0-2, a shift's `extra` flag in bit 3, and in bits 8-23 a shift's state or the word index of a reduce's record.
+// 0-2. On shifts, bit 3 marks an extra, bit 4 opens an extra context, and bit 5 snapshots the leading identifier's role.
+// Bits 8-23 hold the shift destination or the word index of an ordinary reduction record.
 // The first word of a list also holds its action count in bits 25-31; an empty list is a single zero word.
 // Terminal parse-table cells store the action list index in bits 0-14 and `reusable` in bit 15. A reduce record
 // is two words: the symbol and child count, then the dynamic precedence and production id.
+// ABI 0x5742000f uses the full terminal cell as a list offset, bit 24 of the first
+// action for reuse, and bits 4-23 of a reduction for its record offset.
+#define TS_WIDE_ACTION_ABI 0x5742000fu
+#define TS_NAME_ROLES_ABI 0x57420014u
+#define TS_EXTRA_RETURN_ABI 0x57420010u
+#define TS_BLOCK_TABLE_ABI 0x57420011u
+#define TS_PARSE_ACTION_REUSABLE 0x1000000u
 #define TS_PARSE_ACTION_TYPE_MASK 0x7u
 #define TS_PARSE_ACTION_EXTRA 0x8u
+#define TS_PARSE_ACTION_EXTRA_START 0x10u
+#define TS_PARSE_ACTION_ROLE_SNAPSHOT 0x20u
 #define TS_PARSE_ACTION_MASK 0xffffffu
 #define TS_PARSE_ACTION_COUNT_SHIFT 25
 #define TS_PARSE_TABLE_REUSABLE_FLAG 0x8000u
@@ -201,6 +224,8 @@ struct TSLanguage {
   const TSMapSlice *supertype_map_slices;
   const TSSymbol *supertype_map_entries;
   TSLanguageMetadata metadata;
+  uint32_t name_role_word_count;
+  const uint16_t *name_roles;
 };
 
 static inline bool set_contains(const TSCharacterRange *ranges, uint32_t len, int32_t lookahead) {
@@ -241,11 +266,15 @@ static inline bool set_contains(const TSCharacterRange *ranges, uint32_t len, in
 
 #define SHIFT(state_value) (TSParseActionTypeShift | ((uint32_t)(state_value) << 8))
 
+#define SHIFT_EXTRA_START(state_value) (SHIFT(state_value) | TS_PARSE_ACTION_EXTRA_START)
 #define SHIFT_EXTRA() (TSParseActionTypeShift | TS_PARSE_ACTION_EXTRA)
 
 #define REDUCE(record) (TSParseActionTypeReduce | ((uint32_t)(record) << 8))
 
 #define REDUCE_EXTRA(record) (TSParseActionTypeReduceExtra | ((uint32_t)(record) << 8))
+
+#define REDUCE_WIDE(record) (TSParseActionTypeReduce | ((uint32_t)(record) << 4))
+#define REDUCE_EXTRA_WIDE(record) (TSParseActionTypeReduceExtra | ((uint32_t)(record) << 4))
 
 #define RECOVER() TSParseActionTypeRecover
 

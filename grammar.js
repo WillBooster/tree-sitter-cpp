@@ -152,7 +152,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_declarator_macro_name'),
       sym('_annotation_close'),
       sym('_qt_signals'),
-      sym('_qt_emit'),
     ],
 
     conflicts: ($, original) => [
@@ -163,7 +162,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('template_type'), sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('expression'), sym('parenthesized_qualified_identifier')],
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
-      [sym('type_specifier'), sym('argument_list')],
+      [sym('type_specifier'), sym('_nonempty_argument_list')],
       [sym('expression'), sym('_keyword_led_expression')],
       [sym('_type_name_specifier'), sym('qualified_type_descriptor')],
       [sym('_for_statement_body'), sym('init_statement')],
@@ -292,7 +291,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.expression, $._lambda_capture_identifier],
       [$.expression, $._lambda_capture],
       [$.structured_binding_declarator, $._lambda_capture_identifier],
-      [$.parameter_list, $.argument_list],
       [$.type_specifier, $.call_expression],
       [$.sized_type_specifier, $.expression, $.call_expression],
       [$.sized_type_specifier, $.expression],
@@ -1144,7 +1142,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       init_declarator: ($, original = missingOriginalRule()) =>
         choice(
           withDeclarator(replaceRuleField(original, 'value', $._initializer_value), $._declarator),
-          seq(field('declarator', $._declarator), field('value', choice($.argument_list, $.initializer_list))),
+          prec.dynamic(
+            1,
+            seq(
+              field('declarator', $._declarator),
+              field('value', choice(alias($._nonempty_argument_list, $.argument_list), $.initializer_list))
+            )
+          ),
           // A pointer or reference declarator takes the parameter list that follows its name, so `Foo* p(nullptr);`
           // would otherwise read only as a function taking a parameter of type `nullptr`. These alternatives reduce the
           // declarator before the argument list instead: outranking the expression reading when the argument is one
@@ -1871,10 +1875,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       co_return_statement: ($) => seq('co_return', optional(choice($.expression, $.initializer_list)), ';'),
 
-      // Qt's `emit` expands to nothing before a call of a signal, as in `emit changed(1);`. The scanner admits `emit` only
-      // before whitespace and a name, so that it stays a name elsewhere, as in `emit(x);`, `emit = true;` or `emit<T>(x)`.
-      emit_statement: ($) => seq(alias(sym('_qt_emit'), 'emit'), $.call_expression, ';'),
-
       co_yield_statement: ($) => prec.dynamic(1, seq('co_yield', choice($.expression, $.initializer_list), ';')),
 
       throw_statement: ($) => prec.dynamic(1, seq('throw', optional($.expression), ';')),
@@ -2290,7 +2290,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
-      argument_list: ($) => callArgumentList($),
+      argument_list: ($) => choice(seq('(', ')'), $._nonempty_argument_list),
+      _nonempty_argument_list: ($) => seq('(', callArguments($), ')'),
 
       operator_argument: () =>
         choice(
@@ -2689,12 +2690,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // otherwise, so that `char *buf __counted_by(len)` is annotated. A sized type alone, as `long` in
       // `ATTR(int, long)`, ranks one below instead, so a sized type alone does not decide for the function declarator.
       _trailing_macro_argument_list: ($) =>
-        callArgumentList(
-          $,
-          choice(
-            prec.dynamic(-2, $.type_descriptor),
-            prec.dynamic(-1, alias($._sized_type_descriptor, $.type_descriptor))
-          )
+        seq(
+          '(',
+          optional(
+            callArguments(
+              $,
+              choice(
+                prec.dynamic(-2, $.type_descriptor),
+                prec.dynamic(-1, alias($._sized_type_descriptor, $.type_descriptor))
+              )
+            )
+          ),
+          ')'
         ),
 
       _sized_type_descriptor: ($) => field('type', $.sized_type_specifier),
@@ -2744,7 +2751,7 @@ function leadingMacroCallRule($, precedence, name) {
  * @param {NoInfer<GrammarSymbols<'expression' | 'parameter_pack_expansion' | 'initializer_list' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
  * @param {Rule} [extra]
  */
-function callArgumentList($, extra) {
+function callArguments($, extra) {
   const argument = choice(
     $.expression,
     $.parameter_pack_expansion,
@@ -2755,7 +2762,7 @@ function callArgumentList($, extra) {
     ...(extra ? [extra] : [])
   );
   const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
-  return seq('(', optional(choice(argument, seq(anyArgument, repeat1(seq(',', anyArgument))))), ')');
+  return choice(argument, seq(anyArgument, repeat1(seq(',', anyArgument))));
 }
 
 /**
@@ -3111,7 +3118,7 @@ function isOldStyleFunctionDefinition(rule) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'co_return_statement' | 'co_yield_statement' | 'emit_statement' | 'for_range_loop' | 'expansion_statement' | 'try_statement' | 'throw_statement'>>} $
+ * @param {NoInfer<GrammarSymbols<'co_return_statement' | 'co_yield_statement' | 'for_range_loop' | 'expansion_statement' | 'try_statement' | 'throw_statement'>>} $
  * @param {Rule} original
  */
 function withCppStatements($, original) {
@@ -3123,8 +3130,7 @@ function withCppStatements($, original) {
     $.for_range_loop,
     $.expansion_statement,
     $.try_statement,
-    $.throw_statement,
-    $.emit_statement
+    $.throw_statement
   );
 }
 
