@@ -489,21 +489,26 @@ static bool skip_qt_subscripts(TSLexer *lexer) {
     return true;
 }
 
-/// Skips the arguments after the signal name and checks that the statement ends there, unlike the out-of-class
-/// definition `emit Counters::next() { ... }` of a function returning a type named `emit`.
+/// Checks that the arguments after the signal name end the statement, unlike the out-of-class definition
+/// `emit Counters::next() { ... }` of a function returning a type named `emit`. Only parentheses are counted, since the
+/// arguments may hold braces, semicolons and literals, and the scan gives up as an emission after a bounded length, so
+/// that scans from successive statements stay linear in total.
 static bool scan_qt_emitted_arguments(TSLexer *lexer) {
     uint32_t depth = 0;
-    do {
+    for (uint32_t length = 0; length < 256; length++) {
+        if (at_eof(lexer)) return false;
         int32_t look = lexer->lookahead;
-        if (at_eof(lexer) || look == ';' || look == '{' || look == '}') return false;
         if (look == '(') depth++;
         if (look == ')') depth--;
         advance(lexer);
-    } while (depth > 0);
-    bool newline = false;
-    if (!skip_cpp_space(lexer, &newline, NULL)) return false;
-    int32_t c = lexer->lookahead;
-    return c != '{' && c != ':' && !((uint32_t)((c | 0x20) - 'a') < 26u || c == '_');
+        if (depth == 0) {
+            bool newline = false;
+            if (!skip_cpp_space(lexer, &newline, NULL)) return false;
+            int32_t c = lexer->lookahead;
+            return c != '{' && c != ':' && c != '&' && !((uint32_t)((c | 0x20) - 'a') < 26u || c == '_');
+        }
+    }
+    return true;
 }
 
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols) {
