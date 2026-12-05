@@ -451,7 +451,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     // except as the name of a macro, as in `#define bool int` and `#if defined(int)`.
     reserved: {
       global: ($) => reservedBuiltinTypes($),
-      marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type],
+      // A catch after a directive can otherwise start a macro-marked function outside the try.
+      marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type, 'catch'],
       macro_name: () => [],
       declarator_operand: ($) => [...reservedBuiltinTypes($), $.this, ...expressionOnlyKeywords($)],
     },
@@ -1566,13 +1567,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(
             $.attribute_specifier,
             $.attribute_declaration,
-            $._constructor_preproc_directive,
+            $._standalone_preproc_directive,
             alias(sym('preproc_if_in_constructor_initializers'), sym('preproc_if')),
             alias(sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef'))
           )
         ),
       _constructor_initializer_branch: ($) => seq($._constructor_initializers, optional(',')),
-      _constructor_preproc_directive: ($) =>
+      _standalone_preproc_directive: ($) =>
         choice($.preproc_include, $.preproc_def, $.preproc_function_def, $.preproc_call),
       ...preprocIf('_in_constructor_initializers', () => sym('_constructor_initializer_branch'), 0, false),
 
@@ -1599,7 +1600,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _field_initializer_conditional: ($) =>
         choice(
-          $._constructor_preproc_directive,
+          $._standalone_preproc_directive,
           alias(sym('preproc_if_in_field_initializer_list'), sym('preproc_if')),
           alias(sym('preproc_ifdef_in_field_initializer_list'), sym('preproc_ifdef'))
         ),
@@ -2136,26 +2137,23 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       try_statement: ($) => seq('try', field('body', $.compound_statement), repeat1($._catch_item)),
 
+      // A trailing conditional that only defines macros belongs to the enclosing scope.
       _catch_item: ($) =>
+        seq(repeat($._standalone_preproc_directive), choice($.catch_clause, prec.dynamic(-1, $._catch_conditional))),
+      _catch_conditional: () =>
         choice(
-          $.catch_clause,
           alias(sym('preproc_if_in_catch_clauses'), sym('preproc_if')),
           alias(sym('preproc_ifdef_in_catch_clauses'), sym('preproc_ifdef'))
         ),
+      _catch_branch_item: ($) => choice($._standalone_preproc_directive, $.catch_clause, $._catch_conditional),
+      ...preprocIf('_in_catch_clauses', () => sym('_catch_branch_item')),
 
-      ...preprocIf('_in_catch_clauses', () => sym('_catch_item')),
-
-      // A handler after #if also fits a separate function named catch, whose declarator has dynamic precedence 1.
       catch_clause: ($) =>
-        prec.dynamic(
-          2,
-          seq(
-            'catch',
-            field('parameters', alias($._catch_parameter_list, $.parameter_list)),
-            field('body', $.compound_statement)
-          )
+        seq(
+          'catch',
+          field('parameters', alias($._catch_parameter_list, $.parameter_list)),
+          field('body', $.compound_statement)
         ),
-
       _catch_parameter_list: ($) => seq('(', choice($.parameter_declaration, $.variadic_parameter), ')'),
 
       _expression_not_binary: ($, original = missingOriginalRule()) => choice(...nonBinaryExpressions($, original)),

@@ -551,12 +551,18 @@ __attribute__((noinline))
 #endif
 try {}
 #if TRACE
-catch (int) {}
+#define CODE int
+catch (CODE) {}
 #else
 catch (char) {}
 #endif
 #if TRACE
+#pragma clang diagnostic push
 catch (...) {}
+#pragma clang diagnostic pop
+#endif
+#if TRACE
+#undef CODE
 #endif
 int next();
 #endif
@@ -590,10 +596,13 @@ int next();
         (compound_statement)
         (preproc_if
           (identifier)
+          (preproc_def
+            (identifier)
+            (preproc_arg))
           (catch_clause
             (parameter_list
               (parameter_declaration
-                (primitive_type)))
+                (type_identifier)))
             (compound_statement))
           (preproc_else
             (catch_clause
@@ -603,10 +612,21 @@ int next();
               (compound_statement))))
         (preproc_if
           (identifier)
+          (preproc_call
+            (preproc_directive)
+            (preproc_arg))
           (catch_clause
             (parameter_list
               (variadic_parameter))
-            (compound_statement)))))
+            (compound_statement))
+          (preproc_call
+            (preproc_directive)
+            (preproc_arg)))))
+    (preproc_if
+      (identifier)
+      (preproc_call
+        (preproc_directive)
+        (preproc_arg)))
     (declaration
       (primitive_type)
       (function_declarator
