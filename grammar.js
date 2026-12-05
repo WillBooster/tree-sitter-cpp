@@ -3600,8 +3600,15 @@ function interleavePointerModifier(members, modifier) {
   if (pointerModifiers?.type !== 'REPEAT' || qualifiers?.type !== 'REPEAT') {
     throw new Error('The pointer modifier and qualifier groups must be adjacent repeats.');
   }
-  const modifiers = repeat(choice(pointerModifiers.content, qualifiers.content));
-  return [...members.slice(0, index), seq(modifiers, optional(seq(modifier, modifiers))), ...members.slice(index + 2)];
+  if (qualifiers.content.type !== 'CHOICE') throw new Error('Expected a choice of pointer qualifiers.');
+  // Give the first convention ordinary precedence so the following declarator can start with a macro or '('.
+  // Repeated conventions can use the inherited qualifier precedence after that.
+  const qualifiersBeforeConvention = qualifiers.content.members.filter(
+    (rule) => !(rule.type === 'PREC' && rule.content.type === 'SYMBOL' && rule.content.name === 'ms_call_modifier')
+  );
+  const before = repeat(choice(pointerModifiers.content, ...qualifiersBeforeConvention));
+  const after = repeat(choice(pointerModifiers.content, qualifiers.content));
+  return [...members.slice(0, index), seq(before, optional(seq(modifier, after))), ...members.slice(index + 2)];
 }
 
 /** @param {Rule} rule */

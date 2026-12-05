@@ -11879,33 +11879,20 @@
                         "name": "ms_pointer_modifier"
                       },
                       {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "type_qualifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          },
-                          {
-                            "type": "PREC",
-                            "value": -1,
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "ms_call_modifier"
-                            }
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "macro_specifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_conditional_macro_specifier"
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "macro_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_conditional_macro_specifier"
                       }
                     ]
                   }
@@ -12043,33 +12030,20 @@
                         "name": "ms_pointer_modifier"
                       },
                       {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "type_qualifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          },
-                          {
-                            "type": "PREC",
-                            "value": -1,
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "ms_call_modifier"
-                            }
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "macro_specifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_conditional_macro_specifier"
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "macro_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_conditional_macro_specifier"
                       }
                     ]
                   }
@@ -12207,33 +12181,20 @@
                         "name": "ms_pointer_modifier"
                       },
                       {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "type_qualifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          },
-                          {
-                            "type": "PREC",
-                            "value": -1,
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "ms_call_modifier"
-                            }
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "macro_specifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_conditional_macro_specifier"
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "macro_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_conditional_macro_specifier"
                       }
                     ]
                   }
@@ -12359,25 +12320,12 @@
                         "name": "ms_pointer_modifier"
                       },
                       {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "type_qualifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          },
-                          {
-                            "type": "PREC",
-                            "value": -1,
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "ms_call_modifier"
-                            }
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
                       }
                     ]
                   }
@@ -27856,33 +27804,20 @@
                         "name": "ms_pointer_modifier"
                       },
                       {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "type_qualifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          },
-                          {
-                            "type": "PREC",
-                            "value": -1,
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "ms_call_modifier"
-                            }
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "macro_specifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_conditional_macro_specifier"
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "macro_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_conditional_macro_specifier"
                       }
                     ]
                   }
@@ -31759,33 +31694,20 @@
                         "name": "ms_pointer_modifier"
                       },
                       {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "type_qualifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          },
-                          {
-                            "type": "PREC",
-                            "value": -1,
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "ms_call_modifier"
-                            }
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "macro_specifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_conditional_macro_specifier"
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "macro_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_conditional_macro_specifier"
                       }
                     ]
                   }
@@ -32059,33 +31981,20 @@
                         "name": "ms_pointer_modifier"
                       },
                       {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "type_qualifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          },
-                          {
-                            "type": "PREC",
-                            "value": -1,
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "ms_call_modifier"
-                            }
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "macro_specifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_conditional_macro_specifier"
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "macro_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_conditional_macro_specifier"
                       }
                     ]
                   }
@@ -33110,33 +33019,20 @@
                         "name": "ms_pointer_modifier"
                       },
                       {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "type_qualifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          },
-                          {
-                            "type": "PREC",
-                            "value": -1,
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "ms_call_modifier"
-                            }
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "macro_specifier"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "_conditional_macro_specifier"
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "type_qualifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "attribute_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "macro_specifier"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_conditional_macro_specifier"
                       }
                     ]
                   }

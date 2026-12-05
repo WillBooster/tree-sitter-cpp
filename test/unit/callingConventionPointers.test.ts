@@ -6,13 +6,14 @@ import { loadCurrentWasmBuild } from './wasmBuild.js';
 
 await Parser.init();
 
-test('parses calling conventions before pointers across C++ declarator contexts', async () => {
+test('parses calling conventions on pointers across C++ declarator contexts', async () => {
   const language = await loadCurrentWasmBuild();
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(`typedef int __stdcall *NumberPointer;
 typedef int (__stdcall *CallbackPointer)(int);
 struct Holder { int __stdcall *field; };
 int __stdcall *function(int __stdcall *input) { return input; }
+void accept(int * __cdecl const (int));
 `)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
@@ -21,10 +22,12 @@ int __stdcall *function(int __stdcall *input) { return input; }
       'type_definition',
       'struct_specifier',
       'function_definition',
+      'declaration',
     ]);
     const modifiers = tree.rootNode.descendantsOfType('ms_call_modifier');
-    expect(modifiers).toHaveLength(5);
-    expect(modifiers.every((node) => node.parent?.type === 'pointer_declarator')).toBe(true);
+    expect(modifiers).toHaveLength(6);
+    expect(modifiers.slice(0, 5).every((node) => node.parent?.type === 'pointer_declarator')).toBe(true);
+    expect(modifiers[5]?.parent?.type).toBe('abstract_pointer_declarator');
   } finally {
     tree.delete();
     parser.delete();
@@ -140,13 +143,15 @@ test.each([
   ['& __stdcall', 'storage', 'reference_declarator'],
   ['&& __stdcall', 'static_cast<int&&>(storage)', 'reference_declarator'],
   ['* __stdcall const', 'nullptr', 'pointer_declarator'],
+  ['* __stdcall API_ATTR', 'nullptr', 'pointer_declarator'],
   ['* __stdcall volatile', 'nullptr', 'pointer_declarator'],
   ['* __stdcall __ptr32', 'nullptr', 'pointer_declarator'],
   ['* const __stdcall __ptr32 volatile', 'nullptr', 'pointer_declarator'],
 ])('retains functions and fields with %s', async (prefix, value, declaratorType) => {
   const language = await loadCurrentWasmBuild();
   const parser = new Parser().setLanguage(language);
-  const original = `using Value = int;
+  const original = `#define API_ATTR
+using Value = int;
 int storage;
 int ${prefix} defined() { return ${value}; }
 int ${prefix} declared();
