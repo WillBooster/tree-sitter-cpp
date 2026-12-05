@@ -10,7 +10,9 @@ signals:
 };
 
 struct S : public slots {
-  signals *pending;
+  signals // disabled bit-field width \
+    : 1
+  *pending;
   signals::Connection connection;
 };
 
@@ -46,6 +48,7 @@ struct S : public slots {
     (field_declaration_list
       (field_declaration
         (type_identifier)
+        (comment)
         (pointer_declarator
           (field_identifier)))
       (field_declaration

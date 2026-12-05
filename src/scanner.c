@@ -177,10 +177,9 @@ static bool starts_macro_scan(int32_t c, bool consumed_backslash);
 static bool scan_macro_name_rest(TSLexer *lexer, MacroName *name, bool has_name);
 static inline void reset(Scanner *scanner);
 static bool scan_qt_signals(TSLexer *lexer);
-static void skip_qt_comment(TSLexer *lexer, uint32_t *budget);
-static bool advance_qt(TSLexer *lexer, uint32_t *budget);
-static bool skip_qt_space(TSLexer *lexer, uint32_t *budget);
-static bool skip_qt_trivia_rest(TSLexer *lexer, int32_t c, uint32_t *budget);
+static bool scan_qt_section_colon(TSLexer *lexer);
+static bool skip_qt_comment(TSLexer *lexer, uint32_t *budget);
+static int32_t next_qt_character(TSLexer *lexer, uint32_t *budget);
 static inline void advance(TSLexer *lexer);
 
 void *tree_sitter_cpp_external_scanner_create(void) {
@@ -401,50 +400,45 @@ static bool scan_qt_signals(TSLexer *lexer) {
         advance(lexer);
     }
     lexer->mark_end(lexer);
-    uint32_t budget = 1024;
-    if (!skip_qt_space(lexer, &budget) || lexer->lookahead != ':') return false;
-    advance(lexer);
-    if (lexer->lookahead == ':') return false;
+    if (!scan_qt_section_colon(lexer)) return false;
     lexer->result_symbol = QT_SIGNALS;
     return true;
 }
 
-/// Skips the rest of a comment after its slash.
-static void skip_qt_comment(TSLexer *lexer, uint32_t *budget) {
-    bool block = lexer->lookahead == '*';
-    advance_qt(lexer, budget);
-    int32_t previous = 0;
-    while (block ? !(previous == '*' && lexer->lookahead == '/') : lexer->lookahead != '\n') {
-        previous = lexer->lookahead;
-        if (!advance_qt(lexer, budget)) return;
-    }
-    if (block) advance_qt(lexer, budget);
-}
-
-/// Skips whitespace, comments and line splices while the scan's budget lasts, telling whether it lasted.
-static bool skip_qt_space(TSLexer *lexer, uint32_t *budget) {
+static bool scan_qt_section_colon(TSLexer *lexer) {
+    uint32_t budget = 1024;
     for (;;) {
-        int32_t c = lexer->lookahead;
-        if (!is_cpp_space(c) && c != '\\' && c != '/') return *budget > 0;
-        if (!advance_qt(lexer, budget) || !skip_qt_trivia_rest(lexer, c, budget)) return false;
+        int32_t c = next_qt_character(lexer, &budget);
+        if (c == ':') {
+            int32_t next = next_qt_character(lexer, &budget);
+            return next >= 0 && next != ':';
+        }
+        if (is_cpp_space(c)) continue;
+        if (c != '/' || !skip_qt_comment(lexer, &budget)) return false;
     }
 }
 
-/// Skips the rest of a line splice or comment after its first character `c`, telling whether it is one.
-static bool skip_qt_trivia_rest(TSLexer *lexer, int32_t c, uint32_t *budget) {
-    if (c == '\\') return is_cpp_space(lexer->lookahead);
-    if (c != '/') return true;
-    if (lexer->lookahead != '/' && lexer->lookahead != '*') return false;
-    skip_qt_comment(lexer, budget);
-    return true;
+static bool skip_qt_comment(TSLexer *lexer, uint32_t *budget) {
+    int32_t delimiter = next_qt_character(lexer, budget);
+    if (delimiter != '/' && delimiter != '*') return false;
+    int32_t previous = 0;
+    for (int32_t c = next_qt_character(lexer, budget); c > 0; c = next_qt_character(lexer, budget)) {
+        if (delimiter == '/' ? (c == '\n' || c == '\r') : (previous == '*' && c == '/')) return true;
+        previous = c;
+    }
+    return false;
 }
 
-/// Advances while the scan's budget lasts and the input does.
-static bool advance_qt(TSLexer *lexer, uint32_t *budget) {
-    if (*budget == 0 || at_eof(lexer)) return false;
-    (*budget)--;
-    advance(lexer);
-    return true;
+// C++ joins spliced lines before recognizing comments, including in the delimiters and in a following scope operator.
+static int32_t next_qt_character(TSLexer *lexer, uint32_t *budget) {
+    while (*budget > 0) {
+        if (at_eof(lexer)) return 0;
+        (*budget)--;
+        int32_t c = lexer->lookahead;
+        advance(lexer);
+        if (c != '\\' || !scan_preproc_newline(lexer, false)) return c;
+    }
+    return -1;
 }
 
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols) {
