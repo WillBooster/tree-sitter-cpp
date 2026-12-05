@@ -164,6 +164,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$._constructor_initializers],
       [$._type_name_specifier, $.typeof_specifier, $._ambiguous_name, $._logical_or_expression],
       [$._type_name_specifier, $.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
       [$.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
@@ -1468,11 +1469,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _constructor_initializers: ($) =>
         choice(
           $.field_initializer_list,
-          alias(sym('preproc_if_in_constructor_initializers'), sym('preproc_if')),
-          alias(sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef'))
+          seq(
+            choice(
+              alias(sym('preproc_if_in_constructor_initializers'), sym('preproc_if')),
+              alias(sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef'))
+            ),
+            optional($._field_initializer_continuation)
+          )
         ),
 
-      ...preprocIf('_in_constructor_initializers', () => sym('_constructor_initializers'), 0, false),
+      _constructor_initializer_branch: ($) => seq($._constructor_initializers, optional(',')),
+      ...preprocIf('_in_constructor_initializers', () => sym('_constructor_initializer_branch'), 0, false),
 
       field_initializer_list: ($) => seq(':', $._field_initializer_sequence),
 
@@ -1486,10 +1493,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _field_initializer_conditionals: ($) =>
-        seq(
-          $._field_initializer_conditional,
-          optional(choice($._field_initializer_sequence, seq(',', $._field_initializer_sequence)))
-        ),
+        seq($._field_initializer_conditional, optional($._field_initializer_continuation)),
+
+      _field_initializer_continuation: ($) => seq(optional(','), $._field_initializer_sequence),
 
       _field_initializer_conditional: () =>
         choice(

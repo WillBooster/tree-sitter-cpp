@@ -32333,22 +32333,65 @@
           "name": "field_initializer_list"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "preproc_if_in_constructor_initializers"
-          },
-          "named": true,
-          "value": "preproc_if"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "preproc_if_in_constructor_initializers"
+                  },
+                  "named": true,
+                  "value": "preproc_if"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "preproc_ifdef_in_constructor_initializers"
+                  },
+                  "named": true,
+                  "value": "preproc_ifdef"
+                }
+              ]
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_field_initializer_continuation"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_constructor_initializer_branch": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_constructor_initializers"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "preproc_ifdef_in_constructor_initializers"
-          },
-          "named": true,
-          "value": "preproc_ifdef"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },
@@ -32392,7 +32435,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_constructor_initializers"
+                "name": "_constructor_initializer_branch"
               },
               {
                 "type": "BLANK"
@@ -32497,7 +32540,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_constructor_initializers"
+                "name": "_constructor_initializer_branch"
               },
               {
                 "type": "BLANK"
@@ -32580,7 +32623,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_constructor_initializers"
+                "name": "_constructor_initializer_branch"
               },
               {
                 "type": "BLANK"
@@ -32630,7 +32673,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_constructor_initializers"
+                "name": "_constructor_initializer_branch"
               },
               {
                 "type": "BLANK"
@@ -32726,7 +32769,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_constructor_initializers"
+                "name": "_constructor_initializer_branch"
               },
               {
                 "type": "BLANK"
@@ -32852,31 +32895,34 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_field_initializer_sequence"
-                },
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": ","
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_field_initializer_sequence"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_field_initializer_continuation"
             },
             {
               "type": "BLANK"
             }
           ]
+        }
+      ]
+    },
+    "_field_initializer_continuation": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_field_initializer_sequence"
         }
       ]
     },
@@ -44161,6 +44207,9 @@
     [
       "_declarator",
       "init_declarator"
+    ],
+    [
+      "_constructor_initializers"
     ],
     [
       "_type_name_specifier",

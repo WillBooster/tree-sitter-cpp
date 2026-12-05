@@ -422,12 +422,17 @@ Guarded constructor initializer colons inside an include guard
 #ifndef EXAMPLE_HPP
 #define EXAMPLE_HPP
 struct S {
-  int count;
+  int count, extra;
   S() noexcept
 #ifdef SMALL
       : count(0)
 #else
       : count(1)
+#endif
+#if SECOND
+      , extra(1)
+#else
+      , extra(2)
 #endif
   {}
 };
@@ -446,6 +451,7 @@ int independent();
       (field_declaration_list
         (field_declaration
           (primitive_type)
+          (field_identifier)
           (field_identifier))
         (function_definition
           (function_declarator
@@ -465,6 +471,17 @@ int independent();
                   (field_identifier)
                   (argument_list
                     (number_literal))))))
+          (preproc_if
+            (identifier)
+            (field_initializer
+              (field_identifier)
+              (argument_list
+                (number_literal)))
+            (preproc_else
+              (field_initializer
+                (field_identifier)
+                (argument_list
+                  (number_literal)))))
           (compound_statement))))
     (declaration
       (primitive_type)
