@@ -57,6 +57,33 @@ test('parses operator declarations and conversions without splitting literal or 
     parser.delete();
   }
 });
+
+test('exposes the head and complete operand of a contextual yield', async () => {
+  const parser = new Parser().setLanguage(await loadCurrentWasmBuild());
+  const tree = parser.parse(`#if __cplusplus < 202002L
+namespace co_yield { int value; }
+using T = decltype(co_yield::value);
+#else
+Generator f() { co_yield /* between */ ::value + 1; }
+#endif
+int following;`)!;
+  try {
+    assert.equal(tree.rootNode.hasError, false);
+    const yields = tree.rootNode.descendantsOfType('contextual_co_yield_expression');
+    assert.deepEqual(
+      yields.map((node) => [node.childForFieldName('head')?.text, node.childForFieldName('operand')?.text]),
+      [
+        ['co_yield', '::value'],
+        ['co_yield', '::value + 1'],
+      ]
+    );
+    assert.equal(tree.rootNode.lastNamedChild?.text, 'int following;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 function point(source: string, index: number): { row: number; column: number } {
   const prefix = source.slice(0, index);
   return { row: prefix.split('\n').length - 1, column: prefix.length - prefix.lastIndexOf('\n') - 1 };

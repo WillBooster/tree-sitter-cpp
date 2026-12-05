@@ -19,9 +19,16 @@ This fork fixes parsing bugs and raises conformance with the ISO C++ standard
 
 The parser uses one grammar for syntax from C++98 onward, including syntax from the linked working draft. It has no
 compiler-style `-std` selection and does not guarantee complete conformance to any edition. A declaration can use
-`co_yield` as a pre-C++20 name. In expression position, `contextual_co_yield_expression` spans the complete C++20
-yield operand. In `co_yield(i) + j` the addition belongs to that operand in C++20. Before C++20, the same tokens can
-add `j` to the result of calling `co_yield(i)`. In `j + co_yield(i)`, only the function call can be the right operand of `+`.
+`co_yield` as a pre-C++20 name. When the same tokens admit a yield expression and an identifier expression, the
+parser gives the C++20 keyword priority. The `head` field of `contextual_co_yield_expression` spans `co_yield` and
+its `operand` field spans the complete C++20 operand. In `co_yield(i) + j` the addition belongs to that operand in
+C++20. Before C++20, the same tokens can add `j` to the result of calling `co_yield(i)`. In `j + co_yield(i)`,
+only the function call can be the right operand of `+`.
+
+The same priority applies inside `decltype` and `sizeof`. For a C++17 namespace named `co_yield`, the tree for
+`decltype(co_yield::value)` gives `head` the text `co_yield` and `operand` the text `::value`. A tool resolving
+that older qualified reference can read both fields.
+
 The corpus provides examples of the forms it accepts:
 
 | Syntax                                                    | Examples                                          |

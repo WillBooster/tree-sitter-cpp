@@ -38549,21 +38549,29 @@
         "type": "SEQ",
         "members": [
           {
-            "type": "STRING",
-            "value": "co_yield"
+            "type": "FIELD",
+            "name": "head",
+            "content": {
+              "type": "STRING",
+              "value": "co_yield"
+            }
           },
           {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "expression"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "initializer_list"
-              }
-            ]
+            "type": "FIELD",
+            "name": "operand",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "initializer_list"
+                }
+              ]
+            }
           }
         ]
       }

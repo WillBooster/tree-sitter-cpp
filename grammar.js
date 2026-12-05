@@ -2179,7 +2179,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       co_return_statement: ($) => seq('co_return', optional(choice($.expression, $.initializer_list)), ';'),
 
       contextual_co_yield_expression: ($) =>
-        prec.right(PREC.ASSIGNMENT, seq('co_yield', choice($.expression, $.initializer_list))),
+        prec.right(
+          PREC.ASSIGNMENT,
+          seq(field('head', 'co_yield'), field('operand', choice($.expression, $.initializer_list)))
+        ),
 
       throw_statement: ($) => prec(1, seq($._throw_expression, ';')),
 
