@@ -3018,9 +3018,13 @@ function interleavePointerModifier(members, modifier) {
     throw new Error('The pointer modifier and qualifier groups must be adjacent repeats.');
   }
   const modifiers = repeat(choice(pointerModifiers.content, qualifiers.content));
-  // Inherited qualifiers already include calling conventions with low precedence. A final convention also needs
-  // ordinary precedence to keep the function declarator in `int * __stdcall f();`.
-  return [...members.slice(0, index), seq(modifiers, optional(modifier)), ...members.slice(index + 2)];
+  // An annotation name after a convention can also start a qualified declarator. Keep the ordinary-precedence
+  // path through trailing qualifiers in rules that admit annotation macros, as in `int * __stdcall API_ATTR f();`.
+  const acceptsMacros =
+    qualifiers.content.type === 'CHOICE' &&
+    qualifiers.content.members.some((member) => member.type === 'SYMBOL' && member.name === 'macro_specifier');
+  const convention = acceptsMacros ? seq(modifier, modifiers) : modifier;
+  return [...members.slice(0, index), seq(modifiers, optional(convention)), ...members.slice(index + 2)];
 }
 
 /** @param {Rule} rule */

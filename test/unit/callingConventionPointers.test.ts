@@ -140,14 +140,15 @@ test.each([
   ['& __stdcall', 'storage', 'reference_declarator'],
   ['&& __stdcall', 'static_cast<int&&>(storage)', 'reference_declarator'],
   ['* __stdcall const', 'nullptr', 'pointer_declarator'],
-  ['* const __stdcall', 'nullptr', 'pointer_declarator'],
+  ['* __stdcall API_ATTR', 'nullptr', 'pointer_declarator'],
   ['* __stdcall volatile', 'nullptr', 'pointer_declarator'],
   ['* __stdcall __ptr32', 'nullptr', 'pointer_declarator'],
   ['* const __stdcall __ptr32 volatile', 'nullptr', 'pointer_declarator'],
 ])('retains functions and fields with %s', async (prefix, value, declaratorType) => {
   const language = await loadCurrentWasmBuild();
   const parser = new Parser().setLanguage(language);
-  const original = `using Value = int;
+  const original = `#define API_ATTR
+using Value = int;
 int storage;
 int ${prefix} defined() { return ${value}; }
 int ${prefix} declared();
