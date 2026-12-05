@@ -433,7 +433,11 @@ struct S {
 #define FALLBACK 2
 #endif
 #ifdef SMALL
+#if SECOND
 #define SMALL_COUNT 0
+#else
+#define SMALL_COUNT 1
+#endif
       __attribute__((noinline))
       : count(SMALL_COUNT)
 #undef SMALL_COUNT
@@ -490,9 +494,15 @@ int independent();
                 (preproc_arg))))
           (preproc_ifdef
             (identifier)
-            (preproc_def
+            (preproc_if
               (identifier)
-              (preproc_arg))
+              (preproc_def
+                (identifier)
+                (preproc_arg))
+              (preproc_else
+                (preproc_def
+                  (identifier)
+                  (preproc_arg))))
             (attribute_specifier
               (argument_list
                 (identifier)))

@@ -175,14 +175,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$.attributed_declarator, $._constructor_initializers],
+      [$._declarator, $.attributed_declarator, $.constructor_or_destructor_definition],
       [$._field_initializer_sequence, $._field_initializers_ending_in_field, $._field_initializer_conditionals],
       [sym('preproc_elif_in_constructor_initializers'), sym('preproc_elif_in_field_initializer_list')],
       [sym('preproc_elifdef_in_constructor_initializers'), sym('preproc_elifdef_in_field_initializer_list')],
       [sym('preproc_if_in_constructor_initializers'), sym('preproc_if_in_field_initializer_list')],
-      [$._constructor_initializers, $._constructor_initializer_branch, $._field_initializer_conditional],
       [sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef_in_field_initializer_list')],
       [sym('preproc_else_in_constructor_initializers'), sym('preproc_else_in_field_initializer_list')],
-      [$._constructor_initializers, $._constructor_initializer_branch],
       [$._constructor_initializers, $._field_initializer_conditional],
       [$._type_name_specifier, $._ambiguous_name, $.contextual_co_yield_expression, $._logical_or_expression],
       [$.type_specifier, $._ambiguous_name, $.contextual_co_yield_expression, $._logical_or_expression],
@@ -1541,6 +1541,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             repeat1(
               choice(
+                $.attribute_specifier,
+                $.attribute_declaration,
                 $._constructor_preproc_directive,
                 alias(sym('preproc_if_in_constructor_initializers'), sym('preproc_if')),
                 alias(sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef'))
@@ -1550,17 +1552,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _constructor_initializer_branch: ($) =>
-        choice(
-          seq($._constructor_initializers, optional(',')),
-          seq(
-            choice(
-              $._constructor_preproc_directive,
-              prec.dynamic(1, choice($.attribute_specifier, $.attribute_declaration))
-            ),
-            optional($._constructor_initializer_branch)
-          )
-        ),
+      _constructor_initializer_branch: ($) => seq($._constructor_initializers, optional(',')),
       _constructor_preproc_directive: ($) =>
         choice($.preproc_include, $.preproc_def, $.preproc_function_def, $.preproc_call),
       ...preprocIf('_in_constructor_initializers', () => sym('_constructor_initializer_branch'), 0, false),
