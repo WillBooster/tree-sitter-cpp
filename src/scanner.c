@@ -483,16 +483,17 @@ static bool scan_qt_signal_name(TSLexer *lexer) {
 }
 
 /// Skips subscripts, which lead to a member call, as in `emit objects[0]->changed(1);`, or end an array declaration.
-/// The scan stops at the end of the statement, so that scans from successive statements stay linear in total.
+/// The scan stops at the end of the statement or after a fixed number of characters, so that scans from successive
+/// statements stay linear in total.
 static bool skip_qt_subscripts(TSLexer *lexer) {
+    uint32_t budget = 1024;
     while (lexer->lookahead == '[') {
         uint32_t depth = 0;
         do {
             int32_t look = lexer->lookahead;
-            if (at_eof(lexer) || look == ';' || look == '{' || look == '}') return false;
+            if (look == ';' || look == '{' || look == '}' || !advance_qt(lexer, &budget)) return false;
             if (look == '[') depth++;
             if (look == ']') depth--;
-            advance(lexer);
         } while (depth > 0);
         bool newline = false;
         if (!skip_cpp_space(lexer, &newline, NULL)) return false;
