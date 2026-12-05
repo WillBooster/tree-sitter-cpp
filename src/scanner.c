@@ -436,7 +436,16 @@ static int32_t next_qt_character(TSLexer *lexer, uint32_t *budget) {
         (*budget)--;
         int32_t c = lexer->lookahead;
         advance(lexer);
-        if (c != '\\' || !scan_preproc_newline(lexer, false)) return c;
+        if (c != '\\') return c;
+        bool spaced = directive_horizontal(lexer->lookahead);
+        while (directive_horizontal(lexer->lookahead)) {
+            if (*budget == 0) return -1;
+            (*budget)--;
+            advance(lexer);
+        }
+        if (!scan_preproc_newline(lexer, false)) return c;
+        // The inherited comment token recognizes immediate splices. Leave spaced C++23 splices to error recovery.
+        if (spaced) return -1;
     }
     return -1;
 }
