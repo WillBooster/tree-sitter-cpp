@@ -30,7 +30,7 @@ const PREC = Object.assign(C.PREC, {
   // (PREC.PAREN_DECLARATOR), as in `int(x);`, `void (*fp)();`, and `int (*a)[3];`, which [stmt.ambig] prefers, however
   // many calls (+1 each) the rest of the expression reading holds in practice.
   BUILT_IN_CAST: -30,
-  NAMESPACE_DECLARED_TYPE: 30,
+  NAMESPACE_GROUPED_DECLARATOR: 8,
   // A built-in type passed to a macro, as in `TYPE(float);` and `MACRO(long, x)`, loses to every other reading, even to a
   // cast `unsigned(x)` and to a function type parameter `Foo(int)`.
   MACRO_TYPE_ARGUMENT: -40,
@@ -164,7 +164,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         $._namespace_legacy_specifiers,
         $._constructor_specifiers,
       ],
-      [$._namespace_legacy_specifiers],
+      [$._legacy_scope_resolution, $._scope_resolution],
+      [$.parenthesized_declarator, $._grouped_namespace_parens],
+      [$._definition_with_legacy_type, $._grouped_namespace_declarator],
       [sym('try_statement')],
       [sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('template_type'), sym('template_method'), sym('sizeof_operand_field_expression')],
@@ -500,14 +502,46 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._declaration_with_legacy_type, $.declaration),
           alias($._definition_with_legacy_type, $.function_definition)
         ),
-      _declaration_with_legacy_type: ($) => cppDeclaration($, $._namespace_legacy_specifiers),
-      _definition_with_legacy_type: ($) => functionDefinition($, $._namespace_legacy_specifiers),
+      _declaration_with_legacy_type: ($) =>
+        cppDeclaration(
+          $,
+          $._namespace_legacy_specifiers,
+          choice($._grouped_namespace_declarator, alias($._grouped_namespace_init, $.init_declarator))
+        ),
+      _definition_with_legacy_type: ($) =>
+        functionDefinition(
+          $,
+          $._namespace_legacy_specifiers,
+          $._grouped_namespace_declarator,
+          alias($._grouped_namespace_function, $.function_declarator)
+        ),
       _namespace_legacy_specifiers: ($) =>
         replaceRuleField(C.grammar.rules._declaration_specifiers, 'type', $._namespace_legacy_type),
-      // At namespace scope an attribute can start either a declaration or a statement fragment. A parenthesized
-      // declarator after the type must win even though each grouping ordinarily lowers its dynamic precedence.
-      _namespace_legacy_type: () =>
-        prec(PREC.CALL, prec.dynamic(PREC.NAMESPACE_DECLARED_TYPE, alias('co_yield', sym('type_identifier')))),
+      _namespace_legacy_type: ($) =>
+        choice(
+          prec(PREC.CALL, alias('co_yield', sym('type_identifier'))),
+          alias($._qualified_legacy_type, $.qualified_identifier)
+        ),
+      _qualified_legacy_type: ($) => qualifiedTypeIdentifier($, $._legacy_scope_resolution),
+      _legacy_scope_resolution: () => prec(1, seq(field('scope', legacyYieldName(sym('namespace_identifier'))), '::')),
+      // Require an opening parenthesis after the type. A following scope operator can then continue a qualified
+      // type or constructor name, and every nested grouping gains the declaration preference at namespace scope.
+      _grouped_namespace_declarator: ($) =>
+        choice(
+          alias($._grouped_namespace_parens, $.parenthesized_declarator),
+          alias($._grouped_namespace_array, $.array_declarator),
+          alias($._grouped_namespace_function, $.function_declarator)
+        ),
+      _grouped_namespace_parens: ($) =>
+        prec.dynamic(
+          PREC.NAMESPACE_GROUPED_DECLARATOR,
+          parenthesizedDeclarator($, choice($._declarator, $._grouped_namespace_declarator))
+        ),
+      _grouped_namespace_array: ($) =>
+        withDeclarator(withCppArrayBound(C.grammar.rules.array_declarator), $._grouped_namespace_declarator),
+      _grouped_namespace_function: ($) =>
+        seq(field('declarator', $._grouped_namespace_declarator), $._function_declarator_seq),
+      _grouped_namespace_init: ($) => initializedDeclarator($, $._grouped_namespace_declarator),
 
       _block_item: ($) =>
         choice(
@@ -1319,14 +1353,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       variadic_reference_declarator: ($) => withReferenceDeclarator($, $._variadic_declarator),
 
-      init_declarator: ($, original = missingOriginalRule()) =>
+      init_declarator: ($) =>
         choice(
-          withDeclarator(replaceRuleField(original, 'value', $._initializer_value), $._declarator),
-          seq(
-            // Parenthesized names in `long(x)(f());` compete with a cast. A plain `Box x(Arg());` can also introduce a prototype.
-            field('declarator', choice($._declarator, prec.dynamic(1, $.parenthesized_declarator))),
-            field('value', choice(alias($._nonempty_argument_list, $.argument_list), $.initializer_list))
-          ),
+          // Parenthesized names in `long(x)(f());` compete with a cast. A plain `Box x(Arg());` can also introduce a prototype.
+          initializedDeclarator($, $._declarator, choice($._declarator, prec.dynamic(1, $.parenthesized_declarator))),
           // A pointer or reference declarator takes the parameter list that follows its name, so `Foo* p(nullptr);`
           // would otherwise read only as a function taking a parameter of type `nullptr`. These alternatives reduce the
           // declarator before the argument list instead: outranking the expression reading when the argument is one
@@ -2643,19 +2673,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      qualified_type_identifier: ($) =>
-        seq(
-          $._scope_resolution,
-          field(
-            'name',
-            choice(
-              alias($.dependent_type_identifier, sym('dependent_name')),
-              alias($.qualified_type_identifier, $.qualified_identifier),
-              $.template_type,
-              prec.dynamic(1, $._type_identifier)
-            )
-          )
-        ),
+      qualified_type_identifier: ($) => qualifiedTypeIdentifier($, $._scope_resolution),
 
       qualified_operator_cast_identifier: ($) =>
         seq(
@@ -2944,6 +2962,22 @@ function contextualIdentifier($) {
   return identifierWithKeywords($, ['co_yield', ...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES]);
 }
 
+/** @param {NoInfer<GrammarSymbols<'dependent_type_identifier' | 'qualified_type_identifier' | 'qualified_identifier' | 'template_type' | '_type_identifier'>>} $ @param {Rule} scope */
+function qualifiedTypeIdentifier($, scope) {
+  return seq(
+    scope,
+    field(
+      'name',
+      choice(
+        alias($.dependent_type_identifier, sym('dependent_name')),
+        alias($.qualified_type_identifier, $.qualified_identifier),
+        $.template_type,
+        prec.dynamic(1, $._type_identifier)
+      )
+    )
+  );
+}
+
 /** @param {NoInfer<GrammarSymbols<'identifier'>>} $ */
 function contextualExpressionName($) {
   return legacyIdentifier(identifierWithKeywords($, VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES), $.identifier);
@@ -3146,19 +3180,22 @@ function fieldExpressionMember($) {
 /**
  * @param {NoInfer<GrammarSymbols<'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
  * @param {Rule} [specifiers]
+ * @param {Rule} [declarator]
+ * @param {Rule} [methodDeclarator]
  */
-function functionDefinition($, specifiers = $._declaration_specifiers) {
+function functionDefinition(
+  $,
+  specifiers = $._declaration_specifiers,
+  declarator = $._declarator,
+  methodDeclarator = $._function_definition_declarator
+) {
   const head = [optional($.ms_call_modifier), specifiers, optional($.ms_call_modifier)];
   return choice(
-    seq(...head, field('declarator', $._declarator), field('body', choice($.compound_statement, $.try_statement))),
+    seq(...head, field('declarator', declarator), field('body', choice($.compound_statement, $.try_statement))),
     // Only declarators that end in a parameter list take `= default;` or `= delete;`; offering the clause after any
     // declarator would make `default` a keyword in every initializer, e.g. in `int c = default + 1;` when `default` is a
     // macro.
-    seq(
-      ...head,
-      field('declarator', $._function_definition_declarator),
-      choice($.default_method_clause, $.delete_method_clause)
-    )
+    seq(...head, field('declarator', methodDeclarator), choice($.default_method_clause, $.delete_method_clause))
   );
 }
 
@@ -3170,9 +3207,11 @@ function leadingCallAnnotation($) {
 /**
  * @param {NoInfer<GrammarSymbols<'_declaration_specifiers' | 'init_declarator' | '_declarator' | 'gnu_asm_expression' | 'ms_call_modifier' | 'ambiguous_declarator'>>} $
  * @param {Rule} [specifiers]
+ * @param {Rule} [firstDeclarator]
  */
-function cppDeclaration($, specifiers = $._declaration_specifiers) {
-  return seq(specifiers, commaSep1(field('declarator', declarationItem($))), ';');
+function cppDeclaration($, specifiers = $._declaration_specifiers, firstDeclarator = declarationItem($)) {
+  const item = field('declarator', declarationItem($));
+  return seq(specifiers, commaSep1(item, field('declarator', firstDeclarator)), ';');
 }
 
 /**
@@ -3277,6 +3316,17 @@ function initializerArms() {
       )
     ),
     optional(field('alternative', alias(sym('preproc_else_in_initializer'), sym('preproc_else'))))
+  );
+}
+
+/** @param {NoInfer<GrammarSymbols<'_initializer_value' | '_nonempty_argument_list' | 'argument_list' | 'initializer_list'>>} $ @param {Rule} declarator @param {Rule} [directDeclarator] */
+function initializedDeclarator($, declarator, directDeclarator = declarator) {
+  return choice(
+    withDeclarator(replaceRuleField(C.grammar.rules.init_declarator, 'value', $._initializer_value), declarator),
+    seq(
+      field('declarator', directDeclarator),
+      field('value', choice(alias($._nonempty_argument_list, $.argument_list), $.initializer_list))
+    )
   );
 }
 
@@ -3574,9 +3624,9 @@ function commaSep(rule) {
   return optional(commaSep1(rule));
 }
 
-/** @param {Rule} rule */
-function commaSep1(rule) {
-  return seq(rule, repeat(seq(',', rule)));
+/** @param {Rule} rule @param {Rule} [first] */
+function commaSep1(rule, first = rule) {
+  return seq(first, repeat(seq(',', rule)));
 }
 
 /**
