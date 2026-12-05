@@ -164,6 +164,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$._type_name_specifier, $.typeof_specifier, $._ambiguous_name, $._logical_or_expression],
+      [$._type_name_specifier, $.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
+      [$.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
+      [$.type_specifier, $.typeof_specifier, $._ambiguous_name, $._logical_or_expression],
+      [$._ambiguous_name, $.expression_keyword_parameter],
+      [$.type_specifier, $.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
       [$._parameter_or_argument_head, $._direct_operand],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
@@ -776,7 +782,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         reserved(
           'declarator_operand',
           choice(
-            $.identifier,
+            contextualIdentifier($),
             alias($.template_function, sym('template_id')),
             alias($._qualified_ambiguous_name, $.qualified_identifier)
           )
@@ -2831,7 +2837,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))
         ),
 
-      _contextual_identifier: ($) => identifierWithKeywords($, ['co_yield', ...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES]),
+      _contextual_identifier: ($) => contextualIdentifier($),
 
       _field_identifier: ($, original = missingOriginalRule()) =>
         choice(
@@ -2890,6 +2896,11 @@ function parameterOrArgumentList($, required) {
     optional('...'),
     ')'
   );
+}
+
+/** @param {NoInfer<GrammarSymbols<'identifier'>>} $ */
+function contextualIdentifier($) {
+  return identifierWithKeywords($, ['co_yield', ...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES]);
 }
 
 /** @param {NoInfer<GrammarSymbols<'identifier'>>} $ */

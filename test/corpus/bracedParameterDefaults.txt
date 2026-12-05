@@ -31,6 +31,7 @@ Box callback(Arg());
 template<class... Args> void forwardAll(Args&&... args) {
   Box values(std::forward<Args>(args)...);
   Box nested(count(args...));
+  Box legacy(co_yield(args...));
 }
 Box defaulted(Arg((Point, Point)) = 0);
 int& slot(int);
@@ -426,6 +427,15 @@ void directInitialization(Grid grid) {
                     (template_argument_list
                       (type_descriptor
                         (type_identifier)))))
+                (parenthesized_operands
+                  (identifier))))))
+        (declaration
+          (type_identifier)
+          (ambiguous_declarator
+            (identifier)
+            (parameter_or_argument_list
+              (parameter_or_argument
+                (identifier)
                 (parenthesized_operands
                   (identifier))))))
         (declaration

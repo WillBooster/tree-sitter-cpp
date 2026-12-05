@@ -42,6 +42,7 @@ the compiler's interpretation. In `T x(N());`, `N` can name a type in a function
 to initialize `x`. In `T x(N(i) = value);`, it can introduce a defaulted parameter or a call whose result receives
 an assignment. The `ambiguous_declarator` node retains the declared name. Its `parameter_or_argument_list`
 spans the parentheses and contains each operand, including any value after `=`, until the consumer can resolve the name.
+In `Box x(co_yield(i));`, the same range also admits a C++20 yield expression inside the initializer.
 
 A class member label such as `handlers:` or `public handlers:` preserves the colon and the following members.
 A valid unnamed bit-field keeps its width expression. For example, `Count : sizeof(int);` is one field.

@@ -27223,8 +27223,51 @@
         "type": "CHOICE",
         "members": [
           {
-            "type": "SYMBOL",
-            "name": "identifier"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "co_yield"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "va_arg"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__builtin_va_arg"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "typeof"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "typeof_unqual"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__typeof_unqual"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "__typeof_unqual__"
+                    }
+                  ]
+                },
+                "named": true,
+                "value": "identifier"
+              }
+            ]
           },
           {
             "type": "ALIAS",
@@ -44118,6 +44161,39 @@
     [
       "_declarator",
       "init_declarator"
+    ],
+    [
+      "_type_name_specifier",
+      "typeof_specifier",
+      "_ambiguous_name",
+      "_logical_or_expression"
+    ],
+    [
+      "_type_name_specifier",
+      "va_arg_expression",
+      "_ambiguous_name",
+      "_logical_or_expression"
+    ],
+    [
+      "va_arg_expression",
+      "_ambiguous_name",
+      "_logical_or_expression"
+    ],
+    [
+      "type_specifier",
+      "typeof_specifier",
+      "_ambiguous_name",
+      "_logical_or_expression"
+    ],
+    [
+      "_ambiguous_name",
+      "expression_keyword_parameter"
+    ],
+    [
+      "type_specifier",
+      "va_arg_expression",
+      "_ambiguous_name",
+      "_logical_or_expression"
     ],
     [
       "_parameter_or_argument_head",
