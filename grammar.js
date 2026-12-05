@@ -570,8 +570,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       comment: (_, original = missingOriginalRule()) => {
-        const splice = /\\[ \t\v\f]*(?:\r\n?|\n\r?)/;
-        return token(choice(original, seq('/', repeat(splice), '/', repeat(choice(/[^\\\r\n]/, '\\', splice)))));
+        if (original.type !== 'TOKEN') throw new Error('Expected an inherited comment token.');
+        const [line, ...others] = ruleMembers(original.content, 'CHOICE');
+        if (!line) throw new Error('Expected an inherited line comment.');
+        return token(choice(withCppLineSplices(line), ...others));
       },
 
       preproc_argument_list: ($) =>
@@ -3674,6 +3676,16 @@ function inheritedPreprocIfdefRules() {
         () => replaceRuleField(/** @type {Rule} */ (rule), 'name', sym('_preproc_ifdef_name')),
       ])
   );
+}
+
+/** @param {Rule} rule @returns {Rule} */
+function withCppLineSplices(rule) {
+  if (rule.type === 'PATTERN' && rule.value === LINE_SPLICE.source) {
+    return { ...rule, value: /\\[ \t\v\f]*(?:\r\n?|\n\r?)/.source };
+  }
+  if ('members' in rule) return { ...rule, members: rule.members.map(withCppLineSplices) };
+  if ('content' in rule) return { ...rule, content: withCppLineSplices(rule.content) };
+  return rule;
 }
 
 function identifierCharacters() {
