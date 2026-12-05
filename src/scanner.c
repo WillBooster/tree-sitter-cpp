@@ -179,7 +179,7 @@ static inline void reset(Scanner *scanner);
 static bool scan_qt_signals(TSLexer *lexer);
 static bool scan_qt_section_colon(TSLexer *lexer);
 static bool skip_qt_comment(TSLexer *lexer, uint32_t *budget);
-static int32_t next_qt_character(TSLexer *lexer, uint32_t *budget);
+static int32_t next_qt_character(TSLexer *lexer, uint32_t *budget, bool line_comment);
 static inline void advance(TSLexer *lexer);
 
 void *tree_sitter_cpp_external_scanner_create(void) {
@@ -408,9 +408,9 @@ static bool scan_qt_signals(TSLexer *lexer) {
 static bool scan_qt_section_colon(TSLexer *lexer) {
     uint32_t budget = 1024;
     for (;;) {
-        int32_t c = next_qt_character(lexer, &budget);
+        int32_t c = next_qt_character(lexer, &budget, false);
         if (c == ':') {
-            int32_t next = next_qt_character(lexer, &budget);
+            int32_t next = next_qt_character(lexer, &budget, false);
             return next >= 0 && next != ':';
         }
         if (is_cpp_space(c)) continue;
@@ -419,18 +419,19 @@ static bool scan_qt_section_colon(TSLexer *lexer) {
 }
 
 static bool skip_qt_comment(TSLexer *lexer, uint32_t *budget) {
-    int32_t delimiter = next_qt_character(lexer, budget);
+    int32_t delimiter = next_qt_character(lexer, budget, false);
     if (delimiter != '/' && delimiter != '*') return false;
+    bool line_comment = delimiter == '/';
     int32_t previous = 0;
-    for (int32_t c = next_qt_character(lexer, budget); c > 0; c = next_qt_character(lexer, budget)) {
-        if (delimiter == '/' ? (c == '\n' || c == '\r') : (previous == '*' && c == '/')) return true;
+    for (int32_t c = next_qt_character(lexer, budget, line_comment); c > 0; c = next_qt_character(lexer, budget, line_comment)) {
+        if (line_comment ? (c == '\n' || c == '\r') : (previous == '*' && c == '/')) return true;
         previous = c;
     }
     return false;
 }
 
 // C++ joins spliced lines before recognizing comments, including in the delimiters and in a following scope operator.
-static int32_t next_qt_character(TSLexer *lexer, uint32_t *budget) {
+static int32_t next_qt_character(TSLexer *lexer, uint32_t *budget, bool line_comment) {
     while (*budget > 0) {
         if (at_eof(lexer)) return 0;
         (*budget)--;
@@ -444,8 +445,8 @@ static int32_t next_qt_character(TSLexer *lexer, uint32_t *budget) {
             advance(lexer);
         }
         if (!scan_preproc_newline(lexer, false)) return c;
-        // The inherited comment token recognizes immediate splices. Leave spaced C++23 splices to error recovery.
-        if (spaced) return -1;
+        // Only line comments recognize C++23 splices with intervening horizontal whitespace in the grammar.
+        if (spaced && !line_comment) return -1;
     }
     return -1;
 }

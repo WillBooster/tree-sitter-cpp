@@ -147,10 +147,10 @@ and the release build regenerate the parsers before compiling them.
 `bun run test` runs:
 
 - the corpus in `test/corpus`, with the native build and with the Wasm build (the first run downloads the WASI SDK);
-- a check that the real-world C++ files in `examples/`, the checked-in ones and those of the cloned repositories,
-  produce diagnostics or known incorrect trees exactly as listed in `script/known-failures.txt`. The first run clones the repositories. The example
-  repositories are pinned to commits in `script/parse-examples`. After a grammar change or a moved pin alters that
-  list, `script/parse-examples` rewrites it; review its diff before committing;
+- a check of the C++ files in `examples/`, including the repositories that `script/parse-examples` clones at pinned commits.
+  It combines files that produce diagnostics with the manually recorded incorrect trees in `script/known-misparses.txt`.
+  After changing the grammar or an example pin, inspect the affected trees and remove corrected entries from
+  `script/known-misparses.txt`. Run `script/parse-examples` to refresh `script/known-failures.txt` and review its diff;
 - a performance check (`test/unit/performance.test.ts`) that recovering from an error on each line takes linear
   time, since consumers parse files while they are being edited. It loads the Wasm build through
   @willbooster/web-tree-sitter, which `bun run build/ci` rebuilds after regenerating the parser;

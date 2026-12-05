@@ -504,6 +504,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
+      comment: (_, original = missingOriginalRule()) => {
+        const splice = /\\[ \t\v\f]*(?:\r\n?|\n\r?)/;
+        return token(choice(original, seq('/', repeat(splice), '/', repeat(choice(/[^\\\r\n]/, '\\', splice)))));
+      },
+
       preproc_argument_list: ($) =>
         seq(
           '(',

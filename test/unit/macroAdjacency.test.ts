@@ -179,3 +179,15 @@ test('preserves pragma extras before macro names without reserving identifier pr
     parser.delete();
   }
 });
+
+test('keeps colons inside C++23 continued comments between a member type and its name', () => {
+  const parser = new Parser().setLanguage(language);
+  const tree = parser.parse('using signals = int;\nstruct S { signals // disabled \\ \t\n : ignored\n *pending; };')!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('field_identifier').map((field) => field.text)).toEqual(['pending']);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});

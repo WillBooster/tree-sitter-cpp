@@ -102,10 +102,10 @@ static bool skip_cpp_comment(TSLexer *lexer, bool *newline) {
 }
 
 static void skip_cpp_line_comment_body(TSLexer *lexer) {
-    int32_t previous = 0;
-    while (!at_eof(lexer) && (lexer->lookahead != '\n' || previous == '\\')) {
-        if (lexer->lookahead != '\r') previous = lexer->lookahead;
+    while (!at_eof(lexer) && lexer->lookahead != '\r' && lexer->lookahead != '\n') {
+        int32_t c = lexer->lookahead;
         lexer->advance(lexer, false);
+        if (c == '\\') empty_directives_skip_line_splice(lexer, true);
     }
 }
 
