@@ -30,6 +30,7 @@ const PREC = Object.assign(C.PREC, {
   // (PREC.PAREN_DECLARATOR), as in `int(x);`, `void (*fp)();`, and `int (*a)[3];`, which [stmt.ambig] prefers, however
   // many calls (+1 each) the rest of the expression reading holds in practice.
   BUILT_IN_CAST: -30,
+  NAMESPACE_DECLARED_TYPE: 30,
   // A built-in type passed to a macro, as in `TYPE(float);` and `MACRO(long, x)`, loses to every other reading, even to a
   // cast `unsigned(x)` and to a function type parameter `Foo(int)`.
   MACRO_TYPE_ARGUMENT: -40,
@@ -157,6 +158,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     conflicts: ($, original) => [
       [sym('storage_class_specifier'), sym('friend_declaration')],
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
+      [
+        $._conditional_function_specifiers,
+        $._declaration_specifiers,
+        $._namespace_legacy_specifiers,
+        $._constructor_specifiers,
+      ],
+      [$._namespace_legacy_specifiers],
       [sym('try_statement')],
       [sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('template_type'), sym('template_method'), sym('sizeof_operand_field_expression')],
@@ -490,11 +498,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._declaration_with_legacy_type, $.declaration),
           alias($._definition_with_legacy_type, $.function_definition)
         ),
-      _declaration_with_legacy_type: ($) => cppDeclaration($, field('type', $._namespace_legacy_type)),
-      _definition_with_legacy_type: ($) => functionDefinition($, field('type', $._namespace_legacy_type)),
-      // Only declarations and definitions can begin with a parenthesized declarator at namespace scope.
-      // In a function, the same tokens can instead start a yield expression.
-      _namespace_legacy_type: () => prec(PREC.CALL, alias('co_yield', sym('type_identifier'))),
+      _declaration_with_legacy_type: ($) => cppDeclaration($, $._namespace_legacy_specifiers),
+      _definition_with_legacy_type: ($) => functionDefinition($, $._namespace_legacy_specifiers),
+      _namespace_legacy_specifiers: ($) =>
+        replaceRuleField(C.grammar.rules._declaration_specifiers, 'type', $._namespace_legacy_type),
+      // At namespace scope an attribute can start either a declaration or a statement fragment. A parenthesized
+      // declarator after the type must win even though each grouping ordinarily lowers its dynamic precedence.
+      _namespace_legacy_type: () =>
+        prec(PREC.CALL, prec.dynamic(PREC.NAMESPACE_DECLARED_TYPE, alias('co_yield', sym('type_identifier')))),
 
       _block_item: ($) =>
         choice(

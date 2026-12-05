@@ -24923,12 +24923,8 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "FIELD",
-          "name": "type",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_namespace_legacy_type"
-          }
+          "type": "SYMBOL",
+          "name": "_namespace_legacy_specifiers"
         },
         {
           "type": "SEQ",
@@ -25072,12 +25068,8 @@
               ]
             },
             {
-              "type": "FIELD",
-              "name": "type",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_namespace_legacy_type"
-              }
+              "type": "SYMBOL",
+              "name": "_namespace_legacy_specifiers"
             },
             {
               "type": "CHOICE",
@@ -25134,12 +25126,8 @@
               ]
             },
             {
-              "type": "FIELD",
-              "name": "type",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_namespace_legacy_type"
-              }
+              "type": "SYMBOL",
+              "name": "_namespace_legacy_specifiers"
             },
             {
               "type": "CHOICE",
@@ -25178,17 +25166,48 @@
         }
       ]
     },
+    "_namespace_legacy_specifiers": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_declaration_modifiers"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_namespace_legacy_type"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_non_macro_declaration_modifiers"
+          }
+        }
+      ]
+    },
     "_namespace_legacy_type": {
       "type": "PREC",
       "value": 15,
       "content": {
-        "type": "ALIAS",
+        "type": "PREC_DYNAMIC",
+        "value": 30,
         "content": {
-          "type": "STRING",
-          "value": "co_yield"
-        },
-        "named": true,
-        "value": "type_identifier"
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "co_yield"
+          },
+          "named": true,
+          "value": "type_identifier"
+        }
       }
     },
     "_block_statement_item": {
@@ -44449,6 +44468,15 @@
       "_conditional_function_specifiers",
       "_declaration_specifiers",
       "_constructor_specifiers"
+    ],
+    [
+      "_conditional_function_specifiers",
+      "_declaration_specifiers",
+      "_namespace_legacy_specifiers",
+      "_constructor_specifiers"
+    ],
+    [
+      "_namespace_legacy_specifiers"
     ],
     [
       "try_statement"

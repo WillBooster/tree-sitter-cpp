@@ -3948,8 +3948,10 @@ Pre-C++20 type aliases with parenthesized namespace declarators
 
 using co_yield = int;
 co_yield (value) = 0;
+namespace N { [[maybe_unused]] co_yield (annotated) = 0; }
+static const co_yield (qualified) = 0;
 co_yield (*callback)();
-template<class T> co_yield (read)(T x) { return x; }
+template<class T> [[nodiscard]] co_yield (read)(T x) { return x; }
 
 --------------------------------------------------------------------------------
 
@@ -3959,6 +3961,26 @@ template<class T> co_yield (read)(T x) { return x; }
     (type_descriptor
       (primitive_type)))
   (declaration
+    (type_identifier)
+    (init_declarator
+      (parenthesized_declarator
+        (identifier))
+      (number_literal)))
+  (namespace_definition
+    (namespace_identifier)
+    (declaration_list
+      (declaration
+        (attribute_declaration
+          (attribute
+            (identifier)))
+        (type_identifier)
+        (init_declarator
+          (parenthesized_declarator
+            (identifier))
+          (number_literal)))))
+  (declaration
+    (storage_class_specifier)
+    (type_qualifier)
     (type_identifier)
     (init_declarator
       (parenthesized_declarator
@@ -3976,6 +3998,9 @@ template<class T> co_yield (read)(T x) { return x; }
       (type_parameter_declaration
         (type_identifier)))
     (function_definition
+      (attribute_declaration
+        (attribute
+          (identifier)))
       (type_identifier)
       (function_declarator
         (parenthesized_declarator
