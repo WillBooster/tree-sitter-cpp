@@ -995,7 +995,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           commaSep(
             choice(
               $.parameter_declaration,
-              alias($._optional_template_parameter, $.optional_parameter_declaration),
+              $.optional_parameter_declaration,
               $.type_parameter_declaration,
               $.variadic_parameter_declaration,
               $.variadic_type_parameter_declaration,
@@ -1198,17 +1198,23 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       optional_parameter_declaration: ($) =>
-        seq($._parameter_default_head, field('default_value', choice($.expression, $.initializer_list))),
-      _optional_template_parameter: ($) =>
-        seq($._parameter_default_head, field('default_value', choice($._constant_expression, $.initializer_list))),
-      _parameter_default_head: ($) =>
         seq(
           $._declaration_specifiers,
           choice(
             seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
             seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
           ),
-          '='
+          '=',
+          field(
+            'default_value',
+            choice(
+              $._logical_or_expression,
+              $.conditional_expression,
+              $.assignment_expression,
+              alias($._throw_expression, sym('throw_expression')),
+              $.initializer_list
+            )
+          )
         ),
 
       // Only a named pack takes annotations, so that after `...` a name such as `I` in `size_t... I` lexes as the pack's

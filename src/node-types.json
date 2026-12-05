@@ -6006,11 +6006,23 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "_logical_or_expression",
+            "named": true
+          },
+          {
+            "type": "assignment_expression",
+            "named": true
+          },
+          {
+            "type": "conditional_expression",
             "named": true
           },
           {
             "type": "initializer_list",
+            "named": true
+          },
+          {
+            "type": "throw_expression",
             "named": true
           }
         ]
