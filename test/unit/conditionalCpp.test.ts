@@ -11,6 +11,29 @@ const language = await loadCurrentWasmBuild();
 const fixture = (name: string): string =>
   fs.readFileSync(new URL(`../fixtures/conditionalCpp/${name}`, import.meta.url), 'utf8');
 
+test('preserves physical guards and the scopes of their surrounding C++ constructs', () => {
+  const parser = new Parser().setLanguage(language);
+  const source = fixture('guardedFragments.cpp');
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
+    const guards = tree.rootNode.descendantsOfType('preproc_if');
+    expect(guards.map((guard) => guard.parent?.type)).toEqual([
+      'field_declaration_list',
+      'alias_declaration',
+      'template_argument_list',
+      'argument_list',
+    ]);
+    expect(guards.map((guard) => guard.children.find((child) => child?.type === '#endif')?.startIndex)).toEqual(
+      [...source.matchAll(/^#endif/gm)].map((match) => match.index)
+    );
+    expect(guards[0]?.nextNamedSibling?.text).toBe('int next;');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('preserves canonical C++ declarations after conditional annotation blocks', () => {
   const parser = new Parser().setLanguage(language);
   const cases: [string, string[]][] = [

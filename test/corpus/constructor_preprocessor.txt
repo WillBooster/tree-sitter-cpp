@@ -570,6 +570,16 @@ catch (...) {}
 int fallback();
 #endif
 int next();
+void read() {
+  try {}
+#if TRACE
+  catch (int) {}
+  int fallback = 0;
+#else
+  catch (...) {}
+#endif
+  int next = 1;
+}
 #endif
 
 ---
@@ -649,4 +659,34 @@ int next();
       (primitive_type)
       (function_declarator
         (identifier)
-        (parameter_list)))))
+        (parameter_list)))
+    (function_definition
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list))
+      (compound_statement
+        (try_statement
+          (compound_statement))
+        (preproc_if
+          (identifier)
+          (catch_clause
+            (parameter_list
+              (parameter_declaration
+                (primitive_type)))
+            (compound_statement))
+          (declaration
+            (primitive_type)
+            (init_declarator
+              (identifier)
+              (number_literal)))
+          (preproc_else
+            (catch_clause
+              (parameter_list
+                (variadic_parameter))
+              (compound_statement))))
+        (declaration
+          (primitive_type)
+          (init_declarator
+            (identifier)
+            (number_literal)))))))
