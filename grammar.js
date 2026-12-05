@@ -175,6 +175,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$._field_initializer_sequence, $._field_initializers_ending_in_field, $._field_initializer_conditionals],
+      [sym('preproc_elif_in_constructor_initializers'), sym('preproc_elif_in_field_initializer_list')],
+      [sym('preproc_elifdef_in_constructor_initializers'), sym('preproc_elifdef_in_field_initializer_list')],
+      [sym('preproc_if_in_constructor_initializers'), sym('preproc_if_in_field_initializer_list')],
+      [$._constructor_initializers, $._constructor_initializer_branch, $._field_initializer_conditional],
+      [sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef_in_field_initializer_list')],
+      [sym('preproc_else_in_constructor_initializers'), sym('preproc_else_in_field_initializer_list')],
+      [$._constructor_initializers, $._constructor_initializer_branch],
+      [$._constructor_initializers, $._field_initializer_conditional],
       [$._type_name_specifier, $._ambiguous_name, $.contextual_co_yield_expression, $._logical_or_expression],
       [$.type_specifier, $._ambiguous_name, $.contextual_co_yield_expression, $._logical_or_expression],
       [$._constructor_initializers],
@@ -310,8 +319,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.primitive_type, $._non_pack_unnamed_parameter],
       [$.primitive_type, $._non_pack_sized_type],
       [$._class_declaration, $._instantiated_class_name],
-      [$._field_initializer_sequence],
-      [$._field_initializer_conditionals],
       [sym('preproc_elifdef_in_initializer_list'), sym('preproc_elifdef_in_block')],
       [sym('preproc_if_in_initializer_list'), sym('preproc_if_in_block')],
       [sym('preproc_elif_in_initializer_list'), sym('preproc_elif_in_block')],
@@ -1532,23 +1539,21 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           $.field_initializer_list,
           seq(
-            choice(
-              alias(sym('preproc_if_in_constructor_initializers'), sym('preproc_if')),
-              alias(sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef'))
+            repeat1(
+              choice(
+                $._constructor_preproc_directive,
+                alias(sym('preproc_if_in_constructor_initializers'), sym('preproc_if')),
+                alias(sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef'))
+              )
             ),
-            optional($._field_initializer_continuation)
+            optional(choice($.field_initializer_list, $._field_initializer_continuation))
           )
         ),
 
       _constructor_initializer_branch: ($) =>
         choice(
-          repeat1($._constructor_preproc_directive),
-          seq(
-            repeat($._constructor_preproc_directive),
-            $._constructor_initializers,
-            optional(','),
-            repeat($._constructor_preproc_directive)
-          )
+          seq($._constructor_initializers, optional(',')),
+          repeat1(choice($._constructor_preproc_directive, $.attribute_specifier, $.attribute_declaration))
         ),
       _constructor_preproc_directive: ($) =>
         choice($.preproc_include, $.preproc_def, $.preproc_function_def, $.preproc_call),
@@ -1557,16 +1562,21 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       field_initializer_list: ($) => seq(':', $._field_initializer_sequence),
 
       _field_initializer_sequence: ($) =>
+        choice($._field_initializers_ending_in_field, $._field_initializer_conditionals),
+
+      _field_initializers_ending_in_field: ($) =>
         choice(
-          seq(
-            $.field_initializer,
-            optional(choice(seq(',', $._field_initializer_sequence), $._field_initializer_conditionals))
-          ),
-          $._field_initializer_conditionals
+          $.field_initializer,
+          seq($._field_initializers_ending_in_field, ',', $.field_initializer),
+          seq($._field_initializer_conditionals, optional(','), $.field_initializer)
         ),
 
       _field_initializer_conditionals: ($) =>
-        seq($._field_initializer_conditional, optional($._field_initializer_continuation)),
+        choice(
+          $._field_initializer_conditional,
+          seq($._field_initializers_ending_in_field, optional(','), $._field_initializer_conditional),
+          seq($._field_initializer_conditionals, optional(','), $._field_initializer_conditional)
+        ),
 
       _field_initializer_continuation: ($) => seq(optional(','), $._field_initializer_sequence),
 

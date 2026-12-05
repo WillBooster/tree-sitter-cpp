@@ -201,7 +201,6 @@ examples/llvm/llvm/include/llvm/ADT/GenericUniformityImpl.h
 examples/llvm/llvm/include/llvm/ADT/ImmutableSet.h
 examples/llvm/llvm/include/llvm/ADT/PointerEmbeddedInt.h
 examples/llvm/llvm/include/llvm/ADT/Repeated.h
-examples/llvm/llvm/include/llvm/ADT/StringRef.h
 examples/llvm/llvm/include/llvm/ADT/iterator_range.h
 examples/llvm/llvm/lib/Support/APInt.cpp
 examples/llvm/llvm/lib/Support/Caching.cpp

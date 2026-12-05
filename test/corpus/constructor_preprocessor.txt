@@ -424,12 +424,20 @@ Guarded constructor initializer colons inside an include guard
 struct S {
   int count, extra;
   S() noexcept
+#if defined(__clang__)
+#pragma clang diagnostic push
+      __attribute__((deprecated))
+#pragma clang diagnostic pop
+#define FALLBACK 1
+#else
+#define FALLBACK 2
+#endif
 #ifdef SMALL
 #define SMALL_COUNT 0
       : count(SMALL_COUNT)
 #undef SMALL_COUNT
 #else
-      : count(1)
+      : count(FALLBACK)
 #endif
 #if SECOND
       , extra(1)
@@ -460,6 +468,25 @@ int independent();
             (identifier)
             (parameter_list)
             (noexcept))
+          (preproc_if
+            (preproc_defined
+              (identifier))
+            (preproc_call
+              (preproc_directive)
+              (preproc_arg))
+            (attribute_specifier
+              (argument_list
+                (identifier)))
+            (preproc_call
+              (preproc_directive)
+              (preproc_arg))
+            (preproc_def
+              (identifier)
+              (preproc_arg))
+            (preproc_else
+              (preproc_def
+                (identifier)
+                (preproc_arg))))
           (preproc_ifdef
             (identifier)
             (preproc_def
@@ -478,7 +505,7 @@ int independent();
                 (field_initializer
                   (field_identifier)
                   (argument_list
-                    (number_literal))))))
+                    (identifier))))))
           (preproc_if
             (identifier)
             (field_initializer
