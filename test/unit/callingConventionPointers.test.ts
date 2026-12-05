@@ -140,6 +140,7 @@ test.each([
   ['& __stdcall', 'storage', 'reference_declarator'],
   ['&& __stdcall', 'static_cast<int&&>(storage)', 'reference_declarator'],
   ['* __stdcall const', 'nullptr', 'pointer_declarator'],
+  ['* const __stdcall', 'nullptr', 'pointer_declarator'],
   ['* __stdcall volatile', 'nullptr', 'pointer_declarator'],
   ['* __stdcall __ptr32', 'nullptr', 'pointer_declarator'],
   ['* const __stdcall __ptr32 volatile', 'nullptr', 'pointer_declarator'],

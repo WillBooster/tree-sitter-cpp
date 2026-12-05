@@ -3018,7 +3018,9 @@ function interleavePointerModifier(members, modifier) {
     throw new Error('The pointer modifier and qualifier groups must be adjacent repeats.');
   }
   const modifiers = repeat(choice(pointerModifiers.content, qualifiers.content));
-  return [...members.slice(0, index), seq(modifiers, optional(seq(modifier, modifiers))), ...members.slice(index + 2)];
+  // Inherited qualifiers already include calling conventions with low precedence. A final convention also needs
+  // ordinary precedence to keep the function declarator in `int * __stdcall f();`.
+  return [...members.slice(0, index), seq(modifiers, optional(modifier)), ...members.slice(index + 2)];
 }
 
 /** @param {Rule} rule */
