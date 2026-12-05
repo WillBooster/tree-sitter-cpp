@@ -36324,8 +36324,13 @@
           "type": "FIELD",
           "name": "name",
           "content": {
-            "type": "SYMBOL",
-            "name": "_type_identifier"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_contextual_identifier"
+            },
+            "named": true,
+            "value": "type_identifier"
           }
         },
         {

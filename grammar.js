@@ -1912,7 +1912,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       throw_specifier: ($) => seq('throw', seq('(', commaSep($.type_descriptor), ')')),
 
-      template_type: ($) => seq(field('name', $._type_identifier), field('arguments', $.template_argument_list)),
+      // After the name co_yield, '<' cannot start a coroutine operand. Applying yield precedence here suppresses
+      // the template-method continuation in a member access such as object.co_yield<4>().
+      template_type: ($) =>
+        seq(
+          field('name', alias($._contextual_identifier, sym('type_identifier'))),
+          field('arguments', $.template_argument_list)
+        ),
 
       template_method: ($) =>
         seq(field('name', choice($._field_identifier, $.operator_name)), field('arguments', $.template_argument_list)),
