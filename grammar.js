@@ -172,6 +172,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$._type_name_specifier, $._ambiguous_name, $.contextual_co_yield_expression, $._logical_or_expression],
+      [$.type_specifier, $._ambiguous_name, $.contextual_co_yield_expression, $._logical_or_expression],
       [$._constructor_initializers],
       [$._type_name_specifier, $.typeof_specifier, $._ambiguous_name, $._logical_or_expression],
       [$._type_name_specifier, $.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
@@ -806,7 +808,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         reserved(
           'declarator_operand',
           choice(
-            contextualIdentifier($),
+            contextualExpressionName($),
             alias($.template_function, sym('template_id')),
             alias($._qualified_ambiguous_name, $.qualified_identifier)
           )
@@ -1825,7 +1827,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(field('name', choice($._field_identifier, $.operator_name)), field('arguments', $.template_argument_list)),
 
       template_function: ($) =>
-        seq(field('name', templateOrQualifiedName($)), field('arguments', $.template_argument_list)),
+        seq(field('name', contextualExpressionName($)), field('arguments', $.template_argument_list)),
 
       // An explicit template argument list after an operator name, as in `operator+<Int>(a, 1)`, is never a comparison.
       _operator_template_function: ($) =>
@@ -2633,7 +2635,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               alias($.dependent_identifier, sym('dependent_name')),
               $.qualified_identifier,
               $.template_function,
-              prec.dynamic(1, seq(optional('template'), templateOrQualifiedName($))),
+              prec.dynamic(1, seq(optional('template'), contextualExpressionName($))),
               $.operator_name,
               $.destructor_name,
               alias($._template_destructor_name, $.destructor_name)
@@ -2943,7 +2945,7 @@ function contextualIdentifier($) {
 }
 
 /** @param {NoInfer<GrammarSymbols<'identifier'>>} $ */
-function templateOrQualifiedName($) {
+function contextualExpressionName($) {
   return legacyIdentifier(identifierWithKeywords($, VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES), $.identifier);
 }
 
