@@ -2784,6 +2784,8 @@ function expressionOnlyKeywords($) {
     'new',
     'delete',
     'co_await',
+    'co_yield',
+    'throw',
     'requires',
     'static_cast',
     'dynamic_cast',

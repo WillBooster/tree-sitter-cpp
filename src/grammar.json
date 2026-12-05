@@ -33611,6 +33611,14 @@
                   },
                   {
                     "type": "STRING",
+                    "value": "co_yield"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "throw"
+                  },
+                  {
+                    "type": "STRING",
                     "value": "requires"
                   },
                   {
@@ -44649,6 +44657,14 @@
       {
         "type": "STRING",
         "value": "co_await"
+      },
+      {
+        "type": "STRING",
+        "value": "co_yield"
+      },
+      {
+        "type": "STRING",
+        "value": "throw"
       },
       {
         "type": "STRING",
