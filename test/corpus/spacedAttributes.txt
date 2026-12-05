@@ -122,6 +122,9 @@ __attribute__((no_sanitize("undefined")))
 [[nodiscard]]
 #endif
 T identity(T value) { return value; }
+#ifdef FAST
+__attribute__((used))
+#endif
 int independent();
 #endif
 
@@ -160,6 +163,11 @@ int independent();
         (compound_statement
           (return_statement
             (identifier)))))
+    (preproc_ifdef
+      (identifier)
+      (attribute_specifier
+        (argument_list
+          (identifier))))
     (declaration
       (primitive_type)
       (function_declarator

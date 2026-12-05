@@ -206,7 +206,6 @@ examples/llvm/llvm/include/llvm/ADT/iterator_range.h
 examples/llvm/llvm/lib/Support/APInt.cpp
 examples/llvm/llvm/lib/Support/Caching.cpp
 examples/llvm/llvm/lib/Support/CommandLine.cpp
-examples/llvm/llvm/lib/Support/CrashRecoveryContext.cpp
 examples/llvm/llvm/lib/Support/DenseMap.cpp
 examples/llvm/llvm/lib/Support/ErrorHandling.cpp
 examples/llvm/llvm/lib/Support/FileUtilities.cpp

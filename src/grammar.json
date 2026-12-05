@@ -104,6 +104,19 @@
           "name": "preproc_call"
         },
         {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_conditional_attributes"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_top_level_item"
+            }
+          ]
+        },
+        {
           "type": "SYMBOL",
           "name": "preproc_if"
         },
@@ -25317,25 +25330,29 @@
       ]
     },
     "_conditional_attribute": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "attribute_specifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "attribute_declaration"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_conditional_attributes"
-        }
-      ]
+      "type": "PREC",
+      "value": -1,
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "attribute_specifier"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "attribute_declaration"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_conditional_attributes"
+          }
+        ]
+      }
     },
     "preproc_if_in_attributes": {
       "type": "PREC",
-      "value": 0,
+      "value": -1,
       "content": {
         "type": "SEQ",
         "members": [
@@ -25433,7 +25450,7 @@
     },
     "preproc_ifdef_in_attributes": {
       "type": "PREC",
-      "value": 0,
+      "value": -1,
       "content": {
         "type": "SEQ",
         "members": [
@@ -25533,7 +25550,7 @@
     },
     "preproc_else_in_attributes": {
       "type": "PREC",
-      "value": 0,
+      "value": -1,
       "content": {
         "type": "SEQ",
         "members": [
@@ -25558,7 +25575,7 @@
     },
     "preproc_elif_in_attributes": {
       "type": "PREC",
-      "value": 0,
+      "value": -1,
       "content": {
         "type": "SEQ",
         "members": [
@@ -25647,7 +25664,7 @@
     },
     "preproc_elifdef_in_attributes": {
       "type": "PREC",
-      "value": 0,
+      "value": -1,
       "content": {
         "type": "SEQ",
         "members": [

@@ -453,6 +453,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ...ruleMembers(original, 'CHOICE').filter(
             (member) => !isOldStyleFunctionDefinition(member) && !isContextualCItem(member)
           ),
+          seq($._conditional_attributes, $._top_level_item),
           sym('preproc_if'),
           sym('preproc_ifdef'),
           $.namespace_definition,
@@ -571,8 +572,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias(sym('preproc_if_in_attributes'), sym('preproc_if')),
           alias(sym('preproc_ifdef_in_attributes'), sym('preproc_ifdef'))
         ),
-      _conditional_attribute: ($) => choice($.attribute_specifier, $.attribute_declaration, $._conditional_attributes),
-      ...preprocIf('_in_attributes', () => sym('_conditional_attribute')),
+      _conditional_attribute: ($) =>
+        prec(-1, choice($.attribute_specifier, $.attribute_declaration, $._conditional_attributes)),
+      ...preprocIf('_in_attributes', () => sym('_conditional_attribute'), -1),
       ...preprocIf('', () => sym('_top_level_item')),
       ...preprocIf('_in_block', () => sym('_block_item')),
 
