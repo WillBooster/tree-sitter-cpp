@@ -42,9 +42,10 @@ the compiler's interpretation. In `T x(N(i) = value);`, `N` can name a type in a
 or a callable whose result receives an assignment. The `ambiguous_declarator` node preserves the name of `x`
 and each `parameter_or_argument`, including its parenthesized operands and the value after `=`, until the consumer can resolve `N`.
 
-Qt expands `emit`, `signals` and `slots` during preprocessing. In unexpanded source, `emit changed();` can form a
-C++ declaration and a section such as `public slots:` can produce a diagnostic. Formatters that preserve Qt macros
-can use the original tokens and the source ranges of syntax nodes, including error nodes.
+A class member label such as `handlers:` or `public handlers:` preserves the colon and the following members.
+A valid unnamed bit-field keeps its width expression. For example, `Count : sizeof(int);` is one field.
+Qt expands `emit` during preprocessing. In written source, `emit changed();` can form a C++ declaration.
+Formatters can use syntax ranges together with the original tokens to preserve the spelling.
 
 Syntax that real-world code hardly uses is left out where it would enlarge or slow down the parser: working-draft
 splices, function contracts and pack indexing; alternative tokens such as `bitand` used as reference declarators;
@@ -155,10 +156,10 @@ and the release build regenerate the parsers before compiling them.
 `bun run test` runs:
 
 - the corpus in `test/corpus`, with the native build and with the Wasm build (the first run downloads the WASI SDK);
-- a check of the C++ files in `examples/`, including the repositories that `script/parse-examples` clones at pinned commits.
-  It combines files that produce diagnostics with the manually recorded incorrect trees in `script/known-misparses.txt`.
-  After changing the grammar or an example pin, inspect the affected trees and remove corrected entries from
-  `script/known-misparses.txt`. Run `script/parse-examples` to refresh `script/known-failures.txt` and review its diff;
+- a check that the real-world C++ files in `examples/`, the checked-in ones and those of the cloned repositories,
+  fail to parse exactly as listed in `script/known-failures.txt`. The first run clones the repositories. The example
+  repositories are pinned to commits in `script/parse-examples`. After a grammar change or a moved pin alters that
+  list, `script/parse-examples` rewrites it; review its diff before committing;
 - a performance check (`test/unit/performance.test.ts`) that recovering from an error on each line takes linear
   time, since consumers parse files while they are being edited. It loads the Wasm build through
   @willbooster/web-tree-sitter, which `bun run build/ci` rebuilds after regenerating the parser;

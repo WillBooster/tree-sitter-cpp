@@ -15618,6 +15618,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "class_member_label"
+        },
+        {
+          "type": "SYMBOL",
           "name": "alias_declaration"
         },
         {
@@ -32316,6 +32320,47 @@
         ]
       }
     },
+    "class_member_label": {
+      "type": "PREC_DYNAMIC",
+      "value": -100,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "access_specifier"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "FIELD",
+            "name": "name",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_class_label_name"
+            }
+          },
+          {
+            "type": "STRING",
+            "value": ":"
+          }
+        ]
+      }
+    },
+    "_class_label_name": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SYMBOL",
+        "name": "identifier"
+      }
+    },
     "inline_method_definition": {
       "type": "SEQ",
       "members": [
@@ -42985,6 +43030,10 @@
     [
       "_declarator",
       "init_declarator"
+    ],
+    [
+      "type_specifier",
+      "_class_label_name"
     ],
     [
       "_template_argument_qualified_type_identifier",

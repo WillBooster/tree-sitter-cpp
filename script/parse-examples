@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Parses real-world C++ files cloned into examples/ and rewrites script/known-failures.txt, the list of
-# files that produce diagnostics or a known incorrect tree. With --check, fails when that list changes.
+# files that fail to parse. With --check, fails instead when that list would change.
 
 set -euo pipefail
 
@@ -90,18 +90,7 @@ if grep -q 'timed out' "$output"; then
   awk '/timed out/{print $1}' "$output" >&2
   exit 1
 fi
-misparses=$(sed '/^#/d; /^[[:space:]]*$/d' script/known-misparses.txt | LC_ALL=C sort -u)
-# A listed misparse must be one of the parsed files, so that a moved pin or a renamed file cannot leave a stale entry.
-stale=$(LC_ALL=C comm -23 <(printf '%s\n' "$misparses" | sed '/^$/d') "$files")
-if [[ -n $stale ]]; then
-  echo 'script/known-misparses.txt lists files that are not parsed:' >&2
-  echo "$stale" >&2
-  exit 1
-fi
-{
-  awk '/ERROR|MISSING/{print $1}' "$output"
-  printf '%s\n' "$misparses" | sed '/^$/d'
-} | LC_ALL=C sort -u > "$failures"
+awk '/ERROR|MISSING/{print $1}' "$output" | LC_ALL=C sort > "$failures"
 if [[ $check == true ]]; then
   if ! diff -u script/known-failures.txt "$failures" >&2; then
     echo 'The files failing to parse differ from script/known-failures.txt (- fixed, + broken).' >&2

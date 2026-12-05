@@ -3884,12 +3884,18 @@ struct S {
             (type_identifier)))))))
 
 ================================================================================
-An unnamed bit-field with a type named signals
+Unnamed bit-fields and class member labels
 ================================================================================
 
 using signals = unsigned;
 struct Bits {
   signals : sizeof(int);
+};
+struct Events {
+  handler_group:
+    void onEvent(int value);
+  protected event_handlers:
+    void react();
 };
 
 --------------------------------------------------------------------------------
@@ -3907,4 +3913,25 @@ struct Bits {
         (bitfield_clause
           (sizeof_expression
             (type_descriptor
-              (primitive_type))))))))
+              (primitive_type)))))))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (class_member_label
+        (identifier))
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier)))))
+      (class_member_label
+        (access_specifier)
+        (identifier))
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list))))))

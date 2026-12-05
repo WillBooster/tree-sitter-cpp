@@ -164,6 +164,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$.type_specifier, $._class_label_name],
       [$._template_argument_qualified_type_identifier, $.qualified_identifier, $.qualified_type_identifier],
       [$.type_specifier, $._type_name_specifier, $.contextual_co_yield_expression, $._logical_or_expression],
       [$.type_specifier, $.type_parameter_declaration],
@@ -1484,6 +1485,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _field_declaration_list_item: ($, original = missingOriginalRule()) => choice(original, ...cppClassMembers($)),
+
+      // A type before ':' can start an unnamed bit-field. Prefer its complete width even when, as in
+      // `Size : sizeof(int);`, the tokens after the colon also look like a separate declaration.
+      class_member_label: ($) =>
+        prec.dynamic(-100, seq(optional($.access_specifier), field('name', $._class_label_name), ':')),
+
+      _class_label_name: ($) => prec.right($.identifier),
 
       bitfield_clause: ($) => seq(':', $._constant_expression),
 
@@ -2978,7 +2986,7 @@ function trailingAnnotationRule($, annotation) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'template_declaration' | 'inline_method_definition' | 'function_definition' | 'constructor_or_destructor_definition' | 'constructor_or_destructor_declaration' | 'declaration' | 'operator_cast_definition' | 'operator_cast_declaration' | 'friend_declaration' | 'access_specifier' | 'alias_declaration' | 'using_declaration' | 'type_definition' | 'static_assert_declaration' | 'consteval_block_declaration'>>} $
+ * @param {NoInfer<GrammarSymbols<'template_declaration' | 'inline_method_definition' | 'function_definition' | 'constructor_or_destructor_definition' | 'constructor_or_destructor_declaration' | 'declaration' | 'operator_cast_definition' | 'operator_cast_declaration' | 'friend_declaration' | 'access_specifier' | 'class_member_label' | 'alias_declaration' | 'using_declaration' | 'type_definition' | 'static_assert_declaration' | 'consteval_block_declaration'>>} $
  * @returns {RuleOrLiteral[]}
  */
 function cppClassMembers($) {
@@ -2991,6 +2999,7 @@ function cppClassMembers($) {
     alias($.operator_cast_declaration, $.declaration),
     $.friend_declaration,
     seq($.access_specifier, ':'),
+    $.class_member_label,
     $.alias_declaration,
     $.using_declaration,
     $.type_definition,
