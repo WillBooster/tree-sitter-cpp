@@ -9094,29 +9094,61 @@
       ]
     },
     "_field_declaration_specifiers": {
-      "type": "SEQ",
+      "type": "CHOICE",
       "members": [
         {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_declaration_modifiers"
-          }
+          "type": "SYMBOL",
+          "name": "_declaration_specifiers"
         },
         {
-          "type": "FIELD",
-          "name": "type",
-          "content": {
-            "type": "SYMBOL",
-            "name": "type_specifier"
-          }
-        },
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_non_macro_declaration_modifiers"
-          }
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_declaration_modifiers"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "PREC",
+                    "value": 0,
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "STRING",
+                        "value": "co_yield"
+                      },
+                      "named": true,
+                      "value": "type_identifier"
+                    }
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_qualified_legacy_type"
+                    },
+                    "named": true,
+                    "value": "qualified_identifier"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_non_macro_declaration_modifiers"
+              }
+            }
+          ]
         }
       ]
     },
@@ -10418,27 +10450,14 @@
           ]
         },
         {
-          "type": "PREC",
-          "value": -2,
-          "content": {
-            "type": "PREC_DYNAMIC",
-            "value": -4,
-            "content": {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "co_yield"
-              },
-              "named": true,
-              "value": "identifier"
-            }
-          }
-        },
-        {
           "type": "ALIAS",
           "content": {
             "type": "CHOICE",
             "members": [
+              {
+                "type": "STRING",
+                "value": "co_yield"
+              },
               {
                 "type": "STRING",
                 "value": "typeof"
@@ -15744,7 +15763,7 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_declaration_specifiers"
+          "name": "_field_declaration_specifiers"
         },
         {
           "type": "CHOICE",
@@ -34747,7 +34766,7 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_declaration_specifiers"
+          "name": "_field_declaration_specifiers"
         },
         {
           "type": "FIELD",
@@ -46435,17 +46454,26 @@
       "init_declarator"
     ],
     [
-      "_declarator",
-      "attributed_declarator",
-      "_type_name_specifier",
-      "contextual_co_yield_expression",
-      "_logical_or_expression"
+      "_qualified_legacy_type",
+      "_scope_resolution"
     ],
     [
+      "_field_declaration_specifiers",
+      "attributed_declarator"
+    ],
+    [
+      "_field_declaration_specifiers",
       "_declarator",
-      "_type_name_specifier",
-      "contextual_co_yield_expression",
-      "_logical_or_expression"
+      "attributed_declarator"
+    ],
+    [
+      "_field_declaration_specifiers",
+      "_legacy_scope_resolution",
+      "_scope_resolution"
+    ],
+    [
+      "_field_declaration_specifiers",
+      "_declarator"
     ],
     [
       "macro_specifier",

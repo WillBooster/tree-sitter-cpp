@@ -3952,6 +3952,9 @@ co_yield (value) = 0;
 namespace N { [[maybe_unused]] co_yield first, ((annotated)) = 0; }
 static const co_yield (qualified) = 0;
 co_yield (*callback)();
+namespace legacy_function {
+  int co_yield(int n);
+}
 struct Callbacks {
   co_yield (*read)(int) = nullptr;
   int count;
@@ -4010,6 +4013,17 @@ namespace legacy {
         (pointer_declarator
           (identifier)))
       (parameter_list)))
+  (namespace_definition
+    (namespace_identifier)
+    (declaration_list
+      (declaration
+        (primitive_type)
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier)))))))
   (struct_specifier
     (type_identifier)
     (field_declaration_list

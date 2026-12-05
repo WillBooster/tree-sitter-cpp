@@ -175,14 +175,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
-      [
-        $._declarator,
-        $.attributed_declarator,
-        $._type_name_specifier,
-        $.contextual_co_yield_expression,
-        $._logical_or_expression,
-      ],
-      [$._declarator, $._type_name_specifier, $.contextual_co_yield_expression, $._logical_or_expression],
+      [$._qualified_legacy_type, $._scope_resolution],
+      [$._field_declaration_specifiers, $.attributed_declarator],
+      [$._field_declaration_specifiers, $._declarator, $.attributed_declarator],
+      [$._field_declaration_specifiers, $._legacy_scope_resolution, $._scope_resolution],
+      [$._field_declaration_specifiers, $._declarator],
       [$.macro_specifier, $._class_name],
       [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier],
       [$._block_item, $._initializer_directive, $._standalone_preproc_directive],
@@ -565,11 +562,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       _namespace_legacy_specifiers: ($) =>
         replaceRuleField(C.grammar.rules._declaration_specifiers, 'type', $._namespace_legacy_type),
-      _namespace_legacy_type: ($) =>
-        choice(
-          prec(PREC.CALL, alias('co_yield', sym('type_identifier'))),
-          alias($._qualified_legacy_type, $.qualified_identifier)
-        ),
+      _namespace_legacy_type: ($) => legacyDeclaredType($, PREC.CALL),
       _qualified_legacy_type: ($) => qualifiedTypeIdentifier($, $._legacy_scope_resolution),
       _legacy_scope_resolution: () => prec(1, seq(field('scope', legacyYieldName(sym('namespace_identifier'))), '::')),
       // Each grouping gains the namespace declaration preference, including in later comma-separated declarators.
@@ -717,7 +710,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _type_name_specifier: ($) => cppTypeSpecifier($, alias($._sized_type_name, $.sized_type_specifier)),
 
-      _field_declaration_specifiers: () => C.grammar.rules._declaration_specifiers,
+      _field_declaration_specifiers: ($) =>
+        choice(
+          $._declaration_specifiers,
+          replaceRuleField(C.grammar.rules._declaration_specifiers, 'type', legacyDeclaredType($, 0))
+        ),
 
       typeof_specifier: (_, original = missingOriginalRule()) => prec.dynamic(-1, original),
 
@@ -1660,7 +1657,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       field_declaration: ($) =>
         seq(
-          $._declaration_specifiers,
+          $._field_declaration_specifiers,
           commaSep(
             choice(
               $.bitfield_clause,
@@ -1682,7 +1679,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       inline_method_definition: ($) =>
         seq(
-          $._declaration_specifiers,
+          $._field_declaration_specifiers,
           field('declarator', $._field_declarator),
           choice(
             field('body', choice($.compound_statement, $.try_statement)),
@@ -1774,8 +1771,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _unattributed_declarator: ($, original = missingOriginalRule()) =>
         choice(
           original,
-          legacyYieldName($.identifier),
-          alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
+          alias(choice(...LEGACY_IDENTIFIER_NAMES), $.identifier),
           $.reference_declarator,
           alias($.qualified_pointer_declarator, $.qualified_identifier),
           $.qualified_identifier,
@@ -3346,6 +3342,14 @@ function leadingCallAnnotation($) {
  */
 function cppDeclaration($, specifiers = $._declaration_specifiers, item = declarationItem($)) {
   return seq(specifiers, commaSep1(field('declarator', item)), ';');
+}
+
+/** @param {NoInfer<GrammarSymbols<'_qualified_legacy_type' | 'qualified_identifier'>>} $ @param {number} precedence */
+function legacyDeclaredType($, precedence) {
+  return choice(
+    prec(precedence, alias('co_yield', sym('type_identifier'))),
+    alias($._qualified_legacy_type, $.qualified_identifier)
+  );
 }
 
 /**
