@@ -179,21 +179,22 @@ static bool scan_macro_name_rest(TSLexer *lexer, MacroName *name, bool has_name)
 static inline void reset(Scanner *scanner);
 static bool scan_qt_signals(TSLexer *lexer);
 static bool scan_qt_emit(TSLexer *lexer);
-static bool scan_qt_qualified_name(TSLexer *lexer);
-static bool scan_qt_signal_name(TSLexer *lexer);
-static bool skip_qt_subscripts(TSLexer *lexer);
+static bool scan_qt_qualified_name(TSLexer *lexer, uint32_t *budget);
+static bool scan_qt_signal_name(TSLexer *lexer, uint32_t *budget);
+static bool skip_qt_subscripts(TSLexer *lexer, uint32_t *budget);
 static inline bool is_hex_digit(int32_t c);
-static bool scan_qt_emitted_arguments(TSLexer *lexer);
+static bool scan_qt_emitted_arguments(TSLexer *lexer, uint32_t *budget);
 static void skip_qt_literal(TSLexer *lexer, int32_t look, int32_t previous, bool raw, uint32_t *budget);
 static void skip_qt_quoted(TSLexer *lexer, int32_t quote, uint32_t *budget);
 static void skip_qt_raw_string(TSLexer *lexer, uint32_t *budget);
 static void skip_qt_comment(TSLexer *lexer, uint32_t *budget);
 static bool advance_qt(TSLexer *lexer, uint32_t *budget);
+static bool skip_qt_space(TSLexer *lexer, uint32_t *budget);
 static bool is_qt_raw_prefix(const char *word, uint32_t length);
 static bool is_qt_word_char(int32_t c);
 static bool skip_qt_raw_close(TSLexer *lexer, const char *delimiter, uint32_t length, uint32_t *budget);
 static uint32_t append_qt_word(char *word, uint32_t length, int32_t c);
-static bool ends_qt_emission(TSLexer *lexer);
+static bool ends_qt_emission(TSLexer *lexer, uint32_t *budget);
 static inline void advance(TSLexer *lexer);
 
 void *tree_sitter_cpp_external_scanner_create(void) {
@@ -415,8 +416,8 @@ static bool scan_qt_signals(TSLexer *lexer) {
         advance(lexer);
     }
     lexer->mark_end(lexer);
-    bool newline = false;
-    if (!skip_cpp_space(lexer, &newline, NULL) || lexer->lookahead != ':') return false;
+    uint32_t budget = 1024;
+    if (!skip_qt_space(lexer, &budget) || lexer->lookahead != ':') return false;
     advance(lexer);
     if (lexer->lookahead == ':') return false;
     lexer->result_symbol = QT_SIGNALS;
@@ -431,34 +432,34 @@ static bool scan_qt_emit(TSLexer *lexer) {
         advance(lexer);
     }
     lexer->mark_end(lexer);
-    bool newline = false;
+    uint32_t probe = 1024;
+    uint32_t *budget = &probe;
     if (!is_cpp_space(lexer->lookahead) && lexer->lookahead != '/') return false;
     // A call follows the name, while a declaration of a type named `emit`, as in `emit value;` or
     // `emit Counters::sent = 0;`, follows it otherwise.
-    if (!skip_cpp_space(lexer, &newline, NULL) || !scan_qt_qualified_name(lexer) || !skip_qt_subscripts(lexer)) {
+    if (!skip_qt_space(lexer, budget) || !scan_qt_qualified_name(lexer, budget) || !skip_qt_subscripts(lexer, budget)) {
         return false;
     }
     int32_t c = lexer->lookahead;
-    if (c == '(' ? !scan_qt_emitted_arguments(lexer) : c != '.' && c != '-' && c != '<') return false;
+    if (c == '(' ? !scan_qt_emitted_arguments(lexer, budget) : c != '.' && c != '-' && c != '<') return false;
     lexer->result_symbol = QT_EMIT;
     return true;
 }
 
 /// Scans a possibly qualified name, as `Slider::moved`, and the space after it.
-static bool scan_qt_qualified_name(TSLexer *lexer) {
-    if (!scan_qt_signal_name(lexer)) return false;
+static bool scan_qt_qualified_name(TSLexer *lexer, uint32_t *budget) {
+    if (!scan_qt_signal_name(lexer, budget)) return false;
     while (lexer->lookahead == ':') {
         advance(lexer);
         if (lexer->lookahead != ':') return false;
         advance(lexer);
-        bool newline = false;
-        if (!skip_cpp_space(lexer, &newline, NULL) || !scan_qt_signal_name(lexer)) return false;
+        if (!skip_qt_space(lexer, budget) || !scan_qt_signal_name(lexer, budget)) return false;
     }
     return true;
 }
 
 /// Scans a name and the space after it. An alternative operator token, as `and` in `emit and (ready);`, is no name.
-static bool scan_qt_signal_name(TSLexer *lexer) {
+static bool scan_qt_signal_name(TSLexer *lexer, uint32_t *budget) {
     int32_t c = lexer->lookahead;
     if (!((uint32_t)((c | 0x20) - 'a') < 26u || c == '_')) return false;
     char word[8];
@@ -478,25 +479,22 @@ static bool scan_qt_signal_name(TSLexer *lexer) {
             if (strcmp(word, operators[i]) == 0) return false;
         }
     }
-    bool newline = false;
-    return skip_cpp_space(lexer, &newline, NULL);
+    return skip_qt_space(lexer, budget);
 }
 
 /// Skips subscripts, which lead to a member call, as in `emit objects[0]->changed(1);`, or end an array declaration.
 /// The scan stops at the end of the statement or after a fixed number of characters, so that scans from successive
 /// statements stay linear in total.
-static bool skip_qt_subscripts(TSLexer *lexer) {
-    uint32_t budget = 1024;
+static bool skip_qt_subscripts(TSLexer *lexer, uint32_t *budget) {
     while (lexer->lookahead == '[') {
         uint32_t depth = 0;
         do {
             int32_t look = lexer->lookahead;
-            if (look == ';' || look == '{' || look == '}' || !advance_qt(lexer, &budget)) return false;
+            if (look == ';' || look == '{' || look == '}' || !advance_qt(lexer, budget)) return false;
             if (look == '[') depth++;
             if (look == ']') depth--;
         } while (depth > 0);
-        bool newline = false;
-        if (!skip_cpp_space(lexer, &newline, NULL)) return false;
+        if (!skip_qt_space(lexer, budget)) return false;
     }
     return true;
 }
@@ -509,25 +507,24 @@ static inline bool is_hex_digit(int32_t c) {
 /// `emit Counters::next() { ... }` of a function returning a type named `emit`. Only parentheses outside literals and
 /// comments are counted, since the arguments may hold braces and semicolons, and the whole scan gives up as an emission
 /// after a fixed number of characters, so that scans from successive statements stay linear in total.
-static bool scan_qt_emitted_arguments(TSLexer *lexer) {
+static bool scan_qt_emitted_arguments(TSLexer *lexer, uint32_t *budget) {
     uint32_t depth = 0;
-    uint32_t budget = 1024;
     int32_t previous = 0;
     // The name-like run of characters before `look`, which tells a raw string prefix such as `u8R`.
     char word[4];
     uint32_t word_length = 0;
-    while (budget > 0 && !at_eof(lexer)) {
+    while (*budget > 0 && !at_eof(lexer)) {
         int32_t look = lexer->lookahead;
-        advance_qt(lexer, &budget);
+        advance_qt(lexer, budget);
         if (look == '/' && (lexer->lookahead == '/' || lexer->lookahead == '*')) {
-            skip_qt_comment(lexer, &budget);
+            skip_qt_comment(lexer, budget);
             previous = 0;
             word_length = 0;
             continue;
         }
-        skip_qt_literal(lexer, look, previous, is_qt_raw_prefix(word, word_length), &budget);
+        skip_qt_literal(lexer, look, previous, is_qt_raw_prefix(word, word_length), budget);
         if (look == '(') depth++;
-        if (look == ')' && --depth == 0) return ends_qt_emission(lexer);
+        if (look == ')' && --depth == 0) return ends_qt_emission(lexer, budget);
         word_length = is_qt_word_char(look) ? append_qt_word(word, word_length, look) : 0;
         previous = look;
     }
@@ -613,6 +610,23 @@ static void skip_qt_comment(TSLexer *lexer, uint32_t *budget) {
     if (block) advance_qt(lexer, budget);
 }
 
+/// Skips whitespace, comments and line splices while the scan's budget lasts, telling whether it lasted.
+static bool skip_qt_space(TSLexer *lexer, uint32_t *budget) {
+    for (;;) {
+        int32_t c = lexer->lookahead;
+        if (is_cpp_space(c)) {
+            if (!advance_qt(lexer, budget)) return false;
+        } else if (c == '\\') {
+            if (!advance_qt(lexer, budget) || !is_cpp_space(lexer->lookahead)) return false;
+        } else if (c == '/') {
+            if (!advance_qt(lexer, budget) || (lexer->lookahead != '/' && lexer->lookahead != '*')) return false;
+            skip_qt_comment(lexer, budget);
+        } else {
+            return *budget > 0;
+        }
+    }
+}
+
 /// Advances while the scan's budget lasts and the input does.
 static bool advance_qt(TSLexer *lexer, uint32_t *budget) {
     if (*budget == 0 || at_eof(lexer)) return false;
@@ -623,9 +637,8 @@ static bool advance_qt(TSLexer *lexer, uint32_t *budget) {
 
 /// Checks that what follows the arguments is no function body, ref-qualifier, `= delete`, or other declarator
 /// continuation.
-static bool ends_qt_emission(TSLexer *lexer) {
-    bool newline = false;
-    if (!skip_cpp_space(lexer, &newline, NULL)) return false;
+static bool ends_qt_emission(TSLexer *lexer, uint32_t *budget) {
+    if (!skip_qt_space(lexer, budget)) return false;
     int32_t c = lexer->lookahead;
     return c != '{' && c != ':' && c != '&' && c != '=' && !((uint32_t)((c | 0x20) - 'a') < 26u || c == '_');
 }
