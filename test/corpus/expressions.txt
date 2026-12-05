@@ -1003,8 +1003,6 @@ int main() {
   Q::template R<S>();
   this->template f<T>();
   foo.template f<U>();
-  foo.co_yield<4>();
-  return foo.co_yield < 5 > n;
 }
 --------------------------------------------------------------------------------
 
@@ -1070,24 +1068,7 @@ int main() {
                 (template_argument_list
                   (type_descriptor
                     (type_identifier))))))
-          (argument_list)))
-      (expression_statement
-        (call_expression
-          (field_expression
-            (identifier)
-            (template_method
-              (field_identifier)
-              (template_argument_list
-                (number_literal))))
-          (argument_list)))
-      (return_statement
-        (binary_expression
-          (binary_expression
-            (field_expression
-              (identifier)
-              (field_identifier))
-            (number_literal))
-          (identifier))))))
+          (argument_list))))))
 
 ================================================================================
 Parameter pack expansions

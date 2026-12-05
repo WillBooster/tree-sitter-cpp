@@ -17,17 +17,10 @@ This fork fixes parsing bugs and raises conformance with the ISO C++ standard
 
 ## Language coverage
 
-The parser uses one grammar for syntax from C++98 onward, including syntax from the linked working draft. It has no
-compiler-style `-std` selection and does not guarantee complete conformance to any edition. A declaration can use
-`co_yield` as a pre-C++20 name. When the same tokens admit a yield expression and an identifier expression, the
-parser gives the C++20 keyword priority. The `head` field of `contextual_co_yield_expression` spans `co_yield` and
-its `operand` field spans the complete C++20 operand. In `co_yield(i) + j` the addition belongs to that operand in
-C++20. Before C++20, the same tokens can add `j` to the result of calling `co_yield(i)`. In `j + co_yield(i)`,
-only the function call can be the right operand of `+`.
-
-The same priority applies inside `decltype` and `sizeof`. For a C++17 namespace named `co_yield`, the tree for
-`decltype(co_yield::value)` gives `head` the text `co_yield` and `operand` the text `::value`. A tool resolving
-that older qualified reference can read both fields.
+The parser uses one grammar across C++ editions and gives current C++ syntax priority where editions conflict.
+It also supports syntax from the linked working draft. A `co_yield_expression` has a `head` field for the keyword
+and an `operand` field for its complete operand. In `co_yield(i) + j`, the addition belongs to that operand.
+Code that used `co_yield` as a name before C++20 may receive this keyword reading or a syntax diagnostic.
 
 The corpus provides examples of the forms it accepts:
 
@@ -49,7 +42,6 @@ the compiler's interpretation. In `T x(N());`, `N` can name a type in a function
 to initialize `x`. In `T x(N(i) = value);`, it can introduce a defaulted parameter or a call whose result receives
 an assignment. The `ambiguous_declarator` node retains the declared name. Its `parameter_or_argument_list`
 spans the parentheses and contains each operand, including any value after `=`, until the consumer can resolve the name.
-In `Box x(co_yield(i));`, the same range also admits a C++20 yield expression inside the initializer.
 
 A class member label such as `handlers:` or `public handlers:` preserves the colon and the following members.
 A valid unnamed bit-field keeps its width expression. For example, `Count : sizeof(int);` is one field.

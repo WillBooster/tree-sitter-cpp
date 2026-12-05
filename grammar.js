@@ -30,7 +30,6 @@ const PREC = Object.assign(C.PREC, {
   // (PREC.PAREN_DECLARATOR), as in `int(x);`, `void (*fp)();`, and `int (*a)[3];`, which [stmt.ambig] prefers, however
   // many calls (+1 each) the rest of the expression reading holds in practice.
   BUILT_IN_CAST: -30,
-  NAMESPACE_GROUPED_DECLARATOR: 8,
   // A built-in type passed to a macro, as in `TYPE(float);` and `MACRO(long, x)`, loses to every other reading, even to a
   // cast `unsigned(x)` and to a function type parameter `Foo(int)`.
   MACRO_TYPE_ARGUMENT: -40,
@@ -116,7 +115,6 @@ const ASSIGNMENT_OPERATORS = [
 const REFERENCE_OPERATORS = ['&', '&&'];
 
 const CONTEXTUAL_IDENTIFIER_NAMES = ['typeof', 'typeof_unqual', '__typeof_unqual', '__typeof_unqual__'];
-const LEGACY_IDENTIFIER_NAMES = ['co_yield', ...CONTEXTUAL_IDENTIFIER_NAMES];
 const VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES = ['va_arg', '__builtin_va_arg', ...CONTEXTUAL_IDENTIFIER_NAMES];
 
 const BUILTIN_TYPE_KEYWORDS = [
@@ -153,21 +151,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_macro_identifier_end'),
       sym('_declarator_macro_name'),
       sym('_annotation_close'),
-      sym('_ungrouped_declarator_start'),
     ],
 
     conflicts: ($, original) => [
       [sym('storage_class_specifier'), sym('friend_declaration')],
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
-      [
-        $._conditional_function_specifiers,
-        $._declaration_specifiers,
-        $._namespace_legacy_specifiers,
-        $._constructor_specifiers,
-      ],
-      [$._legacy_scope_resolution, $._scope_resolution],
-      [$.parenthesized_declarator, $._grouped_namespace_parens],
-      [$._definition_with_legacy_type, $._grouped_namespace_declarator],
       [sym('try_statement')],
       [sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('template_type'), sym('template_method'), sym('sizeof_operand_field_expression')],
@@ -178,11 +166,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._field_declaration_list_item, $._field_conditional_item],
       [$._block_item, $._block_conditional_item],
       [$._top_level_item, $._namespace_conditional_item],
-      [$._qualified_legacy_type, $._scope_resolution],
-      [$._field_declaration_specifiers, $.attributed_declarator],
-      [$._field_declaration_specifiers, $._declarator, $.attributed_declarator],
-      [$._field_declaration_specifiers, $._legacy_scope_resolution, $._scope_resolution],
-      [$._field_declaration_specifiers, $._declarator],
       [$.macro_specifier, $._class_name],
       [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier],
       [$._block_item, $._initializer_directive, $._standalone_preproc_directive],
@@ -218,31 +201,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef_in_field_initializer_list')],
       [sym('preproc_else_in_constructor_initializers'), sym('preproc_else_in_field_initializer_list')],
       [$._constructor_initializers, $._field_initializer_conditional],
-      [$.type_specifier, $._ambiguous_name, $.contextual_co_yield_expression, $._logical_or_expression],
       [$._constructor_initializers],
-      [$.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
       [$.type_specifier, $.typeof_specifier, $._ambiguous_name, $._logical_or_expression],
       [$.type_specifier, $.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
       [$._parameter_or_argument_head, $._named_operand],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
-      [$._template_argument_qualified_type_identifier, $.qualified_identifier, $.qualified_type_identifier],
-      [$.type_specifier, $._type_name_specifier, $.contextual_co_yield_expression, $._logical_or_expression],
-      [$.type_specifier, $.type_parameter_declaration],
-      [$._type_name_specifier, $._template_argument_type_identifier, $._logical_or_expression],
-      [$._type_name_specifier, $.contextual_co_yield_expression, $._logical_or_expression],
-      [$.type_specifier, $.contextual_co_yield_expression, $._logical_or_expression],
-      [$._scope_resolution, $.qualified_type_identifier],
-      [$._class_name, $.contextual_co_yield_expression, $._logical_or_expression],
-      [$._class_name, $.type_parameter_declaration],
-      [$._sized_type_identifier, $.contextual_co_yield_expression],
-      [$._scope_resolution],
       [$.compound_literal_expression, $._logical_or_expression],
       [$._class_name, $._logical_or_expression],
       [$.lambda_capture_initializer, $._logical_or_expression],
       [$.expression, $._unary_right_fold, $._binary_fold],
-      [$._declarator, $.expression_keyword_parameter],
-      [$._logical_or_expression, $.contextual_co_yield_expression],
       [$._qualified_ambiguous_name, $.qualified_identifier],
       [$._ambiguous_name, $.qualified_identifier],
       [$._ambiguous_name, $.qualified_identifier, $.qualified_type_identifier],
@@ -482,7 +450,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _top_level_expression_statement: ($, original = missingOriginalRule()) =>
         choice(
           original,
-          seq($.contextual_co_yield_expression, ';'),
+          seq($.co_yield_expression, ';'),
           prec.dynamic(
             -1,
             choice(seq($.call_expression, sym('_macro_call_end')), seq($.identifier, sym('_macro_identifier_end')))
@@ -508,7 +476,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq($._conditional_attributes, $._top_level_item),
           sym('preproc_if'),
           sym('preproc_ifdef'),
-          $._namespace_legacy_type_item,
           $.namespace_definition,
           $.concept_definition,
           $.namespace_alias_definition,
@@ -529,53 +496,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._annotated_declaration, $.declaration),
           alias($._annotated_function_definition, $.function_definition)
         ),
-
-      _namespace_legacy_type_item: ($) =>
-        choice(
-          alias($._declaration_with_legacy_type, $.declaration),
-          alias($._definition_with_legacy_type, $.function_definition)
-        ),
-      _declaration_with_legacy_type: ($) =>
-        cppDeclaration(
-          $,
-          $._namespace_legacy_specifiers,
-          namespaceDeclarator(
-            declarationItem($),
-            choice($._grouped_namespace_declarator, alias($._grouped_namespace_init, $.init_declarator))
-          )
-        ),
-      _definition_with_legacy_type: ($) =>
-        functionDefinition(
-          $,
-          $._namespace_legacy_specifiers,
-          namespaceDeclarator($._declarator, $._grouped_namespace_declarator),
-          namespaceDeclarator(
-            $._function_definition_declarator,
-            alias($._grouped_namespace_function, $.function_declarator)
-          )
-        ),
-      _namespace_legacy_specifiers: ($) =>
-        replaceRuleField(C.grammar.rules._declaration_specifiers, 'type', $._namespace_legacy_type),
-      _namespace_legacy_type: ($) => legacyDeclaredType($, PREC.CALL),
-      _qualified_legacy_type: ($) => qualifiedTypeIdentifier($, $._legacy_scope_resolution),
-      _legacy_scope_resolution: () => prec(1, seq(field('scope', legacyYieldName(sym('namespace_identifier'))), '::')),
-      // Each grouping gains the namespace declaration preference, including in later comma-separated declarators.
-      _grouped_namespace_declarator: ($) =>
-        choice(
-          alias($._grouped_namespace_parens, $.parenthesized_declarator),
-          alias($._grouped_namespace_array, $.array_declarator),
-          alias($._grouped_namespace_function, $.function_declarator)
-        ),
-      _grouped_namespace_parens: ($) =>
-        prec.dynamic(
-          PREC.NAMESPACE_GROUPED_DECLARATOR,
-          parenthesizedDeclarator($, choice($._declarator, $._grouped_namespace_declarator))
-        ),
-      _grouped_namespace_array: ($) =>
-        withDeclarator(withCppArrayBound(C.grammar.rules.array_declarator), $._grouped_namespace_declarator),
-      _grouped_namespace_function: ($) =>
-        seq(field('declarator', $._grouped_namespace_declarator), $._function_declarator_seq),
-      _grouped_namespace_init: ($) => initializedDeclarator($, $._grouped_namespace_declarator),
 
       _block_item: ($) =>
         choice(
@@ -704,12 +624,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       type_specifier: ($) => cppTypeSpecifier($, $.sized_type_specifier),
 
       _type_name_specifier: ($) => cppTypeSpecifier($, alias($._sized_type_name, $.sized_type_specifier)),
-
-      _field_declaration_specifiers: ($) =>
-        choice(
-          $._declaration_specifiers,
-          replaceRuleField(C.grammar.rules._declaration_specifiers, 'type', legacyDeclaredType($, 0))
-        ),
 
       typeof_specifier: (_, original = missingOriginalRule()) => prec.dynamic(-1, original),
 
@@ -885,7 +799,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         reserved(
           'declarator_operand',
           choice(
-            contextualExpressionName($),
+            contextualIdentifier($),
             alias($.template_function, sym('template_id')),
             alias($._qualified_ambiguous_name, $.qualified_identifier)
           )
@@ -921,7 +835,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       bracketed_operands: ($) => seq('[', optional($._constant_expression), ']'),
 
-      // A constant-expression starts at conditional precedence, so legacy co_yield(i) here calls the named function.
       _constant_expression: ($) => choice($._logical_or_expression, $.conditional_expression),
 
       array_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
@@ -1074,7 +987,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             $._empty_declaration,
             $.alias_declaration,
             $.declaration,
-            $._namespace_legacy_type_item,
             $.template_declaration,
             $.function_definition,
             $.concept_definition,
@@ -1401,7 +1313,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       init_declarator: ($) =>
         choice(
           // Parenthesized names in `long(x)(f());` compete with a cast. A plain `Box x(Arg());` can also introduce a prototype.
-          initializedDeclarator($, $._declarator, choice($._declarator, prec.dynamic(1, $.parenthesized_declarator))),
+          withDeclarator(
+            replaceRuleField(C.grammar.rules.init_declarator, 'value', $._initializer_value),
+            $._declarator
+          ),
+          seq(
+            field('declarator', choice($._declarator, prec.dynamic(1, $.parenthesized_declarator))),
+            field('value', choice(alias($._nonempty_argument_list, $.argument_list), $.initializer_list))
+          ),
           // A pointer or reference declarator takes the parameter list that follows its name, so `Foo* p(nullptr);`
           // would otherwise read only as a function taking a parameter of type `nullptr`. These alternatives reduce the
           // declarator before the argument list instead: outranking the expression reading when the argument is one
@@ -1652,7 +1571,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       field_declaration: ($) =>
         seq(
-          $._field_declaration_specifiers,
+          $._declaration_specifiers,
           commaSep(
             choice(
               $.bitfield_clause,
@@ -1674,7 +1593,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       inline_method_definition: ($) =>
         seq(
-          $._field_declaration_specifiers,
+          $._declaration_specifiers,
           field('declarator', $._field_declarator),
           choice(
             field('body', choice($.compound_statement, $.try_statement)),
@@ -1766,7 +1685,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _unattributed_declarator: ($, original = missingOriginalRule()) =>
         choice(
           original,
-          alias(choice(...LEGACY_IDENTIFIER_NAMES), $.identifier),
+          alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
           $.reference_declarator,
           alias($.qualified_pointer_declarator, $.qualified_identifier),
           $.qualified_identifier,
@@ -1912,8 +1831,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       throw_specifier: ($) => seq('throw', seq('(', commaSep($.type_descriptor), ')')),
 
-      // After the name co_yield, '<' cannot start a coroutine operand. Applying yield precedence here suppresses
-      // the template-method continuation in a member access such as object.co_yield<4>().
       template_type: ($) =>
         seq(
           field('name', alias($._contextual_identifier, sym('type_identifier'))),
@@ -1924,7 +1841,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(field('name', choice($._field_identifier, $.operator_name)), field('arguments', $.template_argument_list)),
 
       template_function: ($) =>
-        seq(field('name', contextualExpressionName($)), field('arguments', $.template_argument_list)),
+        seq(field('name', contextualIdentifier($)), field('arguments', $.template_argument_list)),
 
       // An explicit template argument list after an operator name, as in `operator+<Int>(a, 1)`, is never a comparison.
       _operator_template_function: ($) =>
@@ -2173,7 +2090,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       co_return_statement: ($) => seq('co_return', optional(choice($.expression, $.initializer_list)), ';'),
 
-      contextual_co_yield_expression: ($) =>
+      co_yield_expression: ($) =>
         prec.right(
           PREC.ASSIGNMENT,
           seq(field('head', 'co_yield'), field('operand', choice($.expression, $.initializer_list)))
@@ -2187,13 +2104,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // A trailing conditional that only defines macros belongs to the enclosing scope.
       _catch_item: ($) =>
-        seq(repeat($._standalone_preproc_directive), choice($.catch_clause, prec.dynamic(-1, $._catch_conditional))),
+        choice(
+          $._catch_with_directives,
+          prec.dynamic(-1, seq(repeat($._standalone_preproc_directive), $._catch_conditional))
+        ),
       _catch_conditional: () =>
         choice(
           alias(sym('preproc_if_in_catch_clauses'), sym('preproc_if')),
           alias(sym('preproc_ifdef_in_catch_clauses'), sym('preproc_ifdef'))
         ),
-      _catch_branch_item: ($) => choice($._standalone_preproc_directive, $.catch_clause, $._catch_conditional),
       // Share the same nonempty arm sequence across the conditional openers and alternatives.
       _catch_alternative: ($) =>
         choice(
@@ -2203,7 +2122,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       _catch_arms: ($) =>
         choice(
-          seq(repeat1($._catch_branch_item), optional(field('alternative', $._catch_alternative))),
+          seq(repeat1(catchBranchItem($)), optional(field('alternative', $._catch_alternative))),
           field('alternative', $._catch_alternative)
         ),
       _handler_condition: ($) => seq(field('condition', $._preproc_expression), alias(token(/\r\n?|\n\r?/), '\n')),
@@ -2223,7 +2142,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('name', sym('_preproc_ifdef_name')),
           optional($._catch_arms)
         ),
-      _else_handlers: ($) => seq(preprocessor('else'), repeat($._catch_branch_item)),
+      _else_handlers: ($) => seq(preprocessor('else'), repeat(catchBranchItem($))),
 
       catch_clause: ($) =>
         seq(
@@ -2786,7 +2705,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               alias($.dependent_identifier, sym('dependent_name')),
               $.qualified_identifier,
               $.template_function,
-              prec.dynamic(1, seq(optional('template'), contextualExpressionName($))),
+              prec.dynamic(1, seq(optional('template'), contextualIdentifier($))),
               $.operator_name,
               $.destructor_name,
               alias($._template_destructor_name, $.destructor_name)
@@ -2794,7 +2713,19 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      qualified_type_identifier: ($) => qualifiedTypeIdentifier($, $._scope_resolution),
+      qualified_type_identifier: ($) =>
+        seq(
+          $._scope_resolution,
+          field(
+            'name',
+            choice(
+              alias($.dependent_type_identifier, sym('dependent_name')),
+              alias($.qualified_type_identifier, $.qualified_identifier),
+              $.template_type,
+              prec.dynamic(1, $._type_identifier)
+            )
+          )
+        ),
 
       qualified_operator_cast_identifier: ($) =>
         seq(
@@ -2951,7 +2882,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       concatenated_string: ($) => {
         const literal = stringComponent($);
-        const name = identifierWithKeywords($, VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES);
+        const name = contextualIdentifier($);
         const part = choice(name, literal);
         return prec.right(seq(choice(seq(name, literal), seq(literal, part)), repeat(part)));
       },
@@ -3015,24 +2946,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       user_defined_literal: ($) => seq(choice($.number_literal, $.char_literal), $.literal_suffix),
 
       _type_identifier: ($, original = missingOriginalRule()) =>
-        choice(
-          legacyIdentifier(original, sym('type_identifier')),
-          alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))
-        ),
+        choice(original, alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))),
 
       _contextual_identifier: ($) => contextualIdentifier($),
 
       _field_identifier: ($, original = missingOriginalRule()) =>
-        choice(original, alias(choice(...LEGACY_IDENTIFIER_NAMES), sym('field_identifier'))),
+        choice(original, alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('field_identifier'))),
 
       _statement_identifier: ($, original = missingOriginalRule()) =>
-        choice(original, alias(choice(...LEGACY_IDENTIFIER_NAMES), sym('statement_identifier'))),
+        choice(original, alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('statement_identifier'))),
 
       _namespace_identifier: ($) =>
         choice(
           alias($.identifier, sym('namespace_identifier')),
-          alias(choice(...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES), sym('namespace_identifier')),
-          legacyYieldName(sym('namespace_identifier'))
+          alias(choice(...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES), sym('namespace_identifier'))
         ),
 
       _trailing_macro_specifier: ($) => trailingAnnotationRule($, (name) => field('name', name)),
@@ -3085,44 +3012,7 @@ function parameterOrArgumentList($, required) {
 
 /** @param {NoInfer<GrammarSymbols<'identifier'>>} $ */
 function contextualIdentifier($) {
-  return identifierWithKeywords($, ['co_yield', ...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES]);
-}
-
-/** @param {NoInfer<GrammarSymbols<'dependent_type_identifier' | 'qualified_type_identifier' | 'qualified_identifier' | 'template_type' | '_type_identifier'>>} $ @param {Rule} scope */
-function qualifiedTypeIdentifier($, scope) {
-  return seq(
-    scope,
-    field(
-      'name',
-      choice(
-        alias($.dependent_type_identifier, sym('dependent_name')),
-        alias($.qualified_type_identifier, $.qualified_identifier),
-        $.template_type,
-        prec.dynamic(1, $._type_identifier)
-      )
-    )
-  );
-}
-
-/** @param {NoInfer<GrammarSymbols<'identifier'>>} $ */
-function contextualExpressionName($) {
-  return legacyIdentifier(identifierWithKeywords($, VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES), $.identifier);
-}
-
-/** @param {Rule} ordinary @param {SymbolRule<string>} name */
-function legacyIdentifier(ordinary, name) {
-  return choice(ordinary, legacyYieldName(name));
-}
-
-/** @param {SymbolRule<string>} name */
-function legacyYieldName(name) {
-  // Share assignment precedence to retain both readings; the legacy name also loses to a neutral declarator (+3).
-  return prec(PREC.ASSIGNMENT, prec.dynamic(-4, alias('co_yield', name)));
-}
-
-/** @param {NoInfer<GrammarSymbols<'identifier'>>} $ @param {string[]} keywords */
-function identifierWithKeywords($, keywords) {
-  return choice($.identifier, alias(choice(...keywords), $.identifier));
+  return choice($.identifier, alias(choice(...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES), $.identifier));
 }
 
 /** @param {NoInfer<GrammarSymbols<'_non_pack_builtin_type'>>} $ */
@@ -3267,7 +3157,6 @@ function nonBinaryExpressions($, original) {
   return [
     ...ruleMembers(original, 'CHOICE').filter((rule) => rule.type !== 'SYMBOL' || rule.name !== 'countof_expression'),
     prec.dynamic(PREC.MACRO_TYPE_ARGUMENT, alias(choice('unsigned', 'signed', 'long', 'short'), $.identifier)),
-    legacyYieldName($.identifier),
     alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
     $.co_await_expression,
     $.requires_expression,
@@ -3305,23 +3194,19 @@ function fieldExpressionMember($) {
 
 /**
  * @param {NoInfer<GrammarSymbols<'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
- * @param {Rule} [specifiers]
- * @param {Rule} [declarator]
- * @param {Rule} [methodDeclarator]
  */
-function functionDefinition(
-  $,
-  specifiers = $._declaration_specifiers,
-  declarator = $._declarator,
-  methodDeclarator = $._function_definition_declarator
-) {
-  const head = [optional($.ms_call_modifier), specifiers, optional($.ms_call_modifier)];
+function functionDefinition($) {
+  const head = [optional($.ms_call_modifier), $._declaration_specifiers, optional($.ms_call_modifier)];
   return choice(
-    seq(...head, field('declarator', declarator), field('body', choice($.compound_statement, $.try_statement))),
+    seq(...head, field('declarator', $._declarator), field('body', choice($.compound_statement, $.try_statement))),
     // Only declarators that end in a parameter list take `= default;` or `= delete;`; offering the clause after any
     // declarator would make `default` a keyword in every initializer, e.g. in `int c = default + 1;` when `default` is a
     // macro.
-    seq(...head, field('declarator', methodDeclarator), choice($.default_method_clause, $.delete_method_clause))
+    seq(
+      ...head,
+      field('declarator', $._function_definition_declarator),
+      choice($.default_method_clause, $.delete_method_clause)
+    )
   );
 }
 
@@ -3332,28 +3217,9 @@ function leadingCallAnnotation($) {
 
 /**
  * @param {NoInfer<GrammarSymbols<'_declaration_specifiers' | 'init_declarator' | '_declarator' | 'gnu_asm_expression' | 'ms_call_modifier' | 'ambiguous_declarator'>>} $
- * @param {Rule} [specifiers]
- * @param {Rule} [item]
  */
-function cppDeclaration($, specifiers = $._declaration_specifiers, item = declarationItem($)) {
-  return seq(specifiers, commaSep1(field('declarator', item)), ';');
-}
-
-/** @param {NoInfer<GrammarSymbols<'_qualified_legacy_type' | 'qualified_identifier'>>} $ @param {number} precedence */
-function legacyDeclaredType($, precedence) {
-  return choice(
-    prec(precedence, alias('co_yield', sym('type_identifier'))),
-    alias($._qualified_legacy_type, $.qualified_identifier)
-  );
-}
-
-/**
- * Starting the ordinary declarator before `::` would detach the qualifier in `co_yield::Type` and `co_yield::co_yield()`.
- * @param {Rule} ordinary
- * @param {Rule} grouped
- */
-function namespaceDeclarator(ordinary, grouped) {
-  return choice(seq(sym('_ungrouped_declarator_start'), ordinary), grouped);
+function cppDeclaration($) {
+  return seq($._declaration_specifiers, commaSep1(field('declarator', declarationItem($))), ';');
 }
 
 /**
@@ -3373,12 +3239,7 @@ function cppTypeSpecifier($, sized) {
     $.placeholder_type_specifier,
     $.decltype,
     $.typeof_specifier,
-    prec.right(
-      choice(
-        alias($.qualified_type_identifier, $.qualified_identifier),
-        legacyIdentifier(C.grammar.rules._type_identifier, sym('type_identifier'))
-      )
-    ),
+    prec.right(choice(alias($.qualified_type_identifier, $.qualified_identifier), C.grammar.rules._type_identifier)),
     alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))
   );
 }
@@ -3458,17 +3319,6 @@ function initializerArms() {
       )
     ),
     optional(field('alternative', alias(sym('preproc_else_in_initializer'), sym('preproc_else'))))
-  );
-}
-
-/** @param {NoInfer<GrammarSymbols<'_initializer_value' | '_nonempty_argument_list' | 'argument_list' | 'initializer_list'>>} $ @param {Rule} declarator @param {Rule} [directDeclarator] */
-function initializedDeclarator($, declarator, directDeclarator = declarator) {
-  return choice(
-    withDeclarator(replaceRuleField(C.grammar.rules.init_declarator, 'value', $._initializer_value), declarator),
-    seq(
-      field('declarator', directDeclarator),
-      field('value', choice(alias($._nonempty_argument_list, $.argument_list), $.initializer_list))
-    )
   );
 }
 
@@ -3648,7 +3498,7 @@ function withCppStatements($, original) {
 }
 
 /**
- * @param {GrammarSymbols<'conditional_expression' | 'assignment_expression' | 'contextual_co_yield_expression' | '_throw_expression'>} $
+ * @param {GrammarSymbols<'conditional_expression' | 'assignment_expression' | 'co_yield_expression' | '_throw_expression'>} $
  * @param {Rule} logicalOr
  */
 function cppExpression($, logicalOr) {
@@ -3656,7 +3506,7 @@ function cppExpression($, logicalOr) {
     logicalOr,
     $.conditional_expression,
     $.assignment_expression,
-    $.contextual_co_yield_expression,
+    $.co_yield_expression,
     alias($._throw_expression, sym('throw_expression'))
   );
 }
@@ -3776,6 +3626,11 @@ function commaSep(rule) {
 /** @param {Rule} rule */
 function commaSep1(rule) {
   return seq(rule, repeat(seq(',', rule)));
+}
+
+/** @param {NoInfer<GrammarSymbols<'_standalone_preproc_directive' | 'catch_clause' | '_catch_conditional'>>} $ */
+function catchBranchItem($) {
+  return choice($._standalone_preproc_directive, $.catch_clause, $._catch_conditional);
 }
 
 // A guard can select a handler in one arm and a class member or other sibling in the next.

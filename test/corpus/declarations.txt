@@ -3894,7 +3894,6 @@ struct Bits {
 struct Events {
   handler_group:
     void onEvent(int value);
-  unsigned long co_yield : 2;
   protected event_handlers:
     void react();
 };
@@ -3928,11 +3927,6 @@ struct Events {
             (parameter_declaration
               (primitive_type)
               (identifier)))))
-      (field_declaration
-        (sized_type_specifier)
-        (field_identifier)
-        (bitfield_clause
-          (number_literal)))
       (class_member_label
         (access_specifier)
         (identifier))
@@ -3940,152 +3934,4 @@ struct Events {
         (primitive_type)
         (function_declarator
           (field_identifier)
-          (parameter_list))))))
-
-================================================================================
-Pre-C++20 type aliases with parenthesized namespace declarators
-================================================================================
-
-using co_yield = int;
-co_yield plain[2];
-co_yield (value) = 0;
-namespace N { [[maybe_unused]] co_yield first, ((annotated)) = 0; }
-static const co_yield (qualified) = 0;
-co_yield (*callback)();
-namespace legacy_function {
-  int co_yield(int n);
-}
-struct Callbacks {
-  co_yield (*read)(int) = nullptr;
-  int count;
-};
-template<class T> [[nodiscard]] co_yield (read)(T x) { return x; }
-namespace legacy {
-  struct co_yield { using value_type = int; co_yield(); };
-  co_yield::co_yield() {}
-  co_yield::value_type (*reader)();
-}
-
---------------------------------------------------------------------------------
-
-(translation_unit
-  (alias_declaration
-    (type_identifier)
-    (type_descriptor
-      (primitive_type)))
-  (declaration
-    (type_identifier)
-    (array_declarator
-      (identifier)
-      (number_literal)))
-  (declaration
-    (type_identifier)
-    (init_declarator
-      (parenthesized_declarator
-        (identifier))
-      (number_literal)))
-  (namespace_definition
-    (namespace_identifier)
-    (declaration_list
-      (declaration
-        (attribute_declaration
-          (attribute
-            (identifier)))
-        (type_identifier)
-        (identifier)
-        (init_declarator
-          (parenthesized_declarator
-            (parenthesized_declarator
-              (identifier)))
-          (number_literal)))))
-  (declaration
-    (storage_class_specifier)
-    (type_qualifier)
-    (type_identifier)
-    (init_declarator
-      (parenthesized_declarator
-        (identifier))
-      (number_literal)))
-  (declaration
-    (type_identifier)
-    (function_declarator
-      (parenthesized_declarator
-        (pointer_declarator
-          (identifier)))
-      (parameter_list)))
-  (namespace_definition
-    (namespace_identifier)
-    (declaration_list
-      (declaration
-        (primitive_type)
-        (function_declarator
-          (identifier)
-          (parameter_list
-            (parameter_declaration
-              (primitive_type)
-              (identifier)))))))
-  (struct_specifier
-    (type_identifier)
-    (field_declaration_list
-      (field_declaration
-        (type_identifier)
-        (function_declarator
-          (parenthesized_declarator
-            (pointer_declarator
-              (field_identifier)))
-          (parameter_list
-            (parameter_declaration
-              (primitive_type))))
-        (null))
-      (field_declaration
-        (primitive_type)
-        (field_identifier))))
-  (template_declaration
-    (template_parameter_list
-      (type_parameter_declaration
-        (type_identifier)))
-    (function_definition
-      (attribute_declaration
-        (attribute
-          (identifier)))
-      (type_identifier)
-      (function_declarator
-        (parenthesized_declarator
-          (identifier))
-        (parameter_list
-          (parameter_declaration
-            (type_identifier)
-            (identifier))))
-      (compound_statement
-        (return_statement
-          (identifier)))))
-  (namespace_definition
-    (namespace_identifier)
-    (declaration_list
-      (struct_specifier
-        (type_identifier)
-        (field_declaration_list
-          (alias_declaration
-            (type_identifier)
-            (type_descriptor
-              (primitive_type)))
-          (declaration
-            (function_declarator
-              (identifier)
-              (parameter_list)))))
-      (function_definition
-        (function_declarator
-          (qualified_identifier
-            (namespace_identifier)
-            (identifier))
-          (parameter_list))
-        (compound_statement))
-      (declaration
-        (qualified_identifier
-          (namespace_identifier)
-          (type_identifier))
-        (function_declarator
-          (parenthesized_declarator
-            (pointer_declarator
-              (identifier)))
           (parameter_list))))))

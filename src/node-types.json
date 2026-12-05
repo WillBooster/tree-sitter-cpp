@@ -358,11 +358,11 @@
         "named": true
       },
       {
-        "type": "conditional_expression",
+        "type": "co_yield_expression",
         "named": true
       },
       {
-        "type": "contextual_co_yield_expression",
+        "type": "conditional_expression",
         "named": true
       },
       {
@@ -1961,6 +1961,36 @@
     }
   },
   {
+    "type": "co_yield_expression",
+    "named": true,
+    "fields": {
+      "head": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "co_yield",
+            "named": false
+          }
+        ]
+      },
+      "operand": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          },
+          {
+            "type": "initializer_list",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "comma_expression",
     "named": true,
     "fields": {
@@ -2268,11 +2298,11 @@
             "named": true
           },
           {
-            "type": "conditional_expression",
+            "type": "co_yield_expression",
             "named": true
           },
           {
-            "type": "contextual_co_yield_expression",
+            "type": "conditional_expression",
             "named": true
           },
           {
@@ -2589,36 +2619,6 @@
           },
           {
             "type": "type_identifier",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "contextual_co_yield_expression",
-    "named": true,
-    "fields": {
-      "head": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "co_yield",
-            "named": false
-          }
-        ]
-      },
-      "operand": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "expression",
-            "named": true
-          },
-          {
-            "type": "initializer_list",
             "named": true
           }
         ]
@@ -4520,7 +4520,7 @@
         ]
       },
       "declarator": {
-        "multiple": true,
+        "multiple": false,
         "required": true,
         "types": [
           {

@@ -50,7 +50,6 @@ enum TokenType {
     MACRO_IDENTIFIER_END,
     DECLARATOR_MACRO_NAME,
     ANNOTATION_CLOSE,
-    UNGROUPED_DECLARATOR_START,
     TOKEN_COUNT
 };
 
@@ -129,7 +128,6 @@ static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner
 static SCANNER_NOINLINE bool scan_token_spaced_fast(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static SCANNER_NOINLINE bool scan_token_slow(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
-static bool scan_ungrouped_declarator_start(TSLexer *lexer);
 static inline bool any_preproc_body_valid(const bool *valid_symbols);
 static inline bool any_attribute_valid(const bool *valid_symbols);
 static bool in_error_recovery(const bool *valid_symbols);
@@ -260,7 +258,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
     memcpy(&v6, valid_symbols + PREPROC_NEWLINE, sizeof v6);
     memcpy(&v19, valid_symbols + GNU_RAW_STRING_BODY, sizeof v19);
     memcpy(&v37, valid_symbols + MACRO_CALL_END, sizeof v37);
-    return (v0 | v5 | v6 | v19 | v37) != 0 || valid_symbols[ANNOTATION_CLOSE] || valid_symbols[UNGROUPED_DECLARATOR_START];
+    return (v0 | v5 | v6 | v19 | v37) != 0 || valid_symbols[ANNOTATION_CLOSE];
 }
 
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {
@@ -309,28 +307,11 @@ static bool scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbo
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END]) {
         return scan_macro_statement_end(scanner, lexer, valid_symbols);
     }
-    if (valid_symbols[UNGROUPED_DECLARATOR_START]) return scan_ungrouped_declarator_start(lexer);
     bool pending_close = scanner->pending_template_close;
     scanner->pending_template_close = false;
     if (!valid_symbols[PREPROC_NEWLINE] && empty_directives_at_line_end(state, lexer)) return false;
     if (any_preproc_body_valid(valid_symbols)) return scan_preprocessor_token(state, lexer, valid_symbols);
     return scan_spaced_token(scanner, lexer, valid_symbols, pending_close);
-}
-
-// Leave comments to the lexer so a run of comments before a scope operator is scanned only once.
-static bool scan_ungrouped_declarator_start(TSLexer *lexer) {
-    lexer->mark_end(lexer);
-    bool newline = false;
-    lexer->result_symbol = UNGROUPED_DECLARATOR_START;
-    for (;;) {
-        skip_cpp_whitespace_run(lexer, &newline);
-        if (lexer->lookahead != '\\') break;
-        advance(lexer);
-        if (lexer->lookahead == 'u' || lexer->lookahead == 'U') return true;
-        if (!scan_preproc_newline(lexer, false)) return false;
-    }
-    int32_t c = lexer->lookahead;
-    return preproc_identifier_character(c, false) || c == '*' || c == '&' || c == '[' || c == '~';
 }
 
 static inline bool any_preproc_body_valid(const bool *valid_symbols) {
@@ -517,10 +498,10 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 42, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 41, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || valid_symbols[DECLARATOR_MACRO_NAME] ||
-        valid_symbols[ANNOTATION_CLOSE] || valid_symbols[UNGROUPED_DECLARATOR_START]) {
+        valid_symbols[ANNOTATION_CLOSE]) {
         return false;
     }
     return empty_directives_only_valid(valid_symbols, extras, sizeof extras);

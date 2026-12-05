@@ -111,7 +111,7 @@ void f(int x) {
                 (compound_statement
                   (throw_statement))))
             (expression_statement
-              (contextual_co_yield_expression
+              (co_yield_expression
                 (identifier)))
             (co_return_statement))
           (case_statement
@@ -214,7 +214,7 @@ void f(int x) {
             (identifier))))
       (do_statement
         (expression_statement
-          (contextual_co_yield_expression
+          (co_yield_expression
             (identifier)))
         (parenthesized_expression
           (identifier)))
