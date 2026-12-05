@@ -153,6 +153,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_macro_identifier_end'),
       sym('_declarator_macro_name'),
       sym('_annotation_close'),
+      sym('_ungrouped_declarator_start'),
     ],
 
     conflicts: ($, original) => [
@@ -506,14 +507,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         cppDeclaration(
           $,
           $._namespace_legacy_specifiers,
-          choice($._grouped_namespace_declarator, alias($._grouped_namespace_init, $.init_declarator))
+          namespaceDeclarator(
+            declarationItem($),
+            choice($._grouped_namespace_declarator, alias($._grouped_namespace_init, $.init_declarator))
+          )
         ),
       _definition_with_legacy_type: ($) =>
         functionDefinition(
           $,
           $._namespace_legacy_specifiers,
-          $._grouped_namespace_declarator,
-          alias($._grouped_namespace_function, $.function_declarator)
+          namespaceDeclarator($._declarator, $._grouped_namespace_declarator),
+          namespaceDeclarator(
+            $._function_definition_declarator,
+            alias($._grouped_namespace_function, $.function_declarator)
+          )
         ),
       _namespace_legacy_specifiers: ($) =>
         replaceRuleField(C.grammar.rules._declaration_specifiers, 'type', $._namespace_legacy_type),
@@ -524,8 +531,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       _qualified_legacy_type: ($) => qualifiedTypeIdentifier($, $._legacy_scope_resolution),
       _legacy_scope_resolution: () => prec(1, seq(field('scope', legacyYieldName(sym('namespace_identifier'))), '::')),
-      // Require an opening parenthesis after the type. A following scope operator can then continue a qualified
-      // type or constructor name, and every nested grouping gains the declaration preference at namespace scope.
+      // Each grouping gains the namespace declaration preference, including in later comma-separated declarators.
       _grouped_namespace_declarator: ($) =>
         choice(
           alias($._grouped_namespace_parens, $.parenthesized_declarator),
@@ -3207,11 +3213,19 @@ function leadingCallAnnotation($) {
 /**
  * @param {NoInfer<GrammarSymbols<'_declaration_specifiers' | 'init_declarator' | '_declarator' | 'gnu_asm_expression' | 'ms_call_modifier' | 'ambiguous_declarator'>>} $
  * @param {Rule} [specifiers]
- * @param {Rule} [firstDeclarator]
+ * @param {Rule} [item]
  */
-function cppDeclaration($, specifiers = $._declaration_specifiers, firstDeclarator = declarationItem($)) {
-  const item = field('declarator', declarationItem($));
-  return seq(specifiers, commaSep1(item, field('declarator', firstDeclarator)), ';');
+function cppDeclaration($, specifiers = $._declaration_specifiers, item = declarationItem($)) {
+  return seq(specifiers, commaSep1(field('declarator', item)), ';');
+}
+
+/**
+ * Starting the ordinary declarator before `::` would detach the qualifier in `co_yield::Type` and `co_yield::co_yield()`.
+ * @param {Rule} ordinary
+ * @param {Rule} grouped
+ */
+function namespaceDeclarator(ordinary, grouped) {
+  return choice(seq(sym('_ungrouped_declarator_start'), ordinary), grouped);
 }
 
 /**
@@ -3624,9 +3638,9 @@ function commaSep(rule) {
   return optional(commaSep1(rule));
 }
 
-/** @param {Rule} rule @param {Rule} [first] */
-function commaSep1(rule, first = rule) {
-  return seq(first, repeat(seq(',', rule)));
+/** @param {Rule} rule */
+function commaSep1(rule) {
+  return seq(rule, repeat(seq(',', rule)));
 }
 
 /**

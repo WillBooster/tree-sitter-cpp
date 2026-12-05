@@ -24941,17 +24941,77 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "_grouped_namespace_declarator"
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_ungrouped_declarator_start"
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "ms_call_modifier"
+                                  },
+                                  {
+                                    "type": "BLANK"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_declarator"
+                              },
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "gnu_asm_expression"
+                                  },
+                                  {
+                                    "type": "BLANK"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "init_declarator"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "ambiguous_declarator"
+                          }
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_grouped_namespace_init"
-                    },
-                    "named": true,
-                    "value": "init_declarator"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_grouped_namespace_declarator"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_grouped_namespace_init"
+                        },
+                        "named": true,
+                        "value": "init_declarator"
+                      }
+                    ]
                   }
                 ]
               }
@@ -24975,42 +25035,74 @@
                           "type": "SEQ",
                           "members": [
                             {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "ms_call_modifier"
-                                },
-                                {
-                                  "type": "BLANK"
-                                }
-                              ]
-                            },
-                            {
                               "type": "SYMBOL",
-                              "name": "_declarator"
+                              "name": "_ungrouped_declarator_start"
                             },
                             {
                               "type": "CHOICE",
                               "members": [
                                 {
-                                  "type": "SYMBOL",
-                                  "name": "gnu_asm_expression"
+                                  "type": "SEQ",
+                                  "members": [
+                                    {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "ms_call_modifier"
+                                        },
+                                        {
+                                          "type": "BLANK"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "_declarator"
+                                    },
+                                    {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "gnu_asm_expression"
+                                        },
+                                        {
+                                          "type": "BLANK"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
                                 {
-                                  "type": "BLANK"
+                                  "type": "SYMBOL",
+                                  "name": "init_declarator"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "ambiguous_declarator"
                                 }
                               ]
                             }
                           ]
                         },
                         {
-                          "type": "SYMBOL",
-                          "name": "init_declarator"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "ambiguous_declarator"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_grouped_namespace_declarator"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_grouped_namespace_init"
+                              },
+                              "named": true,
+                              "value": "init_declarator"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -25064,8 +25156,26 @@
               "type": "FIELD",
               "name": "declarator",
               "content": {
-                "type": "SYMBOL",
-                "name": "_grouped_namespace_declarator"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_ungrouped_declarator_start"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_declarator"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_grouped_namespace_declarator"
+                  }
+                ]
               }
             },
             {
@@ -25122,13 +25232,31 @@
               "type": "FIELD",
               "name": "declarator",
               "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_grouped_namespace_function"
-                },
-                "named": true,
-                "value": "function_declarator"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_ungrouped_declarator_start"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_function_definition_declarator"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_grouped_namespace_function"
+                    },
+                    "named": true,
+                    "value": "function_declarator"
+                  }
+                ]
               }
             },
             {
@@ -46995,6 +47123,10 @@
     {
       "type": "SYMBOL",
       "name": "_annotation_close"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_ungrouped_declarator_start"
     }
   ],
   "inline": [
