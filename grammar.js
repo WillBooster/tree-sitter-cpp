@@ -165,6 +165,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._field_declaration_list_item, $.bitfield_clause],
       [$._declarator, $.init_declarator],
+      [$.template_function, $.qualified_identifier],
       [$._declarator, $.expression_keyword_parameter],
       [$.expression, $.assignment_expression],
       [$.expression, $.contextual_co_yield_expression],
@@ -1112,8 +1113,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.function_declarator,
           $.array_declarator,
           $.parenthesized_declarator,
-          $.identifier,
-          alias(choice('co_yield', ...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
+          $._contextual_identifier,
           $.reference_declarator,
           alias($.qualified_pointer_declarator, $.qualified_identifier),
           $.qualified_identifier,
@@ -1712,10 +1712,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(field('name', choice($._field_identifier, $.operator_name)), field('arguments', $.template_argument_list)),
 
       template_function: ($) =>
-        seq(
-          field('name', choice($._contextual_identifier, alias('co_yield', $.identifier))),
-          field('arguments', $.template_argument_list)
-        ),
+        seq(field('name', $._contextual_identifier), field('arguments', $.template_argument_list)),
 
       // An explicit template argument list after an operator name, as in `operator+<Int>(a, 1)`, is never a comparison.
       _operator_template_function: ($) =>
@@ -2663,8 +2660,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       concatenated_string: ($) => {
         const literal = stringComponent($);
-        const part = choice($._contextual_identifier, literal);
-        return prec.right(seq(choice(seq($._contextual_identifier, literal), seq(literal, part)), repeat(part)));
+        const name = identifierWithKeywords($, VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES);
+        const part = choice(name, literal);
+        return prec.right(seq(choice(seq(name, literal), seq(literal, part)), repeat(part)));
       },
 
       number_literal: () => {
@@ -2728,8 +2726,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _type_identifier: ($, original = missingOriginalRule()) =>
         choice(original, alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))),
 
-      _contextual_identifier: ($) =>
-        choice($.identifier, alias(choice(...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES), $.identifier)),
+      _contextual_identifier: ($) => identifierWithKeywords($, ['co_yield', ...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES]),
 
       _field_identifier: ($, original = missingOriginalRule()) =>
         choice(original, alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('field_identifier'))),
@@ -2773,6 +2770,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     },
   })
 );
+
+/** @param {NoInfer<GrammarSymbols<'identifier'>>} $ @param {string[]} keywords */
+function identifierWithKeywords($, keywords) {
+  return choice($.identifier, alias(choice(...keywords), $.identifier));
+}
 
 /** @param {NoInfer<GrammarSymbols<'_non_pack_builtin_type'>>} $ */
 function reservedBuiltinTypes($) {
