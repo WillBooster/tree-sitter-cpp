@@ -183,6 +183,7 @@ static bool scan_qt_qualified_name(TSLexer *lexer);
 static bool scan_qt_signal_name(TSLexer *lexer);
 static bool skip_qt_subscripts(TSLexer *lexer);
 static bool scan_qt_emitted_arguments(TSLexer *lexer);
+static void skip_qt_quoted(TSLexer *lexer, int32_t quote);
 static inline void advance(TSLexer *lexer);
 
 void *tree_sitter_cpp_external_scanner_create(void) {
@@ -489,20 +490,34 @@ static bool skip_qt_subscripts(TSLexer *lexer) {
     return true;
 }
 
+/// Skips the rest of a string or character literal, or of the line for one left open.
+static void skip_qt_quoted(TSLexer *lexer, int32_t quote) {
+    while (!at_eof(lexer) && lexer->lookahead != quote && lexer->lookahead != '\n') {
+        if (lexer->lookahead == '\\') advance(lexer);
+        advance(lexer);
+    }
+    if (lexer->lookahead == quote) advance(lexer);
+}
+
 /// Checks that the arguments after the signal name end the statement, unlike the out-of-class definition
 /// `emit Counters::next() { ... }` of a function returning a type named `emit`. Only parentheses are counted, since the
 /// arguments may hold braces, semicolons and literals, and the scan gives up as an emission after a bounded length, so
 /// that scans from successive statements stay linear in total.
 static bool scan_qt_emitted_arguments(TSLexer *lexer) {
     uint32_t depth = 0;
+    bool newline = false;
     for (uint32_t length = 0; length < 256; length++) {
         if (at_eof(lexer)) return false;
         int32_t look = lexer->lookahead;
-        if (look == '(') depth++;
-        if (look == ')') depth--;
+        if (look == '/') {
+            // A slash that starts no comment divides, which only an emission's arguments do.
+            if (!skip_cpp_comment(lexer, &newline)) return true;
+            continue;
+        }
         advance(lexer);
-        if (depth == 0) {
-            bool newline = false;
+        if (look == '"' || look == '\'') skip_qt_quoted(lexer, look);
+        if (look == '(') depth++;
+        if (look == ')' && --depth == 0) {
             if (!skip_cpp_space(lexer, &newline, NULL)) return false;
             int32_t c = lexer->lookahead;
             return c != '{' && c != ':' && c != '&' && !((uint32_t)((c | 0x20) - 'a') < 26u || c == '_');
