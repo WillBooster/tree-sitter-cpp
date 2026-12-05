@@ -163,12 +163,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$.type_specifier, $._type_name_specifier, $.contextual_co_yield_expression, $._logical_or_expression],
+      [$.type_specifier, $.type_parameter_declaration],
+      [$._type_name_specifier, $._template_argument_type_identifier, $._logical_or_expression],
+      [$._type_name_specifier, $.contextual_co_yield_expression, $._logical_or_expression],
+      [$._annotation_type_specifier, $.type_specifier, $.contextual_co_yield_expression],
+      [$.type_specifier, $.contextual_co_yield_expression, $._logical_or_expression],
       [$._scope_resolution, $.qualified_type_identifier],
       [$._class_name, $.contextual_co_yield_expression, $._logical_or_expression],
       [$._class_name, $.type_parameter_declaration],
-      [$._template_argument_type_identifier, $._logical_or_expression],
       [$._sized_type_identifier, $.contextual_co_yield_expression],
-      [$._annotation_type_specifier, $.contextual_co_yield_expression],
       [$._scope_resolution],
       [$.compound_literal_expression, $._logical_or_expression],
       [$._class_name, $._logical_or_expression],
@@ -2787,11 +2791,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       user_defined_literal: ($) => seq(choice($.number_literal, $.char_literal), $.literal_suffix),
 
       _type_identifier: ($, original = missingOriginalRule()) =>
-        choice(
-          original,
-          alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier')),
-          legacyYieldName(sym('type_identifier'))
-        ),
+        choice(legacyTypeIdentifier(original), alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))),
 
       _contextual_identifier: ($) => identifierWithKeywords($, ['co_yield', ...VA_ARG_CONTEXTUAL_IDENTIFIER_NAMES]),
 
@@ -2838,6 +2838,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     },
   })
 );
+
+/** @param {Rule} ordinary */
+function legacyTypeIdentifier(ordinary) {
+  return choice(ordinary, legacyYieldName(sym('type_identifier')));
+}
 
 /** @param {SymbolRule<string>} name */
 function legacyYieldName(name) {
@@ -3074,7 +3079,12 @@ function cppTypeSpecifier($, sized) {
     $.placeholder_type_specifier,
     $.decltype,
     $.typeof_specifier,
-    prec.right(choice(alias($.qualified_type_identifier, $.qualified_identifier), C.grammar.rules._type_identifier)),
+    prec.right(
+      choice(
+        alias($.qualified_type_identifier, $.qualified_identifier),
+        legacyTypeIdentifier(C.grammar.rules._type_identifier)
+      )
+    ),
     alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))
   );
 }
