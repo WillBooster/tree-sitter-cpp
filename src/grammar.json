@@ -8743,7 +8743,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_constant_expression"
+                      "name": "expression"
                     },
                     {
                       "type": "STRING",
@@ -11020,7 +11020,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_constant_expression"
+                      "name": "expression"
                     },
                     {
                       "type": "STRING",
@@ -12618,7 +12618,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_constant_expression"
+                      "name": "expression"
                     },
                     {
                       "type": "STRING",
@@ -12684,7 +12684,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_constant_expression"
+                      "name": "expression"
                     },
                     {
                       "type": "STRING",
@@ -12750,7 +12750,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_constant_expression"
+                      "name": "expression"
                     },
                     {
                       "type": "STRING",
@@ -12825,6 +12825,14 @@
                     {
                       "type": "SYMBOL",
                       "name": "_constant_expression"
+                    },
+                    {
+                      "type": "PREC_DYNAMIC",
+                      "value": -1,
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "expression"
+                      }
                     },
                     {
                       "type": "STRING",
@@ -30756,7 +30764,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_constant_expression"
+                      "name": "expression"
                     },
                     {
                       "type": "STRING",
@@ -31043,7 +31051,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_constant_expression"
+                      "name": "expression"
                     },
                     {
                       "type": "STRING",
@@ -45409,6 +45417,10 @@
     [
       "_declarator",
       "init_declarator"
+    ],
+    [
+      "expression",
+      "_constant_expression"
     ],
     [
       "_field_conditional_item"

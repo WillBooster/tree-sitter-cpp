@@ -163,6 +163,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$.expression, $._constant_expression],
       [$._field_conditional_item],
       [$._block_conditional_item],
       [$._namespace_conditional_item],
@@ -840,12 +841,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _constant_expression: ($) => choice($._logical_or_expression, $.conditional_expression),
 
-      array_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
-      abstract_array_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
-      array_field_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
-      array_type_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
-      _macro_case_array_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
-      _macro_case_array_field_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
+      // In `Box x(slot(grid[i = 0]) = 0);`, the subscript wins over an abstract GNU variable-length array.
+      abstract_array_declarator: ($, original = missingOriginalRule()) =>
+        replaceRuleField(
+          original,
+          'size',
+          optional(choice($._constant_expression, prec.dynamic(-1, $.expression), '*'))
+        ),
 
       // A typedef's tokens before its `;` are a rule of their own so that every context a typedef appears in shares their
       // parse states; only the state after the `;` differs by what may follow the typedef.
@@ -1292,7 +1294,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _named_variadic_declarator: ($) => seq('...', $._contextual_identifier),
 
       _annotatable_variadic_array_declarator: ($) =>
-        withDeclarator(withCppArrayBound(C.grammar.rules.array_declarator), $._annotatable_variadic_declarator),
+        withDeclarator(C.grammar.rules.array_declarator, $._annotatable_variadic_declarator),
 
       _annotatable_variadic_pointer_declarator: ($) => withPointerDeclarator($, $._annotatable_variadic_declarator),
 
@@ -1306,8 +1308,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($.variadic_reference_declarator, $.reference_declarator)
         ),
 
-      variadic_array_declarator: ($) =>
-        withDeclarator(withCppArrayBound(C.grammar.rules.array_declarator), $._variadic_declarator),
+      variadic_array_declarator: ($) => withDeclarator(C.grammar.rules.array_declarator, $._variadic_declarator),
 
       variadic_pointer_declarator: ($) => withPointerDeclarator($, $._variadic_declarator),
 
@@ -3350,11 +3351,6 @@ function pointerToMember($, self, pointer) {
     $._scope_resolution,
     field('name', choice(alias(self, $.qualified_identifier), pointer))
   );
-}
-
-/** @param {Rule} original */
-function withCppArrayBound(original) {
-  return replaceRuleField(original, 'size', optional(choice(sym('_constant_expression'), '*')));
 }
 
 /**

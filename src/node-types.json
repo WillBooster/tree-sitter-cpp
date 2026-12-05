@@ -550,11 +550,7 @@
             "named": false
           },
           {
-            "type": "_logical_or_expression",
-            "named": true
-          },
-          {
-            "type": "conditional_expression",
+            "type": "expression",
             "named": true
           }
         ]
@@ -1057,11 +1053,7 @@
             "named": false
           },
           {
-            "type": "_logical_or_expression",
-            "named": true
-          },
-          {
-            "type": "conditional_expression",
+            "type": "expression",
             "named": true
           }
         ]
