@@ -388,24 +388,24 @@ void directInitialization(Grid grid) {
               (primitive_type)))))))
   (declaration
     (type_identifier)
-    (function_declarator
+    (ambiguous_declarator
       (identifier)
-      (parameter_list
-        (parameter_declaration
-          (type_identifier)
-          (abstract_function_declarator
-            (parameter_list))))))
+      (parameter_or_argument_list
+        (parameter_or_argument
+          (identifier)
+          (parenthesized_operands)))))
   (declaration
     (type_identifier)
     (ambiguous_declarator
       (identifier)
-      (parameter_or_argument
-        (identifier)
-        (parenthesized_operands
+      (parameter_or_argument_list
+        (parameter_or_argument
+          (identifier)
           (parenthesized_operands
-            (identifier)
-            (identifier)))
-        (number_literal))))
+            (parenthesized_operands
+              (identifier)
+              (identifier)))
+          (number_literal)))))
   (declaration
     (primitive_type)
     (reference_declarator
@@ -480,11 +480,12 @@ void directInitialization(Grid grid) {
         (type_identifier)
         (ambiguous_declarator
           (identifier)
-          (parameter_or_argument
-            (identifier)
-            (parenthesized_operands
-              (identifier))
-            (number_literal))))
+          (parameter_or_argument_list
+            (parameter_or_argument
+              (identifier)
+              (parenthesized_operands
+                (identifier))
+              (number_literal)))))
       (declaration
         (type_identifier)
         (init_declarator
@@ -548,8 +549,9 @@ void directInitialization(Grid grid) {
         (type_identifier)
         (ambiguous_declarator
           (identifier)
-          (parameter_or_argument
-            (identifier)
-            (parenthesized_operands
-              (identifier))
-            (initializer_list)))))))
+          (parameter_or_argument_list
+            (parameter_or_argument
+              (identifier)
+              (parenthesized_operands
+                (identifier))
+              (initializer_list))))))))

@@ -38,9 +38,10 @@ The corpus provides examples of the forms it accepts:
 The tree describes the written source. Preprocessing branches remain in the tree; macro expansion, condition
 evaluation and header inclusion are left to a preprocessor. Name lookup, type checking and other semantic validation
 are left to a compiler. In ambiguous declaration and expression syntax, the chosen tree can therefore differ from
-the compiler's interpretation. In `T x(N(i) = value);`, `N` can name a type in a defaulted parameter
-or a callable whose result receives an assignment. The `ambiguous_declarator` node preserves the name of `x`
-and each `parameter_or_argument`, including its parenthesized operands and the value after `=`, until the consumer can resolve `N`.
+the compiler's interpretation. In `T x(N());`, `N` can name a type in a function declaration or a function called
+to initialize `x`. In `T x(N(i) = value);`, it can introduce a defaulted parameter or a call whose result receives
+an assignment. The `ambiguous_declarator` node retains the declared name. Its `parameter_or_argument_list`
+spans the parentheses and contains each operand, including any value after `=`, until the consumer can resolve the name.
 
 A class member label such as `handlers:` or `public handlers:` preserves the colon and the following members.
 A valid unnamed bit-field keeps its width expression. For example, `Count : sizeof(int);` is one field.

@@ -164,6 +164,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_type_name_specifier'), sym('_trailing_macro_argument_list')],
       [sym('type_specifier'), sym('_nonempty_argument_list')],
       [$._declarator, $.init_declarator],
+      [$._parameter_or_argument_head, $._direct_operand],
+      [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$._template_argument_qualified_type_identifier, $.qualified_identifier, $.qualified_type_identifier],
       [$.type_specifier, $._type_name_specifier, $.contextual_co_yield_expression, $._logical_or_expression],
@@ -736,27 +738,30 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _statement_declaration: ($) => cppDeclaration($),
 
-      // In `T x(N(i) = v);`, only name lookup can tell whether N is a type or a callable.
+      // A call-shaped operand such as `f()` can be a function type or a call. The narrower default-free path
+      // keeps the direct-initializer preference for parenthesized outer names, such as `long(x)(f());`.
       ambiguous_declarator: ($) =>
         prec.dynamic(
           3,
-          seq(
-            field('declarator', $._declarator),
-            '(',
-            repeat(seq($._declaration_or_expression_operand, ',')),
-            $.parameter_or_argument,
-            repeat(seq(',', choice($.parameter_or_argument, $._declaration_or_expression_operand))),
-            ')'
+          choice(
+            seq(field('declarator', $._declarator), $.parameter_or_argument_list),
+            seq(
+              field('declarator', $._contextual_identifier),
+              alias($._call_parameter_or_argument_list, $.parameter_or_argument_list)
+            )
           )
         ),
 
+      parameter_or_argument_list: ($) => parameterOrArgumentList($, $.parameter_or_argument),
+
+      _call_parameter_or_argument_list: ($) =>
+        parameterOrArgumentList($, alias($._parameter_or_argument_head, $.parameter_or_argument)),
+
       parameter_or_argument: ($) =>
-        seq(
-          field('name', $._ambiguous_name),
-          field('operands', $.parenthesized_operands),
-          '=',
-          field('value', choice($.expression, $.initializer_list))
-        ),
+        seq($._parameter_or_argument_head, '=', field('value', choice($.expression, $.initializer_list))),
+
+      _parameter_or_argument_head: ($) =>
+        seq(field('name', $._ambiguous_name), field('operands', $.parenthesized_operands)),
 
       _ambiguous_name: ($) =>
         reserved(
@@ -1274,7 +1279,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           withDeclarator(replaceRuleField(original, 'value', $._initializer_value), $._declarator),
           seq(
-            // Parenthesized names in `long(x)(f());` compete with a cast. A plain `Box x(Arg());` declares a function.
+            // Parenthesized names in `long(x)(f());` compete with a cast. A plain `Box x(Arg());` can also introduce a prototype.
             field('declarator', choice($._declarator, prec.dynamic(1, $.parenthesized_declarator))),
             field('value', choice(alias($._nonempty_argument_list, $.argument_list), $.initializer_list))
           ),
@@ -2854,6 +2859,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     },
   })
 );
+
+/** @param {NoInfer<GrammarSymbols<'_declaration_or_expression_operand' | 'parameter_or_argument'>>} $ @param {Rule} required */
+function parameterOrArgumentList($, required) {
+  return seq(
+    '(',
+    repeat(seq($._declaration_or_expression_operand, ',')),
+    required,
+    repeat(seq(',', choice($.parameter_or_argument, $._declaration_or_expression_operand))),
+    ')'
+  );
+}
 
 /** @param {NoInfer<GrammarSymbols<'identifier'>>} $ */
 function templateOrQualifiedName($) {
