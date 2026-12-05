@@ -767,8 +767,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // A C++ array bound is a conditional-expression. An assignment can occur inside parentheses.
       _array_bound: ($) => choice($._assignment_left_expression, $.conditional_expression),
 
-      abstract_array_declarator: ($, original = missingOriginalRule()) =>
-        replaceRuleField(original, 'size', optional(choice($._array_bound, '*'))),
+      array_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
+      abstract_array_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
+      array_field_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
+      array_type_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
+      _macro_case_array_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
+      _macro_case_array_field_declarator: (_, original = missingOriginalRule()) => withCppArrayBound(original),
 
       // A typedef's tokens before its `;` are a rule of their own so that every context a typedef appears in shares their
       // parse states; only the state after the `;` differs by what may follow the typedef.
@@ -1205,7 +1209,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _named_variadic_declarator: ($) => seq('...', $._contextual_identifier),
 
       _annotatable_variadic_array_declarator: ($) =>
-        withDeclarator(C.grammar.rules.array_declarator, $._annotatable_variadic_declarator),
+        withDeclarator(withCppArrayBound(C.grammar.rules.array_declarator), $._annotatable_variadic_declarator),
 
       _annotatable_variadic_pointer_declarator: ($) => withPointerDeclarator($, $._annotatable_variadic_declarator),
 
@@ -1219,7 +1223,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($.variadic_reference_declarator, $.reference_declarator)
         ),
 
-      variadic_array_declarator: ($) => withDeclarator(C.grammar.rules.array_declarator, $._variadic_declarator),
+      variadic_array_declarator: ($) =>
+        withDeclarator(withCppArrayBound(C.grammar.rules.array_declarator), $._variadic_declarator),
 
       variadic_pointer_declarator: ($) => withPointerDeclarator($, $._variadic_declarator),
 
@@ -3089,6 +3094,11 @@ function pointerToMember($, self, pointer) {
     $._scope_resolution,
     field('name', choice(alias(self, $.qualified_identifier), pointer))
   );
+}
+
+/** @param {Rule} original */
+function withCppArrayBound(original) {
+  return replaceRuleField(original, 'size', optional(choice(sym('_array_bound'), '*')));
 }
 
 /**
