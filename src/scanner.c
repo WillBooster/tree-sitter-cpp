@@ -643,17 +643,15 @@ static bool scan_annotation_follower_word(TSLexer *lexer, char *word, size_t cap
 }
 
 static bool annotation_follower_rejected(const char *word) {
-    static const char *const keywords[] = {
-        "_Alignof", "_Pragma", "_Static_assert", "__alignof", "__alignof__", "__asm", "__asm__", "__pragma", "_alignof",
-        "alignof", "and", "and_eq", "asm", "bitand", "bitor", "break", "case", "catch", "co_await", "co_return",
-        "co_yield", "compl", "concept", "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "else",
-        "export", "false", "for", "goto", "if", "namespace", "new", "noexcept", "not", "not_eq", "nullptr", "operator",
-        "or", "or_eq", "private", "protected", "public", "reinterpret_cast", "requires", "return", "sizeof",
-        "static_assert", "static_cast", "switch", "template", "this", "throw", "true", "try", "typedef", "typeid",
-        "using", "while", "xor", "xor_eq",
-    };
-    for (size_t i = 0; i < sizeof keywords / sizeof *keywords; i++) {
-        if (strcmp(word, keywords[i]) == 0) return true;
+    static const char keywords[] =
+        "_Alignof\0_Pragma\0_Static_assert\0__alignof\0__alignof__\0__asm\0__asm__\0__pragma\0_alignof\0"
+        "alignof\0and\0and_eq\0asm\0bitand\0bitor\0break\0case\0catch\0co_await\0co_return\0co_yield\0compl\0"
+        "concept\0const_cast\0continue\0default\0delete\0do\0dynamic_cast\0else\0export\0false\0for\0goto\0if\0"
+        "namespace\0new\0noexcept\0not\0not_eq\0nullptr\0operator\0or\0or_eq\0private\0protected\0public\0"
+        "reinterpret_cast\0requires\0return\0sizeof\0static_assert\0static_cast\0switch\0template\0this\0"
+        "throw\0true\0try\0typedef\0typeid\0using\0while\0xor\0xor_eq\0";
+    for (const char *keyword = keywords; *keyword; keyword += strlen(keyword) + 1) {
+        if (strcmp(word, keyword) == 0) return true;
     }
     return false;
 }
