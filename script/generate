@@ -58,7 +58,7 @@ while IFS= read -r grammar; do
 const fs = require('node:fs');
 const path = process.argv[2];
 const profile = JSON.parse(fs.readFileSync(path, 'utf8'));
-profile.max_dense_states = Math.min(profile.max_dense_states, 64);
+profile.max_dense_states = Math.min(profile.max_dense_states, 48);
 fs.writeFileSync(path, JSON.stringify(profile));
 JS
   script/tree-sitter generate "$grammar/grammar.js" --profile "$profile"
