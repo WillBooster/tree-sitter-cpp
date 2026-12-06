@@ -501,12 +501,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._annotated_function_definition, $.function_definition)
         ),
 
-      _block_item: ($) =>
-        choice(
-          $._block_statement_item,
-          alias(sym('preproc_if_in_block'), sym('preproc_if')),
-          alias(sym('preproc_ifdef_in_block'), sym('preproc_ifdef'))
-        ),
+      _block_item: ($) => choice($._block_statement_item, ...conditionalForms('block')),
 
       // Only what may appear in a function body, so that a statement starting with a name, such as `CHECK(x == y);`,
       // does not also start definitions that bodies never contain.
@@ -592,11 +587,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       _preproc_include_token: ($, original = missingOriginalRule()) => choice(original, $.raw_string_literal),
 
-      _conditional_attributes: () =>
-        choice(
-          alias(sym('preproc_if_in_attributes'), sym('preproc_if')),
-          alias(sym('preproc_ifdef_in_attributes'), sym('preproc_ifdef'))
-        ),
+      _conditional_attributes: () => choice(...conditionalForms('attributes')),
       _conditional_attribute: ($) =>
         prec(-1, choice($.attribute_specifier, $.attribute_declaration, $._conditional_attributes)),
       ...preprocIf('_in_attributes', () => sym('_conditional_attribute'), -1),
@@ -1099,11 +1090,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($.expression_keyword_parameter, $.parameter_declaration)
         ),
 
-      _parameter_group: () =>
-        choice(
-          alias(sym('preproc_if_in_parameter_list'), sym('preproc_if')),
-          alias(sym('preproc_ifdef_in_parameter_list'), sym('preproc_ifdef'))
-        ),
+      _parameter_group: () => choice(...conditionalForms('parameter_list')),
 
       // Parameters separated by commas, with conditional groups anywhere between them.
       _parameter_clause: ($) =>
@@ -1394,11 +1381,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // A conditional may supply the value, as in `int x =` / `#if A` / `1` / `#else` / `2` / `#endif` / `;`. Every arm
       // takes at most one value and may be empty.
-      _conditional_initializer: () =>
-        choice(
-          alias(sym('preproc_if_in_initializer'), sym('preproc_if')),
-          alias(sym('preproc_ifdef_in_initializer'), sym('preproc_ifdef'))
-        ),
+      _conditional_initializer: () => choice(...conditionalForms('initializer')),
 
       preproc_if_in_initializer: () => initializerIf(initializerArms()),
 
@@ -1504,8 +1487,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             $.attribute_specifier,
             $.attribute_declaration,
             $._standalone_preproc_directive,
-            alias(sym('preproc_if_in_constructor_initializers'), sym('preproc_if')),
-            alias(sym('preproc_ifdef_in_constructor_initializers'), sym('preproc_ifdef'))
+            ...conditionalForms('constructor_initializers')
           )
         ),
       _constructor_initializer_branch: ($) => seq($._constructor_initializers, optional(',')),
@@ -1535,11 +1517,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _field_initializer_continuation: ($) => seq(optional(','), $._field_initializer_sequence),
 
       _field_initializer_conditional: ($) =>
-        choice(
-          $._standalone_preproc_directive,
-          alias(sym('preproc_if_in_field_initializer_list'), sym('preproc_if')),
-          alias(sym('preproc_ifdef_in_field_initializer_list'), sym('preproc_ifdef'))
-        ),
+        choice($._standalone_preproc_directive, ...conditionalForms('field_initializer_list')),
 
       _field_initializer_branch: ($) =>
         choice(
@@ -1873,11 +1851,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias(sym('_template_close'), '>')
         ),
 
-      _conditional_template_suffix: () =>
-        choice(
-          alias(sym('preproc_if_in_template_suffix'), sym('preproc_if')),
-          alias(sym('preproc_ifdef_in_template_suffix'), sym('preproc_ifdef'))
-        ),
+      _conditional_template_suffix: () => choice(...conditionalForms('template_suffix')),
       _template_suffix_branch: ($) =>
         choice(
           seq(field('operator', choice('&&', '||', 'and', 'or')), field('right', $._constant_expression)),
@@ -1956,11 +1930,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(seq(field('type', $.type_descriptor), ';'), $._conditional_alias_type)
         ),
 
-      _conditional_alias_type: () =>
-        choice(
-          alias(sym('preproc_if_in_alias_type'), sym('preproc_if')),
-          alias(sym('preproc_ifdef_in_alias_type'), sym('preproc_ifdef'))
-        ),
+      _conditional_alias_type: () => choice(...conditionalForms('alias_type')),
       _alias_type_branch: ($) => choice(seq(field('type', $.type_descriptor), ';'), $._conditional_alias_type),
       ...preprocIf('_in_alias_type', () => sym('_alias_type_branch'), 0, false),
 
@@ -2090,11 +2060,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $._catch_with_directives,
           prec.dynamic(-1, seq(repeat($._standalone_preproc_directive), $._catch_conditional))
         ),
-      _catch_conditional: () =>
-        choice(
-          alias(sym('preproc_if_in_catch_clauses'), sym('preproc_if')),
-          alias(sym('preproc_ifdef_in_catch_clauses'), sym('preproc_ifdef'))
-        ),
+      _catch_conditional: () => choice(...conditionalForms('catch_clauses')),
       // Share the same nonempty arm sequence across the conditional openers and alternatives.
       _catch_alternative: ($) =>
         choice(
@@ -3311,6 +3277,11 @@ function initializerArms() {
     ),
     optional(field('alternative', alias(sym('preproc_else_in_initializer'), sym('preproc_else'))))
   );
+}
+
+/** @param {string} context */
+function conditionalForms(context) {
+  return ['preproc_if', 'preproc_ifdef'].map((form) => alias(sym(form + '_in_' + context), sym(form)));
 }
 
 /**
