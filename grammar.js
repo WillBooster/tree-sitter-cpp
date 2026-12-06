@@ -1888,37 +1888,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // An unqualified or scoped type name or template-id as a template argument is resolved to a type statically instead
       // of by GLR with `expression`. Nested template argument lists split into enough versions that tree-sitter's version
       // limit could otherwise drop the type interpretation.
-      _template_argument_type_identifier: ($) =>
-        prec(
-          1,
-          field(
-            'type',
-            choice(
-              $._type_identifier,
-              alias($._template_argument_template_type, $.template_type),
-              alias($._template_argument_qualified_type_identifier, $.qualified_identifier)
-            )
-          )
-        ),
+      _template_argument_type_identifier: ($) => prec(1, field('type', templateArgumentName($))),
 
       _template_argument_template_type: ($) =>
         prec(1, seq(field('name', $._type_identifier), field('arguments', $.template_argument_list))),
 
       _template_argument_qualified_type_identifier: ($) =>
-        prec(
-          1,
-          seq(
-            $._scope_resolution,
-            field(
-              'name',
-              choice(
-                $._type_identifier,
-                alias($._template_argument_template_type, $.template_type),
-                alias($._template_argument_qualified_type_identifier, $.qualified_identifier)
-              )
-            )
-          )
-        ),
+        prec(1, seq($._scope_resolution, field('name', templateArgumentName($)))),
 
       namespace_definition: ($) =>
         seq(
@@ -3013,6 +2989,15 @@ function parameterOrArgumentList($, required) {
     repeat(seq(',', choice($.parameter_or_argument, $._declaration_or_expression_operand))),
     optional('...'),
     ')'
+  );
+}
+
+/** @param {NoInfer<GrammarSymbols<'_type_identifier' | '_template_argument_template_type' | 'template_type' | '_template_argument_qualified_type_identifier' | 'qualified_identifier'>>} $ */
+function templateArgumentName($) {
+  return choice(
+    $._type_identifier,
+    alias($._template_argument_template_type, $.template_type),
+    alias($._template_argument_qualified_type_identifier, $.qualified_identifier)
   );
 }
 
