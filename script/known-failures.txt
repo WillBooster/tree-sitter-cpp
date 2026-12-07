@@ -261,7 +261,6 @@ examples/stdexec/include/stdexec/__detail/__meta.hpp
 examples/stdexec/include/stdexec/__detail/__on.hpp
 examples/stdexec/include/stdexec/__detail/__operation_states.hpp
 examples/stdexec/include/stdexec/__detail/__parallel_scheduler_backend.hpp
-examples/stdexec/include/stdexec/__detail/__parallel_scheduler_replacement_api.hpp
 examples/stdexec/include/stdexec/__detail/__queries.hpp
 examples/stdexec/include/stdexec/__detail/__query.hpp
 examples/stdexec/include/stdexec/__detail/__read_env.hpp
