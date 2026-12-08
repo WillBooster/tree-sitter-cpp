@@ -226,11 +226,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, sym('_function_object_declarator')],
       [$._declarator, sym('_function_body_name'), $.ambiguous_declarator],
       [$._declarator, $.attributed_declarator, $.macro_specifier, sym('_function_body_name')],
-      [sym('_function_body_object_attributed')],
       [$._declarator, sym('_function_body_name'), $._argument_initialized_name],
       [$._declarator, $.macro_specifier, sym('_function_body_name'), $._argument_initialized_name],
       [$._field_declarator, $.attributed_field_declarator, sym('_method_body_name')],
-      [sym('_method_body_object_attributed')],
       [sym('_function_body_object_pointer')],
       [sym('_function_body_object_member_pointer')],
       [sym('_method_body_object_pointer')],
@@ -254,6 +252,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.concatenated_string, $._macro_attribute_call],
       [$.type_specifier, $._ambiguous_name, $._macro_attribute_call, $._logical_or_expression],
       [$.type_specifier, $._type_name_specifier, $._macro_attribute_call, $._logical_or_expression],
+      [sym('_function_object_declarator'), sym('_function_body_object_attributed')],
+      [sym('_method_object_declarator'), sym('_method_body_object_attributed')],
+      [$._declarator, $.attributed_declarator, sym('_function_body_unattributed_object')],
+      [$._declarator, sym('_function_body_unattributed_object')],
+      [sym('_function_body_object_attributed')],
+      [sym('_method_body_object_attributed')],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -3543,6 +3547,8 @@ function bodyDeclarators(kind, name) {
   const rule = (/** @type {string} */ part) => sym(prefix + part);
   return {
     [`_${kind}_object_declarator`]: ($) =>
+      choice(rule('unattributed_object'), alias(rule('object_attributed'), $.attributed_declarator)),
+    [prefix + 'unattributed_object']: ($) =>
       choice(rule('name'), rule('object_binding'), ...(kind === 'function' ? [$.structured_binding_declarator] : [])),
     [prefix + 'object_binding']: ($) =>
       choice(
@@ -3551,8 +3557,7 @@ function bodyDeclarators(kind, name) {
         alias(rule('object_array'), $.array_declarator),
         alias(rule('object_group'), $.parenthesized_declarator),
         alias(rule('object_callback'), $.function_declarator),
-        alias(rule('object_member_pointer'), $.qualified_identifier),
-        alias(rule('object_attributed'), $.attributed_declarator)
+        alias(rule('object_member_pointer'), $.qualified_identifier)
       ),
     [prefix + 'object_pointer']: ($) => withPointerDeclarator($, sym(`_${kind}_object_declarator`)),
     [prefix + 'object_reference']: ($) => prec.right(withReferenceDeclarator($, sym(`_${kind}_object_declarator`))),
@@ -3563,7 +3568,7 @@ function bodyDeclarators(kind, name) {
       seq(field('declarator', alias(rule('object_group'), $.parenthesized_declarator)), $._function_declarator_seq),
     [prefix + 'object_member_pointer']: ($) =>
       pointerToMember($, rule('object_member_pointer'), alias(rule('object_pointer'), $.pointer_declarator)),
-    [prefix + 'object_attributed']: ($) => seq(sym(`_${kind}_object_declarator`), repeat1($.attribute_declaration)),
+    [prefix + 'object_attributed']: ($) => seq(rule('unattributed_object'), repeat1($.attribute_declaration)),
     [prefix + 'name']: ($) => choice(name($), alias(rule('parenthesized_name'), $.parenthesized_declarator)),
     [prefix + 'parenthesized_name']: ($) => parenthesizedDeclarator($, rule('name')),
     [prefix + 'declarator']: ($) =>

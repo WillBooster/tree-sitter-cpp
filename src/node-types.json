@@ -1319,10 +1319,6 @@
           "named": true
         },
         {
-          "type": "attributed_declarator",
-          "named": true
-        },
-        {
           "type": "destructor_name",
           "named": true
         },

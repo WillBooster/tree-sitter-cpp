@@ -27175,6 +27175,24 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "_function_body_unattributed_object"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_function_body_object_attributed"
+          },
+          "named": true,
+          "value": "attributed_declarator"
+        }
+      ]
+    },
+    "_function_body_unattributed_object": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "_function_body_name"
         },
         {
@@ -27243,15 +27261,6 @@
           },
           "named": true,
           "value": "qualified_identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_function_body_object_attributed"
-          },
-          "named": true,
-          "value": "attributed_declarator"
         }
       ]
     },
@@ -27673,7 +27682,7 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_function_object_declarator"
+          "name": "_function_body_unattributed_object"
         },
         {
           "type": "REPEAT1",
@@ -28165,6 +28174,24 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "_method_body_unattributed_object"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_method_body_object_attributed"
+          },
+          "named": true,
+          "value": "attributed_declarator"
+        }
+      ]
+    },
+    "_method_body_unattributed_object": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "_method_body_name"
         },
         {
@@ -28229,15 +28256,6 @@
           },
           "named": true,
           "value": "qualified_identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_method_body_object_attributed"
-          },
-          "named": true,
-          "value": "attributed_declarator"
         }
       ]
     },
@@ -28659,7 +28677,7 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_method_object_declarator"
+          "name": "_method_body_unattributed_object"
         },
         {
           "type": "REPEAT1",
@@ -48811,9 +48829,6 @@
       "_function_body_name"
     ],
     [
-      "_function_body_object_attributed"
-    ],
-    [
       "_declarator",
       "_function_body_name",
       "_argument_initialized_name"
@@ -48828,9 +48843,6 @@
       "_field_declarator",
       "attributed_field_declarator",
       "_method_body_name"
-    ],
-    [
-      "_method_body_object_attributed"
     ],
     [
       "_function_body_object_pointer"
@@ -48935,6 +48947,29 @@
       "_type_name_specifier",
       "_macro_attribute_call",
       "_logical_or_expression"
+    ],
+    [
+      "_function_object_declarator",
+      "_function_body_object_attributed"
+    ],
+    [
+      "_method_object_declarator",
+      "_method_body_object_attributed"
+    ],
+    [
+      "_declarator",
+      "attributed_declarator",
+      "_function_body_unattributed_object"
+    ],
+    [
+      "_declarator",
+      "_function_body_unattributed_object"
+    ],
+    [
+      "_function_body_object_attributed"
+    ],
+    [
+      "_method_body_object_attributed"
     ],
     [
       "_declarator",
