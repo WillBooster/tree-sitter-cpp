@@ -140,6 +140,13 @@ const preprocessor = C.preprocessor;
 module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
   grammar(C, {
     name: 'cpp',
+    nameRoles: {
+      identifiers: ['identifier', 'type_identifier'],
+      uses: { enclosingClass: '_enclosing_class_name' },
+      guardedUses: ['_enclosing_class_name'],
+      bindings: [{ rule: '_named_class_head', field: 'name', role: 'enclosingClass', nextScope: '{' }],
+      scopes: [{ open: '{', owner: 'field_declaration_list' }],
+    },
 
     externals: (_, original) => [
       sym('raw_string_delimiter'),
@@ -276,6 +283,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         $._method_macro_return_type,
       ],
       [$._declaration_specifiers, $._macro_typed_method_signature, $._constructor_specifiers],
+      [$._declarator, $.type_specifier, $.macro_specifier, $._enclosing_class_name, $._logical_or_expression],
+      [$._declarator, $.macro_specifier, $._enclosing_class_name],
+      [$._method_macro_return_type, $._enclosing_class_name],
+      [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier, $._enclosing_class_name],
+      [$._declarator, $.type_specifier, $.macro_specifier, $._macro_attribute_call, $._enclosing_class_name],
+      [$._class_declaration_item, $._named_class_head],
+      [$._named_class_head, $._class_name],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -742,9 +756,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             choice(
               field('name', $._class_name),
               seq(
-                optional(field('name', $._class_name)),
-                optional($.virtual_specifier),
-                optional($.base_class_clause),
+                choice(
+                  $._named_class_head,
+                  seq(
+                    optional(
+                      field('name', choice($.template_type, alias($.qualified_type_identifier, $.qualified_identifier)))
+                    ),
+                    optional($.virtual_specifier),
+                    optional($.base_class_clause)
+                  )
+                ),
                 field('body', $.field_declaration_list)
               ),
               // Macros before the name, as in `class EXPORT Name { ... }`. Without `final` or a base clause the body is
@@ -777,6 +798,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             ),
             optional($.attribute_specifier)
           )
+        ),
+
+      _named_class_head: ($) =>
+        seq(
+          field('name', alias($.identifier, sym('type_identifier'))),
+          optional($.virtual_specifier),
+          optional($.base_class_clause)
         ),
 
       _macro_class_body: ($) => seq('{', repeat1($._field_declaration_list_item), '}'),
@@ -1874,15 +1902,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ';'
         ),
 
+      _enclosing_class_name: ($) => choice($.identifier, alias(sym('_member_macro_type_name'), $.identifier)),
+
       _annotated_constructor_declarator: ($) =>
-        prec.dynamic(
-          -8,
-          seq(
-            field('declarator', $._declarator),
-            $._function_declarator_seq,
-            repeat1(alias($._function_annotation, $.macro_specifier))
-          )
-        ),
+        prec.dynamic(4, seq(field('declarator', $._enclosing_class_name), $._method_declarator_seq)),
 
       // Outranks the call expression in `X::~X() = default;`, whose assignment reading lexes `default` as an identifier.
       default_method_clause: () => prec.dynamic(1, seq('=', 'default', ';')),
@@ -2127,22 +2150,29 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       template_argument_list: ($) =>
         seq(
           '<',
-          commaSep(
-            choice(
-              prec.dynamic(3, alias($._template_argument_type_identifier, $.type_descriptor)),
-              prec.dynamic(3, $.type_descriptor),
-              prec.dynamic(2, alias($.type_parameter_pack_expansion, $.parameter_pack_expansion)),
-              prec.dynamic(
-                1,
-                choice(
-                  seq($._constant_expression, optional($._conditional_template_suffix)),
-                  alias($._constant_pack_expansion, $.parameter_pack_expansion)
-                )
-              )
-            )
+          optional(
+            seq(repeat(choice(seq($._template_argument, ','), $._conditional_template_arguments)), $._template_argument)
           ),
           alias(sym('_template_close'), '>')
         ),
+
+      _template_argument: ($) =>
+        choice(
+          prec.dynamic(3, alias($._template_argument_type_identifier, $.type_descriptor)),
+          prec.dynamic(3, $.type_descriptor),
+          prec.dynamic(2, alias($.type_parameter_pack_expansion, $.parameter_pack_expansion)),
+          prec.dynamic(
+            1,
+            choice(
+              seq($._constant_expression, optional($._conditional_template_suffix)),
+              alias($._constant_pack_expansion, $.parameter_pack_expansion)
+            )
+          )
+        ),
+
+      _conditional_template_arguments: () => choice(...conditionalForms('template_arguments')),
+      _template_argument_branch: ($) => choice(seq($._template_argument, ','), $._conditional_template_arguments),
+      ...preprocIf('_in_template_arguments', () => sym('_template_argument_branch'), 0, false),
 
       _conditional_template_suffix: () => choice(...conditionalForms('template_suffix')),
       _template_suffix_branch: ($) =>

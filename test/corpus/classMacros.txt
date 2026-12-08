@@ -551,7 +551,7 @@ struct API_ATTRIBUTE(empty_bases) Adapter : Base {
 Declaration macros preserve method names and object initializers
 ================================================================================
 
-struct Account {
+struct ACCOUNT {
     GTEST_API_ HRESULT GET_VALUE(Currency);
     RSA_PUBLIC_KEY key_ GUARDED_BY_CONTEXT(mutex){};
     Value visit(Node) {};
@@ -563,7 +563,7 @@ struct Account {
         NOINLINE_ATTR;
     template<class T> int inspect(T) noexcept [[vendor::cold]] REQUIRES(mutex)
         my_locks(mutex);
-    Account(Token) __acquires(mutex) {}
+    ACCOUNT(Token) __acquires(mutex) {}
     STACK_OF(Item) items() { return {}; }
     template<class T> int apply(T arg) FORWARD_BODY(arg())
 #if ENABLED

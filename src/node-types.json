@@ -7161,10 +7161,6 @@
           "named": true
         },
         {
-          "type": "call_expression",
-          "named": true
-        },
-        {
           "type": "catch_clause",
           "named": true
         },
@@ -7174,10 +7170,6 @@
         },
         {
           "type": "comment",
-          "named": true
-        },
-        {
-          "type": "concatenated_string",
           "named": true
         },
         {
@@ -7346,6 +7338,10 @@
         },
         {
           "type": "type_definition",
+          "named": true
+        },
+        {
+          "type": "type_descriptor",
           "named": true
         },
         {
@@ -7501,10 +7497,6 @@
           "named": true
         },
         {
-          "type": "call_expression",
-          "named": true
-        },
-        {
           "type": "catch_clause",
           "named": true
         },
@@ -7514,10 +7506,6 @@
         },
         {
           "type": "comment",
-          "named": true
-        },
-        {
-          "type": "concatenated_string",
           "named": true
         },
         {
@@ -7686,6 +7674,10 @@
         },
         {
           "type": "type_definition",
+          "named": true
+        },
+        {
+          "type": "type_descriptor",
           "named": true
         },
         {
@@ -7813,10 +7805,6 @@
           "named": true
         },
         {
-          "type": "call_expression",
-          "named": true
-        },
-        {
           "type": "catch_clause",
           "named": true
         },
@@ -7826,10 +7814,6 @@
         },
         {
           "type": "comment",
-          "named": true
-        },
-        {
-          "type": "concatenated_string",
           "named": true
         },
         {
@@ -7998,6 +7982,10 @@
         },
         {
           "type": "type_definition",
+          "named": true
+        },
+        {
+          "type": "type_descriptor",
           "named": true
         },
         {
@@ -8231,10 +8219,6 @@
           "named": true
         },
         {
-          "type": "call_expression",
-          "named": true
-        },
-        {
           "type": "catch_clause",
           "named": true
         },
@@ -8244,10 +8228,6 @@
         },
         {
           "type": "comment",
-          "named": true
-        },
-        {
-          "type": "concatenated_string",
           "named": true
         },
         {
@@ -8416,6 +8396,10 @@
         },
         {
           "type": "type_definition",
+          "named": true
+        },
+        {
+          "type": "type_descriptor",
           "named": true
         },
         {
@@ -8571,10 +8555,6 @@
           "named": true
         },
         {
-          "type": "call_expression",
-          "named": true
-        },
-        {
           "type": "catch_clause",
           "named": true
         },
@@ -8584,10 +8564,6 @@
         },
         {
           "type": "comment",
-          "named": true
-        },
-        {
-          "type": "concatenated_string",
           "named": true
         },
         {
@@ -8756,6 +8732,10 @@
         },
         {
           "type": "type_definition",
+          "named": true
+        },
+        {
+          "type": "type_descriptor",
           "named": true
         },
         {

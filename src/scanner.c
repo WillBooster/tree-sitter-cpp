@@ -182,7 +182,7 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
-static bool scan_annotation_call(Scanner *scanner, TSLexer *lexer, const AsciiWord *name, bool newline);
+static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline);
 static bool can_name_annotation_call(const AsciiWord *word);
 static bool signature_suffix_word(const AsciiWord *word);
 static inline bool starts_declarator_macro_scan(int32_t c);
@@ -281,7 +281,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
-    return valid_symbols[MEMBER_MACRO_TYPE_NAME] || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] ||
+    return (valid_symbols[MEMBER_MACRO_TYPE_NAME] && !any_attribute_valid(valid_symbols)) || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] ||
         (valid_symbols[LEADING_METHOD_MACRO_NAME] && !any_attribute_valid(valid_symbols));
 }
 
@@ -291,7 +291,7 @@ static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner
     if (c == '/') return declarator_macro_valid(valid_symbols);
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
     return any_attribute_valid(valid_symbols) ||
-        (declarator_macro_valid(valid_symbols) && ((c - 'A') < 26u || c == '_' || valid_symbols[ANNOTATION_CALL_NAME])) ||
+        (declarator_macro_valid(valid_symbols) && ((c - 'A') < 26u || c == '_' || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[MEMBER_MACRO_TYPE_NAME])) ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)c)) ||
         (c == '_' && valid_symbols[PRAGMA_OPERATOR] && scanner->directives.pragmas);
 }
@@ -405,7 +405,7 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
         return scan_template_close(scanner, lexer, valid_symbols, pending_close);
     }
     if (declarator_macro_valid(valid_symbols) && (starts_declarator_macro_scan(lexer->lookahead) ||
-        (valid_symbols[ANNOTATION_CALL_NAME] && lexer->lookahead >= 'a' && lexer->lookahead <= 'z'))) {
+        ((valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[MEMBER_MACRO_TYPE_NAME]) && lexer->lookahead >= 'a' && lexer->lookahead <= 'z'))) {
         return scan_declarator_macro_name(scanner, lexer, valid_symbols, newline);
     }
     return scan_declaration_attribute(scanner, lexer, valid_symbols, false);
@@ -418,7 +418,7 @@ static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner
     if (peeked == '/') return declarator_macro_valid(valid_symbols);
     if (!starts_macro_scan(peeked, false)) return false;
     return any_attribute_valid(valid_symbols) ||
-        (declarator_macro_valid(valid_symbols) && ((peeked >= 'A' && peeked <= 'Z') || peeked == '_' || valid_symbols[ANNOTATION_CALL_NAME])) ||
+        (declarator_macro_valid(valid_symbols) && ((peeked >= 'A' && peeked <= 'Z') || peeked == '_' || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[MEMBER_MACRO_TYPE_NAME])) ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
         (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(&scanner->directives));
 }
@@ -462,7 +462,8 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
             return valid_symbols[PRAGMA_OPERATOR] &&
                 scan_pragma_suffix_end_with(lexer, true, &(PragmaTrivia){empty_directives_skip, &scanner->directives});
         }
-        return valid_symbols[ANNOTATION_CALL_NAME] && scan_annotation_call(scanner, lexer, &name, newline);
+        return (valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[MEMBER_MACRO_TYPE_NAME]) &&
+            scan_lowercase_macro_call(scanner, lexer, valid_symbols, &name, newline);
     }
     if (!name.upper) return false;
     lexer->mark_end(lexer);
@@ -478,15 +479,19 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     return valid_symbols[DECLARATOR_MACRO_NAME] && scan_declarator_continuation(scanner, lexer, newline);
 }
 
-static bool scan_annotation_call(Scanner *scanner, TSLexer *lexer, const AsciiWord *name, bool newline) {
+static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline) {
     if (!can_name_annotation_call(name)) return false;
     lexer->mark_end(lexer);
     bool line_end = false;
     const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
+    if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) || lexer->lookahead != '(' ||
+        !function_macro_modifier_balanced(lexer, '(', ')', &trivia)) return false;
+    line_end = false;
+    if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
     lexer->result_symbol = ANNOTATION_CALL_NAME;
-    return skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) && lexer->lookahead == '(' &&
-        function_macro_modifier_balanced(lexer, '(', ')', &trivia) &&
-        skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) && scan_declarator_continuation(scanner, lexer, newline);
+    if (!line_end && valid_symbols[MEMBER_MACRO_TYPE_NAME] && preproc_identifier_character(lexer->lookahead, false))
+        return scan_member_macro_type_follower(scanner, lexer, valid_symbols);
+    return valid_symbols[ANNOTATION_CALL_NAME] && scan_declarator_continuation(scanner, lexer, newline);
 }
 
 static bool can_name_annotation_call(const AsciiWord *word) {
