@@ -268,7 +268,8 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
-    return valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] || valid_symbols[LEADING_METHOD_MACRO_NAME];
+    return valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] ||
+        (valid_symbols[LEADING_METHOD_MACRO_NAME] && !any_attribute_valid(valid_symbols));
 }
 
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {
@@ -422,7 +423,6 @@ static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newli
     scanner->later_line_comment_end = position.bytes;
 }
 
-/// A call starting a later line may introduce a separate definition after a standalone macro.
 static bool followed_by_acronym_method(Scanner *scanner, TSLexer *lexer) {
     AsciiWord type = {0}, method = {0};
     bool newline = false;
@@ -432,6 +432,7 @@ static bool followed_by_acronym_method(Scanner *scanner, TSLexer *lexer) {
         skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && !newline && lexer->lookahead == '(';
 }
 
+/// A call starting a later line may introduce a separate definition after a standalone macro.
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     if (lexer->lookahead == '/') {
         note_later_line_comment(scanner, lexer, newline);
