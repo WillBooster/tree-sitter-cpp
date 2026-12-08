@@ -52,6 +52,7 @@ enum TokenType {
     DECLARATOR_MACRO_NAME,
     ANNOTATION_CLOSE,
     EMPTY_DECLARATOR_START,
+    DECLARATOR_MACRO_CALL_NAME,
     TOKEN_COUNT
 };
 
@@ -269,13 +270,17 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
     return (v0 | v5 | v6 | v19 | v37) != 0 || valid_symbols[ANNOTATION_CLOSE] || valid_symbols[EMPTY_DECLARATOR_START];
 }
 
+static inline bool declarator_macro_valid(const bool *valid_symbols) {
+    return valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME];
+}
+
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {
     if (c == '#') return scanner->directives.directive_starts.count > 0;
     if (c == '>') return valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE];
-    if (c == '/') return valid_symbols[DECLARATOR_MACRO_NAME];
+    if (c == '/') return declarator_macro_valid(valid_symbols);
     if (!((preproc_identifier_start_ascii[c / 64] >> (c % 64)) & 1)) return false;
     return any_attribute_valid(valid_symbols) ||
-        (valid_symbols[DECLARATOR_MACRO_NAME] && ((c - 'A') < 26u || c == '_')) ||
+        (declarator_macro_valid(valid_symbols) && ((c - 'A') < 26u || c == '_')) ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)c)) ||
         (c == '_' && valid_symbols[PRAGMA_OPERATOR] && scanner->directives.pragmas);
 }
@@ -413,7 +418,7 @@ static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *vali
     } else if (!can_start_peeked_spaced_token(peek_after_ascii_spaces(lexer), scanner, valid_symbols)) {
         return false;
     }
-    bool newline = valid_symbols[DECLARATOR_MACRO_NAME] && after_later_line_comment(scanner, lexer);
+    bool newline = declarator_macro_valid(valid_symbols) && after_later_line_comment(scanner, lexer);
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_cpp_space, &newline, &consumed_backslash);
     if (!consumed_backslash) return scan_unconsumed_spaced_token(scanner, lexer, valid_symbols, pending_close, newline);
@@ -425,7 +430,7 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
     if ((valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE]) && lexer->lookahead == '>') {
         return scan_template_close(scanner, lexer, valid_symbols, pending_close);
     }
-    if (valid_symbols[DECLARATOR_MACRO_NAME] && starts_declarator_macro_scan(lexer->lookahead)) {
+    if (declarator_macro_valid(valid_symbols) && starts_declarator_macro_scan(lexer->lookahead)) {
         return scan_declarator_macro_name(scanner, lexer, valid_symbols, newline);
     }
     return scan_declaration_attribute(scanner, lexer, valid_symbols, false);
@@ -435,10 +440,10 @@ static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner
     if (peeked < 0) return true;
     if (peeked == '#') return empty_directives_has_directives(&scanner->directives);
     if (peeked == '>') return valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE];
-    if (peeked == '/') return valid_symbols[DECLARATOR_MACRO_NAME];
+    if (peeked == '/') return declarator_macro_valid(valid_symbols);
     if (!starts_macro_scan(peeked, false)) return false;
     return any_attribute_valid(valid_symbols) ||
-        (valid_symbols[DECLARATOR_MACRO_NAME] && ((peeked >= 'A' && peeked <= 'Z') || peeked == '_')) ||
+        (declarator_macro_valid(valid_symbols) && ((peeked >= 'A' && peeked <= 'Z') || peeked == '_')) ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
         (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(&scanner->directives));
 }
@@ -478,9 +483,10 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     }
     if (!name.upper) return false;
     lexer->mark_end(lexer);
-    lexer->result_symbol = DECLARATOR_MACRO_NAME;
     bool line_end = false;
-    return skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) && scan_declarator_continuation(scanner, lexer, newline);
+    if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
+    lexer->result_symbol = lexer->lookahead == '(' ? DECLARATOR_MACRO_CALL_NAME : DECLARATOR_MACRO_NAME;
+    return valid_symbols[lexer->result_symbol] && scan_declarator_continuation(scanner, lexer, newline);
 }
 
 /// A macro name's first character, or the start of a comment that may put the name on a later line.
@@ -526,7 +532,7 @@ static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool 
     }
     AsciiWord word = {0};
     return scan_ascii_word(lexer, &word) &&
-        (ascii_word_is(&word, "final") || ascii_word_is(&word, "override") || ascii_word_is(&word, "try"));
+        ((word.upper && !word.lower) || ascii_word_is(&word, "final") || ascii_word_is(&word, "override") || ascii_word_is(&word, "try"));
 }
 
 /// Scans what follows the `=` of `= default`, `= delete`, or `= 0;`. Any other value is the default argument of a
@@ -549,9 +555,9 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 42, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 43, "extras layout");
     if (!state->ready) return false;
-    if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || valid_symbols[DECLARATOR_MACRO_NAME] ||
+    if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
         valid_symbols[ANNOTATION_CLOSE] || valid_symbols[EMPTY_DECLARATOR_START]) {
         return false;
     }

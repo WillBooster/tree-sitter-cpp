@@ -33682,7 +33682,7 @@
             "type": "ALIAS",
             "content": {
               "type": "SYMBOL",
-              "name": "_declarator_macro_name"
+              "name": "_declarator_macro_call_name"
             },
             "named": true,
             "value": "identifier"
@@ -36355,13 +36355,16 @@
           "name": "throw_specifier"
         },
         {
-          "type": "ALIAS",
+          "type": "REPEAT1",
           "content": {
-            "type": "SYMBOL",
-            "name": "_declarator_macro_specifier"
-          },
-          "named": true,
-          "value": "macro_specifier"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_declarator_macro_specifier"
+            },
+            "named": true,
+            "value": "macro_specifier"
+          }
         }
       ]
     },
@@ -36369,17 +36372,48 @@
       "type": "PREC_DYNAMIC",
       "value": -2,
       "content": {
-        "type": "FIELD",
-        "name": "name",
-        "content": {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_declarator_macro_name"
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "name",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_declarator_macro_name"
+              },
+              "named": true,
+              "value": "identifier"
+            }
           },
-          "named": true,
-          "value": "identifier"
-        }
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "name",
+                "content": {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_declarator_macro_call_name"
+                  },
+                  "named": true,
+                  "value": "identifier"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "arguments",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "argument_list"
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "_function_attributes_end": {
@@ -46769,6 +46803,9 @@
       "_method_body_pointer"
     ],
     [
+      "_function_exception_specification"
+    ],
+    [
       "_declarator",
       "ambiguous_declarator"
     ],
@@ -48673,6 +48710,10 @@
     {
       "type": "SYMBOL",
       "name": "_empty_declarator_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_declarator_macro_call_name"
     }
   ],
   "inline": [

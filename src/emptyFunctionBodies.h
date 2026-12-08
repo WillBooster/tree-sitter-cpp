@@ -77,11 +77,18 @@ static uint32_t before_function_suffix(HeadPieces *head) {
     uint32_t i = head->count;
     i = before_trailing_return_or_constraint(p, i);
     for (;;) {
-        if (i >= 2 && p[i - 1].kind == HEAD_WORD && p[i - 2].kind == HEAD_GROUP) {
+        uint32_t annotation = i;
+        if (annotation && p[annotation - 1].kind == HEAD_GROUP) --annotation;
+        while (annotation && p[annotation - 1].kind == HEAD_WORD) --annotation;
+        if (annotation && annotation < i && p[annotation - 1].kind == HEAD_GROUP &&
+            (p[i - 1].kind == HEAD_WORD || (i >= 2 && p[i - 2].kind == HEAD_WORD))) {
+            i = annotation;
+            continue;
+        }
+        if (i && (p[i - 1].kind == HEAD_QUALIFIER || p[i - 1].kind == '&')) {
             --i;
             continue;
         }
-        while (i && (p[i - 1].kind == HEAD_QUALIFIER || p[i - 1].kind == '&')) --i;
         if (i >= 2 && p[i - 1].kind == HEAD_GROUP && p[i - 2].kind == HEAD_QUALIFIER) {
             i -= 2;
             continue;
@@ -110,10 +117,11 @@ static bool head_span(HeadPieces *head, DirectiveSpan *out) {
     uint32_t i = before_function_suffix(head);
     uint32_t name;
     if (!i || p[i - 1].kind != HEAD_GROUP || !head_name(p, i - 1, &name)) return false;
+    bool special_member = p[name].kind == HEAD_OPERATOR || p[name].kind == '~';
     while (name >= 2 && p[name - 1].kind == HEAD_SCOPE) {
         uint32_t qualifier;
         if (!head_name(p, name - 1, &qualifier)) break;
-        if (qualifier == 0 && name == 2) {
+        if (qualifier == 0 && name == 2 && !special_member) {
             --name;
             break;
         }

@@ -152,6 +152,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_declarator_macro_name'),
       sym('_annotation_close'),
       sym('_empty_declarator_start'),
+      sym('_declarator_macro_call_name'),
     ],
 
     conflicts: ($, original) => [
@@ -218,6 +219,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._field_declarator, $.macro_specifier, sym('_method_body_name')],
       [sym('_function_body_pointer')],
       [sym('_method_body_pointer')],
+      [$._function_exception_specification],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -1514,7 +1516,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
       _constructor_annotation_call: ($) =>
-        seq(field('function', alias(sym('_declarator_macro_name'), $.identifier)), field('arguments', $.argument_list)),
+        seq(
+          field('function', alias(sym('_declarator_macro_call_name'), $.identifier)),
+          field('arguments', $.argument_list)
+        ),
       _constructor_initializer_branch: ($) =>
         choice($.noexcept, $.throw_specifier, seq($._constructor_initializers, optional(','))),
       _standalone_preproc_directive: ($) =>
@@ -1811,13 +1816,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _function_exception_specification: ($) =>
-        choice($.noexcept, $.throw_specifier, alias($._declarator_macro_specifier, $.macro_specifier)),
+        choice($.noexcept, $.throw_specifier, repeat1(alias($._declarator_macro_specifier, $.macro_specifier))),
 
       // An unexpanded macro in place of the exception specification, as in `int f() NOEXCEPT {}`. The scanner admits only
       // a name that what follows shows to belong to the declarator (see `scan_declarator_macro_name`); it ranks below
       // any reading without the macro.
       _declarator_macro_specifier: ($) =>
-        prec.dynamic(-2, field('name', alias(sym('_declarator_macro_name'), $.identifier))),
+        prec.dynamic(
+          -2,
+          choice(
+            field('name', alias(sym('_declarator_macro_name'), $.identifier)),
+            seq(
+              field('name', alias(sym('_declarator_macro_call_name'), $.identifier)),
+              field('arguments', $.argument_list)
+            )
+          )
+        ),
 
       _function_attributes_end: ($) =>
         prec.right(

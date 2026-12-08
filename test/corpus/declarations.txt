@@ -3950,6 +3950,8 @@ int (*factory())(int){};
 int *pointer_result(){};
 int &reference_result(){};
 void C::outside(){};
+S::operator int() {};
+ns::S::operator bool() const {};
 class Comparable { bool operator==(const Comparable&) const {}; int *pointer_result(){}; };
 
 #define META /* annotation
@@ -3957,6 +3959,10 @@ class Comparable { bool operator==(const Comparable&) const {}; int *pointer_res
 */
 struct Annotated {
   void record() __attribute__((cold)) {};
+  void lock() LOCKS_REQUIRED(mu_) {};
+  void close() Q_DECL_NOEXCEPT Q_DECL_OVERRIDE {};
+  void release() API override {};
+  void wait() LOCKS_REQUIRED(mu_);
   void finish() const & requires true {
 #ifdef TRACE
 #endif
@@ -4075,6 +4081,27 @@ struct Annotated {
       (parameter_list))
     (compound_statement))
   (expression_statement)
+  (function_definition
+    (qualified_identifier
+      (namespace_identifier)
+      (operator_cast
+        (primitive_type)
+        (abstract_function_declarator
+          (parameter_list))))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (qualified_identifier
+      (namespace_identifier)
+      (qualified_identifier
+        (namespace_identifier)
+        (operator_cast
+          (primitive_type)
+          (abstract_function_declarator
+            (parameter_list)
+            (type_qualifier)))))
+    (compound_statement))
+  (expression_statement)
   (class_specifier
     (type_identifier)
     (field_declaration_list
@@ -4111,6 +4138,44 @@ struct Annotated {
             (argument_list
               (identifier))))
         (compound_statement))
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier))))
+        (compound_statement))
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (macro_specifier
+            (identifier))
+          (macro_specifier
+            (identifier)))
+        (compound_statement))
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (macro_specifier
+            (identifier))
+          (virtual_specifier))
+        (compound_statement))
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier)))))
       (function_definition
         (primitive_type)
         (function_declarator
