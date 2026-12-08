@@ -27011,38 +27011,12 @@
                         "name": "_named_class_head"
                       },
                       {
+                        "type": "SYMBOL",
+                        "name": "_derived_class_head"
+                      },
+                      {
                         "type": "SEQ",
                         "members": [
-                          {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "FIELD",
-                                "name": "name",
-                                "content": {
-                                  "type": "CHOICE",
-                                  "members": [
-                                    {
-                                      "type": "SYMBOL",
-                                      "name": "template_type"
-                                    },
-                                    {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "SYMBOL",
-                                        "name": "qualified_type_identifier"
-                                      },
-                                      "named": true,
-                                      "value": "qualified_identifier"
-                                    }
-                                  ]
-                                }
-                              },
-                              {
-                                "type": "BLANK"
-                              }
-                            ]
-                          },
                           {
                             "type": "CHOICE",
                             "members": [
@@ -27109,48 +27083,14 @@
                       }
                     },
                     {
-                      "type": "FIELD",
-                      "name": "name",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_class_name"
-                      }
-                    },
-                    {
                       "type": "CHOICE",
                       "members": [
                         {
                           "type": "SEQ",
                           "members": [
                             {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "SEQ",
-                                  "members": [
-                                    {
-                                      "type": "SYMBOL",
-                                      "name": "virtual_specifier"
-                                    },
-                                    {
-                                      "type": "CHOICE",
-                                      "members": [
-                                        {
-                                          "type": "SYMBOL",
-                                          "name": "base_class_clause"
-                                        },
-                                        {
-                                          "type": "BLANK"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "base_class_clause"
-                                }
-                              ]
+                              "type": "SYMBOL",
+                              "name": "_derived_class_head"
                             },
                             {
                               "type": "FIELD",
@@ -27163,17 +27103,26 @@
                           ]
                         },
                         {
-                          "type": "FIELD",
-                          "name": "body",
-                          "content": {
-                            "type": "ALIAS",
-                            "content": {
+                          "type": "SEQ",
+                          "members": [
+                            {
                               "type": "SYMBOL",
-                              "name": "_macro_class_body"
+                              "name": "_named_class_head"
                             },
-                            "named": true,
-                            "value": "field_declaration_list"
-                          }
+                            {
+                              "type": "FIELD",
+                              "name": "body",
+                              "content": {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_macro_class_body"
+                                },
+                                "named": true,
+                                "value": "field_declaration_list"
+                              }
+                            }
+                          ]
                         }
                       ]
                     }
@@ -27249,12 +27198,12 @@
       }
     },
     "_named_class_head": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "name",
-          "content": {
+      "type": "FIELD",
+      "name": "name",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
             "type": "ALIAS",
             "content": {
               "type": "SYMBOL",
@@ -27262,29 +27211,84 @@
             },
             "named": true,
             "value": "type_identifier"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "template_type"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "qualified_type_identifier"
+            },
+            "named": true,
+            "value": "qualified_identifier"
+          }
+        ]
+      }
+    },
+    "_derived_class_head": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                },
+                "named": true,
+                "value": "type_identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "template_type"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "qualified_type_identifier"
+                },
+                "named": true,
+                "value": "qualified_identifier"
+              }
+            ]
           }
         },
         {
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "virtual_specifier"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "virtual_specifier"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "base_class_clause"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
             },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
             {
               "type": "SYMBOL",
               "name": "base_class_clause"
-            },
-            {
-              "type": "BLANK"
             }
           ]
         }
@@ -52400,7 +52404,13 @@
     "bindings": [
       {
         "rule": "_named_class_head",
-        "field": "name",
+        "field": "name*",
+        "role": "enclosingClass",
+        "nextScope": "{"
+      },
+      {
+        "rule": "_derived_class_head",
+        "field": "name*",
         "role": "enclosingClass",
         "nextScope": "{"
       }
@@ -52408,7 +52418,7 @@
     "scopes": [
       {
         "open": "{",
-        "owner": "field_declaration_list"
+        "close": "}"
       }
     ]
   },

@@ -144,8 +144,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       identifiers: ['identifier', 'type_identifier'],
       uses: { enclosingClass: '_enclosing_class_name' },
       guardedUses: ['_enclosing_class_name'],
-      bindings: [{ rule: '_named_class_head', field: 'name', role: 'enclosingClass', nextScope: '{' }],
-      scopes: [{ open: '{', owner: 'field_declaration_list' }],
+      bindings: ['_named_class_head', '_derived_class_head'].map((rule) => ({
+        rule,
+        field: 'name*',
+        role: 'enclosingClass',
+        nextScope: '{',
+      })),
+      scopes: [{ open: '{', close: '}' }],
     },
 
     externals: (_, original) => [
@@ -760,30 +765,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               seq(
                 choice(
                   $._named_class_head,
-                  seq(
-                    optional(
-                      field('name', choice($.template_type, alias($.qualified_type_identifier, $.qualified_identifier)))
-                    ),
-                    optional($.virtual_specifier),
-                    optional($.base_class_clause)
-                  )
+                  $._derived_class_head,
+                  seq(optional($.virtual_specifier), optional($.base_class_clause))
                 ),
                 field('body', $.field_declaration_list)
               ),
-              // Macros before the name, as in `class EXPORT Name { ... }`. Without `final` or a base clause the body is
-              // never empty, so that `struct stat st{};` stays a variable with a braced initializer. Outranks reading
-              // `struct EXPORT` as the return type of a function `Name` whose body holds the same tokens.
               prec.dynamic(
                 1,
                 seq(
                   repeat1(choice($.identifier, alias($._macro_attribute_call, $.attribute_specifier))),
-                  field('name', $._class_name),
                   choice(
-                    seq(
-                      choice(seq($.virtual_specifier, optional($.base_class_clause)), $.base_class_clause),
-                      field('body', $.field_declaration_list)
-                    ),
-                    field('body', alias($._macro_class_body, $.field_declaration_list))
+                    seq($._derived_class_head, field('body', $.field_declaration_list)),
+                    seq($._named_class_head, field('body', alias($._macro_class_body, $.field_declaration_list)))
                   )
                 )
               ),
@@ -802,12 +795,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _named_class_head: ($) =>
-        seq(
-          field('name', alias($.identifier, sym('type_identifier'))),
-          optional($.virtual_specifier),
-          optional($.base_class_clause)
-        ),
+      _named_class_head: ($) => classHeadName($),
+
+      _derived_class_head: ($) =>
+        seq(classHeadName($), choice(seq($.virtual_specifier, optional($.base_class_clause)), $.base_class_clause)),
 
       _macro_class_body: ($) => seq('{', repeat1($._field_declaration_list_item), '}'),
       _empty_macro_class_body: () => seq('{', '}'),
@@ -3658,6 +3649,18 @@ function initializerArms() {
 /** @param {string} context */
 function conditionalForms(context) {
   return ['preproc_if', 'preproc_ifdef'].map((form) => alias(sym(form + '_in_' + context), sym(form)));
+}
+
+/** @param {NoInfer<GrammarSymbols<'identifier' | 'template_type' | 'qualified_type_identifier' | 'qualified_identifier'>>} $ */
+function classHeadName($) {
+  return field(
+    'name',
+    choice(
+      alias($.identifier, sym('type_identifier')),
+      $.template_type,
+      alias($.qualified_type_identifier, $.qualified_identifier)
+    )
+  );
 }
 
 /**
