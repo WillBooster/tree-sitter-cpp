@@ -131,6 +131,7 @@ static bool head_span(HeadPieces *head, DirectiveSpan *out) {
     while (name >= 2 && p[name - 1].kind == HEAD_SCOPE) {
         uint32_t qualifier;
         if (!head_name(p, name - 1, &qualifier)) break;
+        special_member |= p[qualifier].kind == HEAD_OPERATOR;
         if (qualifier == 0 && name == 2 && !special_member) {
             --name;
             break;

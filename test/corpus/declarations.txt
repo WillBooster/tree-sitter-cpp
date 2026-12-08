@@ -3954,7 +3954,7 @@ __attribute__((cold)) void cooled() {};
 __declspec(dllexport) void exported() {};
 decltype(auto) VALUE() {};
 S::operator int() {};
-ns::S::operator bool() const {};
+ns::S::operator std::vector<int>() const {};
 class Comparable { bool operator==(const Comparable&) const {}; int *pointer_result(){}; };
 
 #define META /* annotation
@@ -4127,7 +4127,13 @@ struct Annotated {
       (qualified_identifier
         (namespace_identifier)
         (operator_cast
-          (primitive_type)
+          (qualified_identifier
+            (namespace_identifier)
+            (template_type
+              (type_identifier)
+              (template_argument_list
+                (type_descriptor
+                  (primitive_type)))))
           (abstract_function_declarator
             (parameter_list)
             (type_qualifier)))))
