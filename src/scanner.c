@@ -108,7 +108,7 @@ typedef struct {
 /// The first characters of a scanned word, enough to compare it with the longest word it is compared with, its full
 /// length, and whether it holds upper-case and lower-case letters.
 typedef struct {
-    char start[sizeof("override")];
+    char start[sizeof("__attribute__")];
     size_t length;
     bool upper, lower;
 } AsciiWord;
@@ -514,39 +514,56 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
     if (!skip_cpp_trivia(lexer, &after_newline, &scanner->directives, NULL)) return false;
     lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
     if (after_newline && valid_symbols[STANDALONE_MACRO_CALL_NAME]) {
-        while (lexer->lookahead == '#')
-            if (!skip_macro_directive(scanner, lexer)) return false;
         return scan_macro_line_follower(scanner, lexer, valid_symbols, newline);
     }
     return valid_symbols[lexer->result_symbol] && scan_declarator_continuation(scanner, lexer, newline);
 }
 
-static bool scan_next_macro_or_type_name(Scanner *scanner, TSLexer *lexer, int32_t first) {
-    AsciiWord next = {0};
-    if (!scan_ascii_word(lexer, &next)) return false;
-    if (next.lower) return first != '_';
-    bool line_end = false;
-    return skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) && lexer->lookahead == '(';
+static bool skip_follower_attribute(Scanner *scanner, TSLexer *lexer, int32_t delimiter) {
+    const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
+    bool newline = false;
+    return skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && lexer->lookahead == delimiter &&
+        function_macro_modifier_balanced(lexer, delimiter, delimiter == '[' ? ']' : ')', &trivia) &&
+        skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL);
+}
+
+static bool word_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const AsciiWord *word, int32_t first) {
+    if (word->lower) return first != '_' && !signature_suffix_word(word);
+    bool newline = false;
+    return skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && lexer->lookahead == '(';
+}
+
+typedef struct {
+    AsciiWord word;
+    int32_t first;
+    bool attributed;
+    bool name;
+} MacroLineFollower;
+
+static bool read_macro_line_follower(Scanner *scanner, TSLexer *lexer, MacroLineFollower *follower) {
+    for (;;) {
+        while (lexer->lookahead == '#')
+            if (!skip_macro_directive(scanner, lexer)) return false;
+        follower->first = lexer->lookahead;
+        follower->word = (AsciiWord){0};
+        follower->name = preproc_word(follower->first, false) && scan_ascii_word(lexer, &follower->word);
+        bool bracket = follower->first == '[';
+        if (!bracket && !ascii_word_is(&follower->word, "__attribute__") && !ascii_word_is(&follower->word, "__declspec")) return true;
+        if (!skip_follower_attribute(scanner, lexer, bracket ? '[' : '(')) return false;
+        follower->attributed = true;
+    }
 }
 
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
-    int32_t c = lexer->lookahead;
-    if (c >= 'a' && c <= 'z') {
-        AsciiWord next = {0};
-        if (!scan_ascii_word(lexer, &next)) return false;
-        if (!signature_suffix_word(&next)) lexer->result_symbol = STANDALONE_MACRO_CALL_NAME;
-        return valid_symbols[lexer->result_symbol];
-    }
-    if ((c >= 'A' && c <= 'Z') || c == '_') {
-        if (!scan_next_macro_or_type_name(scanner, lexer, c)) return false;
+    MacroLineFollower follower = {0};
+    if (!read_macro_line_follower(scanner, lexer, &follower)) return false;
+    if (follower.first == '}' || (!follower.name && at_eof(lexer)) ||
+        (follower.name && word_begins_macro_line_item(scanner, lexer, &follower.word, follower.first))) {
         lexer->result_symbol = STANDALONE_MACRO_CALL_NAME;
         return true;
     }
-    if (c == '}' || at_eof(lexer)) {
-        lexer->result_symbol = STANDALONE_MACRO_CALL_NAME;
-        return true;
-    }
-    return valid_symbols[lexer->result_symbol] && scan_declarator_continuation(scanner, lexer, newline);
+    if (follower.attributed || (follower.name && (follower.first == '_' || !follower.word.lower))) return false;
+    return valid_symbols[lexer->result_symbol] && (follower.name || scan_declarator_continuation(scanner, lexer, newline));
 }
 
 /// A macro name's first character, or the start of a comment that may put the name on a later line.

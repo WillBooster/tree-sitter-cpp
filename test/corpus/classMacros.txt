@@ -376,3 +376,70 @@ void finish();
     declarator: (function_declarator
       declarator: (identifier)
       parameters: (parameter_list))))
+
+================================================================================
+Attributes before and after a macro-line boundary
+================================================================================
+
+class UUID {
+DISALLOW_COPY(UUID)
+__attribute__((unused)) UUID() {}
+};
+class W {
+DECLARE_X(a)
+#pragma whatever
+[[deprecated]] DECLARE_Y(b);
+};
+class BOX {
+BOX()
+__attribute__((unused)) {}
+};
+
+---
+
+(translation_unit
+  (class_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (function_definition
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list))
+        body: (compound_statement))))
+  (class_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (preproc_call
+        directive: (preproc_directive)
+        argument: (preproc_arg))
+      (declaration
+        (attribute_declaration
+          (attribute
+            name: (identifier)))
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier)))))))
+  (class_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (function_definition
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list)
+          (attribute_specifier
+            (argument_list
+              (identifier))))
+        body: (compound_statement)))))
