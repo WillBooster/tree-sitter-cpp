@@ -223,13 +223,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._field_declarator, $.macro_specifier, $._named_method_declarator],
       [$._method_body_pointer],
       [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier, $._member_macro_call],
-      [$.parameter_list, $._trailing_macro_argument_list],
-      [$._sized_type_name, $.sized_type_specifier, $._non_pack_sized_type, $._logical_or_expression],
-      [$._sized_type_name, $.sized_type_specifier, $.call_expression, $._non_pack_sized_type, $._logical_or_expression],
-      [$._sized_type_name, $.sized_type_specifier, $._non_pack_sized_type],
-      [$._declaration_modifiers, $.type_descriptor, $._non_pack_sized_type],
-      [$.type_specifier, $._sized_type_descriptor],
-      [$.type_specifier, $._type_name_specifier, $._trailing_macro_argument_list],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -1508,11 +1501,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(
             $.attribute_specifier,
             $.attribute_declaration,
+            alias($._trailing_macro_call_expression, $.call_expression),
             $._standalone_preproc_directive,
             ...conditionalForms('constructor_initializers')
           )
         ),
-      _constructor_initializer_branch: ($) => seq($._constructor_initializers, optional(',')),
+      _constructor_initializer_branch: ($) =>
+        choice($.noexcept, $.throw_specifier, seq($._constructor_initializers, optional(','))),
       _standalone_preproc_directive: ($) =>
         choice($.preproc_include, $.preproc_def, $.preproc_function_def, $.preproc_call),
       ...preprocIf('_in_constructor_initializers', () => sym('_constructor_initializer_branch'), 0, false),
@@ -1569,9 +1564,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _member_macro_call: ($) =>
-        prec.dynamic(
-          -1,
-          seq(field('function', $.identifier), field('arguments', alias($.parameter_list, $.argument_list)))
+        seq(field('function', $.identifier), field('arguments', alias($._property_argument_list, $.argument_list))),
+
+      _property_argument_list: ($) => seq('(', alias($._property_argument, $.preproc_arg), ')'),
+
+      _property_argument: () =>
+        token(
+          /[a-zA-Z_][a-zA-Z_0-9:<>*&]*[ \t\r\n]+[a-zA-Z_][a-zA-Z_0-9]*[ \t\r\n]+(READ|MEMBER|WRITE|RESET|NOTIFY|BINDABLE|CONSTANT|FINAL|REQUIRED)([ \t\r\n]+[a-zA-Z_0-9]+)*/
         ),
 
       // A type before ':' can start an unnamed bit-field. Prefer its complete width even when, as in
