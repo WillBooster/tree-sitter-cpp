@@ -1568,11 +1568,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(
             $.attribute_specifier,
             $.attribute_declaration,
+            alias($._constructor_annotation_call, $.call_expression),
             $._standalone_preproc_directive,
             ...conditionalForms('constructor_initializers')
           )
         ),
-      _constructor_initializer_branch: ($) => seq($._constructor_initializers, optional(',')),
+      _constructor_annotation_call: ($) =>
+        seq(field('function', alias(sym('_declarator_macro_name'), $.identifier)), field('arguments', $.argument_list)),
+      _constructor_initializer_branch: ($) =>
+        choice($.noexcept, $.throw_specifier, seq($._constructor_initializers, optional(','))),
       _standalone_preproc_directive: ($) =>
         choice($.preproc_include, $.preproc_def, $.preproc_function_def, $.preproc_call),
       ...preprocIf('_in_constructor_initializers', () => sym('_constructor_initializer_branch'), 0, false),

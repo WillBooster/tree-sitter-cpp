@@ -33724,6 +33724,15 @@
             "name": "attribute_declaration"
           },
           {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_constructor_annotation_call"
+            },
+            "named": true,
+            "value": "call_expression"
+          },
+          {
             "type": "SYMBOL",
             "name": "_standalone_preproc_directive"
           },
@@ -33748,22 +33757,61 @@
         ]
       }
     },
-    "_constructor_initializer_branch": {
+    "_constructor_annotation_call": {
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_constructor_initializers"
+          "type": "FIELD",
+          "name": "function",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_declarator_macro_name"
+            },
+            "named": true,
+            "value": "identifier"
+          }
         },
         {
-          "type": "CHOICE",
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "SYMBOL",
+            "name": "argument_list"
+          }
+        }
+      ]
+    },
+    "_constructor_initializer_branch": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "noexcept"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "throw_specifier"
+        },
+        {
+          "type": "SEQ",
           "members": [
             {
-              "type": "STRING",
-              "value": ","
+              "type": "SYMBOL",
+              "name": "_constructor_initializers"
             },
             {
-              "type": "BLANK"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": ","
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
             }
           ]
         }

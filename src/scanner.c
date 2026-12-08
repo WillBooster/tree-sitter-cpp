@@ -497,6 +497,11 @@ static bool ascii_word_is(const AsciiWord *word, const char *text) {
 
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline) {
     int32_t c = lexer->lookahead;
+    if (c == '(') {
+        const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
+        if (!function_macro_modifier_balanced(lexer, '(', ')', &trivia) || !scan_pragma_spacing_with(lexer, &trivia)) return false;
+        c = lexer->lookahead;
+    }
     if (c == '{' || c == ';') return true;
     if (newline) return false;
     if (c == ':' || c == '-') {
