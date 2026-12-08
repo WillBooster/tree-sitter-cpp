@@ -216,6 +216,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.type_specifier, $.typeof_specifier, $._ambiguous_name],
       [$.type_specifier, $.macro_specifier, $._ambiguous_name],
       [$._ambiguous_name, $.qualified_type_identifier],
+      [$._declarator, $.macro_specifier, $._argument_initialized_name, $._named_function_declarator],
+      [$._declarator, $._argument_initialized_name, $._named_function_declarator],
+      [$._declarator, $.macro_specifier, $._named_function_declarator],
+      [$._function_body_pointer],
+      [$._field_declarator, $.macro_specifier, $._named_method_declarator],
+      [$._method_body_pointer],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -1589,7 +1595,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             2,
             seq(
               $._declaration_specifiers,
-              field('declarator', alias($._named_method_declarator, $.function_declarator)),
+              field('declarator', $._method_body_declarator),
               field('body', $.compound_statement)
             )
           ),
@@ -1816,8 +1822,33 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       function_declarator: ($) => prec.dynamic(1, seq(field('declarator', $._declarator), $._function_declarator_seq)),
 
-      _named_function_declarator: ($) => seq(field('declarator', $.identifier), $._function_declarator_seq),
-      _named_method_declarator: ($) => seq(field('declarator', $._field_identifier), $._function_declarator_seq),
+      _function_body_declarator: ($) =>
+        choice(
+          alias($._named_function_declarator, $.function_declarator),
+          alias($._function_body_pointer, $.pointer_declarator),
+          alias($._function_body_reference, $.reference_declarator)
+        ),
+      _function_body_pointer: ($) => withPointerDeclarator($, $._function_body_declarator),
+      _function_body_reference: ($) =>
+        prec.dynamic(1, prec.right(withReferenceDeclarator($, $._function_body_declarator))),
+      _named_function_declarator: ($) =>
+        seq(
+          field('declarator', choice($.identifier, $.qualified_identifier, $.operator_name, $.template_function)),
+          $._function_declarator_seq
+        ),
+      _method_body_declarator: ($) =>
+        choice(
+          alias($._named_method_declarator, $.function_declarator),
+          alias($._method_body_pointer, $.pointer_declarator),
+          alias($._method_body_reference, $.reference_declarator)
+        ),
+      _method_body_pointer: ($) => withPointerDeclarator($, $._method_body_declarator),
+      _method_body_reference: ($) => prec.dynamic(1, prec.right(withReferenceDeclarator($, $._method_body_declarator))),
+      _named_method_declarator: ($) =>
+        seq(
+          field('declarator', choice($._field_identifier, $.operator_name, $.template_method)),
+          $._function_declarator_seq
+        ),
 
       function_field_declarator: ($) =>
         prec.dynamic(1, seq(field('declarator', $._field_declarator), $._function_declarator_seq)),
@@ -3171,7 +3202,7 @@ function fieldExpressionMember($) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'_named_function_declarator' | 'function_declarator' | 'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
+ * @param {NoInfer<GrammarSymbols<'_function_body_declarator' | 'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
  */
 function functionDefinition($) {
   const head = [optional($.ms_call_modifier), $._declaration_specifiers, optional($.ms_call_modifier)];
@@ -3179,11 +3210,7 @@ function functionDefinition($) {
     seq(...head, field('declarator', $._declarator), field('body', choice($.compound_statement, $.try_statement))),
     prec.dynamic(
       2,
-      seq(
-        ...head,
-        field('declarator', alias($._named_function_declarator, $.function_declarator)),
-        field('body', $.compound_statement)
-      )
+      seq(...head, field('declarator', $._function_body_declarator), field('body', $.compound_statement))
     ),
     // Only declarators that end in a parameter list take `= default;` or `= delete;`; offering the clause after any
     // declarator would make `default` a keyword in every initializer, e.g. in `int c = default + 1;` when `default` is a

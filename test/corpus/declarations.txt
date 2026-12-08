@@ -3945,6 +3945,11 @@ class C { void f(){}; };
 int x{};
 void (*callback)(){};
 class D { void (*member)(){}; };
+int *pointer_result(){};
+int &reference_result(){};
+void C::outside(){};
+class Comparable { bool operator==(const Comparable&) const {}; int *pointer_result(){}; };
+
 
 ---
 
@@ -3989,4 +3994,50 @@ class D { void (*member)(){}; };
             (pointer_declarator
               (field_identifier)))
           (parameter_list))
-        (initializer_list)))))
+        (initializer_list))))
+  (function_definition
+    (primitive_type)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list)))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (primitive_type)
+    (reference_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list)))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier))
+      (parameter_list))
+    (compound_statement))
+  (expression_statement)
+  (class_specifier
+    (type_identifier)
+    (field_declaration_list
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (operator_name)
+          (parameter_list
+            (parameter_declaration
+              (type_qualifier)
+              (type_identifier)
+              (abstract_reference_declarator)))
+          (type_qualifier))
+        (compound_statement))
+      (function_definition
+        (primitive_type)
+        (pointer_declarator
+          (function_declarator
+            (field_identifier)
+            (parameter_list)))
+        (compound_statement)))))
