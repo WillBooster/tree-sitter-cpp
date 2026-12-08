@@ -163,13 +163,10 @@ examples/leveldb/db/skiplist_test.cc
 examples/leveldb/helpers/memenv/memenv.cc
 examples/leveldb/include/leveldb/c.h
 examples/leveldb/include/leveldb/env.h
-examples/leveldb/port/port_example.h
-examples/leveldb/port/port_stdcxx.h
 examples/leveldb/util/cache.cc
 examples/leveldb/util/env_posix.cc
 examples/leveldb/util/env_test.cc
 examples/leveldb/util/env_windows.cc
-examples/leveldb/util/mutexlock.h
 examples/leveldb/util/testutil.h
 examples/llvm/llvm/include/llvm/ADT/ArrayRef.h
 examples/llvm/llvm/include/llvm/ADT/GenericUniformityImpl.h
