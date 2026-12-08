@@ -4058,14 +4058,14 @@ struct Annotated {
         (parameter_list)))
     (compound_statement))
   (expression_statement)
-  (declaration
+  (function_definition
     (primitive_type)
-    (init_declarator
-      (reference_declarator
-        (function_declarator
-          (identifier)
-          (parameter_list)))
-      (initializer_list)))
+    (reference_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list)))
+    (compound_statement))
+  (expression_statement)
   (function_definition
     (primitive_type)
     (function_declarator

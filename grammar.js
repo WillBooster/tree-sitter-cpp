@@ -3406,12 +3406,15 @@ function bodyDeclarators(kind, name) {
         alias(rule('group'), $.parenthesized_declarator)
       ),
     [prefix + 'function']: ($) =>
-      seq(
-        field('declarator', choice(rule('name'), alias(rule('group'), $.parenthesized_declarator))),
-        $._function_declarator_seq
+      prec.dynamic(
+        1,
+        seq(
+          field('declarator', choice(rule('name'), alias(rule('group'), $.parenthesized_declarator))),
+          $._function_declarator_seq
+        )
       ),
     [prefix + 'pointer']: ($) => withPointerDeclarator($, rule('declarator')),
-    [prefix + 'reference']: ($) => prec.right(withReferenceDeclarator($, rule('declarator'))),
+    [prefix + 'reference']: ($) => prec.dynamic(1, prec.right(withReferenceDeclarator($, rule('declarator')))),
     [prefix + 'group']: ($) => parenthesizedDeclarator($, rule('declarator')),
   };
 }
