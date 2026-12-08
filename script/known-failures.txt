@@ -55,7 +55,6 @@ examples/json/include/nlohmann/detail/input/parser.hpp
 examples/json/include/nlohmann/detail/iterators/iter_impl.hpp
 examples/json/include/nlohmann/detail/iterators/iteration_proxy.hpp
 examples/json/include/nlohmann/detail/json_pointer.hpp
-examples/json/include/nlohmann/detail/output/binary_writer.hpp
 examples/json/include/nlohmann/detail/value_t.hpp
 examples/json/include/nlohmann/json.hpp
 examples/json/single_include/nlohmann/json.hpp
@@ -169,7 +168,6 @@ examples/leveldb/util/cache.cc
 examples/leveldb/util/env_posix.cc
 examples/leveldb/util/env_test.cc
 examples/leveldb/util/env_windows.cc
-examples/leveldb/util/mutexlock.h
 examples/leveldb/util/testutil.h
 examples/llvm/llvm/include/llvm/ADT/ArrayRef.h
 examples/llvm/llvm/include/llvm/ADT/GenericUniformityImpl.h
@@ -196,10 +194,8 @@ examples/llvm/llvm/lib/Support/rpmalloc/rpnew.h
 examples/obs-studio/frontend/OBSApp.cpp
 examples/obs-studio/frontend/api/obs-frontend-api.h
 examples/obs-studio/frontend/components/OBSSourceLabel.cpp
-examples/obs-studio/frontend/components/SceneTree.hpp
 examples/obs-studio/frontend/components/UrlPushButton.cpp
 examples/obs-studio/frontend/components/VolumeControl.cpp
-examples/obs-studio/frontend/components/VolumeName.hpp
 examples/obs-studio/frontend/dialogs/OBSAbout.cpp
 examples/obs-studio/frontend/dialogs/OBSBasicProperties.cpp
 examples/obs-studio/frontend/obs-main.cpp

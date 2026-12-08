@@ -223,6 +223,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._field_declarator, $.macro_specifier, $._named_method_declarator],
       [$._method_body_pointer],
       [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier, $._member_macro_call],
+      [$.type_specifier, $.macro_specifier, $._diagnostic_prefix_statement],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -542,6 +543,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.alias_declaration,
           $.static_assert_declaration,
           $.consteval_block_declaration,
+          seq(
+            alias($._diagnostic_prefix_statement, $.expression_statement),
+            alias($._diagnostic_call_statement, $.expression_statement)
+          ),
+          alias($._line_macro_statement, $.expression_statement),
           alias($._macro_block_statement, $.expression_statement),
           alias($._annotated_declaration, $.declaration)
         ),
@@ -553,6 +559,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _annotated_declaration: ($) => seq(leadingCallAnnotation($), cppDeclaration($)),
       _annotated_function_definition: ($) => seq(leadingCallAnnotation($), functionDefinition($)),
 
+      _line_macro_statement: ($) =>
+        prec.dynamic(
+          -1,
+          choice(seq($.call_expression, sym('_macro_call_end')), seq($.identifier, sym('_macro_identifier_end')))
+        ),
+      _diagnostic_prefix_statement: ($) => $.identifier,
+      _diagnostic_call_statement: ($) => seq(alias($._diagnostic_call, $.call_expression), sym('_macro_call_end')),
+      _diagnostic_call: ($) =>
+        seq(field('function', $.identifier), field('arguments', alias($._diagnostic_arguments, $.argument_list))),
+      _diagnostic_arguments: ($) => seq('(', alias($._diagnostic_pragma_argument, $.preproc_arg), ')'),
       _macro_block_statement: ($) => seq(choice($.call_expression, $.macro_specifier), $.compound_statement),
 
       preproc_unary_expression: ($, original = missingOriginalRule()) =>
@@ -2595,7 +2611,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
       argument_list: ($) => choice(seq('(', ')'), $._nonempty_argument_list),
-      _nonempty_argument_list: ($) => seq('(', callArguments($), ')'),
+      _nonempty_argument_list: ($) =>
+        seq('(', choice(callArguments($), alias($._diagnostic_pragma_argument, $.preproc_arg)), ')'),
+      _diagnostic_pragma_argument: () =>
+        token(/(GCC|clang)[ \t]+diagnostic[ \t]+(push|pop|(warning|ignored|error|fatal)[ \t]+"[^"\r\n]*")/),
 
       operator_argument: () =>
         choice(
@@ -3229,7 +3248,11 @@ function functionDefinition($) {
     seq(...head, field('declarator', $._declarator), field('body', choice($.compound_statement, $.try_statement))),
     prec.dynamic(
       2,
-      seq(...head, field('declarator', $._function_body_declarator), field('body', $.compound_statement))
+      seq(
+        ...head,
+        field('declarator', $._function_body_declarator),
+        field('body', alias($._empty_function_body, $.compound_statement))
+      )
     ),
     // Only declarators that end in a parameter list take `= default;` or `= delete;`; offering the clause after any
     // declarator would make `default` a keyword in every initializer, e.g. in `int c = default + 1;` when `default` is a
