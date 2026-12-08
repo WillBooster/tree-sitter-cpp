@@ -1,0 +1,132 @@
+#ifndef TREE_SITTER_CPP_EMPTY_BODY_WINDOWS_H_
+#define TREE_SITTER_CPP_EMPTY_BODY_WINDOWS_H_
+
+#include "emptyDirectives.h"
+
+enum { BODY_WINDOW_LOOKAHEAD = 4096 };
+
+static const char *window_line_end(const char *p, const char *end) {
+    while (p < end && *p != '\n' && *p != '\r') {
+        if (*p == '\\' || (*p == '/' && end - p > 1 && p[1] == '*')) return end;
+        ++p;
+    }
+    return p;
+}
+
+static const char *window_comment_end(const char *p, const char *end) {
+    while (end - p >= 2) {
+        if (*p == '\\') return end;
+        if (*p == '*' && p[1] == '/') return p + 2;
+        ++p;
+    }
+    return end;
+}
+
+// The source view omits the last unit. A suffix that reaches it may still end in a semicolon.
+static const char *body_window_trivia(const char *p, const char *end) {
+    while (p < end) {
+        unsigned char c = (unsigned char)*p;
+        if (c >= 128 || c == '\\') return end;
+        if (pragma_space(c)) ++p;
+        else if (c == '#' || (c == '/' && end - p > 1 && p[1] == '/')) p = window_line_end(p, end);
+        else if (c == '/' && end - p > 1 && p[1] == '*') p = window_comment_end(p + 2, end);
+        else break;
+    }
+    return p;
+}
+
+static bool uncertain_head_byte(char c) {
+    return c == '/' || c == '#' || c == '\\' || c == '"' || c == '\'' || (unsigned char)c >= 128;
+}
+
+static bool plain_boundary_line(const char *p, const char *limit, const char *begin) {
+    while (p > limit && p[-1] != '\n' && p[-1] != '\r')
+        if (uncertain_head_byte(*--p)) return false;
+    if (p == limit) return p == begin;
+    while (p > limit && pragma_space((unsigned char)p[-1])) --p;
+    return p == begin || (p > limit && p[-1] != '\\');
+}
+
+// Without lexical trivia, reverse-balanced parameter lists identify a preceding declaration boundary.
+// Otherwise the full token reader starts at the beginning of the available source.
+// code-gauge-allow functionCognitiveComplexity -- The backward scan distinguishes parameter groups, ambiguous lexical boundaries and complete object declarations.
+static const char *body_window_start(const char *begin, const char *brace) {
+    const char *p = brace;
+    const char *limit = brace - begin > BODY_WINDOW_LOOKAHEAD ? brace - BODY_WINDOW_LOOKAHEAD : begin;
+    unsigned depth = 0;
+    bool parameters = false;
+    while (p > limit) {
+        char c = *--p;
+        if (uncertain_head_byte(c)) return begin;
+        if (c == ')') { ++depth; parameters = true; }
+        if (c == '(' && depth) --depth;
+        if (depth || (c != '{' && c != '}' && c != ';')) continue;
+        if (!plain_boundary_line(p, limit, begin)) return begin;
+        return parameters ? p + 1 : NULL;
+    }
+    return parameters || limit != begin ? begin : NULL;
+}
+
+static void add_body_window(DirectiveSpans *windows, uint32_t start, uint32_t end) {
+    while (windows->count && windows->items[windows->count - 1].end >= start) {
+        DirectiveSpan prev = windows->items[--windows->count];
+        if (prev.start < start) start = prev.start;
+        if (prev.end > end) end = prev.end;
+    }
+    directive_spans_push(windows, start, end);
+}
+
+static bool plan_body_window(const char *units, const char *brace, const char *end,
+                             uint32_t origin, uint32_t input_end, DirectiveSpans *windows) {
+    const char *p = brace + 1;
+    const char *limit = end - p > BODY_WINDOW_LOOKAHEAD ? p + BODY_WINDOW_LOOKAHEAD : end;
+    const char *close = body_window_trivia(p, limit);
+    if (close == limit && limit != end) return false;
+    if (close < end && *close != '}') return true;
+    const char *semi = close < end ? body_window_trivia(close + 1, limit) : end;
+    if (semi == limit && limit != end) return false;
+    if (semi < end && *semi != ';') return true;
+    const char *start = body_window_start(units, brace);
+    if (start) {
+        uint32_t after = semi == end ? input_end : origin + (uint32_t)(semi - units) + 1;
+        add_body_window(windows, origin + (uint32_t)(start - units), after);
+    }
+    return !windows->failed;
+}
+
+static bool body_windows(TSLexer *lexer, uint32_t origin, uint32_t input_end, DirectiveSpans *windows) {
+    uint32_t count, size;
+    const char *units = lexer->peek_units(lexer, &count, &size);
+    if (!units || size != 1 || (uint64_t)origin + count + 1 < input_end) return false;
+    const char *end = units + count;
+    for (const char *p = units; (p = memchr(p, '{', (size_t)(end - p))); ++p)
+        if (!plan_body_window(units, p, end, origin, input_end, windows)) return false;
+    return true;
+}
+
+static DirectiveUnits window_ascii_run(const char *units, uint32_t size, uint32_t count) {
+    DirectiveUnits run = {0};
+    while (run.consumed < count) {
+        uint32_t c = directive_unit(units, size, run.consumed);
+        if (c >= 128) break;
+        if (c == '\n') { ++run.line_feeds; run.tail = 0; } else ++run.tail;
+        ++run.consumed;
+    }
+    return run;
+}
+
+static void advance_to_body_window(TSLexer *lexer, uint32_t end) {
+    TSLexerPosition at;
+    lexer->get_position(lexer, &at);
+    while (at.bytes < end && !pragma_eof(lexer)) {
+        uint32_t count, size;
+        const char *units = lexer->peek_units(lexer, &count, &size);
+        if (size && count > (end - at.bytes) / size) count = (end - at.bytes) / size;
+        DirectiveUnits run = window_ascii_run(units, size, count);
+        if (run.consumed) lexer->advance_units(lexer, run.consumed, run.line_feeds, run.tail);
+        else lexer->advance(lexer, false);
+        lexer->get_position(lexer, &at);
+    }
+}
+
+#endif

@@ -17,6 +17,7 @@
         "src/conditionalMacro.h",
         "src/emptyDirectives.h",
         "src/emptyFunctionBodies.h",
+        "src/emptyBodyWindows.h",
         "src/directiveFacts.h",
         "src/directiveScan.h",
         "src/directiveUnits.h",

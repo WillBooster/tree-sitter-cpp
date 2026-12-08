@@ -1,7 +1,7 @@
 #ifndef TREE_SITTER_CPP_EMPTY_FUNCTION_BODIES_H_
 #define TREE_SITTER_CPP_EMPTY_FUNCTION_BODIES_H_
 
-#include "emptyDirectives.h"
+#include "emptyBodyWindows.h"
 
 // Joining the definition and initializer parses at every declarator also forks recovery in unrelated declarations.
 // These byte ranges enable that grammar choice only for a declarator followed by an empty body and a semicolon.
@@ -251,17 +251,14 @@ static bool append_head_piece(HeadPieces *head, uint32_t scope, HeadPiece piece,
     return true;
 }
 
-static void empty_function_ranges(TSLexer *lexer, EmptyDirectives *ranges) {
-    TSLexerPosition position;
-    lexer->get_position(lexer, &position);
-    DirectiveBuffer buffer = {.lexer = lexer, .fill_byte = position.bytes, .spaced_splices = true};
-    DirectiveInput in = {.buffer = &buffer, .byte = position.bytes};
+static void scan_function_window(DirectiveInput *input, EmptyDirectives *ranges, uint32_t limit) {
+    DirectiveInput in = *input;
     HeadPieces head = {0};
     HeadGroups groups = {0};
     EmptyBody body = {0};
-    uint32_t end = position.bytes, start, scope = 0;
+    uint32_t end = in.byte, start, scope = 0;
     int32_t token;
-    while ((token = next_head_token(&in, &start)) >= 0) {
+    while (in.byte < limit && (token = next_head_token(&in, &start)) >= 0) {
         if (token == HEAD_DIRECTIVE) {
             end = in.byte;
             continue;
@@ -274,10 +271,34 @@ static void empty_function_ranges(TSLexer *lexer, EmptyDirectives *ranges) {
             continue;
         }
         if (token == ')' && groups.count) piece = close_head_group(&groups, &head, &scope);
-        if (!append_head_piece(&head, scope, piece, &body, ranges, &buffer)) break;
+        if (!append_head_piece(&head, scope, piece, &body, ranges, in.buffer)) break;
     }
     free(groups.items);
     free(head.items);
+    *input = in;
+}
+
+static void empty_function_ranges(TSLexer *lexer, EmptyDirectives *ranges, uint32_t input_end) {
+    TSLexerPosition at;
+    lexer->get_position(lexer, &at);
+    DirectiveBuffer buffer = {.lexer = lexer, .fill_byte = at.bytes, .spaced_splices = true};
+    DirectiveInput in = {.buffer = &buffer, .byte = at.bytes};
+    DirectiveSpans windows = {0};
+    if (!body_windows(lexer, at.bytes, input_end, &windows)) {
+        scan_function_window(&in, ranges, UINT32_MAX);
+    } else for (uint32_t i = 0; i < windows.count; ++i) {
+        DirectiveSpan span = windows.items[i];
+        if (span.start > buffer.fill_byte) {
+            directive_release(&buffer);
+            advance_to_body_window(lexer, span.start);
+            lexer->get_position(lexer, &at);
+            buffer = (DirectiveBuffer){.lexer = lexer, .fill_byte = at.bytes, .spaced_splices = true};
+            in = (DirectiveInput){.buffer = &buffer, .byte = at.bytes};
+        }
+        while (in.byte < span.start && directive_has(&in, in.index)) directive_physical_next(&in);
+        scan_function_window(&in, ranges, span.end);
+    }
+    free(windows.items);
     directive_release(&buffer);
 }
 

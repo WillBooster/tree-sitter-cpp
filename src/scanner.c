@@ -85,6 +85,7 @@ typedef struct {
     EmptyDirectives directives;
     EmptyDirectives function_starts;
     bool function_starts_ready, function_starts_built;
+    uint32_t input_end;
     bool pending_template_close;
     uint32_t pending_macro_identifiers;
     /// The byte after the last null directive scanned, which ends a line like a newline; zero when none.
@@ -300,10 +301,21 @@ static SCANNER_NOINLINE bool scan_token_slow(Scanner *scanner, TSLexer *lexer, c
     return true;
 }
 
+static bool initialize_directive_context(Scanner *scanner, TSLexer *lexer) {
+    EmptyDirectives *state = &scanner->directives;
+    bool result = empty_directives_initialize(state, lexer, DIRECTIVE_CONTEXT);
+    if (state->ready && !scanner->input_end) {
+        TSLexerPosition at;
+        lexer->get_position(lexer, &at);
+        scanner->input_end = pragma_eof(lexer) ? at.bytes : UINT32_MAX;
+    }
+    return result;
+}
+
 static bool initialize_function_starts(Scanner *scanner, TSLexer *lexer) {
     lexer->mark_end(lexer);
     if (!scanner->function_starts_built) {
-        empty_function_ranges(lexer, &scanner->function_starts);
+        empty_function_ranges(lexer, &scanner->function_starts, scanner->input_end);
         scanner->function_starts_built = true;
     }
     scanner->function_starts_ready = true;
@@ -326,8 +338,8 @@ static bool scan_empty_declarator_start(Scanner *scanner, TSLexer *lexer, const 
 static bool scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     EmptyDirectives *state = &scanner->directives;
     if (valid_symbols[DIRECTIVE_CONTEXT] && !scanner->function_starts_ready) {
-        return state->ready ? initialize_function_starts(scanner, lexer)
-            : empty_directives_initialize(state, lexer, DIRECTIVE_CONTEXT);
+        if (state->ready) return initialize_function_starts(scanner, lexer);
+        return initialize_directive_context(scanner, lexer);
     }
     if (only_extras_valid(state, valid_symbols)) return scan_extras(scanner, lexer, valid_symbols);
     bool error_recovery = in_error_recovery(valid_symbols);
