@@ -557,8 +557,10 @@ struct Account {
     Value visit(Node) {};
     int get() FORWARD_BODY(impl.get())
     API unsigned size;
-    void reset() noexcept override REQUIRES(mutex)
-        WARN_UNUSED_RESULT NOINLINE_ATTR;
+    void reset() noexcept REQUIRES(mutex)
+        WARN_UNUSED_RESULT override
+        NOINLINE_ATTR;
+    template<class T> int apply(T arg) FORWARD_BODY(arg())
 #if ENABLED
     auto read() -> int FORWARD_BODY(impl.read())
 #else
@@ -622,15 +624,33 @@ Guard CONCAT(lock_, __LINE__){mutex};
           (field_identifier)
           (parameter_list)
           (noexcept)
-          (virtual_specifier)
           (macro_specifier
             (identifier)
             (argument_list
               (identifier)))
           (macro_specifier
             (identifier))
+          (virtual_specifier)
           (macro_specifier
             (identifier))))
+      (template_declaration
+        (template_parameter_list
+          (type_parameter_declaration
+            (type_identifier)))
+        (function_definition
+          (primitive_type)
+          (function_declarator
+            (identifier)
+            (parameter_list
+              (parameter_declaration
+                (type_identifier)
+                (identifier))))
+          (call_expression
+            (identifier)
+            (argument_list
+              (call_expression
+                (identifier)
+                (argument_list))))))
       (preproc_if
         (identifier)
         (function_definition

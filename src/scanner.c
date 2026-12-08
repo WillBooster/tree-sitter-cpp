@@ -576,21 +576,10 @@ static bool ascii_word_is(const AsciiWord *word, const char *text) {
     return word->length == strlen(text) && strcmp(word->start, text) == 0;
 }
 
-static bool later_line_annotations_end(Scanner *scanner, TSLexer *lexer) {
-    bool newline = false;
-    while (starts_declarator_macro_scan(lexer->lookahead) && lexer->lookahead != '/') {
-        AsciiWord next = {0};
-        if (!scan_ascii_word(lexer, &next) || !next.upper || next.lower ||
-            !skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) || newline) return false;
-    }
-    return lexer->lookahead == ';';
-}
-
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline) {
     int32_t c = lexer->lookahead;
     if (c == '{') return !newline || lexer->result_symbol != CONSTRUCTOR_MACRO_CALL_NAME;
     if (c == ';') return true;
-    if (newline && lexer->result_symbol == DECLARATOR_MACRO_NAME) return later_line_annotations_end(scanner, lexer);
     if (c == ':' || c == '-') {
         advance(lexer);
         return c == '-' ? lexer->lookahead == '>' : lexer->lookahead != c;

@@ -261,7 +261,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_method_body_object_attributed')],
       [sym('_function_body_unattributed_object'), sym('_function_body_attributed_name')],
       [sym('_method_body_unattributed_object'), sym('_method_body_attributed_name')],
-      [$._function_declarator_seq],
+      [$._method_declarator_seq],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -1071,12 +1071,23 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             $.declaration,
             $.template_declaration,
             $.function_definition,
+            alias($._template_macro_function_definition, $.function_definition),
             $.concept_definition,
             $.friend_declaration,
             alias($.constructor_or_destructor_declaration, $.declaration),
             alias($.constructor_or_destructor_definition, $.function_definition),
             alias($.operator_cast_declaration, $.declaration),
             alias($.operator_cast_definition, $.function_definition)
+          )
+        ),
+
+      _template_macro_function_definition: ($) =>
+        prec.dynamic(
+          -10,
+          seq(
+            $._declaration_specifiers,
+            field('declarator', sym('_function_body_declarator')),
+            field('body', alias($._method_macro_body, $.call_expression))
           )
         ),
 
@@ -1910,12 +1921,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       ref_qualifier: () => choice(...REFERENCE_OPERATORS),
 
-      _function_declarator_seq: ($) =>
-        seq(
-          $._function_declarator_core,
-          optional($._function_postfix),
-          repeat(alias($._declarator_macro_specifier, $.macro_specifier))
-        ),
+      _function_declarator_seq: ($) => prec.right(seq($._function_declarator_core, optional($._function_postfix))),
+
+      _method_declarator_seq: ($) => {
+        const annotations = repeat(alias($._declarator_macro_specifier, $.macro_specifier));
+        return seq($._function_declarator_core, annotations, optional(seq($._function_postfix, annotations)));
+      },
 
       _function_declarator_core: ($) =>
         seq(
@@ -2006,7 +2017,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       function_declarator: ($) => prec.dynamic(1, seq(field('declarator', $._declarator), $._function_declarator_seq)),
 
       function_field_declarator: ($) =>
-        prec.dynamic(1, seq(field('declarator', $._field_declarator), $._function_declarator_seq)),
+        prec.dynamic(1, seq(field('declarator', $._field_declarator), $._method_declarator_seq)),
 
       function_type_declarator: ($) =>
         prec(1, seq(field('declarator', $._type_declarator), $._function_declarator_seq)),
@@ -3631,7 +3642,7 @@ function bodyDeclarators(kind, name) {
               alias(rule('group'), $.parenthesized_declarator)
             )
           ),
-          $._function_declarator_seq
+          kind === 'method' ? sym('_method_declarator_seq') : $._function_declarator_seq
         )
       ),
     [prefix + 'attributed_name']: ($) => seq(rule('name'), repeat1($.attribute_declaration)),

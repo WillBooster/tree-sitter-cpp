@@ -26,7 +26,6 @@ examples/fmt/test/scan.h
 examples/fmt/test/std-test.cc
 examples/folly/folly/coro/Coroutine.h
 examples/folly/folly/coro/Result.h
-examples/folly/folly/coro/Task.h
 examples/folly/folly/coro/ValueOrError.h
 examples/folly/folly/coro/ValueOrFatal.h
 examples/folly/folly/coro/ViaIfAsync.h
@@ -180,7 +179,6 @@ examples/stdexec/include/stdexec/__detail/__get_completion_signatures.hpp
 examples/stdexec/include/stdexec/__detail/__meta.hpp
 examples/stdexec/include/stdexec/__detail/__on.hpp
 examples/stdexec/include/stdexec/__detail/__receiver_adaptor.hpp
-examples/stdexec/include/stdexec/__detail/__receiver_ref.hpp
 examples/stdexec/include/stdexec/__detail/__receivers.hpp
 examples/stdexec/include/stdexec/__detail/__run_loop.hpp
 examples/stdexec/include/stdexec/__detail/__schedulers.hpp

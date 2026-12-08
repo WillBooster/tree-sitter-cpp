@@ -12559,7 +12559,7 @@
           },
           {
             "type": "SYMBOL",
-            "name": "_function_declarator_seq"
+            "name": "_method_declarator_seq"
           }
         ]
       }
@@ -29101,7 +29101,7 @@
           },
           {
             "type": "SYMBOL",
-            "name": "_function_declarator_seq"
+            "name": "_method_declarator_seq"
           }
         ]
       }
@@ -31413,6 +31413,15 @@
               "name": "function_definition"
             },
             {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_template_macro_function_definition"
+              },
+              "named": true,
+              "value": "function_definition"
+            },
+            {
               "type": "SYMBOL",
               "name": "concept_definition"
             },
@@ -31459,6 +31468,40 @@
           ]
         }
       ]
+    },
+    "_template_macro_function_definition": {
+      "type": "PREC_DYNAMIC",
+      "value": -10,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_declaration_specifiers"
+          },
+          {
+            "type": "FIELD",
+            "name": "declarator",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_function_body_declarator"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "body",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_method_macro_body"
+              },
+              "named": true,
+              "value": "call_expression"
+            }
+          }
+        ]
+      }
     },
     "_macro_attribute_call": {
       "type": "SEQ",
@@ -38377,23 +38420,36 @@
       ]
     },
     "_function_declarator_seq": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_function_declarator_core"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_function_postfix"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "_method_declarator_seq": {
       "type": "SEQ",
       "members": [
         {
           "type": "SYMBOL",
           "name": "_function_declarator_core"
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_function_postfix"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
         },
         {
           "type": "REPEAT",
@@ -38406,6 +38462,35 @@
             "named": true,
             "value": "macro_specifier"
           }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_function_postfix"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_declarator_macro_specifier"
+                    },
+                    "named": true,
+                    "value": "macro_specifier"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },
@@ -49380,7 +49465,7 @@
       "_method_body_attributed_name"
     ],
     [
-      "_function_declarator_seq"
+      "_method_declarator_seq"
     ],
     [
       "_declarator",
