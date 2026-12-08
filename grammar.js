@@ -261,6 +261,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_method_body_object_attributed')],
       [sym('_function_body_unattributed_object'), sym('_function_body_attributed_name')],
       [sym('_method_body_unattributed_object'), sym('_method_body_attributed_name')],
+      [$._function_declarator_seq],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -1909,7 +1910,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       ref_qualifier: () => choice(...REFERENCE_OPERATORS),
 
-      _function_declarator_seq: ($) => prec.right(seq($._function_declarator_core, optional($._function_postfix))),
+      _function_declarator_seq: ($) =>
+        seq(
+          $._function_declarator_core,
+          optional($._function_postfix),
+          repeat(alias($._declarator_macro_specifier, $.macro_specifier))
+        ),
 
       _function_declarator_core: ($) =>
         seq(

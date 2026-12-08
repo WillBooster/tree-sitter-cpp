@@ -38377,29 +38377,37 @@
       ]
     },
     "_function_declarator_seq": {
-      "type": "PREC_RIGHT",
-      "value": 0,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "_function_declarator_core"
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_function_postfix"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_function_declarator_core"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_function_postfix"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_declarator_macro_specifier"
+            },
+            "named": true,
+            "value": "macro_specifier"
           }
-        ]
-      }
+        }
+      ]
     },
     "_function_declarator_core": {
       "type": "SEQ",
@@ -49370,6 +49378,9 @@
     [
       "_method_body_unattributed_object",
       "_method_body_attributed_name"
+    ],
+    [
+      "_function_declarator_seq"
     ],
     [
       "_declarator",
