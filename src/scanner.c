@@ -509,6 +509,14 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
     return valid_symbols[lexer->result_symbol] && scan_declarator_continuation(scanner, lexer, newline);
 }
 
+static bool scan_next_macro_or_type_name(Scanner *scanner, TSLexer *lexer, int32_t first) {
+    AsciiWord next = {0};
+    if (!scan_ascii_word(lexer, &next)) return false;
+    if (next.lower) return first != '_';
+    bool line_end = false;
+    return skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) && lexer->lookahead == '(';
+}
+
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     int32_t c = lexer->lookahead;
     if (c >= 'a' && c <= 'z') {
@@ -517,7 +525,12 @@ static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const boo
         if (!signature_suffix_word(&next)) lexer->result_symbol = STANDALONE_MACRO_CALL_NAME;
         return valid_symbols[lexer->result_symbol];
     }
-    if (c == '}' || c == '#' || at_eof(lexer) || (c >= 'A' && c <= 'Z') || c == '_') {
+    if ((c >= 'A' && c <= 'Z') || c == '_') {
+        if (!scan_next_macro_or_type_name(scanner, lexer, c)) return false;
+        lexer->result_symbol = STANDALONE_MACRO_CALL_NAME;
+        return true;
+    }
+    if (c == '}' || at_eof(lexer)) {
         lexer->result_symbol = STANDALONE_MACRO_CALL_NAME;
         return true;
     }

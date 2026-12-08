@@ -158,7 +158,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
-      [sym('_type_name_specifier'), sym('_macro_argument_words')],
+      [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier, $._logical_or_expression],
       [sym('storage_class_specifier'), sym('friend_declaration')],
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
       [sym('try_statement')],
@@ -467,6 +467,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           original,
           seq(alias($._standalone_macro_line, $.call_expression), sym('_macro_call_end')),
+          prec.dynamic(-8, seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end'))),
           seq($.co_yield_expression, ';'),
           prec.dynamic(
             -1,
@@ -1250,9 +1251,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _standalone_macro_arguments: ($) =>
-        choice(
-          $._trailing_macro_argument_list,
-          seq('(', commaSep1(alias($._macro_argument_words, $.preproc_arg)), ')')
+        seq(
+          '(',
+          optional(
+            callArguments(
+              $,
+              choice(
+                alias($._macro_argument_words, $.preproc_arg),
+                prec.dynamic(-1, alias($._sized_type_descriptor, $.type_descriptor))
+              )
+            )
+          ),
+          ')'
         ),
 
       _macro_argument_words: ($) =>

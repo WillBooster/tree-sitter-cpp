@@ -240,6 +240,16 @@ REGISTER_FLAG(verbose)
 TEST(Suite, Name) {}
 REGISTER_FLAG(trace)
 TEST_CASE("trace", "[flags]") {}
+struct UUID {
+  UUID(int n)
+#if COUNT
+    : count(n)
+#endif
+  {}
+  int count;
+};
+ATTR(noreturn, host)
+void finish();
 
 ---
 
@@ -325,4 +335,36 @@ TEST_CASE("trace", "[flags]") {}
           (string_content))
         (string_literal
           (string_content))))
-    (compound_statement)))
+    (compound_statement))
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (function_definition
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type)
+              declarator: (identifier))))
+        (preproc_if
+          condition: (identifier)
+          (field_initializer_list
+            (field_initializer
+              (field_identifier)
+              (argument_list
+                (identifier)))))
+        body: (compound_statement))
+      (field_declaration
+        type: (primitive_type)
+        declarator: (field_identifier))))
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))))
