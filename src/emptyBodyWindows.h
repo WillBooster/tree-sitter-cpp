@@ -59,117 +59,63 @@ static bool plain_boundary_line(const char *p, const char *limit, const char *be
     return p == begin || (p > limit && p[-1] != '\\');
 }
 
-static const char *window_quote_end(const char *p, const char *end) {
-    char quote = *p++;
-    while (p < end) {
-        char c = *p++;
-        if (c == quote) return p;
-        if (c == '\\' && p < end) ++p;
+typedef struct {
+    DirectiveScan lexical;
+    const char *next, *boundary;
+    uint32_t parentheses;
+    bool directive, parameters;
+} BodyBoundary;
+
+static void advance_body_boundary(BodyBoundary *cursor, const char *p) {
+    unsigned char c = (unsigned char)*p;
+    DirectiveScan *scan = &cursor->lexical;
+    bool spliced = scan->splice || (scan->pair && scan->pair != c);
+    directive_scan_feed(scan, c);
+    if (cursor->directive) {
+        if (directive_newline(c) && !spliced && scan->mode == SCAN_CODE) cursor->directive = false;
+        return;
     }
-    return NULL;
-}
-
-static bool raw_close_before_quote(const char *line, const char *quote) {
-    const char *p = quote;
-    while (p > line && quote - p <= 16) {
-        unsigned char c = (unsigned char)*--p;
-        if (c == ')') return true;
-        if (c <= ' ' || c == '(' || c == '\\') break;
-    }
-    return false;
-}
-
-// A reverse search can enter a line inside a raw string or block comment. Either can end on this line.
-static bool may_close_multiline_token(const char *line, const char *end) {
-    for (const char *p = line; p < end; ++p) {
-        if (*p == '/' && p > line && p[-1] == '*') return true;
-        if (*p == '"' && raw_close_before_quote(line, p)) return true;
-    }
-    return false;
-}
-
-static const char *simple_window_token(const char *p, const char *end) {
-    char c = *p++;
-    if (c == '\\' || (c == 'R' && p < end && *p == '"')) return NULL;
-    if (c == '"' || c == '\'') return window_quote_end(p - 1, end);
-    if (c != '/' || p == end) return p;
-    if (*p == '/') return end;
-    return *p == '*' ? NULL : p;
-}
-
-static bool window_line_punctuation(const char *line, const char *end, uint16_t *positions, unsigned *count) {
-    if (may_close_multiline_token(line, end)) return false;
-    const char *p = line;
-    while (p < end && pragma_space((unsigned char)*p)) ++p;
-    bool directive = p < end && *p == '#';
-    while (p < end) {
-        if (!directive && (*p == '(' || *p == ')' || *p == '{' || *p == '}' || *p == ';'))
-            positions[(*count)++] = (uint16_t)(p - line);
-        p = simple_window_token(p, end);
-        if (!p) return false;
-    }
-    return true;
-}
-
-static const char *previous_window_line(const char *begin, const char *limit, const char *line) {
-    if (line == begin) return line;
-    const char *previous = line - 1;
-    if (previous > begin && directive_newline(previous[-1]) && previous[-1] != *previous) --previous;
-    const char *tail = previous;
-    while (tail > limit && directive_horizontal((unsigned char)tail[-1])) --tail;
-    if (tail <= limit && limit != begin) return NULL;
-    return tail > begin && tail[-1] == '\\' ? NULL : previous;
-}
-
-static bool preceding_body_boundary(char c, unsigned *depth, bool *parameters) {
+    if (scan->mode != SCAN_CODE) return;
     switch (c) {
-        case ')': ++*depth; *parameters = true; return false;
-        case '(': if (*depth) --*depth; return false;
-        default: return !*depth;
+        case '#': cursor->directive = true; break;
+        case '(': ++cursor->parentheses; break;
+        case ')':
+            if (cursor->parentheses) --cursor->parentheses;
+            cursor->parameters = true;
+            break;
+        case '{': case '}': case ';':
+            if (!cursor->parentheses) {
+                cursor->boundary = p + 1;
+                cursor->parameters = false;
+            }
+            break;
     }
 }
 
-// code-gauge-allow functionCognitiveComplexity -- A backward line walk carries the parenthesis depth through complete lexical lines and falls back at ambiguous boundaries.
-static const char *local_declaration_start(const char *begin, const char *limit, const char *brace) {
-    const char *end = brace;
-    unsigned depth = 0;
-    bool parameters = false;
-    uint16_t positions[BODY_WINDOW_LOOKAHEAD];
-    while (end > limit) {
-        const char *line = end;
-        while (line > limit && !directive_newline(line[-1])) --line;
-        if (line == limit && limit != begin) break;
-        unsigned count = 0;
-        const char *previous = previous_window_line(begin, limit, line);
-        if (!previous || !window_line_punctuation(line, end, positions, &count)) break;
-        while (count) {
-            const char *p = line + positions[--count];
-            if (preceding_body_boundary(*p, &depth, &parameters)) return parameters ? p + 1 : NULL;
-        }
-        if (line == begin) return parameters ? begin : NULL;
-        end = previous;
-    }
-    return begin;
+static const char *lexical_body_start(BodyBoundary *cursor, const char *brace) {
+    while (cursor->next < brace) advance_body_boundary(cursor, cursor->next++);
+    return cursor->parameters || cursor->parentheses ? cursor->boundary : NULL;
 }
 
 // Without lexical trivia, reverse-balanced parameter lists identify a preceding declaration boundary.
-// Lines with single-line trivia can supply a local boundary. Multiline uncertainty takes the full token path.
+// Ambiguous boundaries use one shared lexical cursor that advances in source order.
 // code-gauge-allow functionCognitiveComplexity -- The backward scan distinguishes parameter groups, ambiguous lexical boundaries and complete object declarations.
-static const char *body_window_start(const char *begin, const char *brace) {
+static const char *body_window_start(const char *begin, const char *brace, BodyBoundary *cursor) {
     const char *p = brace;
     const char *limit = brace - begin > BODY_WINDOW_LOOKAHEAD ? brace - BODY_WINDOW_LOOKAHEAD : begin;
     unsigned depth = 0;
     bool parameters = false;
     while (p > limit) {
         char c = *--p;
-        if (uncertain_head_byte(c)) return local_declaration_start(begin, limit, brace);
+        if (uncertain_head_byte(c)) return lexical_body_start(cursor, brace);
         if (c == ')') { ++depth; parameters = true; }
         if (c == '(' && depth) --depth;
         if (depth || (c != '{' && c != '}' && c != ';')) continue;
-        if (!plain_boundary_line(p, limit, begin)) return local_declaration_start(begin, limit, brace);
+        if (!plain_boundary_line(p, limit, begin)) return lexical_body_start(cursor, brace);
         return parameters ? p + 1 : NULL;
     }
-    return parameters || limit != begin ? begin : NULL;
+    if (limit != begin) return lexical_body_start(cursor, brace);
+    return parameters ? begin : NULL;
 }
 
 static void add_body_window(DirectiveSpans *windows, uint32_t start, uint32_t end) {
@@ -182,14 +128,14 @@ static void add_body_window(DirectiveSpans *windows, uint32_t start, uint32_t en
 }
 
 static bool plan_body_window(const char *units, const char *brace, const char *end,
-                             uint32_t origin, DirectiveSpans *windows) {
+                             uint32_t origin, DirectiveSpans *windows, BodyBoundary *cursor) {
     const char *p = brace + 1;
     const char *limit = end - p > BODY_WINDOW_LOOKAHEAD ? p + BODY_WINDOW_LOOKAHEAD : end;
     const char *close = body_window_trivia(p, limit);
     if (close < limit && *close != '}') return true;
     const char *semi = close < limit ? body_window_trivia(close + 1, limit) : limit;
     if (semi < limit && *semi != ';') return true;
-    const char *start = body_window_start(units, brace);
+    const char *start = body_window_start(units, brace, cursor);
     if (start) {
         uint32_t after = semi == limit ? origin + (uint32_t)(brace - units) + 1 :
             origin + (uint32_t)(semi - units) + 1;
@@ -203,8 +149,10 @@ static bool body_windows(TSLexer *lexer, uint32_t origin, uint32_t input_end, Di
     const char *units = lexer->peek_units(lexer, &count, &size);
     if (!units || size != 1 || (uint64_t)origin + count + 1 < input_end) return false;
     const char *end = units + count;
+    bool pragma = false;
+    BodyBoundary cursor = {.lexical = {.beginning = true, .pragma = &pragma}, .next = units, .boundary = units};
     for (const char *p = units; (p = memchr(p, '{', (size_t)(end - p))); ++p)
-        if (!plan_body_window(units, p, end, origin, windows)) return false;
+        if (!plan_body_window(units, p, end, origin, windows, &cursor)) return false;
     return true;
 }
 
