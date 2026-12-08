@@ -556,6 +556,7 @@ struct Account {
     RSA_PUBLIC_KEY key_ GUARDED_BY_CONTEXT(mutex){};
     Value visit(Node) {};
     int get() FORWARD_BODY(impl.get())
+    static_assert(true);
     API unsigned size;
     void reset() noexcept REQUIRES(mutex)
         WARN_UNUSED_RESULT override
@@ -617,6 +618,8 @@ Guard CONCAT(lock_, __LINE__){mutex};
                 (identifier)
                 (field_identifier))
               (argument_list)))))
+      (static_assert_declaration
+        (true))
       (field_declaration
         (macro_specifier
           (identifier))

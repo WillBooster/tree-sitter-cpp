@@ -107,7 +107,7 @@ typedef struct {
 /// The first characters of a scanned word, enough to compare it with the longest word it is compared with, its full
 /// length, and whether it holds upper-case and lower-case letters.
 typedef struct {
-    char start[sizeof("__attribute__")];
+    char start[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1];
     size_t length;
     bool upper, lower, export_marker;
 } AsciiWord;
@@ -148,6 +148,7 @@ static bool annotation_scope_follows(TSLexer *lexer);
 static bool scan_annotation_follower_word(TSLexer *lexer, char *word, size_t capacity);
 static bool annotation_follower_rejected(const char *word);
 static bool scan_method_macro_body_end(Scanner *scanner, TSLexer *lexer);
+static bool scan_member_after_body_macro(Scanner *scanner, TSLexer *lexer);
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, uint32_t *end);
 static inline bool is_macro_call_continuation(int32_t c);
@@ -182,6 +183,7 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_annotation_call(Scanner *scanner, TSLexer *lexer, const AsciiWord *name, bool newline);
+static bool can_name_annotation_call(const AsciiWord *word);
 static bool signature_suffix_word(const AsciiWord *word);
 static inline bool starts_declarator_macro_scan(int32_t c);
 static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word);
@@ -477,8 +479,7 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
 }
 
 static bool scan_annotation_call(Scanner *scanner, TSLexer *lexer, const AsciiWord *name, bool newline) {
-    if (signature_suffix_word(name) || ascii_word_is(name, "__attribute__") ||
-        ascii_word_is(name, "__declspec") || ascii_word_is(name, "alignas")) return false;
+    if (!can_name_annotation_call(name)) return false;
     lexer->mark_end(lexer);
     bool line_end = false;
     const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
@@ -486,6 +487,13 @@ static bool scan_annotation_call(Scanner *scanner, TSLexer *lexer, const AsciiWo
     return skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) && lexer->lookahead == '(' &&
         function_macro_modifier_balanced(lexer, '(', ')', &trivia) &&
         skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) && scan_declarator_continuation(scanner, lexer, newline);
+}
+
+static bool can_name_annotation_call(const AsciiWord *word) {
+    if (!word->lower || (word->start[0] >= 'A' && word->start[0] <= 'Z')) return false;
+    if (word->length >= sizeof(word->start)) return true;
+    return !signature_suffix_word(word) && !function_macro_keyword(word->start) &&
+        !annotation_follower_rejected(word->start) && !ascii_word_is(word, "decltype") && !ascii_word_is(word, "explicit");
 }
 
 static bool signature_suffix_word(const AsciiWord *word) {
@@ -633,7 +641,7 @@ static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool 
     }
     AsciiWord word = {0};
     return scan_ascii_word(lexer, &word) &&
-        ((word.lower && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && lexer->lookahead == '(') || (word.upper && !word.lower) || ascii_word_is(&word, "final") || ascii_word_is(&word, "override") || ascii_word_is(&word, "try"));
+        ((can_name_annotation_call(&word) && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && lexer->lookahead == '(') || (word.upper && !word.lower) || ascii_word_is(&word, "final") || ascii_word_is(&word, "override") || ascii_word_is(&word, "try"));
 }
 
 /// Scans what follows the `=` of `= default`, `= delete`, or `= 0;`. Any other value is the default argument of a
@@ -840,10 +848,23 @@ static bool scan_method_macro_body_end(Scanner *scanner, TSLexer *lexer) {
     if (at_eof(lexer) || c == '}') return true;
     if (!newline) return false;
     if (c == '#' || c == '~' || c == '[') return true;
+    return preproc_identifier_character(c, false) && scan_member_after_body_macro(scanner, lexer);
+}
+
+static bool scan_member_after_body_macro(Scanner *scanner, TSLexer *lexer) {
+    bool newline = false;
     AsciiWord word = {0};
-    if (!preproc_identifier_character(c, false) || !scan_ascii_word(lexer, &word)) return false;
+    if (!scan_ascii_word(lexer, &word)) return false;
     if (signature_suffix_word(&word) || !skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
-    return lexer->lookahead != '(';
+    if (lexer->lookahead != '(') return true;
+    if (word.lower) return !can_name_annotation_call(&word);
+    const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
+    bool after_call_newline = false;
+    if (!function_macro_modifier_balanced(lexer, '(', ')', &trivia) ||
+        !skip_cpp_trivia(lexer, &after_call_newline, &scanner->directives, NULL)) return false;
+    AsciiWord next = {0};
+    return after_call_newline && scan_ascii_word(lexer, &next) && next.lower &&
+        !signature_suffix_word(&next) && !can_name_annotation_call(&next);
 }
 
 // Sets `*end` to the byte of the first character after the trivia.
