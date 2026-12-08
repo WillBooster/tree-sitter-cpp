@@ -552,8 +552,8 @@ Declaration macros preserve method names and object initializers
 ================================================================================
 
 struct Account {
-    API Amount GET(Currency);
-    Map entries GUARDED_BY(mutex){};
+    API HRESULT GET_VALUE(Currency);
+    T Entries GUARDED_BY(mutex){};
 };
 Guard CONCAT(lock_, __LINE__){mutex};
 

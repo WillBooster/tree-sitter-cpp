@@ -154,7 +154,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_declarator_macro_call_name'),
       sym('_constructor_macro_call_name'),
       sym('_standalone_macro_call_name'),
-      sym('_leading_method_macro_name'),
+      sym('_object_macro_annotation_name'),
     ],
 
     conflicts: ($, original) => [
@@ -1933,12 +1933,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _function_exception_specification: ($) =>
         choice($.noexcept, $.throw_specifier, repeat1(alias($._declarator_macro_specifier, $.macro_specifier))),
 
-      macro_specifier: ($, original = missingOriginalRule()) =>
-        choice(original, prec.dynamic(5, field('name', alias(sym('_leading_method_macro_name'), $.identifier)))),
-
       _object_macro_annotation: ($) =>
         seq(
-          field('name', alias(sym('_declarator_macro_call_name'), $.identifier)),
+          field(
+            'name',
+            choice(
+              alias(sym('_object_macro_annotation_name'), $.identifier),
+              prec.dynamic(-8, alias(sym('_declarator_macro_call_name'), $.identifier))
+            )
+          ),
           field('arguments', alias($._nonempty_argument_list, $.argument_list))
         ),
 
