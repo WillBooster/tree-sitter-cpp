@@ -560,7 +560,9 @@ struct Account {
     void reset() noexcept REQUIRES(mutex)
         WARN_UNUSED_RESULT override
         NOINLINE_ATTR;
-    template<class T> int inspect(T) noexcept [[vendor::cold]] my_locks(mutex);
+    template<class T> int inspect(T) noexcept [[vendor::cold]] REQUIRES(mutex)
+        my_locks(mutex);
+    STACK_OF(Item) items() { return {}; }
     template<class T> int apply(T arg) FORWARD_BODY(arg())
 #if ENABLED
     auto read() -> int FORWARD_BODY(impl.read())
@@ -653,7 +655,22 @@ Guard CONCAT(lock_, __LINE__){mutex};
             (macro_specifier
               (identifier)
               (argument_list
+                (identifier)))
+            (macro_specifier
+              (identifier)
+              (argument_list
                 (identifier))))))
+      (function_definition
+        (macro_type_specifier
+          (identifier)
+          (type_descriptor
+            (type_identifier)))
+        (function_declarator
+          (field_identifier)
+          (parameter_list))
+        (compound_statement
+          (return_statement
+            (initializer_list))))
       (template_declaration
         (template_parameter_list
           (type_parameter_declaration

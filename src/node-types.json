@@ -3753,6 +3753,10 @@
         "required": true,
         "types": [
           {
+            "type": "macro_type_specifier",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -4561,6 +4565,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "macro_type_specifier",
+            "named": true
+          },
           {
             "type": "type_specifier",
             "named": true
@@ -5504,6 +5512,32 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "macro_type_specifier",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "type_descriptor",
             "named": true
           }
         ]

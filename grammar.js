@@ -156,6 +156,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_standalone_macro_call_name'),
       sym('_leading_method_macro_name'),
       sym('_method_macro_body_end'),
+      sym('_annotation_call_name'),
+      sym('_macro_type_close'),
     ],
 
     conflicts: ($, original) => [
@@ -263,6 +265,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_function_body_unattributed_object'), sym('_function_body_attributed_name')],
       [sym('_method_body_unattributed_object'), sym('_method_body_attributed_name')],
       [$._method_declarator_seq],
+      [$._function_exception_specification, $._function_annotation],
+      [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier, $.macro_type_specifier],
+      [$.macro_specifier, sym('_method_body_name')],
+      [
+        $._declarator,
+        $._leading_macro_call_expression,
+        $.type_specifier,
+        $.macro_specifier,
+        $._method_macro_return_type,
+      ],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -1703,9 +1715,27 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           original,
           ...cppClassMembers($),
+          alias($._macro_typed_method_declaration, $.field_declaration),
+          alias($._macro_typed_method_definition, $.function_definition),
           seq(alias($._standalone_macro_line, $.call_expression), sym('_macro_call_end')),
           prec.dynamic(-12, seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end')))
         ),
+
+      _method_macro_return_type: ($) =>
+        seq(field('name', $.identifier), '(', field('type', $.type_descriptor), alias(sym('_macro_type_close'), ')')),
+
+      _macro_typed_method_signature: ($) =>
+        prec.dynamic(
+          -5,
+          seq(
+            repeat($._declaration_modifiers),
+            field('type', alias($._method_macro_return_type, $.macro_type_specifier)),
+            field('declarator', sym('_method_body_declarator'))
+          )
+        ),
+
+      _macro_typed_method_declaration: ($) => seq($._macro_typed_method_signature, ';'),
+      _macro_typed_method_definition: ($) => seq($._macro_typed_method_signature, field('body', $.compound_statement)),
 
       // A type before ':' can start an unnamed bit-field. Prefer its complete width even when, as in
       // `Size : sizeof(int);`, the tokens after the colon also look like a separate declaration.
@@ -1927,23 +1957,23 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec.right(
           seq(
             $._function_declarator_core,
-            optional(seq($._function_postfix, repeat(alias($._declarator_macro_specifier, $.macro_specifier))))
+            optional(seq($._function_postfix, repeat(alias($._function_annotation, $.macro_specifier))))
           )
         ),
 
       _method_declarator_seq: ($) => {
-        const annotations = repeat(alias($._declarator_macro_specifier, $.macro_specifier));
+        const annotations = repeat(alias($._function_annotation, $.macro_specifier));
         return seq($._function_declarator_core, annotations, optional(seq($._function_postfix, annotations)));
       },
 
       _function_declarator_core: ($) =>
         seq(
           field('parameters', $.parameter_list),
-          optional($._function_attributes_start),
+          optional(seq($._function_attributes_start, repeat(alias($._function_annotation, $.macro_specifier)))),
           optional($.ref_qualifier),
           optional($._function_exception_specification),
-          optional(seq($._function_attributes_end, repeat(alias($._declarator_macro_specifier, $.macro_specifier)))),
-          optional(seq($.trailing_return_type, repeat(alias($._declarator_macro_specifier, $.macro_specifier))))
+          optional(seq($._function_attributes_end, repeat(alias($._function_annotation, $.macro_specifier)))),
+          optional(seq($.trailing_return_type, repeat(alias($._function_annotation, $.macro_specifier))))
         ),
 
       // A parameter that starts with an expression keyword, which lexes as a type name where no keyword is expected, so
@@ -1967,8 +1997,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _function_exception_specification: ($) =>
         choice(
-          seq(choice($.noexcept, $.throw_specifier), repeat(alias($._declarator_macro_specifier, $.macro_specifier))),
-          repeat1(alias($._declarator_macro_specifier, $.macro_specifier))
+          seq(choice($.noexcept, $.throw_specifier), repeat(alias($._function_annotation, $.macro_specifier))),
+          seq(
+            alias($._declarator_macro_specifier, $.macro_specifier),
+            repeat(alias($._function_annotation, $.macro_specifier))
+          )
+        ),
+
+      _function_annotation: ($) =>
+        choice(
+          $._declarator_macro_specifier,
+          prec.dynamic(
+            -3,
+            seq(field('name', alias(sym('_annotation_call_name'), $.identifier)), field('arguments', $.argument_list))
+          )
         ),
 
       _sized_type_identifier: ($) => prec.dynamic(-9, $._type_identifier),
@@ -1997,10 +2039,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(
             field('name', alias(sym('_declarator_macro_name'), $.identifier)),
             seq(
-              field(
-                'name',
-                alias(choice(sym('_declarator_macro_call_name'), token(prec(-1, /[a-z_][a-zA-Z0-9_]*/))), $.identifier)
-              ),
+              field('name', alias(sym('_declarator_macro_call_name'), $.identifier)),
               field('arguments', $.argument_list)
             )
           )
