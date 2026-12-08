@@ -562,6 +562,7 @@ struct Account {
         NOINLINE_ATTR;
     template<class T> int inspect(T) noexcept [[vendor::cold]] REQUIRES(mutex)
         my_locks(mutex);
+    Account(Token) __acquires(mutex) {}
     STACK_OF(Item) items() { return {}; }
     template<class T> int apply(T arg) FORWARD_BODY(arg())
 #if ENABLED
@@ -660,6 +661,17 @@ Guard CONCAT(lock_, __LINE__){mutex};
               (identifier)
               (argument_list
                 (identifier))))))
+      (function_definition
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (type_identifier)))
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier))))
+        (compound_statement))
       (function_definition
         (macro_type_specifier
           (identifier)

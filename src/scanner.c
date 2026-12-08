@@ -56,7 +56,7 @@ enum TokenType {
     LEADING_METHOD_MACRO_NAME,
     METHOD_MACRO_BODY_END,
     ANNOTATION_CALL_NAME,
-    MACRO_TYPE_CLOSE,
+    MEMBER_MACRO_TYPE_NAME,
     TOKEN_COUNT
 };
 
@@ -147,7 +147,6 @@ static bool scan_annotation_name_follower(Scanner *scanner, TSLexer *lexer, cons
 static bool annotation_scope_follows(TSLexer *lexer);
 static bool scan_annotation_follower_word(TSLexer *lexer, char *word, size_t capacity);
 static bool annotation_follower_rejected(const char *word);
-static bool scan_macro_type_close(Scanner *scanner, TSLexer *lexer);
 static bool scan_method_macro_body_end(Scanner *scanner, TSLexer *lexer);
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, uint32_t *end);
@@ -181,6 +180,7 @@ static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newli
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
+static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_annotation_call(Scanner *scanner, TSLexer *lexer, const AsciiWord *name, bool newline);
 static bool signature_suffix_word(const AsciiWord *word);
 static inline bool starts_declarator_macro_scan(int32_t c);
@@ -275,11 +275,11 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
     memcpy(&v6, valid_symbols + PREPROC_NEWLINE, sizeof v6);
     memcpy(&v19, valid_symbols + GNU_RAW_STRING_BODY, sizeof v19);
     memcpy(&v37, valid_symbols + MACRO_CALL_END, sizeof v37);
-    return (v0 | v5 | v6 | v19 | v37) != 0 || valid_symbols[ANNOTATION_CLOSE] || valid_symbols[METHOD_MACRO_BODY_END] || valid_symbols[MACRO_TYPE_CLOSE];
+    return (v0 | v5 | v6 | v19 | v37) != 0 || valid_symbols[ANNOTATION_CLOSE] || valid_symbols[METHOD_MACRO_BODY_END];
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
-    return valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] ||
+    return valid_symbols[MEMBER_MACRO_TYPE_NAME] || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] ||
         (valid_symbols[LEADING_METHOD_MACRO_NAME] && !any_attribute_valid(valid_symbols));
 }
 
@@ -384,7 +384,6 @@ static bool scan_preprocessor_token(EmptyDirectives *state, TSLexer *lexer, cons
 }
 
 static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close) {
-    if (valid_symbols[MACRO_TYPE_CLOSE] && lexer->lookahead == ')') return scan_macro_type_close(scanner, lexer);
     if (pending_close) {
         if (!skip_template_splices(lexer, true)) return false;
         pending_close = lexer->lookahead == '>';
@@ -516,7 +515,22 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
     }
     if (after_newline && valid_symbols[DECLARATOR_MACRO_CALL_NAME] &&
         (lexer->lookahead == '#' || lexer->lookahead == '}' || lexer->lookahead == '~')) return true;
+    if (!after_newline && valid_symbols[MEMBER_MACRO_TYPE_NAME] && preproc_identifier_character(lexer->lookahead, false)) {
+        return scan_member_macro_type_follower(scanner, lexer, valid_symbols);
+    }
     return valid_symbols[lexer->result_symbol] && scan_declarator_continuation(scanner, lexer, newline);
+}
+
+static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    AsciiWord name = {0};
+    if (!scan_ascii_word(lexer, &name)) return false;
+    bool newline = false;
+    if (!signature_suffix_word(&name) && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) &&
+        lexer->lookahead == '(') {
+        lexer->result_symbol = MEMBER_MACRO_TYPE_NAME;
+        return true;
+    }
+    return valid_symbols[lexer->result_symbol] && ((!name.lower && name.upper) || signature_suffix_word(&name));
 }
 
 static bool skip_follower_attribute(Scanner *scanner, TSLexer *lexer, int32_t delimiter) {
@@ -645,7 +659,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         MACRO_CALL_END == 37 && TOKEN_COUNT == 48, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
-        valid_symbols[ANNOTATION_CLOSE] || valid_symbols[METHOD_MACRO_BODY_END] || valid_symbols[MACRO_TYPE_CLOSE]) {
+        valid_symbols[ANNOTATION_CLOSE] || valid_symbols[METHOD_MACRO_BODY_END]) {
         return false;
     }
     return empty_directives_only_valid(valid_symbols, extras, sizeof extras);
@@ -811,17 +825,6 @@ static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const boo
     if (scan_macro_line_end(scanner, lexer, valid_symbols, position.bytes, &end)) return true;
     if (!counted && end) *miss = (MacroLineMiss){.start = position.bytes, .end = end, .valid = valid};
     return false;
-}
-
-static bool scan_macro_type_close(Scanner *scanner, TSLexer *lexer) {
-    advance(lexer);
-    lexer->mark_end(lexer);
-    lexer->result_symbol = MACRO_TYPE_CLOSE;
-    bool newline = false;
-    AsciiWord word = {0};
-    return skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && !newline &&
-        preproc_identifier_character(lexer->lookahead, false) && scan_ascii_word(lexer, &word) &&
-        !signature_suffix_word(&word) && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && lexer->lookahead == '(';
 }
 
 static bool scan_method_macro_body_end(Scanner *scanner, TSLexer *lexer) {

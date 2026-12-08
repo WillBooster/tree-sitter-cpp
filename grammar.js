@@ -157,7 +157,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_leading_method_macro_name'),
       sym('_method_macro_body_end'),
       sym('_annotation_call_name'),
-      sym('_macro_type_close'),
+      sym('_member_macro_type_name'),
     ],
 
     conflicts: ($, original) => [
@@ -275,6 +275,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         $.macro_specifier,
         $._method_macro_return_type,
       ],
+      [$._declaration_specifiers, $._macro_typed_method_signature, $._constructor_specifiers],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -1722,7 +1723,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _method_macro_return_type: ($) =>
-        seq(field('name', $.identifier), '(', field('type', $.type_descriptor), alias(sym('_macro_type_close'), ')')),
+        seq(
+          field('name', alias(sym('_member_macro_type_name'), $.identifier)),
+          '(',
+          field('type', $.type_descriptor),
+          ')'
+        ),
 
       _macro_typed_method_signature: ($) =>
         prec.dynamic(
@@ -1838,7 +1844,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       constructor_or_destructor_definition: ($) =>
         seq(
           repeat($._constructor_specifiers),
-          field('declarator', $.function_declarator),
+          field(
+            'declarator',
+            choice($.function_declarator, alias($._annotated_constructor_declarator, $.function_declarator))
+          ),
           choice(
             seq(optional($._constructor_initializers), field('body', $.compound_statement)),
             seq(
@@ -1857,9 +1866,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       constructor_or_destructor_declaration: ($) =>
         seq(
           repeat($._constructor_specifiers),
-          field('declarator', $.function_declarator),
+          field(
+            'declarator',
+            choice($.function_declarator, alias($._annotated_constructor_declarator, $.function_declarator))
+          ),
           optional($._constructor_prefix),
           ';'
+        ),
+
+      _annotated_constructor_declarator: ($) =>
+        prec.dynamic(
+          -8,
+          seq(
+            field('declarator', $._declarator),
+            $._function_declarator_seq,
+            repeat1(alias($._function_annotation, $.macro_specifier))
+          )
         ),
 
       // Outranks the call expression in `X::~X() = default;`, whose assignment reading lexes `default` as an identifier.
