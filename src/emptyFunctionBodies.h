@@ -9,6 +9,7 @@
 enum HeadToken {
     HEAD_WORD = 256,
     HEAD_MACRO,
+    HEAD_BUILTIN_TYPE,
     HEAD_TYPE_GROUP,
     HEAD_QUALIFIER,
     HEAD_OPERATOR,
@@ -21,7 +22,7 @@ enum HeadToken {
 };
 typedef struct {
     int kind;
-    uint32_t before, start, index, end_index;
+    uint32_t before, start;
 } HeadPiece;
 typedef struct {
     HeadPiece *items;
@@ -29,7 +30,7 @@ typedef struct {
 } HeadPieces;
 
 static bool is_head_name_word(int kind) {
-    return kind == HEAD_WORD || kind == HEAD_MACRO;
+    return kind == HEAD_WORD || kind == HEAD_MACRO || kind == HEAD_BUILTIN_TYPE;
 }
 
 static uint32_t template_name(const HeadPiece *p, uint32_t end) {
@@ -128,29 +129,15 @@ static uint32_t before_pointer_operators(const HeadPiece *p, uint32_t name) {
     return name;
 }
 
-static bool same_head_name(DirectiveBuffer *buffer, HeadPiece a, HeadPiece b) {
-    if (!is_head_name_word(a.kind) || !is_head_name_word(b.kind)) return false;
-    DirectiveInput left = {.buffer = buffer, .index = a.index, .byte = a.start};
-    DirectiveInput right = {.buffer = buffer, .index = b.index, .byte = b.start};
-    while (left.index < a.end_index && right.index < b.end_index) {
-        if (directive_next(&left) != directive_next(&right)) return false;
-    }
-    return left.index == a.end_index && right.index == b.end_index;
-}
-
-static bool head_span(HeadPieces *head, DirectiveBuffer *buffer, DirectiveSpan *out) {
+static bool head_span(HeadPieces *head, DirectiveSpan *out) {
     const HeadPiece *p = head->items;
     uint32_t i = before_function_suffix(head);
     uint32_t name;
     if (!i || p[i - 1].kind != HEAD_GROUP || !head_name(p, i - 1, &name)) return false;
-    uint32_t member = name;
-    bool special_member = p[name].kind == HEAD_OPERATOR || p[name].kind == '~';
     while (name >= 2 && p[name - 1].kind == HEAD_SCOPE) {
         uint32_t qualifier;
         if (!head_name(p, name - 1, &qualifier)) break;
-        special_member |= p[qualifier].kind == HEAD_OPERATOR ||
-            (name == member && same_head_name(buffer, p[qualifier], p[member]));
-        if (qualifier == 0 && name == 2 && !special_member) {
+        if (p[qualifier].kind == HEAD_BUILTIN_TYPE) {
             --name;
             break;
         }
@@ -179,6 +166,14 @@ static bool macro_case_word(int32_t first, DirectiveInput suffix, uint32_t end) 
     return upper;
 }
 
+static bool builtin_return_keyword(const char *word) {
+    static const char keywords[] = "auto\0bool\0char\0char8_t\0char16_t\0char32_t\0double\0float\0int\0long\0"
+        "short\0signed\0unsigned\0void\0wchar_t\0";
+    for (const char *key = keywords; *key; key += strlen(key) + 1)
+        if (*key == *word && strcmp(key, word) == 0) return true;
+    return false;
+}
+
 static int head_word(DirectiveInput *in, int32_t c) {
     DirectiveInput suffix = *in;
     DirectiveWord token = directive_word(in, c, false, true, false);
@@ -193,6 +188,7 @@ static int head_word(DirectiveInput *in, int32_t c) {
         return HEAD_QUALIFIER;
     if (!strcmp(word, "decltype") || !strcmp(word, "typeof") || !strcmp(word, "__typeof__") || !strcmp(word, "__declspec"))
         return HEAD_TYPE_GROUP;
+    if (c >= 'a' && c <= 'z' && builtin_return_keyword(word)) return HEAD_BUILTIN_TYPE;
     return macro_case_word(c, suffix, in->index) ? HEAD_MACRO : HEAD_WORD;
 }
 
@@ -247,11 +243,10 @@ typedef struct {
     uint32_t count, capacity;
 } HeadGroups;
 
-static int32_t next_head_token(DirectiveInput *in, HeadPiece *piece, bool can_discard) {
+static int32_t next_head_token(DirectiveInput *in, uint32_t *start) {
     for (;;) {
-        if (can_discard) discard_consumed_head_input(in);
-        piece->index = in->index;
-        piece->start = in->byte;
+        discard_consumed_head_input(in);
+        *start = in->byte;
         int32_t c = directive_next(in);
         if (c < 0) return c;
         if (pragma_space(c)) continue;
@@ -266,11 +261,11 @@ typedef struct {
     enum { NO_BODY, OPEN_BODY, CLOSED_BODY } state;
 } EmptyBody;
 
-static void record_empty_body(EmptyBody *body, HeadPiece piece, HeadPieces *head, DirectiveBuffer *buffer) {
+static void record_empty_body(EmptyBody *body, HeadPiece piece, HeadPieces *head) {
     if (piece.kind == '}' && body->state == OPEN_BODY)
         body->state = CLOSED_BODY;
     else
-        body->state = piece.kind == '{' && head_span(head, buffer, &body->span) ? OPEN_BODY : NO_BODY;
+        body->state = piece.kind == '{' && head_span(head, &body->span) ? OPEN_BODY : NO_BODY;
 }
 
 static bool open_head_group(HeadGroups *groups, const HeadPieces *head, uint32_t *scope, HeadPiece piece) {
@@ -292,7 +287,7 @@ static bool append_head_piece(HeadPieces *head, uint32_t scope, HeadPiece piece,
     HeadPieces local = {.items = head->items ? head->items + scope : NULL, .count = head->count - scope};
     if (piece.kind == ';' && body->state == CLOSED_BODY)
         directive_set_range(ranges, buffer, &ranges->starts, body->span.start, body->span.end);
-    record_empty_body(body, piece, &local, buffer);
+    record_empty_body(body, piece, &local);
     if (piece.kind == ';' || piece.kind == '{' || piece.kind == '}') {
         head->count = scope;
         return true;
@@ -315,15 +310,13 @@ static void scan_function_window(DirectiveInput *input, EmptyDirectives *ranges,
     HeadPieces head = {0};
     HeadGroups groups = {0};
     EmptyBody body = {0};
-    uint32_t end = in.byte, scope = 0;
+    uint32_t end = in.byte, start, scope = 0;
     for (;;) {
         limit = merge_reached_windows(windows, window, in.byte, limit);
         if (in.byte >= limit && body.state == NO_BODY) break;
-        HeadPiece piece = {.before = end};
-        int32_t token = next_head_token(&in, &piece, !head.count && !groups.count);
+        int32_t token = next_head_token(&in, &start);
         if (token < 0) break;
-        piece.kind = token;
-        piece.end_index = in.index;
+        HeadPiece piece = {token, end, start};
         end = in.byte;
         if (token == HEAD_DIRECTIVE) continue;
         if (token == '(') {

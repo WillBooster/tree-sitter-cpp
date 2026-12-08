@@ -3950,8 +3950,9 @@ int (*factory())(int){};
 int *pointer_result(){};
 int &reference_result(){};
 void C::outside(){};
-C::C() {};
-Result ::make() {};
+using Alias = C;
+Alias::C() {};
+int ::make() {};
 __attribute__((cold)) void cooled() {};
 __declspec(dllexport) void exported() {};
 decltype(auto) VALUE() {};
@@ -4086,6 +4087,10 @@ struct Annotated {
       (parameter_list))
     (compound_statement))
   (expression_statement)
+  (alias_declaration
+    (type_identifier)
+    (type_descriptor
+      (type_identifier)))
   (function_definition
     (function_declarator
       (qualified_identifier
@@ -4095,7 +4100,7 @@ struct Annotated {
     (compound_statement))
   (expression_statement)
   (function_definition
-    (type_identifier)
+    (primitive_type)
     (function_declarator
       (qualified_identifier
         (identifier))
