@@ -83,7 +83,7 @@ typedef struct {
 
 typedef struct {
     EmptyDirectives directives;
-    DirectiveSpans function_starts;
+    EmptyDirectives function_starts;
     bool function_starts_ready, function_starts_built;
     bool pending_template_close;
     uint32_t pending_macro_identifiers;
@@ -189,7 +189,7 @@ void *tree_sitter_cpp_external_scanner_create(void) {
 
 void tree_sitter_cpp_external_scanner_destroy(void *payload) {
     Scanner *scanner = (Scanner *)payload;
-    free(scanner->function_starts.items);
+    empty_directives_release(&scanner->function_starts);
     empty_directives_release(&scanner->directives);
     ts_free(scanner);
 }
@@ -312,10 +312,10 @@ static bool initialize_function_starts(Scanner *scanner, TSLexer *lexer) {
 }
 
 static bool scan_empty_declarator_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
-    if (!valid_symbols[EMPTY_DECLARATOR_START] || !scanner->function_starts.count) return false;
+    if (!valid_symbols[EMPTY_DECLARATOR_START] || !scanner->function_starts.starts) return false;
     TSLexerPosition pos;
     lexer->get_position(lexer, &pos);
-    if (!empty_function_start(&scanner->function_starts, pos.bytes)) return false;
+    if (!directive_bit(&scanner->function_starts, scanner->function_starts.starts, pos.bytes)) return false;
     while (is_cpp_space(lexer->lookahead)) lexer->advance(lexer, true);
     lexer->mark_end(lexer);
     lexer->result_symbol = EMPTY_DECLARATOR_START;

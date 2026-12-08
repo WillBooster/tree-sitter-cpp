@@ -3950,6 +3950,17 @@ int &reference_result(){};
 void C::outside(){};
 class Comparable { bool operator==(const Comparable&) const {}; int *pointer_result(){}; };
 
+#define META /* annotation
+  (see details below
+*/
+struct Annotated {
+  void record() __attribute__((cold)) {};
+  void finish() const & requires true {
+#ifdef TRACE
+#endif
+  };
+};
+
 
 ---
 
@@ -4045,4 +4056,31 @@ class Comparable { bool operator==(const Comparable&) const {}; int *pointer_res
           (function_declarator
             (field_identifier)
             (parameter_list)))
-        (compound_statement)))))
+        (compound_statement))))
+  (preproc_def
+    (identifier)
+    (comment))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (attribute_specifier
+            (argument_list
+              (identifier))))
+        (compound_statement))
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (type_qualifier)
+          (ref_qualifier)
+          (requires_clause
+            (true)))
+        (compound_statement
+          (preproc_ifdef
+            (identifier)))))))

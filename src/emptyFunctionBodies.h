@@ -36,6 +36,10 @@ static uint32_t template_name(const HeadPiece *p, uint32_t end) {
     return end;
 }
 
+static bool is_literal_operator(const HeadPiece *p, uint32_t i) {
+    return i >= 2 && p[i - 1].kind == HEAD_LITERAL && p[i - 2].kind == HEAD_OPERATOR;
+}
+
 static bool head_name(const HeadPiece *p, uint32_t end, uint32_t *start) {
     if (!end) return false;
     uint32_t i = end - 1;
@@ -45,6 +49,7 @@ static bool head_name(const HeadPiece *p, uint32_t end, uint32_t *start) {
         while (i && p[i].kind != HEAD_OPERATOR) --i;
         if (p[i].kind != HEAD_OPERATOR) return false;
     }
+    if (is_literal_operator(p, i)) i -= 2;
     if (i && (p[i - 1].kind == HEAD_OPERATOR || p[i - 1].kind == '~')) --i;
     *start = i;
     return true;
@@ -53,7 +58,7 @@ static bool head_name(const HeadPiece *p, uint32_t end, uint32_t *start) {
 static uint32_t before_trailing_return_or_constraint(const HeadPiece *p, uint32_t i) {
     for (uint32_t j = 0; j < i; ++j) {
         if ((p[j].kind == HEAD_ARROW && (!j || p[j - 1].kind != HEAD_OPERATOR)) ||
-            (p[j].kind == HEAD_REQUIRES && j && (p[j - 1].kind == HEAD_GROUP || p[j - 1].kind == HEAD_QUALIFIER))) {
+            (p[j].kind == HEAD_REQUIRES && j && (p[j - 1].kind == HEAD_GROUP || p[j - 1].kind == HEAD_QUALIFIER || p[j - 1].kind == '&' || p[j - 1].kind == ']'))) {
             return j;
         }
     }
@@ -72,6 +77,10 @@ static uint32_t before_function_suffix(HeadPieces *head) {
     uint32_t i = head->count;
     i = before_trailing_return_or_constraint(p, i);
     for (;;) {
+        if (i >= 2 && p[i - 1].kind == HEAD_WORD && p[i - 2].kind == HEAD_GROUP) {
+            --i;
+            continue;
+        }
         while (i && (p[i - 1].kind == HEAD_QUALIFIER || p[i - 1].kind == '&')) --i;
         if (i >= 2 && p[i - 1].kind == HEAD_GROUP && p[i - 2].kind == HEAD_QUALIFIER) {
             i -= 2;
@@ -104,30 +113,55 @@ static bool head_span(HeadPieces *head, DirectiveSpan *out) {
     while (name >= 2 && p[name - 1].kind == HEAD_SCOPE) {
         uint32_t qualifier;
         if (!head_name(p, name - 1, &qualifier)) break;
+        if (qualifier == 0 && name == 2) {
+            --name;
+            break;
+        }
         name = qualifier;
     }
+    if (name && p[name - 1].kind == HEAD_SCOPE) --name;
     name = before_pointer_operators(p, name);
     if (name && (p[name - 1].kind == ':' || p[name - 1].kind == ',' || p[name - 1].kind == '=')) return false;
     *out = (DirectiveSpan){p[name].before, p[name].start + 1};
     return true;
 }
 
+static bool head_word_suffix(DirectiveInput from, const DirectiveInput *end, const char *suffix) {
+    while (*suffix && directive_next(&from) == *suffix) ++suffix;
+    return !*suffix && from.index == end->index;
+}
+
 static int head_word(DirectiveInput *in, int32_t c) {
+    DirectiveInput suffix = *in;
     DirectiveWord token = directive_word(in, c, false, true, false);
     if (directive_peek(in) == '"' && gnu_raw_string_prefix(&token.raw) && directive_raw(in)) return HEAD_LITERAL;
     const char *word = token.directive;
     if (!strcmp(word, "operator")) return HEAD_OPERATOR;
     if (!strcmp(word, "requires")) return HEAD_REQUIRES;
     if (!strcmp(word, "const") || !strcmp(word, "volatile") || !strcmp(word, "override") || !strcmp(word, "final") ||
-        !strcmp(word, "noexcept") || !strcmp(word, "throw"))
+        !strcmp(word, "noexcept") || !strcmp(word, "throw") || (c == '_' && head_word_suffix(suffix, in, "_attribute__")) ||
+        !strcmp(word, "__attribute") || !strcmp(word, "__restrict") || !strcmp(word, "__restrict__") ||
+        !strcmp(word, "restrict"))
         return HEAD_QUALIFIER;
     return HEAD_WORD;
 }
 
+static void skip_head_directive(DirectiveInput *in) {
+    int32_t c;
+    while ((c = directive_next(in)) >= 0 && c != '\n') {
+        if (c == '/' && (directive_peek(in) == '/' || directive_peek(in) == '*')) {
+            bool line;
+            directive_comment(in, &line);
+            if (line) break;
+        } else if (preproc_word(c, false) || (c >= '0' && c <= '9')) {
+            directive_word(in, c, true, false, false);
+        } else if ((c == '"' || c == '\'') && directive_quoted(in, c)) break;
+    }
+}
+
 static int head_token(DirectiveInput *in, int32_t c) {
     if (c == '#') {
-        while ((c = directive_next(in)) >= 0 && c != '\n') {
-        }
+        skip_head_directive(in);
         return HEAD_DIRECTIVE;
     }
     if (preproc_word(c, false) || (c >= '0' && c <= '9'))
@@ -154,21 +188,14 @@ static void discard_consumed_head_input(DirectiveInput *in) {
 }
 
 typedef struct {
-    uint32_t depth;
+    uint32_t parent;
     HeadPiece group;
-} HeadGroups;
+} HeadGroup;
 
-static bool complete_head_piece(HeadGroups *groups, HeadPiece *piece) {
-    if (piece->kind == '(') {
-        if (!groups->depth) groups->group = (HeadPiece){HEAD_GROUP, piece->before, piece->start};
-        groups->depth++;
-        return false;
-    }
-    if (!groups->depth) return true;
-    if (piece->kind != ')' || --groups->depth) return false;
-    *piece = groups->group;
-    return true;
-}
+typedef struct {
+    HeadGroup *items;
+    uint32_t count, capacity;
+} HeadGroups;
 
 static int32_t next_head_token(DirectiveInput *in, uint32_t *start) {
     for (;;) {
@@ -188,15 +215,43 @@ typedef struct {
     enum { NO_BODY, OPEN_BODY, CLOSED_BODY } state;
 } EmptyBody;
 
-static void record_empty_body(EmptyBody *body, HeadPiece piece, HeadPieces *head, DirectiveSpans *ranges) {
-    if (piece.kind == ';' && body->state == CLOSED_BODY) directive_spans_push(ranges, body->span.start, body->span.end);
+static void record_empty_body(EmptyBody *body, HeadPiece piece, HeadPieces *head) {
     if (piece.kind == '}' && body->state == OPEN_BODY)
         body->state = CLOSED_BODY;
     else
         body->state = piece.kind == '{' && head_span(head, &body->span) ? OPEN_BODY : NO_BODY;
 }
 
-static void empty_function_ranges(TSLexer *lexer, DirectiveSpans *ranges) {
+static bool open_head_group(HeadGroups *groups, const HeadPieces *head, uint32_t *scope, HeadPiece piece) {
+    if (!directive_grow_items((void **)&groups->items, groups->count, &groups->capacity, sizeof(*groups->items))) return false;
+    groups->items[groups->count++] = (HeadGroup){*scope, {HEAD_GROUP, piece.before, piece.start}};
+    *scope = head->count;
+    return true;
+}
+
+static HeadPiece close_head_group(HeadGroups *groups, HeadPieces *head, uint32_t *scope) {
+    HeadGroup frame = groups->items[--groups->count];
+    head->count = *scope;
+    *scope = frame.parent;
+    return frame.group;
+}
+
+static bool append_head_piece(HeadPieces *head, uint32_t scope, HeadPiece piece, EmptyBody *body,
+                              EmptyDirectives *ranges, DirectiveBuffer *buffer) {
+    HeadPieces local = {.items = head->items ? head->items + scope : NULL, .count = head->count - scope};
+    if (piece.kind == ';' && body->state == CLOSED_BODY)
+        directive_set_range(ranges, buffer, &ranges->starts, body->span.start, body->span.end);
+    record_empty_body(body, piece, &local);
+    if (piece.kind == ';' || piece.kind == '{' || piece.kind == '}') {
+        head->count = scope;
+        return true;
+    }
+    if (!directive_grow_items((void **)&head->items, head->count, &head->capacity, sizeof(*head->items))) return false;
+    head->items[head->count++] = piece;
+    return true;
+}
+
+static void empty_function_ranges(TSLexer *lexer, EmptyDirectives *ranges) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
     DirectiveBuffer buffer = {.lexer = lexer, .fill_byte = position.bytes, .spaced_splices = true};
@@ -204,34 +259,26 @@ static void empty_function_ranges(TSLexer *lexer, DirectiveSpans *ranges) {
     HeadPieces head = {0};
     HeadGroups groups = {0};
     EmptyBody body = {0};
-    uint32_t end = position.bytes, start;
+    uint32_t end = position.bytes, start, scope = 0;
     int32_t token;
     while ((token = next_head_token(&in, &start)) >= 0) {
-        if (token == HEAD_DIRECTIVE && groups.depth) continue;
+        if (token == HEAD_DIRECTIVE) {
+            end = in.byte;
+            continue;
+        }
         HeadPiece piece = {token, end, start};
         end = in.byte;
-        if (!complete_head_piece(&groups, &piece)) continue;
-        record_empty_body(&body, piece, &head, ranges);
-        if (piece.kind == ';' || piece.kind == '{' || piece.kind == '}' || piece.kind == HEAD_DIRECTIVE) {
-            head.count = 0;
-        } else {
-            if (!directive_grow_items((void **)&head.items, head.count, &head.capacity, sizeof(*head.items))) break;
-            head.items[head.count++] = piece;
+        if (token == '(') {
+            if (!open_head_group(&groups, &head, &scope, piece)) break;
+            body.state = NO_BODY;
+            continue;
         }
+        if (token == ')' && groups.count) piece = close_head_group(&groups, &head, &scope);
+        if (!append_head_piece(&head, scope, piece, &body, ranges, &buffer)) break;
     }
+    free(groups.items);
     free(head.items);
     directive_release(&buffer);
 }
 
-static bool empty_function_start(const DirectiveSpans *ranges, uint32_t at) {
-    uint32_t lo = 0, hi = ranges->count;
-    while (lo < hi) {
-        uint32_t mid = lo + (hi - lo) / 2;
-        if (ranges->items[mid].end <= at)
-            lo = mid + 1;
-        else
-            hi = mid;
-    }
-    return lo < ranges->count && ranges->items[lo].start <= at;
-}
 #endif

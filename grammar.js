@@ -742,7 +742,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // ordinary declaration specifiers.
       function_definition: ($) => functionDefinition($),
 
-      _empty_function_body: () => seq('{', '}'),
       _method_definition_declarator: ($) =>
         choice(
           alias($.function_field_declarator, $.function_declarator),
@@ -1674,7 +1673,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               $._declaration_specifiers,
               sym('_empty_declarator_start'),
               field('declarator', $._method_definition_declarator),
-              field('body', alias($._empty_function_body, $.compound_statement))
+              field('body', $.compound_statement)
             )
           ),
           seq(
@@ -3252,7 +3251,7 @@ function fieldExpressionMember($) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'_empty_function_body' | 'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
+ * @param {NoInfer<GrammarSymbols<'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
  */
 function functionDefinition($) {
   const head = [optional($.ms_call_modifier), $._declaration_specifiers, optional($.ms_call_modifier)];
@@ -3264,7 +3263,7 @@ function functionDefinition($) {
         ...head,
         sym('_empty_declarator_start'),
         field('declarator', $._function_definition_declarator),
-        field('body', alias($._empty_function_body, $.compound_statement))
+        field('body', $.compound_statement)
       )
     ),
     // Only declarators that end in a parameter list take `= default;` or `= delete;`; offering the clause after any

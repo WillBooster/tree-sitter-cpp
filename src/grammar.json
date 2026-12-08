@@ -6100,13 +6100,8 @@
                 "type": "FIELD",
                 "name": "body",
                 "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_empty_function_body"
-                  },
-                  "named": true,
-                  "value": "compound_statement"
+                  "type": "SYMBOL",
+                  "name": "compound_statement"
                 }
               }
             ]
@@ -25302,13 +25297,8 @@
                     "type": "FIELD",
                     "name": "body",
                     "content": {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_empty_function_body"
-                      },
-                      "named": true,
-                      "value": "compound_statement"
+                      "type": "SYMBOL",
+                      "name": "compound_statement"
                     }
                   }
                 ]
@@ -27071,19 +27061,6 @@
           }
         ]
       }
-    },
-    "_empty_function_body": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "{"
-        },
-        {
-          "type": "STRING",
-          "value": "}"
-        }
-      ]
     },
     "_method_definition_declarator": {
       "type": "CHOICE",
@@ -35043,13 +35020,8 @@
                 "type": "FIELD",
                 "name": "body",
                 "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_empty_function_body"
-                  },
-                  "named": true,
-                  "value": "compound_statement"
+                  "type": "SYMBOL",
+                  "name": "compound_statement"
                 }
               }
             ]
