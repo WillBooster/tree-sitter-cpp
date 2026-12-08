@@ -3950,6 +3950,9 @@ int (*factory())(int){};
 int *pointer_result(){};
 int &reference_result(){};
 void C::outside(){};
+__attribute__((cold)) void cooled() {};
+__declspec(dllexport) void exported() {};
+decltype(auto) VALUE() {};
 S::operator int() {};
 ns::S::operator bool() const {};
 class Comparable { bool operator==(const Comparable&) const {}; int *pointer_result(){}; };
@@ -4078,6 +4081,34 @@ struct Annotated {
       (qualified_identifier
         (namespace_identifier)
         (identifier))
+      (parameter_list))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (attribute_specifier
+      (argument_list
+        (identifier)))
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (ms_declspec_modifier
+      (identifier))
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (placeholder_type_specifier
+      (decltype
+        (auto)))
+    (function_declarator
+      (identifier)
       (parameter_list))
     (compound_statement))
   (expression_statement)

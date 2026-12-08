@@ -8,6 +8,8 @@
 
 enum HeadToken {
     HEAD_WORD = 256,
+    HEAD_MACRO,
+    HEAD_TYPE_GROUP,
     HEAD_QUALIFIER,
     HEAD_OPERATOR,
     HEAD_SCOPE,
@@ -26,12 +28,16 @@ typedef struct {
     uint32_t count, capacity;
 } HeadPieces;
 
+static bool is_head_name_word(int kind) {
+    return kind == HEAD_WORD || kind == HEAD_MACRO;
+}
+
 static uint32_t template_name(const HeadPiece *p, uint32_t end) {
     uint32_t depth = 1;
     for (uint32_t i = end; i > 0;) {
         --i;
         if (p[i].kind == '>') ++depth;
-        if (p[i].kind == '<' && !--depth) return i && p[i - 1].kind == HEAD_WORD ? i - 1 : end;
+        if (p[i].kind == '<' && !--depth) return i && is_head_name_word(p[i - 1].kind) ? i - 1 : end;
     }
     return end;
 }
@@ -45,7 +51,7 @@ static bool head_name(const HeadPiece *p, uint32_t end, uint32_t *start) {
     uint32_t i = end - 1;
     if (p[i].kind == '>') i = template_name(p, i);
     if (p[i].kind == HEAD_GROUP && i && p[i - 1].kind == HEAD_OPERATOR) --i;
-    if (p[i].kind != HEAD_GROUP && p[i].kind != HEAD_WORD && p[i].kind != HEAD_OPERATOR) {
+    if (p[i].kind != HEAD_GROUP && !is_head_name_word(p[i].kind) && p[i].kind != HEAD_OPERATOR) {
         while (i && p[i].kind != HEAD_OPERATOR) --i;
         if (p[i].kind != HEAD_OPERATOR) return false;
     }
@@ -77,13 +83,17 @@ static uint32_t before_function_suffix(HeadPieces *head) {
     uint32_t i = head->count;
     i = before_trailing_return_or_constraint(p, i);
     for (;;) {
-        uint32_t annotation = i;
-        if (annotation && p[annotation - 1].kind == HEAD_GROUP) --annotation;
-        while (annotation && p[annotation - 1].kind == HEAD_WORD) --annotation;
-        if (annotation && annotation < i && p[annotation - 1].kind == HEAD_GROUP &&
-            (p[i - 1].kind == HEAD_WORD || (i >= 2 && p[i - 2].kind == HEAD_WORD))) {
-            i = annotation;
-            continue;
+        uint32_t end = i;
+        if (end && p[end - 1].kind == HEAD_GROUP) --end;
+        uint32_t annotation = end;
+        while (annotation && p[annotation - 1].kind == HEAD_MACRO) --annotation;
+        if (annotation && annotation < end) {
+            int previous = p[annotation - 1].kind;
+            if ((previous == HEAD_GROUP && (annotation < 2 || p[annotation - 2].kind != HEAD_TYPE_GROUP)) ||
+                previous == HEAD_QUALIFIER || previous == '&' || previous == ']') {
+                i = annotation;
+                continue;
+            }
         }
         if (i && (p[i - 1].kind == HEAD_QUALIFIER || p[i - 1].kind == '&')) {
             --i;
@@ -151,6 +161,17 @@ static int head_word(DirectiveInput *in, int32_t c) {
         !strcmp(word, "__attribute") || !strcmp(word, "__restrict") || !strcmp(word, "__restrict__") ||
         !strcmp(word, "restrict"))
         return HEAD_QUALIFIER;
+    if (!strcmp(word, "decltype") || !strcmp(word, "typeof") || !strcmp(word, "__typeof__") || !strcmp(word, "__declspec"))
+        return HEAD_TYPE_GROUP;
+    if ((c >= 'A' && c <= 'Z') || c == '_') {
+        bool upper = c != '_';
+        while (suffix.index < in->index) {
+            int32_t next = directive_next(&suffix);
+            if (next >= 'A' && next <= 'Z') upper = true;
+            else if (next != '_' && !(next >= '0' && next <= '9')) return HEAD_WORD;
+        }
+        if (upper) return HEAD_MACRO;
+    }
     return HEAD_WORD;
 }
 
