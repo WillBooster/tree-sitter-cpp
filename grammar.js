@@ -151,6 +151,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_macro_identifier_end'),
       sym('_declarator_macro_name'),
       sym('_annotation_close'),
+      sym('_empty_declarator_start'),
     ],
 
     conflicts: ($, original) => [
@@ -209,21 +210,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.type_specifier, $.typeof_specifier, $._ambiguous_name, $._logical_or_expression],
       [$.type_specifier, $.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
       [$._parameter_or_argument_head, $._named_operand],
-      [$._declarator, $.ambiguous_declarator, $._named_function_declarator],
-      [$._declarator, $._named_function_declarator],
-      [$._field_declarator, $._named_method_declarator],
-      [$.type_specifier, $._ambiguous_name],
-      [$.type_specifier, $.typeof_specifier, $._ambiguous_name],
-      [$.type_specifier, $.macro_specifier, $._ambiguous_name],
-      [$._ambiguous_name, $.qualified_type_identifier],
-      [$._declarator, $.macro_specifier, $._argument_initialized_name, $._named_function_declarator],
-      [$._declarator, $._argument_initialized_name, $._named_function_declarator],
-      [$._declarator, $.macro_specifier, $._named_function_declarator],
-      [$._function_body_pointer],
-      [$._field_declarator, $.macro_specifier, $._named_method_declarator],
-      [$._method_body_pointer],
-      [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier, $._member_macro_call],
-      [$.type_specifier, $.macro_specifier, $._diagnostic_prefix_statement],
+      [$._field_declarator, $._method_definition_declarator],
+      [$._definition_method_pointer],
+      [$._field_declarator, $._initialized_field_pointer],
+      [$._initialized_field_pointer],
+      [$._declarator, $._initialized_object_pointer],
+      [$._initialized_object_pointer],
+      [$._initialized_member_pointer],
+      [$._initialized_field_member_pointer],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -386,7 +380,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.qualified_field_identifier, $.template_method, $.template_type],
       [$.destructor_name, $._template_destructor_name],
       [$._declarator, $._function_definition_declarator],
-
       [$._declarator, $.type_specifier, $._logical_or_expression, $.va_arg_expression, $.macro_type_specifier],
       [
         $._annotation_type_specifier,
@@ -543,11 +536,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.alias_declaration,
           $.static_assert_declaration,
           $.consteval_block_declaration,
-          seq(
-            alias($._diagnostic_prefix_statement, $.expression_statement),
-            alias($._diagnostic_call_statement, $.expression_statement)
-          ),
-          alias($._line_macro_statement, $.expression_statement),
           alias($._macro_block_statement, $.expression_statement),
           alias($._annotated_declaration, $.declaration)
         ),
@@ -559,16 +547,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _annotated_declaration: ($) => seq(leadingCallAnnotation($), cppDeclaration($)),
       _annotated_function_definition: ($) => seq(leadingCallAnnotation($), functionDefinition($)),
 
-      _line_macro_statement: ($) =>
-        prec.dynamic(
-          -1,
-          choice(seq($.call_expression, sym('_macro_call_end')), seq($.identifier, sym('_macro_identifier_end')))
-        ),
-      _diagnostic_prefix_statement: ($) => $.identifier,
-      _diagnostic_call_statement: ($) => seq(alias($._diagnostic_call, $.call_expression), sym('_macro_call_end')),
-      _diagnostic_call: ($) =>
-        seq(field('function', $.identifier), field('arguments', alias($._diagnostic_arguments, $.argument_list))),
-      _diagnostic_arguments: ($) => seq('(', alias($._diagnostic_pragma_argument, $.preproc_arg), ')'),
       _macro_block_statement: ($) => seq(choice($.call_expression, $.macro_specifier), $.compound_statement),
 
       preproc_unary_expression: ($, original = missingOriginalRule()) =>
@@ -764,6 +742,72 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // ordinary declaration specifiers.
       function_definition: ($) => functionDefinition($),
 
+      _empty_function_body: () => seq('{', '}'),
+      _method_definition_declarator: ($) =>
+        choice(
+          alias($.function_field_declarator, $.function_declarator),
+          alias($._definition_method_pointer, $.pointer_declarator),
+          alias($._definition_method_reference, $.reference_declarator)
+        ),
+      _definition_method_pointer: ($) => withPointerDeclarator($, $._method_definition_declarator),
+      _definition_method_reference: ($) =>
+        prec.dynamic(1, prec.right(withReferenceDeclarator($, $._method_definition_declarator))),
+      _field_object_pointer_function: ($) =>
+        seq(
+          field('declarator', alias($._parenthesized_field_pointer, $.parenthesized_declarator)),
+          $._function_declarator_seq
+        ),
+      _parenthesized_field_pointer: ($) =>
+        parenthesizedDeclarator(
+          $,
+          choice(
+            alias($._initialized_field_pointer, $.pointer_declarator),
+            alias($._initialized_field_member_pointer, $.qualified_identifier),
+            alias($._parenthesized_field_pointer, $.parenthesized_declarator)
+          )
+        ),
+      _initialized_field_member_pointer: ($) =>
+        pointerToMember(
+          $,
+          $._initialized_field_member_pointer,
+          alias($._initialized_field_pointer, $.pointer_declarator)
+        ),
+      _initialized_field_pointer: ($) =>
+        withPointerDeclarator(
+          $,
+          choice(
+            $._field_identifier,
+            alias($.array_field_declarator, $.array_declarator),
+            alias($._initialized_field_pointer, $.pointer_declarator),
+            alias($._field_object_pointer_function, $.function_declarator)
+          )
+        ),
+      _object_pointer_function: ($) =>
+        seq(
+          field('declarator', alias($._parenthesized_object_pointer, $.parenthesized_declarator)),
+          $._function_declarator_seq
+        ),
+      _parenthesized_object_pointer: ($) =>
+        parenthesizedDeclarator(
+          $,
+          choice(
+            alias($._initialized_object_pointer, $.pointer_declarator),
+            alias($._initialized_member_pointer, $.qualified_identifier),
+            alias($._parenthesized_object_pointer, $.parenthesized_declarator)
+          )
+        ),
+      _initialized_member_pointer: ($) =>
+        pointerToMember($, $._initialized_member_pointer, alias($._initialized_object_pointer, $.pointer_declarator)),
+      _initialized_object_pointer: ($) =>
+        withPointerDeclarator(
+          $,
+          choice(
+            $._argument_initialized_name,
+            $.array_declarator,
+            alias($._initialized_object_pointer, $.pointer_declarator),
+            alias($._object_pointer_function, $.function_declarator)
+          )
+        ),
       _function_definition_declarator: ($) =>
         choice(
           $.function_declarator,
@@ -1336,6 +1380,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       init_declarator: ($) =>
         choice(
+          prec.dynamic(
+            6,
+            seq(
+              sym('_empty_declarator_start'),
+              field('declarator', alias($._object_pointer_function, $.function_declarator)),
+              field('value', $.initializer_list)
+            )
+          ),
           // Parenthesized names in `long(x)(f());` compete with a cast. A plain `Box x(Arg());` can also introduce a prototype.
           withDeclarator(
             replaceRuleField(C.grammar.rules.init_declarator, 'value', $._initializer_value),
@@ -1517,13 +1569,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(
             $.attribute_specifier,
             $.attribute_declaration,
-            alias($._trailing_macro_call_expression, $.call_expression),
             $._standalone_preproc_directive,
             ...conditionalForms('constructor_initializers')
           )
         ),
-      _constructor_initializer_branch: ($) =>
-        choice($.noexcept, $.throw_specifier, seq($._constructor_initializers, optional(','))),
+      _constructor_initializer_branch: ($) => seq($._constructor_initializers, optional(',')),
       _standalone_preproc_directive: ($) =>
         choice($.preproc_include, $.preproc_def, $.preproc_function_def, $.preproc_call),
       ...preprocIf('_in_constructor_initializers', () => sym('_constructor_initializer_branch'), 0, false),
@@ -1574,19 +1624,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           original,
           ...cppClassMembers($),
-          seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end')),
-          seq(alias($._member_macro_call, $.call_expression), sym('_macro_call_end')),
-          prec.dynamic(-1, seq($.identifier, sym('_macro_identifier_end')))
-        ),
-
-      _member_macro_call: ($) =>
-        seq(field('function', $.identifier), field('arguments', alias($._property_argument_list, $.argument_list))),
-
-      _property_argument_list: ($) => seq('(', alias($._property_argument, $.preproc_arg), ')'),
-
-      _property_argument: () =>
-        token(
-          /[a-zA-Z_][a-zA-Z_0-9:<>*&]*[ \t\r\n]+[a-zA-Z_][a-zA-Z_0-9]*[ \t\r\n]+(READ|MEMBER|WRITE|RESET|NOTIFY|BINDABLE|CONSTANT|FINAL|REQUIRED)([ \t\r\n]+[a-zA-Z_0-9]+)*/
+          seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end'))
         ),
 
       // A type before ':' can start an unnamed bit-field. Prefer its complete width even when, as in
@@ -1604,6 +1642,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           commaSep(
             choice(
               $.bitfield_clause,
+              prec.dynamic(
+                6,
+                seq(
+                  sym('_empty_declarator_start'),
+                  field('declarator', alias($._field_object_pointer_function, $.function_declarator)),
+                  field('default_value', $.initializer_list)
+                )
+              ),
               seq(
                 field('declarator', $._field_declarator),
                 optional($.bitfield_clause),
@@ -1626,7 +1672,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             2,
             seq(
               $._declaration_specifiers,
-              field('declarator', $._method_body_declarator),
+              sym('_empty_declarator_start'),
+              field('declarator', $._method_definition_declarator),
               field('body', alias($._empty_function_body, $.compound_statement))
             )
           ),
@@ -1645,16 +1692,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _constructor_specifiers: ($) => choice($._declaration_modifiers, $.explicit_function_specifier),
 
       operator_cast_definition: ($) =>
-        prec.dynamic(
-          3,
-          seq(
-            repeat($._constructor_specifiers),
-            field(
-              'declarator',
-              choice($.operator_cast, alias($.qualified_operator_cast_identifier, $.qualified_identifier))
-            ),
-            choice(field('body', choice($.compound_statement, $.try_statement)), $.delete_method_clause)
-          )
+        seq(
+          repeat($._constructor_specifiers),
+          field(
+            'declarator',
+            choice($.operator_cast, alias($.qualified_operator_cast_identifier, $.qualified_identifier))
+          ),
+          choice(field('body', choice($.compound_statement, $.try_statement)), $.delete_method_clause)
         ),
 
       operator_cast_declaration: ($) =>
@@ -1855,35 +1899,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         parenthesizedDeclarator($, alias($._initialized_parenthesized_content, $._declarator)),
 
       function_declarator: ($) => prec.dynamic(1, seq(field('declarator', $._declarator), $._function_declarator_seq)),
-
-      _empty_function_body: () => seq('{', '}'),
-      _function_body_declarator: ($) =>
-        choice(
-          alias($._named_function_declarator, $.function_declarator),
-          alias($._function_body_pointer, $.pointer_declarator),
-          alias($._function_body_reference, $.reference_declarator)
-        ),
-      _function_body_pointer: ($) => withPointerDeclarator($, $._function_body_declarator),
-      _function_body_reference: ($) =>
-        prec.dynamic(1, prec.right(withReferenceDeclarator($, $._function_body_declarator))),
-      _named_function_declarator: ($) =>
-        seq(
-          field('declarator', choice($.identifier, $.qualified_identifier, $.operator_name, $.template_function)),
-          $._function_declarator_seq
-        ),
-      _method_body_declarator: ($) =>
-        choice(
-          alias($._named_method_declarator, $.function_declarator),
-          alias($._method_body_pointer, $.pointer_declarator),
-          alias($._method_body_reference, $.reference_declarator)
-        ),
-      _method_body_pointer: ($) => withPointerDeclarator($, $._method_body_declarator),
-      _method_body_reference: ($) => prec.dynamic(1, prec.right(withReferenceDeclarator($, $._method_body_declarator))),
-      _named_method_declarator: ($) =>
-        seq(
-          field('declarator', choice($._field_identifier, $.operator_name, $.template_method)),
-          $._function_declarator_seq
-        ),
 
       function_field_declarator: ($) =>
         prec.dynamic(1, seq(field('declarator', $._field_declarator), $._function_declarator_seq)),
@@ -2611,10 +2626,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
       argument_list: ($) => choice(seq('(', ')'), $._nonempty_argument_list),
-      _nonempty_argument_list: ($) =>
-        seq('(', choice(callArguments($), alias($._diagnostic_pragma_argument, $.preproc_arg)), ')'),
-      _diagnostic_pragma_argument: () =>
-        token(/(GCC|clang)[ \t]+diagnostic[ \t]+(push|pop|(warning|ignored|error|fatal)[ \t]+"[^"\r\n]*")/),
+      _nonempty_argument_list: ($) => seq('(', callArguments($), ')'),
 
       operator_argument: () =>
         choice(
@@ -3240,7 +3252,7 @@ function fieldExpressionMember($) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'_empty_function_body' | '_function_body_declarator' | 'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
+ * @param {NoInfer<GrammarSymbols<'_empty_function_body' | 'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
  */
 function functionDefinition($) {
   const head = [optional($.ms_call_modifier), $._declaration_specifiers, optional($.ms_call_modifier)];
@@ -3250,7 +3262,8 @@ function functionDefinition($) {
       2,
       seq(
         ...head,
-        field('declarator', $._function_body_declarator),
+        sym('_empty_declarator_start'),
+        field('declarator', $._function_definition_declarator),
         field('body', alias($._empty_function_body, $.compound_statement))
       )
     ),

@@ -3941,10 +3941,10 @@ Empty function bodies before semicolons and initialized function pointers
 ==================
 
 void f(){};
-class C { void f(){}; };
+class C { public: void f(){}; };
 int x{};
-void (*callback)(){};
-class D { void (*member)(){}; };
+void (*callbacks[2])(){};
+class D { void (D::*member)(){}; };
 int *pointer_result(){};
 int &reference_result(){};
 void C::outside(){};
@@ -3964,6 +3964,7 @@ class Comparable { bool operator==(const Comparable&) const {}; int *pointer_res
   (class_specifier
     (type_identifier)
     (field_declaration_list
+      (access_specifier)
       (function_definition
         (primitive_type)
         (function_declarator
@@ -3981,7 +3982,9 @@ class Comparable { bool operator==(const Comparable&) const {}; int *pointer_res
       (function_declarator
         (parenthesized_declarator
           (pointer_declarator
-            (identifier)))
+            (array_declarator
+              (identifier)
+              (number_literal))))
         (parameter_list))
       (initializer_list)))
   (class_specifier
@@ -3991,8 +3994,10 @@ class Comparable { bool operator==(const Comparable&) const {}; int *pointer_res
         (primitive_type)
         (function_declarator
           (parenthesized_declarator
-            (pointer_declarator
-              (field_identifier)))
+            (qualified_identifier
+              (namespace_identifier)
+              (pointer_declarator
+                (field_identifier))))
           (parameter_list))
         (initializer_list))))
   (function_definition

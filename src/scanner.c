@@ -4,6 +4,7 @@
 #include "conditionalMacro.h"
 #include "emptyDirectives.h"
 #include "cppTrivia.h"
+#include "emptyFunctionBodies.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -50,6 +51,7 @@ enum TokenType {
     MACRO_IDENTIFIER_END,
     DECLARATOR_MACRO_NAME,
     ANNOTATION_CLOSE,
+    EMPTY_DECLARATOR_START,
     TOKEN_COUNT
 };
 
@@ -81,6 +83,8 @@ typedef struct {
 
 typedef struct {
     EmptyDirectives directives;
+    DirectiveSpans function_starts;
+    bool function_starts_ready, function_starts_built;
     bool pending_template_close;
     uint32_t pending_macro_identifiers;
     /// The byte after the last null directive scanned, which ends a line like a newline; zero when none.
@@ -185,6 +189,7 @@ void *tree_sitter_cpp_external_scanner_create(void) {
 
 void tree_sitter_cpp_external_scanner_destroy(void *payload) {
     Scanner *scanner = (Scanner *)payload;
+    free(scanner->function_starts.items);
     empty_directives_release(&scanner->directives);
     ts_free(scanner);
 }
@@ -193,7 +198,8 @@ enum {
     SERIALIZED_READY = 1,
     SERIALIZED_PENDING_TEMPLATE_CLOSE = 2,
     SERIALIZED_ANCHORED = 4,
-    SERIALIZED_FLAGS = SERIALIZED_READY | SERIALIZED_PENDING_TEMPLATE_CLOSE | SERIALIZED_ANCHORED,
+    SERIALIZED_FUNCTIONS = 8,
+    SERIALIZED_FLAGS = SERIALIZED_FUNCTIONS | SERIALIZED_READY | SERIALIZED_PENDING_TEMPLATE_CLOSE | SERIALIZED_ANCHORED,
     SERIALIZED_PREFIX = 1 + 2 * sizeof(uint32_t),
 };
 
@@ -201,7 +207,7 @@ unsigned tree_sitter_cpp_external_scanner_serialize(void *payload, char *buffer)
     Scanner *scanner = (Scanner *)payload;
     _Static_assert(SERIALIZED_PREFIX + MAX_DELIMITER_LENGTH * sizeof(int32_t) < TREE_SITTER_SERIALIZATION_BUFFER_SIZE,
                    "Serialized scanner state is too long!");
-    buffer[0] = (scanner->directives.ready ? SERIALIZED_READY : 0) |
+    buffer[0] = (scanner->function_starts_ready ? SERIALIZED_FUNCTIONS : 0) | (scanner->directives.ready ? SERIALIZED_READY : 0) |
         (scanner->directives.anchored ? SERIALIZED_ANCHORED : 0) |
         (scanner->pending_template_close ? SERIALIZED_PENDING_TEMPLATE_CLOSE : 0);
     if (!scanner->pending_template_close && !scanner->pending_macro_identifiers && !scanner->null_directive_end &&
@@ -218,6 +224,7 @@ unsigned tree_sitter_cpp_external_scanner_serialize(void *payload, char *buffer)
 void tree_sitter_cpp_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
     Scanner *scanner = (Scanner *)payload;
     reset(scanner);
+    scanner->function_starts_ready = length && (buffer[0] & SERIALIZED_FUNCTIONS);
     scanner->directives.ready = length && (buffer[0] & SERIALIZED_READY);
     scanner->directives.anchored = length && (buffer[0] & SERIALIZED_ANCHORED);
     size_t prefix = SERIALIZED_PREFIX;
@@ -234,7 +241,7 @@ bool tree_sitter_cpp_external_scanner_scan(void *payload, TSLexer *lexer, const 
     Scanner *scanner = (Scanner *)payload;
     const EmptyDirectives *state = &scanner->directives;
     int32_t look = lexer->lookahead;
-    if (look > 0 && look < 0x80 && look != '\\' && state->ready && !state->starts && !state->failed &&
+    if (scanner->function_starts_ready && look > 0 && look < 0x80 && look != '\\' && state->ready && !state->starts && !state->failed &&
         !scanner->pending_template_close && !has_unspaced_cpp_tokens(valid_symbols)) {
         if (look == ' ' || (uint32_t)(look - '\t') < 5) {
             return scan_token_spaced_fast(scanner, lexer, valid_symbols);
@@ -258,7 +265,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
     memcpy(&v6, valid_symbols + PREPROC_NEWLINE, sizeof v6);
     memcpy(&v19, valid_symbols + GNU_RAW_STRING_BODY, sizeof v19);
     memcpy(&v37, valid_symbols + MACRO_CALL_END, sizeof v37);
-    return (v0 | v5 | v6 | v19 | v37) != 0 || valid_symbols[ANNOTATION_CLOSE];
+    return (v0 | v5 | v6 | v19 | v37) != 0 || valid_symbols[ANNOTATION_CLOSE] || valid_symbols[EMPTY_DECLARATOR_START];
 }
 
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {
@@ -293,16 +300,43 @@ static SCANNER_NOINLINE bool scan_token_slow(Scanner *scanner, TSLexer *lexer, c
     return true;
 }
 
+static bool initialize_function_starts(Scanner *scanner, TSLexer *lexer) {
+    lexer->mark_end(lexer);
+    if (!scanner->function_starts_built) {
+        empty_function_ranges(lexer, &scanner->function_starts);
+        scanner->function_starts_built = true;
+    }
+    scanner->function_starts_ready = true;
+    lexer->result_symbol = DIRECTIVE_CONTEXT;
+    return true;
+}
+
+static bool scan_empty_declarator_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    if (!valid_symbols[EMPTY_DECLARATOR_START] || !scanner->function_starts.count) return false;
+    TSLexerPosition pos;
+    lexer->get_position(lexer, &pos);
+    if (!empty_function_start(&scanner->function_starts, pos.bytes)) return false;
+    while (is_cpp_space(lexer->lookahead)) lexer->advance(lexer, true);
+    lexer->mark_end(lexer);
+    lexer->result_symbol = EMPTY_DECLARATOR_START;
+    return true;
+}
+
+// code-gauge-allow functionCognitiveComplexity -- External tokens with overlapping prefixes must be dispatched in parser-state order.
 static bool scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     EmptyDirectives *state = &scanner->directives;
+    if (valid_symbols[DIRECTIVE_CONTEXT] && !scanner->function_starts_ready) {
+        return state->ready ? initialize_function_starts(scanner, lexer)
+            : empty_directives_initialize(state, lexer, DIRECTIVE_CONTEXT);
+    }
     if (only_extras_valid(state, valid_symbols)) return scan_extras(scanner, lexer, valid_symbols);
-    if (!state->ready && valid_symbols[DIRECTIVE_CONTEXT]) return empty_directives_initialize(state, lexer, DIRECTIVE_CONTEXT);
     bool error_recovery = in_error_recovery(valid_symbols);
     if (scan_empty_directive_extra(state, lexer, valid_symbols, error_recovery)) return true;
     if (error_recovery) return scan_error_recovery_directive(scanner, lexer, valid_symbols);
     if (valid_symbols[RAW_STRING_DELIMITER] || valid_symbols[RAW_STRING_CONTENT]) {
         return scan_raw_string_token(scanner, lexer, valid_symbols);
     }
+    if (scan_empty_declarator_start(scanner, lexer, valid_symbols)) return true;
     if (valid_symbols[ANNOTATION_CLOSE]) return scan_annotation_close(scanner, lexer, valid_symbols);
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END]) {
         return scan_macro_statement_end(scanner, lexer, valid_symbols);
@@ -498,10 +532,10 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 41, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 42, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || valid_symbols[DECLARATOR_MACRO_NAME] ||
-        valid_symbols[ANNOTATION_CLOSE]) {
+        valid_symbols[ANNOTATION_CLOSE] || valid_symbols[EMPTY_DECLARATOR_START]) {
         return false;
     }
     return empty_directives_only_valid(valid_symbols, extras, sizeof extras);

@@ -960,10 +960,6 @@
           "named": true
         },
         {
-          "type": "preproc_arg",
-          "named": true
-        },
-        {
           "type": "preproc_defined",
           "named": true
         },
@@ -2708,10 +2704,6 @@
           "named": true
         },
         {
-          "type": "call_expression",
-          "named": true
-        },
-        {
           "type": "explicit_function_specifier",
           "named": true
         },
@@ -3827,10 +3819,6 @@
           "named": true
         },
         {
-          "type": "identifier",
-          "named": true
-        },
-        {
           "type": "macro_specifier",
           "named": true
         },
@@ -4562,10 +4550,6 @@
         },
         {
           "type": "attribute_specifier",
-          "named": true
-        },
-        {
-          "type": "call_expression",
           "named": true
         },
         {
@@ -7079,10 +7063,6 @@
           "named": true
         },
         {
-          "type": "identifier",
-          "named": true
-        },
-        {
           "type": "import_declaration",
           "named": true
         },
@@ -7116,10 +7096,6 @@
         },
         {
           "type": "namespace_definition",
-          "named": true
-        },
-        {
-          "type": "noexcept",
           "named": true
         },
         {
@@ -7184,10 +7160,6 @@
         },
         {
           "type": "template_instantiation",
-          "named": true
-        },
-        {
-          "type": "throw_specifier",
           "named": true
         },
         {
@@ -7385,10 +7357,6 @@
           "named": true
         },
         {
-          "type": "identifier",
-          "named": true
-        },
-        {
           "type": "import_declaration",
           "named": true
         },
@@ -7422,10 +7390,6 @@
         },
         {
           "type": "namespace_definition",
-          "named": true
-        },
-        {
-          "type": "noexcept",
           "named": true
         },
         {
@@ -7490,10 +7454,6 @@
         },
         {
           "type": "template_instantiation",
-          "named": true
-        },
-        {
-          "type": "throw_specifier",
           "named": true
         },
         {
@@ -7663,10 +7623,6 @@
           "named": true
         },
         {
-          "type": "identifier",
-          "named": true
-        },
-        {
           "type": "import_declaration",
           "named": true
         },
@@ -7700,10 +7656,6 @@
         },
         {
           "type": "namespace_definition",
-          "named": true
-        },
-        {
-          "type": "noexcept",
           "named": true
         },
         {
@@ -7768,10 +7720,6 @@
         },
         {
           "type": "template_instantiation",
-          "named": true
-        },
-        {
-          "type": "throw_specifier",
           "named": true
         },
         {
@@ -8047,10 +7995,6 @@
           "named": true
         },
         {
-          "type": "identifier",
-          "named": true
-        },
-        {
           "type": "import_declaration",
           "named": true
         },
@@ -8084,10 +8028,6 @@
         },
         {
           "type": "namespace_definition",
-          "named": true
-        },
-        {
-          "type": "noexcept",
           "named": true
         },
         {
@@ -8152,10 +8092,6 @@
         },
         {
           "type": "template_instantiation",
-          "named": true
-        },
-        {
-          "type": "throw_specifier",
           "named": true
         },
         {
@@ -8353,10 +8289,6 @@
           "named": true
         },
         {
-          "type": "identifier",
-          "named": true
-        },
-        {
           "type": "import_declaration",
           "named": true
         },
@@ -8390,10 +8322,6 @@
         },
         {
           "type": "namespace_definition",
-          "named": true
-        },
-        {
-          "type": "noexcept",
           "named": true
         },
         {
@@ -8458,10 +8386,6 @@
         },
         {
           "type": "template_instantiation",
-          "named": true
-        },
-        {
-          "type": "throw_specifier",
           "named": true
         },
         {
@@ -10063,10 +9987,6 @@
         },
         {
           "type": "attribute_specifier",
-          "named": true
-        },
-        {
-          "type": "call_expression",
           "named": true
         },
         {
