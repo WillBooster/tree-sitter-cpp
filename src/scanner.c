@@ -557,7 +557,10 @@ static bool skip_follower_attribute(Scanner *scanner, TSLexer *lexer, int32_t de
 static bool word_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const AsciiWord *word, int32_t first) {
     if (word->lower) return first != '_' && !signature_suffix_word(word);
     bool newline = false;
-    return skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && lexer->lookahead == '(';
+    if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
+    if (lexer->lookahead == '(') return true;
+    AsciiWord declarator = {0};
+    return !newline && scan_ascii_word(lexer, &declarator) && declarator.lower && !signature_suffix_word(&declarator);
 }
 
 typedef struct {
@@ -856,20 +859,29 @@ static bool scan_method_macro_body_end(Scanner *scanner, TSLexer *lexer) {
     return preproc_identifier_character(c, false) && scan_member_after_body_macro(scanner, lexer);
 }
 
+static bool scan_member_after_type(Scanner *scanner, TSLexer *lexer, bool *newline) {
+    if (!skip_cpp_trivia(lexer, newline, &scanner->directives, NULL)) return false;
+    int32_t c = lexer->lookahead;
+    if (c == '*' || c == '&' || c == ':') return true;
+    AsciiWord name = {0};
+    return preproc_identifier_character(c, false) && scan_ascii_word(lexer, &name) && name.lower && !signature_suffix_word(&name);
+}
+
 static bool scan_member_after_body_macro(Scanner *scanner, TSLexer *lexer) {
-    bool newline = false;
     AsciiWord word = {0};
-    if (!scan_ascii_word(lexer, &word)) return false;
-    if (signature_suffix_word(&word) || !skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
-    if (lexer->lookahead != '(') return true;
-    if (word.lower) return !can_name_annotation_call(&word);
+    bool newline = false;
+    if (!scan_ascii_word(lexer, &word) || signature_suffix_word(&word)) return false;
+    if (word.lower) return true;
+    if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
+    if (lexer->lookahead != '(') return scan_member_after_type(scanner, lexer, &newline);
+
     const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
-    bool after_call_newline = false;
     if (!function_macro_modifier_balanced(lexer, '(', ')', &trivia) ||
-        !skip_cpp_trivia(lexer, &after_call_newline, &scanner->directives, NULL)) return false;
-    AsciiWord next = {0};
-    return after_call_newline && scan_ascii_word(lexer, &next) && next.lower &&
-        !signature_suffix_word(&next) && !can_name_annotation_call(&next);
+        !skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
+    if (lexer->lookahead == '[') return true;
+    AsciiWord type = {0};
+    if (!scan_ascii_word(lexer, &type) || signature_suffix_word(&type)) return false;
+    return type.lower || scan_member_after_type(scanner, lexer, &newline);
 }
 
 // Sets `*end` to the byte of the first character after the trivia.

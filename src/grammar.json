@@ -186,7 +186,7 @@
         },
         {
           "type": "PREC_DYNAMIC",
-          "value": -3,
+          "value": -16,
           "content": {
             "type": "ALIAS",
             "content": {
@@ -31559,7 +31559,7 @@
     },
     "_template_macro_function_definition": {
       "type": "PREC_DYNAMIC",
-      "value": -10,
+      "value": -1,
       "content": {
         "type": "SEQ",
         "members": [
@@ -37554,7 +37554,7 @@
                     },
                     {
                       "type": "PREC_DYNAMIC",
-                      "value": -10,
+                      "value": -1,
                       "content": {
                         "type": "FIELD",
                         "name": "body",
@@ -37801,8 +37801,21 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "function_declarator"
+                "type": "PREC_DYNAMIC",
+                "value": -6,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "function_declarator"
+                }
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_qualified_constructor_declarator"
+                },
+                "named": true,
+                "value": "function_declarator"
               },
               {
                 "type": "ALIAS",
@@ -37912,8 +37925,21 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "function_declarator"
+                "type": "PREC_DYNAMIC",
+                "value": -6,
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "function_declarator"
+                }
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_qualified_constructor_declarator"
+                },
+                "named": true,
+                "value": "function_declarator"
               },
               {
                 "type": "ALIAS",
@@ -37944,6 +37970,36 @@
           "value": ";"
         }
       ]
+    },
+    "_qualified_constructor_declarator": {
+      "type": "PREC_DYNAMIC",
+      "value": 3,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "declarator",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "qualified_identifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "destructor_name"
+                }
+              ]
+            }
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_function_declarator_seq"
+          }
+        ]
+      }
     },
     "_enclosing_class_name": {
       "type": "CHOICE",
@@ -50346,6 +50402,15 @@
     [
       "_named_class_head",
       "_class_name"
+    ],
+    [
+      "_declarator",
+      "_qualified_constructor_declarator"
+    ],
+    [
+      "_declarator",
+      "_qualified_constructor_declarator",
+      "_logical_or_expression"
     ],
     [
       "_declarator",

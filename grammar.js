@@ -290,6 +290,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, $.type_specifier, $.macro_specifier, $._macro_attribute_call, $._enclosing_class_name],
       [$._class_declaration_item, $._named_class_head],
       [$._named_class_head, $._class_name],
+      [$._declarator, $._qualified_constructor_declarator],
+      [$._declarator, $._qualified_constructor_declarator, $._logical_or_expression],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -573,7 +575,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.import_declaration,
           $.global_module_fragment_declaration,
           $.private_module_fragment_declaration,
-          prec.dynamic(-3, alias($._macro_block_statement, $.expression_statement)),
+          prec.dynamic(-16, alias($._macro_block_statement, $.expression_statement)),
           alias($.constructor_or_destructor_definition, $.function_definition),
           alias($.operator_cast_definition, $.function_definition),
           alias($.operator_cast_declaration, $.declaration),
@@ -1125,7 +1127,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _template_macro_function_definition: ($) =>
         prec.dynamic(
-          -10,
+          -1,
           seq(
             $._declaration_specifiers,
             field('declarator', sym('_function_body_declarator')),
@@ -1827,7 +1829,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               choice(
                 $.default_method_clause,
                 $.delete_method_clause,
-                prec.dynamic(-10, field('body', alias($._method_macro_body, $.call_expression)))
+                prec.dynamic(-1, field('body', alias($._method_macro_body, $.call_expression)))
               )
             )
           )
@@ -1874,7 +1876,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           repeat($._constructor_specifiers),
           field(
             'declarator',
-            choice($.function_declarator, alias($._annotated_constructor_declarator, $.function_declarator))
+            choice(
+              prec.dynamic(-6, $.function_declarator),
+              alias($._qualified_constructor_declarator, $.function_declarator),
+              alias($._annotated_constructor_declarator, $.function_declarator)
+            )
           ),
           choice(
             seq(optional($._constructor_initializers), field('body', $.compound_statement)),
@@ -1896,10 +1902,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           repeat($._constructor_specifiers),
           field(
             'declarator',
-            choice($.function_declarator, alias($._annotated_constructor_declarator, $.function_declarator))
+            choice(
+              prec.dynamic(-6, $.function_declarator),
+              alias($._qualified_constructor_declarator, $.function_declarator),
+              alias($._annotated_constructor_declarator, $.function_declarator)
+            )
           ),
           optional($._constructor_prefix),
           ';'
+        ),
+
+      _qualified_constructor_declarator: ($) =>
+        prec.dynamic(
+          3,
+          seq(field('declarator', choice($.qualified_identifier, $.destructor_name)), $._function_declarator_seq)
         ),
 
       _enclosing_class_name: ($) => choice($.identifier, alias(sym('_member_macro_type_name'), $.identifier)),
