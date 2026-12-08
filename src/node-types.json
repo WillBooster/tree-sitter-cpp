@@ -7030,6 +7030,10 @@
         "required": false,
         "types": [
           {
+            "type": "array_declarator",
+            "named": true
+          },
+          {
             "type": "function_declarator",
             "named": true
           },
@@ -7356,6 +7360,10 @@
         "required": false,
         "types": [
           {
+            "type": "array_declarator",
+            "named": true
+          },
+          {
             "type": "function_declarator",
             "named": true
           },
@@ -7673,6 +7681,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "array_declarator",
+            "named": true
+          },
           {
             "type": "function_declarator",
             "named": true
@@ -8088,6 +8100,10 @@
         "required": false,
         "types": [
           {
+            "type": "array_declarator",
+            "named": true
+          },
+          {
             "type": "function_declarator",
             "named": true
           },
@@ -8413,6 +8429,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "array_declarator",
+            "named": true
+          },
           {
             "type": "function_declarator",
             "named": true

@@ -154,6 +154,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_declarator_macro_call_name'),
       sym('_constructor_macro_call_name'),
       sym('_standalone_macro_call_name'),
+      sym('_leading_method_macro_name'),
     ],
 
     conflicts: ($, original) => [
@@ -258,6 +259,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, sym('_function_body_unattributed_object')],
       [sym('_function_body_object_attributed')],
       [sym('_method_body_object_attributed')],
+      [sym('_function_body_unattributed_object'), sym('_function_body_attributed_name')],
+      [sym('_method_body_unattributed_object'), sym('_method_body_attributed_name')],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -1416,8 +1419,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       variadic_reference_declarator: ($) => withReferenceDeclarator($, $._variadic_declarator),
 
+      _nonempty_braced_initializer: ($) => seq('{', $._initializer_sequence, '}'),
+
       init_declarator: ($) =>
         choice(
+          seq(
+            field('declarator', $._declarator),
+            field('value', alias($._nonempty_braced_initializer, $.initializer_list))
+          ),
           prec.dynamic(
             3,
             seq(
@@ -1700,6 +1709,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           commaSep(
             choice(
               $.bitfield_clause,
+              seq(
+                field('declarator', $._field_declarator),
+                field('default_value', alias($._nonempty_braced_initializer, $.initializer_list))
+              ),
               prec.dynamic(
                 3,
                 seq(
@@ -1920,10 +1933,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _function_exception_specification: ($) =>
         choice($.noexcept, $.throw_specifier, repeat1(alias($._declarator_macro_specifier, $.macro_specifier))),
 
+      macro_specifier: ($, original = missingOriginalRule()) =>
+        choice(original, prec.dynamic(5, field('name', alias(sym('_leading_method_macro_name'), $.identifier)))),
+
       _object_macro_annotation: ($) =>
         seq(
           field('name', alias(sym('_declarator_macro_call_name'), $.identifier)),
-          field('arguments', $.argument_list)
+          field('arguments', alias($._nonempty_argument_list, $.argument_list))
         ),
 
       // An unexpanded macro in place of the exception specification, as in `int f() NOEXCEPT {}`. The scanner admits only
@@ -3576,16 +3592,27 @@ function bodyDeclarators(kind, name) {
         alias(rule('function'), $.function_declarator),
         alias(rule('pointer'), $.pointer_declarator),
         alias(rule('reference'), $.reference_declarator),
+        alias(rule('array'), $.array_declarator),
         alias(rule('group'), $.parenthesized_declarator)
       ),
     [prefix + 'function']: ($) =>
       prec.dynamic(
         1,
         seq(
-          field('declarator', choice(rule('name'), alias(rule('group'), $.parenthesized_declarator))),
+          field(
+            'declarator',
+            choice(
+              rule('name'),
+              alias(rule('attributed_name'), $.attributed_declarator),
+              alias(rule('group'), $.parenthesized_declarator)
+            )
+          ),
           $._function_declarator_seq
         )
       ),
+    [prefix + 'attributed_name']: ($) => seq(rule('name'), repeat1($.attribute_declaration)),
+    [prefix + 'array']: ($) =>
+      withDeclarator(C.grammar.rules.array_declarator, alias(rule('group'), $.parenthesized_declarator)),
     [prefix + 'pointer']: ($) => withPointerDeclarator($, rule('declarator')),
     [prefix + 'reference']: ($) => prec.dynamic(1, prec.right(withReferenceDeclarator($, rule('declarator')))),
     [prefix + 'group']: ($) => parenthesizedDeclarator($, rule('declarator')),

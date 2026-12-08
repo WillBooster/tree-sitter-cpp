@@ -53,6 +53,7 @@ enum TokenType {
     DECLARATOR_MACRO_CALL_NAME,
     CONSTRUCTOR_MACRO_CALL_NAME,
     STANDALONE_MACRO_CALL_NAME,
+    LEADING_METHOD_MACRO_NAME,
     TOKEN_COUNT
 };
 
@@ -267,7 +268,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
-    return valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME];
+    return valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] || valid_symbols[LEADING_METHOD_MACRO_NAME];
 }
 
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {
@@ -422,6 +423,15 @@ static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newli
 }
 
 /// A call starting a later line may introduce a separate definition after a standalone macro.
+static bool followed_by_acronym_method(Scanner *scanner, TSLexer *lexer) {
+    AsciiWord type = {0}, method = {0};
+    bool newline = false;
+    if (!scan_ascii_word(lexer, &type) || !type.upper || !type.lower ||
+        !skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) || newline) return false;
+    return scan_ascii_word(lexer, &method) && method.upper && !method.lower &&
+        skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && !newline && lexer->lookahead == '(';
+}
+
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     if (lexer->lookahead == '/') {
         note_later_line_comment(scanner, lexer, newline);
@@ -442,6 +452,10 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     if (lexer->lookahead == '(')
         return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
     lexer->result_symbol = DECLARATOR_MACRO_NAME;
+    if (!line_end && valid_symbols[LEADING_METHOD_MACRO_NAME] && lexer->lookahead >= 'A' && lexer->lookahead <= 'Z') {
+        lexer->result_symbol = LEADING_METHOD_MACRO_NAME;
+        return followed_by_acronym_method(scanner, lexer);
+    }
     return valid_symbols[DECLARATOR_MACRO_NAME] && scan_declarator_continuation(scanner, lexer, newline);
 }
 
@@ -582,7 +596,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 44, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 45, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
         valid_symbols[ANNOTATION_CLOSE]) {

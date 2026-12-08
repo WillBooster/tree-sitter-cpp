@@ -546,3 +546,49 @@ struct API_ATTRIBUTE(empty_bases) Adapter : Base {
                 declarator: (field_identifier)
                 parameters: (parameter_list))
               body: (compound_statement))))))))
+
+================================================================================
+Declaration macros preserve method names and object initializers
+================================================================================
+
+struct Account {
+    API Amount GET(Currency);
+    Map entries GUARDED_BY(mutex){};
+};
+Guard CONCAT(lock_, __LINE__){mutex};
+
+---
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (macro_specifier
+          (identifier))
+        (type_identifier)
+        (function_declarator
+          (field_identifier)
+          (parameter_list
+            (parameter_declaration
+              (type_identifier)))))
+      (field_declaration
+        (type_identifier)
+        (field_identifier)
+        (macro_specifier
+          (identifier)
+          (argument_list
+            (identifier)))
+        (initializer_list))))
+  (declaration
+    (type_identifier)
+    (init_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (type_identifier))
+          (parameter_declaration
+            (type_identifier))))
+      (initializer_list
+        (identifier)))))
