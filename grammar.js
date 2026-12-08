@@ -155,7 +155,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_constructor_macro_call_name'),
       sym('_standalone_macro_call_name'),
       sym('_leading_method_macro_name'),
-      sym('_method_macro_body_name'),
     ],
 
     conflicts: ($, original) => [
@@ -1751,7 +1750,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               choice(
                 $.default_method_clause,
                 $.delete_method_clause,
-                field('body', alias($._method_macro_body, $.call_expression))
+                prec.dynamic(-10, field('body', alias($._method_macro_body, $.call_expression)))
               )
             )
           )
@@ -1759,7 +1758,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _method_macro_body: ($) =>
         seq(
-          field('function', alias(sym('_method_macro_body_name'), $.identifier)),
+          field('function', choice($.identifier, alias(sym('_declarator_macro_call_name'), $.identifier))),
           field('arguments', $.argument_list)
         ),
 

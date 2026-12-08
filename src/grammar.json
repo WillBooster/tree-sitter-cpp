@@ -37321,16 +37321,20 @@
                       "name": "delete_method_clause"
                     },
                     {
-                      "type": "FIELD",
-                      "name": "body",
+                      "type": "PREC_DYNAMIC",
+                      "value": -10,
                       "content": {
-                        "type": "ALIAS",
+                        "type": "FIELD",
+                        "name": "body",
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "_method_macro_body"
-                        },
-                        "named": true,
-                        "value": "call_expression"
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_method_macro_body"
+                          },
+                          "named": true,
+                          "value": "call_expression"
+                        }
                       }
                     }
                   ]
@@ -37348,13 +37352,22 @@
           "type": "FIELD",
           "name": "function",
           "content": {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_method_macro_body_name"
-            },
-            "named": true,
-            "value": "identifier"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_declarator_macro_call_name"
+                },
+                "named": true,
+                "value": "identifier"
+              }
+            ]
           }
         },
         {
@@ -51268,10 +51281,6 @@
     {
       "type": "SYMBOL",
       "name": "_leading_method_macro_name"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_method_macro_body_name"
     }
   ],
   "inline": [
