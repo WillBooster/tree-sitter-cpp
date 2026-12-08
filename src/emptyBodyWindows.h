@@ -61,22 +61,13 @@ static bool plain_boundary_line(const char *p, const char *limit, const char *be
 
 typedef struct {
     DirectiveScan lexical;
-    const char *next, *boundary;
+    const char *next, *boundary, *plain_end;
     uint32_t parentheses;
     bool directive, parameters;
 } BodyBoundary;
 
-static void advance_body_boundary(BodyBoundary *cursor, const char *p) {
-    unsigned char c = (unsigned char)*p;
-    DirectiveScan *scan = &cursor->lexical;
-    bool spliced = scan->splice || (scan->pair && scan->pair != c);
-    directive_scan_feed(scan, c);
-    if (cursor->directive) {
-        if (directive_newline(c) && !spliced && scan->mode == SCAN_CODE) cursor->directive = false;
-        return;
-    }
-    if (scan->mode != SCAN_CODE) return;
-    switch (c) {
+static void note_body_punctuation(BodyBoundary *cursor, const char *p) {
+    switch (*p) {
         case '#': cursor->directive = true; break;
         case '(': ++cursor->parentheses; break;
         case ')':
@@ -92,8 +83,54 @@ static void advance_body_boundary(BodyBoundary *cursor, const char *p) {
     }
 }
 
+static void advance_body_boundary(BodyBoundary *cursor, const char *p) {
+    unsigned char c = (unsigned char)*p;
+    DirectiveScan *scan = &cursor->lexical;
+    bool spliced = scan->splice || (scan->pair && scan->pair != c);
+    directive_scan_feed(scan, c);
+    if (cursor->directive) {
+        if (directive_newline(c) && !spliced && scan->mode == SCAN_CODE) cursor->directive = false;
+        return;
+    }
+    if (scan->mode != SCAN_CODE) return;
+    note_body_punctuation(cursor, p);
+}
+
+// A complete plain token preceding whitespace or punctuation cannot continue into a raw string prefix or digit separator.
+static const char *plain_body_prefix(BodyBoundary *cursor, const char *p, const char *end) {
+    const char *restart = p;
+    for (; p < end && !uncertain_head_byte(*p); ++p) {
+        switch (*p) {
+            case '(': case ')': case '{': case '}': case ';':
+                if (!cursor->directive) note_body_punctuation(cursor, p);
+                break;
+            case '\r': case '\n':
+                cursor->directive = false;
+                break;
+            case ' ': case '\t':
+                break;
+            default:
+                continue;
+        }
+        restart = p + 1;
+    }
+    cursor->plain_end = p;
+    return restart;
+}
+
 static const char *lexical_body_start(BodyBoundary *cursor, const char *brace) {
-    while (cursor->next < brace) advance_body_boundary(cursor, cursor->next++);
+    while (cursor->next < brace) {
+        DirectiveScan *scan = &cursor->lexical;
+        if ((!cursor->plain_end || cursor->next >= cursor->plain_end) &&
+            scan->mode == SCAN_CODE && !scan->splice && !scan->pair) {
+            const char *after = plain_body_prefix(cursor, cursor->next, brace);
+            if (after != cursor->next) {
+                cursor->next = after;
+                if (after == brace) break;
+            }
+        }
+        advance_body_boundary(cursor, cursor->next++);
+    }
     return cursor->parameters || cursor->parentheses ? cursor->boundary : NULL;
 }
 
