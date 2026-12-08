@@ -132,7 +132,6 @@ examples/leveldb/util/env_test.cc
 examples/leveldb/util/env_windows.cc
 examples/llvm/llvm/include/llvm/ADT/ArrayRef.h
 examples/llvm/llvm/include/llvm/ADT/GenericUniformityImpl.h
-examples/llvm/llvm/include/llvm/ADT/ImmutableSet.h
 examples/llvm/llvm/include/llvm/ADT/PointerEmbeddedInt.h
 examples/llvm/llvm/include/llvm/ADT/Repeated.h
 examples/llvm/llvm/include/llvm/ADT/iterator_range.h
@@ -154,21 +153,14 @@ examples/llvm/llvm/lib/Support/rpmalloc/rpmalloc.h
 examples/llvm/llvm/lib/Support/rpmalloc/rpnew.h
 examples/obs-studio/frontend/OBSApp.cpp
 examples/obs-studio/frontend/api/obs-frontend-api.h
-examples/obs-studio/frontend/components/AbsoluteSlider.hpp
 examples/obs-studio/frontend/components/OBSSourceLabel.cpp
-examples/obs-studio/frontend/components/SceneTree.hpp
 examples/obs-studio/frontend/components/UrlPushButton.cpp
-examples/obs-studio/frontend/components/UrlPushButton.hpp
 examples/obs-studio/frontend/components/VolumeControl.cpp
-examples/obs-studio/frontend/components/VolumeMeter.hpp
 examples/obs-studio/frontend/components/VolumeName.hpp
 examples/obs-studio/frontend/dialogs/OBSAbout.cpp
 examples/obs-studio/frontend/dialogs/OBSBasicProperties.cpp
-examples/obs-studio/frontend/dialogs/OBSMissingFiles.hpp
-examples/obs-studio/frontend/dialogs/OBSYoutubeActions.hpp
 examples/obs-studio/frontend/obs-main.cpp
 examples/obs-studio/frontend/settings/OBSBasicSettings.cpp
-examples/obs-studio/frontend/settings/OBSBasicSettings.hpp
 examples/obs-studio/frontend/settings/OBSBasicSettings_A11y.cpp
 examples/obs-studio/frontend/settings/OBSBasicSettings_Stream.cpp
 examples/obs-studio/frontend/settings/OBSHotkeyEdit.cpp
@@ -180,7 +172,6 @@ examples/obs-studio/frontend/utility/platform-windows.cpp
 examples/obs-studio/frontend/utility/platform.hpp
 examples/obs-studio/frontend/widgets/AudioMixer.cpp
 examples/obs-studio/frontend/widgets/OBSBasic.cpp
-examples/obs-studio/frontend/widgets/OBSBasic.hpp
 examples/obs-studio/frontend/widgets/OBSBasicControls.cpp
 examples/obs-studio/frontend/widgets/OBSBasicPreview.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_Docks.cpp
@@ -189,7 +180,6 @@ examples/obs-studio/frontend/widgets/OBSBasic_Preview.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_Profiles.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneCollections.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneItems.cpp
-examples/obs-studio/frontend/widgets/OBSQTDisplay.hpp
 examples/obs-studio/frontend/wizards/AutoConfig.cpp
 examples/obs-studio/frontend/wizards/AutoConfigStreamPage.cpp
 examples/stdexec/include/stdexec/__detail/__affine.hpp

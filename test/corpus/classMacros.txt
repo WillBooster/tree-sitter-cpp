@@ -226,6 +226,8 @@ Annotation calls on later lines and adjacent macro definitions
 ================================================================================
 
 struct Gate {
+  PROPERTY(int index READ index)
+  PROPERTY(bool active READ active)
   DECLARE_X(a)
   DECLARE_Y(b);
   Gate()
@@ -245,6 +247,22 @@ TEST_CASE("trace", "[flags]") {}
   (struct_specifier
     name: (type_identifier)
     body: (field_declaration_list
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (preproc_arg
+            (primitive_type)
+            (identifier)
+            (identifier)
+            (identifier))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (preproc_arg
+            (primitive_type)
+            (identifier)
+            (identifier)
+            (identifier))))
       (call_expression
         function: (identifier)
         arguments: (argument_list

@@ -175,6 +175,7 @@ static bool after_later_line_comment(const Scanner *scanner, TSLexer *lexer);
 static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
+static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static inline bool starts_declarator_macro_scan(int32_t c);
 static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word);
 static bool ascii_word_is(const AsciiWord *word, const char *text);
@@ -490,17 +491,36 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     return valid_symbols[DECLARATOR_MACRO_NAME] && scan_declarator_continuation(scanner, lexer, newline);
 }
 
+static bool signature_suffix_word(const AsciiWord *word) {
+    static const char keywords[] = "const\0final\0noexcept\0override\0requires\0throw\0try\0volatile\0";
+    for (const char *keyword = keywords; *keyword; keyword += strlen(keyword) + 1)
+        if (ascii_word_is(word, keyword)) return true;
+    return false;
+}
+
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
     if (!function_macro_modifier_balanced(lexer, '(', ')', &trivia)) return false;
     bool after_newline = false;
     if (!skip_cpp_trivia(lexer, &after_newline, &scanner->directives, NULL)) return false;
-    if (after_newline && valid_symbols[STANDALONE_MACRO_CALL_NAME] &&
-        ((lexer->lookahead >= 'A' && lexer->lookahead <= 'Z') || lexer->lookahead == '_')) {
+    lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
+    if (after_newline && valid_symbols[STANDALONE_MACRO_CALL_NAME])
+        return scan_macro_line_follower(scanner, lexer, valid_symbols, newline);
+    return valid_symbols[lexer->result_symbol] && scan_declarator_continuation(scanner, lexer, newline);
+}
+
+static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
+    int32_t c = lexer->lookahead;
+    if (c >= 'a' && c <= 'z') {
+        AsciiWord next = {0};
+        if (!scan_ascii_word(lexer, &next)) return false;
+        if (!signature_suffix_word(&next)) lexer->result_symbol = STANDALONE_MACRO_CALL_NAME;
+        return valid_symbols[lexer->result_symbol];
+    }
+    if (c == '}' || c == '#' || at_eof(lexer) || (c >= 'A' && c <= 'Z') || c == '_') {
         lexer->result_symbol = STANDALONE_MACRO_CALL_NAME;
         return true;
     }
-    lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
     return valid_symbols[lexer->result_symbol] && scan_declarator_continuation(scanner, lexer, newline);
 }
 

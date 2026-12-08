@@ -158,6 +158,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_type_name_specifier'), sym('_macro_argument_words')],
       [sym('storage_class_specifier'), sym('friend_declaration')],
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
       [sym('try_statement')],
@@ -465,7 +466,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _top_level_expression_statement: ($, original = missingOriginalRule()) =>
         choice(
           original,
-          alias($._standalone_macro_line, $.call_expression),
+          seq(alias($._standalone_macro_line, $.call_expression), sym('_macro_call_end')),
           seq($.co_yield_expression, ';'),
           prec.dynamic(
             -1,
@@ -1242,16 +1243,27 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         );
       },
 
+      _standalone_macro_line: ($) =>
+        seq(
+          field('function', alias(sym('_standalone_macro_call_name'), $.identifier)),
+          field('arguments', alias($._standalone_macro_arguments, $.argument_list))
+        ),
+
+      _standalone_macro_arguments: ($) =>
+        choice(
+          $._trailing_macro_argument_list,
+          seq('(', commaSep1(alias($._macro_argument_words, $.preproc_arg)), ')')
+        ),
+
+      _macro_argument_words: ($) =>
+        prec.right(
+          seq(choice($.identifier, $.primitive_type), repeat1(choice($.identifier, $.primitive_type, $.true, $.false)))
+        ),
+
       // A first leading marker with arguments, as in `const void *__sized_by(n) buffer`, outranks the reading of its name
       // and arguments as a function declarator (+1) whose following name is a trailing annotation (-1), even with two
       // type arguments (-2 each); system headers write this marker, while a function-typed parameter returning a pointer
       // and annotated after its parameter list is rare.
-      _standalone_macro_line: ($) =>
-        seq(
-          field('function', alias(sym('_standalone_macro_call_name'), $.identifier)),
-          field('arguments', $.argument_list)
-        ),
-
       _leading_macro_call_expression: ($) => leadingMacroCallRule($, 5, $.identifier),
 
       // A standard attribute right after the declarator belongs to an `attributed_declarator`, so only one after a macro
@@ -1582,7 +1594,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           original,
           ...cppClassMembers($),
-          alias($._standalone_macro_line, $.call_expression),
+          seq(alias($._standalone_macro_line, $.call_expression), sym('_macro_call_end')),
           prec.dynamic(-12, seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end')))
         ),
 
