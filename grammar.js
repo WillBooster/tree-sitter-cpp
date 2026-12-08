@@ -1416,7 +1416,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           prec.dynamic(
             3,
-            seq(field('declarator', sym('_function_object_declarator')), field('value', $.initializer_list))
+            seq(
+              field('declarator', sym('_function_object_declarator')),
+              repeat(alias($._object_macro_annotation, $.macro_specifier)),
+              field('value', $.initializer_list)
+            )
           ),
           // Parenthesized names in `long(x)(f());` compete with a cast. A plain `Box x(Arg());` can also introduce a prototype.
           withDeclarator(
@@ -1696,8 +1700,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 3,
                 seq(
                   field('declarator', sym('_method_object_declarator')),
-                  optional($.bitfield_clause),
-                  field('default_value', $.initializer_list)
+                  choice(
+                    seq(optional($.bitfield_clause), field('default_value', $.initializer_list)),
+                    seq(
+                      repeat1(alias($._object_macro_annotation, $.macro_specifier)),
+                      optional(field('default_value', $.initializer_list))
+                    )
+                  )
                 )
               ),
               seq(
@@ -1906,6 +1915,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _function_exception_specification: ($) =>
         choice($.noexcept, $.throw_specifier, repeat1(alias($._declarator_macro_specifier, $.macro_specifier))),
+
+      _object_macro_annotation: ($) =>
+        seq(
+          field('name', alias(sym('_declarator_macro_call_name'), $.identifier)),
+          field('arguments', $.argument_list)
+        ),
 
       // An unexpanded macro in place of the exception specification, as in `int f() NOEXCEPT {}`. The scanner admits only
       // a name that what follows shows to belong to the declarator (see `scan_declarator_macro_name`); it ranks below

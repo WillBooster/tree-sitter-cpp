@@ -5091,6 +5091,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "macro_specifier",
+          "named": true
+        }
+      ]
     }
   },
   {
