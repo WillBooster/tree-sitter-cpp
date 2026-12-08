@@ -209,6 +209,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.type_specifier, $.typeof_specifier, $._ambiguous_name, $._logical_or_expression],
       [$.type_specifier, $.va_arg_expression, $._ambiguous_name, $._logical_or_expression],
       [$._parameter_or_argument_head, $._named_operand],
+      [$._declarator, $.ambiguous_declarator, $._named_function_declarator],
+      [$._declarator, $._named_function_declarator],
+      [$._field_declarator, $._named_method_declarator],
+      [$.type_specifier, $._ambiguous_name],
+      [$.type_specifier, $.typeof_specifier, $._ambiguous_name],
+      [$.type_specifier, $.macro_specifier, $._ambiguous_name],
+      [$._ambiguous_name, $.qualified_type_identifier],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -371,6 +378,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.qualified_field_identifier, $.template_method, $.template_type],
       [$.destructor_name, $._template_destructor_name],
       [$._declarator, $._function_definition_declarator],
+
       [$._declarator, $.type_specifier, $._logical_or_expression, $.va_arg_expression, $.macro_type_specifier],
       [
         $._annotation_type_specifier,
@@ -1576,14 +1584,24 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       inline_method_definition: ($) =>
-        seq(
-          $._declaration_specifiers,
-          field('declarator', $._field_declarator),
-          choice(
-            field('body', choice($.compound_statement, $.try_statement)),
-            $.default_method_clause,
-            $.delete_method_clause,
-            $.pure_virtual_clause
+        choice(
+          prec.dynamic(
+            2,
+            seq(
+              $._declaration_specifiers,
+              field('declarator', alias($._named_method_declarator, $.function_declarator)),
+              field('body', $.compound_statement)
+            )
+          ),
+          seq(
+            $._declaration_specifiers,
+            field('declarator', $._field_declarator),
+            choice(
+              field('body', choice($.compound_statement, $.try_statement)),
+              $.default_method_clause,
+              $.delete_method_clause,
+              $.pure_virtual_clause
+            )
           )
         ),
 
@@ -1797,6 +1815,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         parenthesizedDeclarator($, alias($._initialized_parenthesized_content, $._declarator)),
 
       function_declarator: ($) => prec.dynamic(1, seq(field('declarator', $._declarator), $._function_declarator_seq)),
+
+      _named_function_declarator: ($) => seq(field('declarator', $.identifier), $._function_declarator_seq),
+      _named_method_declarator: ($) => seq(field('declarator', $._field_identifier), $._function_declarator_seq),
 
       function_field_declarator: ($) =>
         prec.dynamic(1, seq(field('declarator', $._field_declarator), $._function_declarator_seq)),
@@ -3150,12 +3171,20 @@ function fieldExpressionMember($) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
+ * @param {NoInfer<GrammarSymbols<'_named_function_declarator' | 'function_declarator' | 'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
  */
 function functionDefinition($) {
   const head = [optional($.ms_call_modifier), $._declaration_specifiers, optional($.ms_call_modifier)];
   return choice(
     seq(...head, field('declarator', $._declarator), field('body', choice($.compound_statement, $.try_statement))),
+    prec.dynamic(
+      2,
+      seq(
+        ...head,
+        field('declarator', alias($._named_function_declarator, $.function_declarator)),
+        field('body', $.compound_statement)
+      )
+    ),
     // Only declarators that end in a parameter list take `= default;` or `= delete;`; offering the clause after any
     // declarator would make `default` a keyword in every initializer, e.g. in `int c = default + 1;` when `default` is a
     // macro.
