@@ -155,6 +155,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_constructor_macro_call_name'),
       sym('_standalone_macro_call_name'),
       sym('_leading_method_macro_name'),
+      sym('_method_macro_body_end'),
     ],
 
     conflicts: ($, original) => [
@@ -1771,7 +1772,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _method_macro_body: ($) =>
         seq(
           field('function', choice($.identifier, alias(sym('_declarator_macro_call_name'), $.identifier))),
-          field('arguments', $.argument_list)
+          field('arguments', $.argument_list),
+          sym('_method_macro_body_end')
         ),
 
       _constructor_specifiers: ($) => choice($._declaration_modifiers, $.explicit_function_specifier),
@@ -1940,7 +1942,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           optional($._function_attributes_start),
           optional($.ref_qualifier),
           optional($._function_exception_specification),
-          optional($._function_attributes_end),
+          optional(seq($._function_attributes_end, repeat(alias($._declarator_macro_specifier, $.macro_specifier)))),
           optional(seq($.trailing_return_type, repeat(alias($._declarator_macro_specifier, $.macro_specifier))))
         ),
 
@@ -1995,7 +1997,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(
             field('name', alias(sym('_declarator_macro_name'), $.identifier)),
             seq(
-              field('name', alias(sym('_declarator_macro_call_name'), $.identifier)),
+              field(
+                'name',
+                alias(choice(sym('_declarator_macro_call_name'), token(prec(-1, /[a-z_][a-zA-Z0-9_]*/))), $.identifier)
+              ),
               field('arguments', $.argument_list)
             )
           )

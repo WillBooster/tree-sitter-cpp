@@ -37420,6 +37420,10 @@
             "type": "SYMBOL",
             "name": "argument_list"
           }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_method_macro_body_end"
         }
       ]
     },
@@ -38562,8 +38566,25 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_function_attributes_end"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_function_attributes_end"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_declarator_macro_specifier"
+                    },
+                    "named": true,
+                    "value": "macro_specifier"
+                  }
+                }
+              ]
             },
             {
               "type": "BLANK"
@@ -38917,8 +38938,24 @@
                 "content": {
                   "type": "ALIAS",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_declarator_macro_call_name"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_declarator_macro_call_name"
+                      },
+                      {
+                        "type": "TOKEN",
+                        "content": {
+                          "type": "PREC",
+                          "value": -1,
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[a-z_][a-zA-Z0-9_]*"
+                          }
+                        }
+                      }
+                    ]
                   },
                   "named": true,
                   "value": "identifier"
@@ -51433,6 +51470,10 @@
     {
       "type": "SYMBOL",
       "name": "_leading_method_macro_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_method_macro_body_end"
     }
   ],
   "inline": [

@@ -38,7 +38,6 @@ examples/godot/core/object/object.cpp
 examples/godot/core/object/script_language_extension.h
 examples/godot/scene/main/multiplayer_peer.cpp
 examples/godot/scene/main/node.cpp
-examples/godot/scene/main/node.h
 examples/godot/scene/main/scene_tree.cpp
 examples/godot/scene/main/scene_tree_fti.cpp
 examples/godot/scene/main/scene_tree_fti_tests.cpp
@@ -77,7 +76,6 @@ examples/json/tests/src/unit-conversions.cpp
 examples/json/tests/src/unit-custom-binary-type.cpp
 examples/json/tests/src/unit-deserialization.cpp
 examples/json/tests/src/unit-diagnostic-positions.cpp
-examples/json/tests/src/unit-disabled_exceptions.cpp
 examples/json/tests/src/unit-element_access1.cpp
 examples/json/tests/src/unit-element_access2.cpp
 examples/json/tests/src/unit-items.cpp
@@ -89,18 +87,14 @@ examples/json/tests/src/unit-locale-cpp.cpp
 examples/json/tests/src/unit-modifiers.cpp
 examples/json/tests/src/unit-msgpack.cpp
 examples/json/tests/src/unit-no_io_and_user_exceptions.cpp
-examples/json/tests/src/unit-noexcept.cpp
 examples/json/tests/src/unit-precise-stream-position.cpp
 examples/json/tests/src/unit-readme.cpp
 examples/json/tests/src/unit-reference_access.cpp
 examples/json/tests/src/unit-regression1.cpp
-examples/json/tests/src/unit-regression2.cpp
-examples/json/tests/src/unit-regression3.cpp
 examples/json/tests/src/unit-serialization.cpp
 examples/json/tests/src/unit-testsuites.cpp
 examples/json/tests/src/unit-to_chars.cpp
 examples/json/tests/src/unit-ubjson.cpp
-examples/json/tests/src/unit-udt.cpp
 examples/json/tests/src/unit-udt_macro.cpp
 examples/json/tests/src/unit-unicode1.cpp
 examples/json/tests/src/unit-unicode2.cpp
