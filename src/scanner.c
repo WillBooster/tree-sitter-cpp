@@ -54,6 +54,7 @@ enum TokenType {
     CONSTRUCTOR_MACRO_CALL_NAME,
     STANDALONE_MACRO_CALL_NAME,
     LEADING_METHOD_MACRO_NAME,
+    METHOD_MACRO_BODY_NAME,
     TOKEN_COUNT
 };
 
@@ -268,7 +269,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
-    return valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] ||
+    return valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] || valid_symbols[METHOD_MACRO_BODY_NAME] ||
         (valid_symbols[LEADING_METHOD_MACRO_NAME] && !any_attribute_valid(valid_symbols));
 }
 
@@ -476,12 +477,28 @@ static bool skip_macro_directive(Scanner *scanner, TSLexer *lexer) {
     return consumed && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL);
 }
 
+static bool scan_method_macro_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    if (lexer->lookahead != '}') {
+        AsciiWord next = {0};
+        bool newline = false;
+        if (!scan_ascii_word(lexer, &next)) return false;
+        if (signature_suffix_word(&next)) return valid_symbols[lexer->result_symbol];
+        if (!next.lower && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && lexer->lookahead == '(')
+            return valid_symbols[lexer->result_symbol];
+    }
+    lexer->result_symbol = METHOD_MACRO_BODY_NAME;
+    return true;
+}
+
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
     if (!function_macro_modifier_balanced(lexer, '(', ')', &trivia)) return false;
     bool after_newline = false;
     if (!skip_cpp_trivia(lexer, &after_newline, &scanner->directives, NULL)) return false;
     lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
+    if (after_newline && valid_symbols[METHOD_MACRO_BODY_NAME] &&
+        (lexer->lookahead == '}' || preproc_identifier_character(lexer->lookahead, false)))
+        return scan_method_macro_follower(scanner, lexer, valid_symbols);
     if (after_newline && valid_symbols[STANDALONE_MACRO_CALL_NAME]) {
         return scan_macro_line_follower(scanner, lexer, valid_symbols, newline);
     }
@@ -555,13 +572,12 @@ static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word) {
         bool upper = c >= 'A' && c <= 'Z';
         bool lower = c >= 'a' && c <= 'z';
         bool word_end = !upper && !lower && c != '_' && !(c >= '0' && c <= '9');
-        if (word_end || c == '_') {
-            word->export_marker |= !word->lower && export_component(component, component_length);
-            if (word_end) return !preproc_identifier_character(c, true);
-            component_length = 0;
-        } else if (component_length < sizeof(component)) {
-            component[component_length++] = (char)c;
+        if (word_end) {
+            word->export_marker = !word->lower && export_component(component, component_length);
+            return !preproc_identifier_character(c, true);
         }
+        if (c == '_') component_length = 0;
+        else if (component_length < sizeof(component)) component[component_length++] = (char)c;
         if (word->length < sizeof(word->start) - 1) word->start[word->length] = (char)c;
         word->length++;
         word->upper |= upper;
@@ -612,7 +628,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 45, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 46, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
         valid_symbols[ANNOTATION_CLOSE]) {

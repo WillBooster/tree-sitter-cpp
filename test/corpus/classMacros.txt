@@ -553,8 +553,10 @@ Declaration macros preserve method names and object initializers
 
 struct Account {
     API HRESULT GET_VALUE(Currency);
-    T Entries GUARDED_BY_CONTEXT(mutex){};
+    RSA_PUBLIC_KEY key_ GUARDED_BY_CONTEXT(mutex){};
     Value visit(Node) {};
+    int get() FORWARD_BODY(impl.get())
+    API unsigned size;
 };
 Guard CONCAT(lock_, __LINE__){mutex};
 
@@ -588,7 +590,25 @@ Guard CONCAT(lock_, __LINE__){mutex};
           (parameter_list
             (parameter_declaration
               (type_identifier))))
-        (compound_statement))))
+        (compound_statement))
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list))
+        (call_expression
+          (identifier)
+          (argument_list
+            (call_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (argument_list)))))
+      (field_declaration
+        (macro_specifier
+          (identifier))
+        (sized_type_specifier)
+        (field_identifier))))
   (declaration
     (type_identifier)
     (init_declarator

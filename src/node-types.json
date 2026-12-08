@@ -4526,6 +4526,10 @@
         "required": false,
         "types": [
           {
+            "type": "call_expression",
+            "named": true
+          },
+          {
             "type": "compound_statement",
             "named": true
           },

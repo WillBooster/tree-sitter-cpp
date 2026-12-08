@@ -14984,7 +14984,7 @@
     },
     "_sized_type_identifier": {
       "type": "PREC_DYNAMIC",
-      "value": -3,
+      "value": -9,
       "content": {
         "type": "SYMBOL",
         "name": "_type_identifier"
@@ -37319,12 +37319,51 @@
                     {
                       "type": "SYMBOL",
                       "name": "delete_method_clause"
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "body",
+                      "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_method_macro_body"
+                        },
+                        "named": true,
+                        "value": "call_expression"
+                      }
                     }
                   ]
                 }
               ]
             }
           ]
+        }
+      ]
+    },
+    "_method_macro_body": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "function",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_method_macro_body_name"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "SYMBOL",
+            "name": "argument_list"
+          }
         }
       ]
     },
@@ -51229,6 +51268,10 @@
     {
       "type": "SYMBOL",
       "name": "_leading_method_macro_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_method_macro_body_name"
     }
   ],
   "inline": [
