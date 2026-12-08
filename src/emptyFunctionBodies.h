@@ -78,22 +78,28 @@ static uint32_t before_attribute(const HeadPiece *p, uint32_t end) {
     return 0;
 }
 
+static uint32_t before_macro_suffix(const HeadPiece *p, uint32_t i) {
+    uint32_t end = i;
+    if (end && p[end - 1].kind == HEAD_GROUP) --end;
+    uint32_t first = end;
+    while (first && p[first - 1].kind == HEAD_MACRO) --first;
+    if (!first || first == end) return i;
+    switch (p[first - 1].kind) {
+        case HEAD_GROUP: return first >= 2 && p[first - 2].kind == HEAD_TYPE_GROUP ? i : first;
+        case HEAD_QUALIFIER: case '&': case ']': return first;
+        default: return i;
+    }
+}
+
 static uint32_t before_function_suffix(HeadPieces *head) {
     HeadPiece *p = head->items;
     uint32_t i = head->count;
     i = before_trailing_return_or_constraint(p, i);
     for (;;) {
-        uint32_t end = i;
-        if (end && p[end - 1].kind == HEAD_GROUP) --end;
-        uint32_t annotation = end;
-        while (annotation && p[annotation - 1].kind == HEAD_MACRO) --annotation;
-        if (annotation && annotation < end) {
-            int previous = p[annotation - 1].kind;
-            if ((previous == HEAD_GROUP && (annotation < 2 || p[annotation - 2].kind != HEAD_TYPE_GROUP)) ||
-                previous == HEAD_QUALIFIER || previous == '&' || previous == ']') {
-                i = annotation;
-                continue;
-            }
+        uint32_t annotation = before_macro_suffix(p, i);
+        if (annotation < i) {
+            i = annotation;
+            continue;
         }
         if (i && (p[i - 1].kind == HEAD_QUALIFIER || p[i - 1].kind == '&')) {
             --i;
@@ -150,6 +156,17 @@ static bool head_word_suffix(DirectiveInput from, const DirectiveInput *end, con
     return !*suffix && from.index == end->index;
 }
 
+static bool macro_case_word(int32_t first, DirectiveInput suffix, uint32_t end) {
+    bool upper = first >= 'A' && first <= 'Z';
+    if (!upper && first != '_') return false;
+    while (suffix.index < end) {
+        int32_t next = directive_next(&suffix);
+        if (next >= 'A' && next <= 'Z') upper = true;
+        else if (next != '_' && !(next >= '0' && next <= '9')) return false;
+    }
+    return upper;
+}
+
 static int head_word(DirectiveInput *in, int32_t c) {
     DirectiveInput suffix = *in;
     DirectiveWord token = directive_word(in, c, false, true, false);
@@ -164,16 +181,7 @@ static int head_word(DirectiveInput *in, int32_t c) {
         return HEAD_QUALIFIER;
     if (!strcmp(word, "decltype") || !strcmp(word, "typeof") || !strcmp(word, "__typeof__") || !strcmp(word, "__declspec"))
         return HEAD_TYPE_GROUP;
-    if ((c >= 'A' && c <= 'Z') || c == '_') {
-        bool upper = c != '_';
-        while (suffix.index < in->index) {
-            int32_t next = directive_next(&suffix);
-            if (next >= 'A' && next <= 'Z') upper = true;
-            else if (next != '_' && !(next >= '0' && next <= '9')) return HEAD_WORD;
-        }
-        if (upper) return HEAD_MACRO;
-    }
-    return HEAD_WORD;
+    return macro_case_word(c, suffix, in->index) ? HEAD_MACRO : HEAD_WORD;
 }
 
 static void skip_head_directive(DirectiveInput *in) {
@@ -281,6 +289,13 @@ static bool append_head_piece(HeadPieces *head, uint32_t scope, HeadPiece piece,
     return true;
 }
 
+static uint32_t merge_reached_windows(const DirectiveSpans *windows, uint32_t *window, uint32_t byte, uint32_t limit) {
+    while (windows && *window + 1 < windows->count && windows->items[*window + 1].start <= byte)
+        limit = windows->items[++*window].end;
+    return limit;
+}
+
+// code-gauge-allow functionCognitiveComplexity -- The token loop keeps parenthesis frames and pending empty bodies synchronized as declaration windows overlap.
 static void scan_function_window(DirectiveInput *input, EmptyDirectives *ranges, uint32_t limit,
                                  const DirectiveSpans *windows, uint32_t *window) {
     DirectiveInput in = *input;
@@ -288,19 +303,14 @@ static void scan_function_window(DirectiveInput *input, EmptyDirectives *ranges,
     HeadGroups groups = {0};
     EmptyBody body = {0};
     uint32_t end = in.byte, start, scope = 0;
-    int32_t token;
     for (;;) {
-        while (windows && *window + 1 < windows->count && windows->items[*window + 1].start <= in.byte)
-            limit = windows->items[++*window].end;
+        limit = merge_reached_windows(windows, window, in.byte, limit);
         if (in.byte >= limit && body.state == NO_BODY) break;
-        token = next_head_token(&in, &start);
+        int32_t token = next_head_token(&in, &start);
         if (token < 0) break;
-        if (token == HEAD_DIRECTIVE) {
-            end = in.byte;
-            continue;
-        }
         HeadPiece piece = {token, end, start};
         end = in.byte;
+        if (token == HEAD_DIRECTIVE) continue;
         if (token == '(') {
             if (!open_head_group(&groups, &head, &scope, piece)) break;
             body.state = NO_BODY;

@@ -37,16 +37,12 @@ static const char *body_window_trivia(const char *p, const char *end) {
     while (p < end) {
         unsigned char c = (unsigned char)*p;
         if (c >= 128) return end;
-        if (c == '\\') {
-            const char *after = window_splice_end(p, end);
-            if (after == p) break;
-            p = after;
-            continue;
-        }
-        if (pragma_space(c)) ++p;
+        const char *before = p;
+        if (c == '\\') p = window_splice_end(p, end);
+        else if (pragma_space(c)) ++p;
         else if (c == '#' || (c == '/' && end - p > 1 && p[1] == '/')) p = window_line_end(p, end);
         else if (c == '/' && end - p > 1 && p[1] == '*') p = window_comment_end(p + 2, end);
-        else break;
+        if (p == before) break;
     }
     return p;
 }
