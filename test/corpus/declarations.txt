@@ -3944,7 +3944,9 @@ void f(){};
 class C { public: void f(){}; };
 int x{};
 void (*callbacks[2])(){};
-class D { void (D::*member)(){}; };
+class D { void (D::*member)(){}; void (*hook [[maybe_unused]])(){}; };
+void (*(handler))(int){};
+int (*factory())(int){};
 int *pointer_result(){};
 int &reference_result(){};
 void C::outside(){};
@@ -4010,7 +4012,44 @@ struct Annotated {
               (pointer_declarator
                 (field_identifier))))
           (parameter_list))
+        (initializer_list))
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (parenthesized_declarator
+            (pointer_declarator
+              (attributed_declarator
+                (field_identifier)
+                (attribute_declaration
+                  (attribute
+                    (identifier))))))
+          (parameter_list))
         (initializer_list))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (function_declarator
+        (parenthesized_declarator
+          (pointer_declarator
+            (parenthesized_declarator
+              (identifier))))
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))
+      (initializer_list)))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (parenthesized_declarator
+        (pointer_declarator
+          (function_declarator
+            (identifier)
+            (parameter_list))))
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement))
+  (expression_statement)
   (function_definition
     (primitive_type)
     (pointer_declarator
@@ -4019,14 +4058,14 @@ struct Annotated {
         (parameter_list)))
     (compound_statement))
   (expression_statement)
-  (function_definition
+  (declaration
     (primitive_type)
-    (reference_declarator
-      (function_declarator
-        (identifier)
-        (parameter_list)))
-    (compound_statement))
-  (expression_statement)
+    (init_declarator
+      (reference_declarator
+        (function_declarator
+          (identifier)
+          (parameter_list)))
+      (initializer_list)))
   (function_definition
     (primitive_type)
     (function_declarator
