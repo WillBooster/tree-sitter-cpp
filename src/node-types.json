@@ -896,6 +896,10 @@
           "named": true
         },
         {
+          "type": "explicit_object_parameter_declaration",
+          "named": true
+        },
+        {
           "type": "expression",
           "named": true
         },
@@ -945,6 +949,10 @@
         },
         {
           "type": "operator_name",
+          "named": true
+        },
+        {
+          "type": "optional_parameter_declaration",
           "named": true
         },
         {
@@ -1013,6 +1021,14 @@
         },
         {
           "type": "unary_expression",
+          "named": true
+        },
+        {
+          "type": "variadic_parameter",
+          "named": true
+        },
+        {
+          "type": "variadic_parameter_declaration",
           "named": true
         }
       ]
@@ -3816,6 +3832,10 @@
         },
         {
           "type": "function_definition",
+          "named": true
+        },
+        {
+          "type": "identifier",
           "named": true
         },
         {
@@ -7063,6 +7083,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "import_declaration",
           "named": true
         },
@@ -7357,6 +7381,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "import_declaration",
           "named": true
         },
@@ -7620,6 +7648,10 @@
         },
         {
           "type": "global_module_fragment_declaration",
+          "named": true
+        },
+        {
+          "type": "identifier",
           "named": true
         },
         {
@@ -7995,6 +8027,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "import_declaration",
           "named": true
         },
@@ -8286,6 +8322,10 @@
         },
         {
           "type": "global_module_fragment_declaration",
+          "named": true
+        },
+        {
+          "type": "identifier",
           "named": true
         },
         {

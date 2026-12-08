@@ -222,6 +222,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._function_body_pointer],
       [$._field_declarator, $.macro_specifier, $._named_method_declarator],
       [$._method_body_pointer],
+      [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier, $._member_macro_call],
+      [$.parameter_list, $._trailing_macro_argument_list],
+      [$._sized_type_name, $.sized_type_specifier, $._non_pack_sized_type, $._logical_or_expression],
+      [$._sized_type_name, $.sized_type_specifier, $.call_expression, $._non_pack_sized_type, $._logical_or_expression],
+      [$._sized_type_name, $.sized_type_specifier, $._non_pack_sized_type],
+      [$._declaration_modifiers, $.type_descriptor, $._non_pack_sized_type],
+      [$.type_specifier, $._sized_type_descriptor],
+      [$.type_specifier, $._type_name_specifier, $._trailing_macro_argument_list],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -1555,7 +1563,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           original,
           ...cppClassMembers($),
-          seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end'))
+          seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end')),
+          seq(alias($._member_macro_call, $.call_expression), sym('_macro_call_end')),
+          prec.dynamic(-1, seq($.identifier, sym('_macro_identifier_end')))
+        ),
+
+      _member_macro_call: ($) =>
+        prec.dynamic(
+          -1,
+          seq(field('function', $.identifier), field('arguments', alias($.parameter_list, $.argument_list)))
         ),
 
       // A type before ':' can start an unnamed bit-field. Prefer its complete width even when, as in
