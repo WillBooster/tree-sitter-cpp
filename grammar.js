@@ -154,6 +154,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_empty_declarator_start'),
       sym('_declarator_macro_call_name'),
       sym('_constructor_macro_call_name'),
+      sym('_standalone_macro_call_name'),
     ],
 
     conflicts: ($, original) => [
@@ -464,6 +465,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _top_level_expression_statement: ($, original = missingOriginalRule()) =>
         choice(
           original,
+          alias($._standalone_macro_line, $.call_expression),
           seq($.co_yield_expression, ';'),
           prec.dynamic(
             -1,
@@ -504,6 +506,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.import_declaration,
           $.global_module_fragment_declaration,
           $.private_module_fragment_declaration,
+          prec.dynamic(-3, alias($._macro_block_statement, $.expression_statement)),
           alias($.constructor_or_destructor_definition, $.function_definition),
           alias($.operator_cast_definition, $.function_definition),
           alias($.operator_cast_declaration, $.declaration),
@@ -1243,6 +1246,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // and arguments as a function declarator (+1) whose following name is a trailing annotation (-1), even with two
       // type arguments (-2 each); system headers write this marker, while a function-typed parameter returning a pointer
       // and annotated after its parameter list is rare.
+      _standalone_macro_line: ($) =>
+        seq(
+          field('function', alias(sym('_standalone_macro_call_name'), $.identifier)),
+          field('arguments', $.argument_list)
+        ),
+
       _leading_macro_call_expression: ($) => leadingMacroCallRule($, 5, $.identifier),
 
       // A standard attribute right after the declarator belongs to an `attributed_declarator`, so only one after a macro
@@ -1573,6 +1582,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           original,
           ...cppClassMembers($),
+          alias($._standalone_macro_line, $.call_expression),
           prec.dynamic(-12, seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end')))
         ),
 

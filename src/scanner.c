@@ -54,6 +54,7 @@ enum TokenType {
     EMPTY_DECLARATOR_START,
     DECLARATOR_MACRO_CALL_NAME,
     CONSTRUCTOR_MACRO_CALL_NAME,
+    STANDALONE_MACRO_CALL_NAME,
     TOKEN_COUNT
 };
 
@@ -173,6 +174,7 @@ static bool skip_template_splices(TSLexer *lexer, bool skip);
 static bool after_later_line_comment(const Scanner *scanner, TSLexer *lexer);
 static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
+static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static inline bool starts_declarator_macro_scan(int32_t c);
 static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word);
 static bool ascii_word_is(const AsciiWord *word, const char *text);
@@ -272,7 +274,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
-    return valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME];
+    return valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME];
 }
 
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {
@@ -482,9 +484,23 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     lexer->mark_end(lexer);
     bool line_end = false;
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
+    if (lexer->lookahead == '(')
+        return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
     lexer->result_symbol = DECLARATOR_MACRO_NAME;
-    if (lexer->lookahead == '(') lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ?
-        DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
+    return valid_symbols[DECLARATOR_MACRO_NAME] && scan_declarator_continuation(scanner, lexer, newline);
+}
+
+static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
+    const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
+    if (!function_macro_modifier_balanced(lexer, '(', ')', &trivia)) return false;
+    bool after_newline = false;
+    if (!skip_cpp_trivia(lexer, &after_newline, &scanner->directives, NULL)) return false;
+    if (after_newline && valid_symbols[STANDALONE_MACRO_CALL_NAME] &&
+        ((lexer->lookahead >= 'A' && lexer->lookahead <= 'Z') || lexer->lookahead == '_')) {
+        lexer->result_symbol = STANDALONE_MACRO_CALL_NAME;
+        return true;
+    }
+    lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
     return valid_symbols[lexer->result_symbol] && scan_declarator_continuation(scanner, lexer, newline);
 }
 
@@ -512,14 +528,7 @@ static bool ascii_word_is(const AsciiWord *word, const char *text) {
     return word->length == strlen(text) && strcmp(word->start, text) == 0;
 }
 
-static bool skip_declarator_macro_arguments(Scanner *scanner, TSLexer *lexer) {
-    if (lexer->lookahead != '(') return true;
-    const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
-    return function_macro_modifier_balanced(lexer, '(', ')', &trivia) && scan_pragma_spacing_with(lexer, &trivia);
-}
-
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline) {
-    if (!skip_declarator_macro_arguments(scanner, lexer)) return false;
     int32_t c = lexer->lookahead;
     if (c == '{') return !newline || lexer->result_symbol != CONSTRUCTOR_MACRO_CALL_NAME;
     if (c == ';') return true;
@@ -557,7 +566,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 44, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 45, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
         valid_symbols[ANNOTATION_CLOSE] || valid_symbols[EMPTY_DECLARATOR_START]) {

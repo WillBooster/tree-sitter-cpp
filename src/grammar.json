@@ -181,6 +181,19 @@
           "name": "private_module_fragment_declaration"
         },
         {
+          "type": "PREC_DYNAMIC",
+          "value": -3,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_macro_block_statement"
+            },
+            "named": true,
+            "value": "expression_statement"
+          }
+        },
+        {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
@@ -15697,6 +15710,15 @@
           "value": ";"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_standalone_macro_line"
+          },
+          "named": true,
+          "value": "call_expression"
+        },
+        {
           "type": "PREC_DYNAMIC",
           "value": -12,
           "content": {
@@ -16688,6 +16710,15 @@
               "value": ";"
             }
           ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_standalone_macro_line"
+          },
+          "named": true,
+          "value": "call_expression"
         },
         {
           "type": "SEQ",
@@ -31556,6 +31587,32 @@
         {
           "type": "SYMBOL",
           "name": "parameter_declaration"
+        }
+      ]
+    },
+    "_standalone_macro_line": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "function",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_standalone_macro_call_name"
+            },
+            "named": true,
+            "value": "identifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "SYMBOL",
+            "name": "argument_list"
+          }
         }
       ]
     },
@@ -48722,6 +48779,10 @@
     {
       "type": "SYMBOL",
       "name": "_constructor_macro_call_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_standalone_macro_call_name"
     }
   ],
   "inline": [

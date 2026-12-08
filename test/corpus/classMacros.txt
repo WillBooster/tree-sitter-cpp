@@ -226,6 +226,8 @@ Annotation calls on later lines and adjacent macro definitions
 ================================================================================
 
 struct Gate {
+  DECLARE_X(a)
+  DECLARE_Y(b);
   Gate()
     REQUIRES(mu) {}
 };
@@ -234,6 +236,8 @@ void Gate::lock()
   EXCLUDES(other) {}
 REGISTER_FLAG(verbose)
 TEST(Suite, Name) {}
+REGISTER_FLAG(trace)
+TEST_CASE("trace", "[flags]") {}
 
 ---
 
@@ -241,6 +245,16 @@ TEST(Suite, Name) {}
   (struct_specifier
     name: (type_identifier)
     body: (field_declaration_list
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (declaration
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier)))))
       (function_definition
         declarator: (function_declarator
           declarator: (identifier)
@@ -279,4 +293,18 @@ TEST(Suite, Name) {}
           type: (type_identifier))
         (parameter_declaration
           type: (type_identifier))))
-    body: (compound_statement)))
+    body: (compound_statement))
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier))))
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (string_literal
+          (string_content))
+        (string_literal
+          (string_content))))
+    (compound_statement)))
