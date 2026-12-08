@@ -5,6 +5,16 @@
 
 enum { BODY_WINDOW_LOOKAHEAD = 4096 };
 
+static const char *window_splice_end(const char *slash, const char *end) {
+    const char *p = slash + 1;
+    while (p < end && directive_horizontal((unsigned char)*p)) ++p;
+    if (p == end) return end;
+    if (!directive_newline(*p)) return slash;
+    char newline = *p++;
+    if (p < end && directive_newline(*p) && *p != newline) ++p;
+    return p;
+}
+
 static const char *window_line_end(const char *p, const char *end) {
     while (p < end && *p != '\n' && *p != '\r') {
         if (*p == '\\' || (*p == '/' && end - p > 1 && p[1] == '*')) return end;
@@ -26,7 +36,13 @@ static const char *window_comment_end(const char *p, const char *end) {
 static const char *body_window_trivia(const char *p, const char *end) {
     while (p < end) {
         unsigned char c = (unsigned char)*p;
-        if (c >= 128 || c == '\\') return end;
+        if (c >= 128) return end;
+        if (c == '\\') {
+            const char *after = window_splice_end(p, end);
+            if (after == p) break;
+            p = after;
+            continue;
+        }
         if (pragma_space(c)) ++p;
         else if (c == '#' || (c == '/' && end - p > 1 && p[1] == '/')) p = window_line_end(p, end);
         else if (c == '/' && end - p > 1 && p[1] == '*') p = window_comment_end(p + 2, end);
@@ -77,18 +93,17 @@ static void add_body_window(DirectiveSpans *windows, uint32_t start, uint32_t en
 }
 
 static bool plan_body_window(const char *units, const char *brace, const char *end,
-                             uint32_t origin, uint32_t input_end, DirectiveSpans *windows) {
+                             uint32_t origin, DirectiveSpans *windows) {
     const char *p = brace + 1;
     const char *limit = end - p > BODY_WINDOW_LOOKAHEAD ? p + BODY_WINDOW_LOOKAHEAD : end;
     const char *close = body_window_trivia(p, limit);
-    if (close == limit && limit != end) return false;
-    if (close < end && *close != '}') return true;
-    const char *semi = close < end ? body_window_trivia(close + 1, limit) : end;
-    if (semi == limit && limit != end) return false;
-    if (semi < end && *semi != ';') return true;
+    if (close < limit && *close != '}') return true;
+    const char *semi = close < limit ? body_window_trivia(close + 1, limit) : limit;
+    if (semi < limit && *semi != ';') return true;
     const char *start = body_window_start(units, brace);
     if (start) {
-        uint32_t after = semi == end ? input_end : origin + (uint32_t)(semi - units) + 1;
+        uint32_t after = semi == limit ? origin + (uint32_t)(brace - units) + 1 :
+            origin + (uint32_t)(semi - units) + 1;
         add_body_window(windows, origin + (uint32_t)(start - units), after);
     }
     return !windows->failed;
@@ -100,7 +115,7 @@ static bool body_windows(TSLexer *lexer, uint32_t origin, uint32_t input_end, Di
     if (!units || size != 1 || (uint64_t)origin + count + 1 < input_end) return false;
     const char *end = units + count;
     for (const char *p = units; (p = memchr(p, '{', (size_t)(end - p))); ++p)
-        if (!plan_body_window(units, p, end, origin, input_end, windows)) return false;
+        if (!plan_body_window(units, p, end, origin, windows)) return false;
     return true;
 }
 

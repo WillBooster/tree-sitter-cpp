@@ -280,14 +280,20 @@ static bool append_head_piece(HeadPieces *head, uint32_t scope, HeadPiece piece,
     return true;
 }
 
-static void scan_function_window(DirectiveInput *input, EmptyDirectives *ranges, uint32_t limit) {
+static void scan_function_window(DirectiveInput *input, EmptyDirectives *ranges, uint32_t limit,
+                                 const DirectiveSpans *windows, uint32_t *window) {
     DirectiveInput in = *input;
     HeadPieces head = {0};
     HeadGroups groups = {0};
     EmptyBody body = {0};
     uint32_t end = in.byte, start, scope = 0;
     int32_t token;
-    while (in.byte < limit && (token = next_head_token(&in, &start)) >= 0) {
+    for (;;) {
+        while (windows && *window + 1 < windows->count && windows->items[*window + 1].start <= in.byte)
+            limit = windows->items[++*window].end;
+        if (in.byte >= limit && body.state == NO_BODY) break;
+        token = next_head_token(&in, &start);
+        if (token < 0) break;
         if (token == HEAD_DIRECTIVE) {
             end = in.byte;
             continue;
@@ -314,7 +320,7 @@ static void empty_function_ranges(TSLexer *lexer, EmptyDirectives *ranges, uint3
     DirectiveInput in = {.buffer = &buffer, .byte = at.bytes};
     DirectiveSpans windows = {0};
     if (!body_windows(lexer, at.bytes, input_end, &windows)) {
-        scan_function_window(&in, ranges, UINT32_MAX);
+        scan_function_window(&in, ranges, UINT32_MAX, NULL, NULL);
     } else for (uint32_t i = 0; i < windows.count; ++i) {
         DirectiveSpan span = windows.items[i];
         if (span.start > buffer.fill_byte) {
@@ -325,7 +331,7 @@ static void empty_function_ranges(TSLexer *lexer, EmptyDirectives *ranges, uint3
             in = (DirectiveInput){.buffer = &buffer, .byte = at.bytes};
         }
         while (in.byte < span.start && directive_has(&in, in.index)) directive_physical_next(&in);
-        scan_function_window(&in, ranges, span.end);
+        scan_function_window(&in, ranges, span.end, &windows, &i);
     }
     free(windows.items);
     directive_release(&buffer);
