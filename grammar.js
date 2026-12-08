@@ -297,6 +297,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._named_class_head, $._class_name],
       [$._declarator, $._qualified_constructor_declarator],
       [$._declarator, $._qualified_constructor_declarator, $._logical_or_expression],
+      [$._class_declaration_item],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -762,6 +763,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             choice(
               field('name', $._class_name),
+              seq(repeat1(alias($._macro_attribute_call, $.attribute_specifier)), field('name', $._class_name)),
               seq(
                 choice(
                   $._named_class_head,

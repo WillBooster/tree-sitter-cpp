@@ -27004,6 +27004,31 @@
                 "type": "SEQ",
                 "members": [
                   {
+                    "type": "REPEAT1",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_macro_attribute_call"
+                      },
+                      "named": true,
+                      "value": "attribute_specifier"
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "name",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_class_name"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
                     "type": "CHOICE",
                     "members": [
                       {
@@ -50415,6 +50440,9 @@
       "_declarator",
       "_qualified_constructor_declarator",
       "_logical_or_expression"
+    ],
+    [
+      "_class_declaration_item"
     ],
     [
       "_declarator",
