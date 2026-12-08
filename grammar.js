@@ -1596,7 +1596,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             seq(
               $._declaration_specifiers,
               field('declarator', $._method_body_declarator),
-              field('body', $.compound_statement)
+              field('body', alias($._empty_function_body, $.compound_statement))
             )
           ),
           seq(
@@ -1614,13 +1614,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _constructor_specifiers: ($) => choice($._declaration_modifiers, $.explicit_function_specifier),
 
       operator_cast_definition: ($) =>
-        seq(
-          repeat($._constructor_specifiers),
-          field(
-            'declarator',
-            choice($.operator_cast, alias($.qualified_operator_cast_identifier, $.qualified_identifier))
-          ),
-          choice(field('body', choice($.compound_statement, $.try_statement)), $.delete_method_clause)
+        prec.dynamic(
+          3,
+          seq(
+            repeat($._constructor_specifiers),
+            field(
+              'declarator',
+              choice($.operator_cast, alias($.qualified_operator_cast_identifier, $.qualified_identifier))
+            ),
+            choice(field('body', choice($.compound_statement, $.try_statement)), $.delete_method_clause)
+          )
         ),
 
       operator_cast_declaration: ($) =>
@@ -1822,6 +1825,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       function_declarator: ($) => prec.dynamic(1, seq(field('declarator', $._declarator), $._function_declarator_seq)),
 
+      _empty_function_body: () => seq('{', '}'),
       _function_body_declarator: ($) =>
         choice(
           alias($._named_function_declarator, $.function_declarator),
@@ -3202,7 +3206,7 @@ function fieldExpressionMember($) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'_function_body_declarator' | 'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
+ * @param {NoInfer<GrammarSymbols<'_empty_function_body' | '_function_body_declarator' | 'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | '_function_definition_declarator' | 'default_method_clause' | 'delete_method_clause'>>} $
  */
 function functionDefinition($) {
   const head = [optional($.ms_call_modifier), $._declaration_specifiers, optional($.ms_call_modifier)];
