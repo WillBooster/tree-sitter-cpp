@@ -108,3 +108,118 @@ namespace repeated_trailing __attribute__((visibility("default"))) __attribute__
       (declaration
         (primitive_type)
         (identifier)))))
+
+================================================================================
+A conditional closes and reopens a namespace
+================================================================================
+
+namespace N {
+#if A
+int f();
+}
+namespace M {int g();}
+namespace N {
+#else
+int f();
+#endif
+int h();
+}
+
+---
+
+(translation_unit
+  (namespace_definition
+    name: (namespace_identifier)
+    body: (declaration_list
+      (preproc_if
+        condition: (identifier)
+        (declaration
+          type: (primitive_type)
+          declarator: (function_declarator
+            declarator: (identifier)
+            parameters: (parameter_list))))))
+  (namespace_definition
+    name: (namespace_identifier)
+    body: (declaration_list
+      (declaration
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list)))))
+  (namespace_definition
+    name: (namespace_identifier)
+    body: (declaration_list
+      (preproc_else
+        (declaration
+          type: (primitive_type)
+          declarator: (function_declarator
+            declarator: (identifier)
+            parameters: (parameter_list))))
+      (declaration
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list))))))
+
+================================================================================
+Conditional function signatures with a shared body in a namespace
+================================================================================
+
+namespace api {
+#if SMALL
+bool compare(int left, int right)
+#elif WIDE
+bool compare(long left, long right)
+#else
+bool compare(short left, short right)
+#endif
+{ return left < right; }
+}
+
+---
+
+(translation_unit
+  (namespace_definition
+    name: (namespace_identifier)
+    body: (declaration_list
+      (function_definition
+        (preproc_if
+          condition: (identifier)
+          type: (primitive_type)
+          declarator: (function_declarator
+            declarator: (identifier)
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (primitive_type)
+                declarator: (identifier))
+              (parameter_declaration
+                type: (primitive_type)
+                declarator: (identifier))))
+          alternative: (preproc_elif
+            condition: (identifier)
+            type: (primitive_type)
+            declarator: (function_declarator
+              declarator: (identifier)
+              parameters: (parameter_list
+                (parameter_declaration
+                  type: (sized_type_specifier)
+                  declarator: (identifier))
+                (parameter_declaration
+                  type: (sized_type_specifier)
+                  declarator: (identifier))))
+            alternative: (preproc_else
+              type: (primitive_type)
+              declarator: (function_declarator
+                declarator: (identifier)
+                parameters: (parameter_list
+                  (parameter_declaration
+                    type: (sized_type_specifier)
+                    declarator: (identifier))
+                  (parameter_declaration
+                    type: (sized_type_specifier)
+                    declarator: (identifier)))))))
+        body: (compound_statement
+          (return_statement
+            (binary_expression
+              left: (identifier)
+              right: (identifier))))))))

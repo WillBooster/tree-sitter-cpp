@@ -1319,6 +1319,10 @@
           "named": true
         },
         {
+          "type": "attributed_declarator",
+          "named": true
+        },
+        {
           "type": "destructor_name",
           "named": true
         },
@@ -2195,6 +2199,10 @@
       "required": true,
       "types": [
         {
+          "type": "call_expression",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
@@ -2884,6 +2892,18 @@
         },
         {
           "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_elif",
+          "named": true
+        },
+        {
+          "type": "preproc_elifdef",
+          "named": true
+        },
+        {
+          "type": "preproc_else",
           "named": true
         },
         {
@@ -4521,7 +4541,7 @@
       },
       "declarator": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "_declarator",
@@ -5108,6 +5128,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "concatenated_string",
+          "named": true
+        },
         {
           "type": "expression",
           "named": true
@@ -6995,6 +7019,28 @@
           }
         ]
       },
+      "declarator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "function_declarator",
+            "named": true
+          },
+          {
+            "type": "parenthesized_declarator",
+            "named": true
+          },
+          {
+            "type": "pointer_declarator",
+            "named": true
+          },
+          {
+            "type": "reference_declarator",
+            "named": true
+          }
+        ]
+      },
       "operator": {
         "multiple": false,
         "required": false,
@@ -7038,6 +7084,10 @@
           {
             "type": "type_descriptor",
             "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
           }
         ]
       }
@@ -7076,6 +7126,10 @@
         },
         {
           "type": "comment",
+          "named": true
+        },
+        {
+          "type": "concatenated_string",
           "named": true
         },
         {
@@ -7152,6 +7206,10 @@
         },
         {
           "type": "module_declaration",
+          "named": true
+        },
+        {
+          "type": "ms_call_modifier",
           "named": true
         },
         {
@@ -7287,6 +7345,28 @@
           }
         ]
       },
+      "declarator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "function_declarator",
+            "named": true
+          },
+          {
+            "type": "parenthesized_declarator",
+            "named": true
+          },
+          {
+            "type": "pointer_declarator",
+            "named": true
+          },
+          {
+            "type": "reference_declarator",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
@@ -7340,6 +7420,10 @@
           {
             "type": "type_descriptor",
             "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
           }
         ]
       }
@@ -7378,6 +7462,10 @@
         },
         {
           "type": "comment",
+          "named": true
+        },
+        {
+          "type": "concatenated_string",
           "named": true
         },
         {
@@ -7454,6 +7542,10 @@
         },
         {
           "type": "module_declaration",
+          "named": true
+        },
+        {
+          "type": "ms_call_modifier",
           "named": true
         },
         {
@@ -7571,6 +7663,28 @@
     "type": "preproc_else",
     "named": true,
     "fields": {
+      "declarator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "function_declarator",
+            "named": true
+          },
+          {
+            "type": "parenthesized_declarator",
+            "named": true
+          },
+          {
+            "type": "pointer_declarator",
+            "named": true
+          },
+          {
+            "type": "reference_declarator",
+            "named": true
+          }
+        ]
+      },
       "operator": {
         "multiple": false,
         "required": false,
@@ -7614,6 +7728,10 @@
           {
             "type": "type_descriptor",
             "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
           }
         ]
       }
@@ -7652,6 +7770,10 @@
         },
         {
           "type": "comment",
+          "named": true
+        },
+        {
+          "type": "concatenated_string",
           "named": true
         },
         {
@@ -7728,6 +7850,10 @@
         },
         {
           "type": "module_declaration",
+          "named": true
+        },
+        {
+          "type": "ms_call_modifier",
           "named": true
         },
         {
@@ -7951,6 +8077,28 @@
           }
         ]
       },
+      "declarator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "function_declarator",
+            "named": true
+          },
+          {
+            "type": "parenthesized_declarator",
+            "named": true
+          },
+          {
+            "type": "pointer_declarator",
+            "named": true
+          },
+          {
+            "type": "reference_declarator",
+            "named": true
+          }
+        ]
+      },
       "operator": {
         "multiple": false,
         "required": false,
@@ -7994,6 +8142,10 @@
           {
             "type": "type_descriptor",
             "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
           }
         ]
       }
@@ -8032,6 +8184,10 @@
         },
         {
           "type": "comment",
+          "named": true
+        },
+        {
+          "type": "concatenated_string",
           "named": true
         },
         {
@@ -8108,6 +8264,10 @@
         },
         {
           "type": "module_declaration",
+          "named": true
+        },
+        {
+          "type": "ms_call_modifier",
           "named": true
         },
         {
@@ -8243,6 +8403,28 @@
           }
         ]
       },
+      "declarator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "function_declarator",
+            "named": true
+          },
+          {
+            "type": "parenthesized_declarator",
+            "named": true
+          },
+          {
+            "type": "pointer_declarator",
+            "named": true
+          },
+          {
+            "type": "reference_declarator",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
@@ -8296,6 +8478,10 @@
           {
             "type": "type_descriptor",
             "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
           }
         ]
       }
@@ -8334,6 +8520,10 @@
         },
         {
           "type": "comment",
+          "named": true
+        },
+        {
+          "type": "concatenated_string",
           "named": true
         },
         {
@@ -8410,6 +8600,10 @@
         },
         {
           "type": "module_declaration",
+          "named": true
+        },
+        {
+          "type": "ms_call_modifier",
           "named": true
         },
         {
@@ -9504,6 +9698,10 @@
       "types": [
         {
           "type": "alias_declaration",
+          "named": true
+        },
+        {
+          "type": "attribute_specifier",
           "named": true
         },
         {
