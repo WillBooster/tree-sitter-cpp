@@ -220,3 +220,63 @@ x(3), f(int);
       (parameter_list
         (parameter_declaration
           (primitive_type))))))
+
+================================================================================
+Annotation calls on later lines and adjacent macro definitions
+================================================================================
+
+struct Gate {
+  Gate()
+    REQUIRES(mu) {}
+};
+void Gate::lock()
+  REQUIRES(mu)
+  EXCLUDES(other) {}
+REGISTER_FLAG(verbose)
+TEST(Suite, Name) {}
+
+---
+
+(translation_unit
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (function_definition
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list)
+          (macro_specifier
+            name: (identifier)
+            arguments: (argument_list
+              (identifier))))
+        body: (compound_statement))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (qualified_identifier
+        scope: (namespace_identifier)
+        name: (identifier))
+      parameters: (parameter_list)
+      (macro_specifier
+        name: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (macro_specifier
+        name: (identifier)
+        arguments: (argument_list
+          (identifier))))
+    body: (compound_statement))
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier))))
+  (function_definition
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier))
+        (parameter_declaration
+          type: (type_identifier))))
+    body: (compound_statement)))

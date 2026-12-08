@@ -15697,22 +15697,26 @@
           "value": ";"
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_leading_macro_call_expression"
+          "type": "PREC_DYNAMIC",
+          "value": -12,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_leading_macro_call_expression"
+                },
+                "named": true,
+                "value": "call_expression"
               },
-              "named": true,
-              "value": "call_expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_macro_call_end"
-            }
-          ]
+              {
+                "type": "SYMBOL",
+                "name": "_macro_call_end"
+              }
+            ]
+          }
         }
       ]
     },
@@ -33682,7 +33686,7 @@
             "type": "ALIAS",
             "content": {
               "type": "SYMBOL",
-              "name": "_declarator_macro_call_name"
+              "name": "_constructor_macro_call_name"
             },
             "named": true,
             "value": "identifier"
@@ -48714,6 +48718,10 @@
     {
       "type": "SYMBOL",
       "name": "_declarator_macro_call_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_constructor_macro_call_name"
     }
   ],
   "inline": [

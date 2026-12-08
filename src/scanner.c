@@ -53,6 +53,7 @@ enum TokenType {
     ANNOTATION_CLOSE,
     EMPTY_DECLARATOR_START,
     DECLARATOR_MACRO_CALL_NAME,
+    CONSTRUCTOR_MACRO_CALL_NAME,
     TOKEN_COUNT
 };
 
@@ -271,7 +272,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
-    return valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME];
+    return valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME];
 }
 
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {
@@ -463,11 +464,7 @@ static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newli
     scanner->later_line_comment_end = position.bytes;
 }
 
-/// Scans an all-caps name after a function declarator's parameter list as an unexpanded macro, as `NOEXCEPT` in
-/// `int f() NOEXCEPT {}`. No keyword that continues a declarator is spelled in all caps, and what follows the name must
-/// continue or end the declarator, so a name that starts the next declaration after a macro line, as `API` in
-/// `DISABLE_COPY(T)` followed by `API int f();`, is left alone; a name on a later line than the parameter list (`newline`)
-/// is the likelier start of such a declaration, so only a body or the end of the declaration may follow it.
+/// A call starting a later line may introduce a separate definition after a standalone macro.
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     if (lexer->lookahead == '/') {
         note_later_line_comment(scanner, lexer, newline);
@@ -485,7 +482,9 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     lexer->mark_end(lexer);
     bool line_end = false;
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
-    lexer->result_symbol = lexer->lookahead == '(' ? DECLARATOR_MACRO_CALL_NAME : DECLARATOR_MACRO_NAME;
+    lexer->result_symbol = DECLARATOR_MACRO_NAME;
+    if (lexer->lookahead == '(') lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ?
+        DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
     return valid_symbols[lexer->result_symbol] && scan_declarator_continuation(scanner, lexer, newline);
 }
 
@@ -513,15 +512,18 @@ static bool ascii_word_is(const AsciiWord *word, const char *text) {
     return word->length == strlen(text) && strcmp(word->start, text) == 0;
 }
 
+static bool skip_declarator_macro_arguments(Scanner *scanner, TSLexer *lexer) {
+    if (lexer->lookahead != '(') return true;
+    const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
+    return function_macro_modifier_balanced(lexer, '(', ')', &trivia) && scan_pragma_spacing_with(lexer, &trivia);
+}
+
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline) {
+    if (!skip_declarator_macro_arguments(scanner, lexer)) return false;
     int32_t c = lexer->lookahead;
-    if (c == '(') {
-        const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
-        if (!function_macro_modifier_balanced(lexer, '(', ')', &trivia) || !scan_pragma_spacing_with(lexer, &trivia)) return false;
-        c = lexer->lookahead;
-    }
-    if (c == '{' || c == ';') return true;
-    if (newline) return false;
+    if (c == '{') return !newline || lexer->result_symbol != CONSTRUCTOR_MACRO_CALL_NAME;
+    if (c == ';') return true;
+    if (newline && lexer->result_symbol == DECLARATOR_MACRO_NAME) return false;
     if (c == ':' || c == '-') {
         advance(lexer);
         return c == '-' ? lexer->lookahead == '>' : lexer->lookahead != c;
@@ -555,7 +557,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 43, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 44, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
         valid_symbols[ANNOTATION_CLOSE] || valid_symbols[EMPTY_DECLARATOR_START]) {

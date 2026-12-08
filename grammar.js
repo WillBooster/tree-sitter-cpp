@@ -153,6 +153,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_annotation_close'),
       sym('_empty_declarator_start'),
       sym('_declarator_macro_call_name'),
+      sym('_constructor_macro_call_name'),
     ],
 
     conflicts: ($, original) => [
@@ -1517,7 +1518,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       _constructor_annotation_call: ($) =>
         seq(
-          field('function', alias(sym('_declarator_macro_call_name'), $.identifier)),
+          field('function', alias(sym('_constructor_macro_call_name'), $.identifier)),
           field('arguments', $.argument_list)
         ),
       _constructor_initializer_branch: ($) =>
@@ -1572,7 +1573,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           original,
           ...cppClassMembers($),
-          seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end'))
+          prec.dynamic(-12, seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end')))
         ),
 
       // A type before ':' can start an unnamed bit-field. Prefer its complete width even when, as in
