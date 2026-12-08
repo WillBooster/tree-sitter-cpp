@@ -16739,28 +16739,6 @@
           ]
         },
         {
-          "type": "PREC_DYNAMIC",
-          "value": -8,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_leading_macro_call_expression"
-                },
-                "named": true,
-                "value": "call_expression"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_macro_call_end"
-              }
-            ]
-          }
-        },
-        {
           "type": "SEQ",
           "members": [
             {
@@ -31719,6 +31697,27 @@
                         },
                         {
                           "type": "PREC_DYNAMIC",
+                          "value": -3,
+                          "content": {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_standalone_macro_keyword"
+                            },
+                            "named": true,
+                            "value": "identifier"
+                          }
+                        },
+                        {
+                          "type": "PREC_DYNAMIC",
+                          "value": -2,
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "type_descriptor"
+                          }
+                        },
+                        {
+                          "type": "PREC_DYNAMIC",
                           "value": -1,
                           "content": {
                             "type": "ALIAS",
@@ -31782,6 +31781,27 @@
                                   },
                                   "named": true,
                                   "value": "preproc_arg"
+                                },
+                                {
+                                  "type": "PREC_DYNAMIC",
+                                  "value": -3,
+                                  "content": {
+                                    "type": "ALIAS",
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "_standalone_macro_keyword"
+                                    },
+                                    "named": true,
+                                    "value": "identifier"
+                                  }
+                                },
+                                {
+                                  "type": "PREC_DYNAMIC",
+                                  "value": -2,
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "type_descriptor"
+                                  }
                                 },
                                 {
                                   "type": "PREC_DYNAMIC",
@@ -31871,6 +31891,27 @@
                                           },
                                           {
                                             "type": "PREC_DYNAMIC",
+                                            "value": -3,
+                                            "content": {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "SYMBOL",
+                                                "name": "_standalone_macro_keyword"
+                                              },
+                                              "named": true,
+                                              "value": "identifier"
+                                            }
+                                          },
+                                          {
+                                            "type": "PREC_DYNAMIC",
+                                            "value": -2,
+                                            "content": {
+                                              "type": "SYMBOL",
+                                              "name": "type_descriptor"
+                                            }
+                                          },
+                                          {
+                                            "type": "PREC_DYNAMIC",
                                             "value": -1,
                                             "content": {
                                               "type": "ALIAS",
@@ -31918,6 +31959,39 @@
         {
           "type": "STRING",
           "value": ")"
+        }
+      ]
+    },
+    "_standalone_macro_keyword": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "type_qualifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "storage_class_specifier"
+        },
+        {
+          "type": "STRING",
+          "value": "class"
+        },
+        {
+          "type": "STRING",
+          "value": "struct"
+        },
+        {
+          "type": "STRING",
+          "value": "enum"
+        },
+        {
+          "type": "STRING",
+          "value": "union"
+        },
+        {
+          "type": "STRING",
+          "value": "alignas"
         }
       ]
     },
@@ -47011,11 +47085,12 @@
   ],
   "conflicts": [
     [
-      "_declarator",
-      "_leading_macro_call_expression",
-      "type_specifier",
-      "macro_specifier",
-      "_logical_or_expression"
+      "_type_name_specifier",
+      "_standalone_macro_arguments"
+    ],
+    [
+      "_type_name_specifier",
+      "_macro_argument_words"
     ],
     [
       "storage_class_specifier",

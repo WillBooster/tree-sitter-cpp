@@ -158,7 +158,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
-      [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier, $._logical_or_expression],
+      [$._type_name_specifier, $._standalone_macro_arguments],
+      [$._type_name_specifier, $._macro_argument_words],
       [sym('storage_class_specifier'), sym('friend_declaration')],
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
       [sym('try_statement')],
@@ -467,7 +468,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           original,
           seq(alias($._standalone_macro_line, $.call_expression), sym('_macro_call_end')),
-          prec.dynamic(-8, seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end'))),
           seq($.co_yield_expression, ';'),
           prec.dynamic(
             -1,
@@ -1258,12 +1258,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               $,
               choice(
                 alias($._macro_argument_words, $.preproc_arg),
+                prec.dynamic(-3, alias($._standalone_macro_keyword, $.identifier)),
+                prec.dynamic(-2, $.type_descriptor),
                 prec.dynamic(-1, alias($._sized_type_descriptor, $.type_descriptor))
               )
             )
           ),
           ')'
         ),
+
+      _standalone_macro_keyword: ($) =>
+        choice($.type_qualifier, $.storage_class_specifier, 'class', 'struct', 'enum', 'union', 'alignas'),
 
       _macro_argument_words: ($) =>
         prec.right(

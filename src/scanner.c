@@ -498,14 +498,26 @@ static bool signature_suffix_word(const AsciiWord *word) {
     return false;
 }
 
+static bool skip_macro_directive(Scanner *scanner, TSLexer *lexer) {
+    TSLexerCheckpoint name_end;
+    lexer->get_mark_end_checkpoint(lexer, &name_end);
+    bool consumed = scan_preproc_arg(lexer, false, PREPROC_ARGUMENT_PRAGMA);
+    lexer->mark_end_at(lexer, &name_end);
+    bool newline = false;
+    return consumed && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL);
+}
+
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
     if (!function_macro_modifier_balanced(lexer, '(', ')', &trivia)) return false;
     bool after_newline = false;
     if (!skip_cpp_trivia(lexer, &after_newline, &scanner->directives, NULL)) return false;
     lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
-    if (after_newline && valid_symbols[STANDALONE_MACRO_CALL_NAME])
+    if (after_newline && valid_symbols[STANDALONE_MACRO_CALL_NAME]) {
+        while (lexer->lookahead == '#')
+            if (!skip_macro_directive(scanner, lexer)) return false;
         return scan_macro_line_follower(scanner, lexer, valid_symbols, newline);
+    }
     return valid_symbols[lexer->result_symbol] && scan_declarator_continuation(scanner, lexer, newline);
 }
 

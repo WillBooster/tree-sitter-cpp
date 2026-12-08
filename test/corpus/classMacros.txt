@@ -228,7 +228,7 @@ Annotation calls on later lines and adjacent macro definitions
 struct Gate {
   PROPERTY(int index READ index)
   PROPERTY(bool active READ active)
-  DECLARE_X(a)
+  DECLARE_X(const Value &)
   DECLARE_Y(b);
   Gate()
     REQUIRES(mu) {}
@@ -237,6 +237,7 @@ void Gate::lock()
   REQUIRES(mu)
   EXCLUDES(other) {}
 REGISTER_FLAG(verbose)
+#pragma warning(pop)
 TEST(Suite, Name) {}
 REGISTER_FLAG(trace)
 TEST_CASE("trace", "[flags]") {}
@@ -276,7 +277,10 @@ void finish();
       (call_expression
         function: (identifier)
         arguments: (argument_list
-          (identifier)))
+          (type_descriptor
+            (type_qualifier)
+            type: (type_identifier)
+            declarator: (abstract_reference_declarator))))
       (declaration
         declarator: (function_declarator
           declarator: (identifier)
@@ -313,6 +317,9 @@ void finish();
       function: (identifier)
       arguments: (argument_list
         (identifier))))
+  (preproc_call
+    directive: (preproc_directive)
+    argument: (preproc_arg))
   (function_definition
     declarator: (function_declarator
       declarator: (identifier)
@@ -361,7 +368,8 @@ void finish();
     (call_expression
       function: (identifier)
       arguments: (argument_list
-        (identifier)
+        (identifier
+          (type_qualifier))
         (identifier))))
   (declaration
     type: (primitive_type)
