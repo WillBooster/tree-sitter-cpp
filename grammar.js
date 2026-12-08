@@ -1921,7 +1921,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       ref_qualifier: () => choice(...REFERENCE_OPERATORS),
 
-      _function_declarator_seq: ($) => prec.right(seq($._function_declarator_core, optional($._function_postfix))),
+      _function_declarator_seq: ($) =>
+        prec.right(
+          seq(
+            $._function_declarator_core,
+            optional(seq($._function_postfix, repeat(alias($._declarator_macro_specifier, $.macro_specifier))))
+          )
+        ),
 
       _method_declarator_seq: ($) => {
         const annotations = repeat(alias($._declarator_macro_specifier, $.macro_specifier));
@@ -1935,7 +1941,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           optional($.ref_qualifier),
           optional($._function_exception_specification),
           optional($._function_attributes_end),
-          optional($.trailing_return_type)
+          optional(seq($.trailing_return_type, repeat(alias($._declarator_macro_specifier, $.macro_specifier))))
         ),
 
       // A parameter that starts with an expression keyword, which lexes as a type name where no keyword is expected, so
@@ -1958,7 +1964,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _function_exception_specification: ($) =>
-        choice($.noexcept, $.throw_specifier, repeat1(alias($._declarator_macro_specifier, $.macro_specifier))),
+        choice(
+          seq(choice($.noexcept, $.throw_specifier), repeat(alias($._declarator_macro_specifier, $.macro_specifier))),
+          repeat1(alias($._declarator_macro_specifier, $.macro_specifier))
+        ),
 
       _sized_type_identifier: ($) => prec.dynamic(-9, $._type_identifier),
 

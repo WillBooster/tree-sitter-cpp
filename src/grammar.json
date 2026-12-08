@@ -38433,8 +38433,25 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "_function_postfix"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_function_postfix"
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_declarator_macro_specifier"
+                      },
+                      "named": true,
+                      "value": "macro_specifier"
+                    }
+                  }
+                ]
               },
               {
                 "type": "BLANK"
@@ -38557,8 +38574,25 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "trailing_return_type"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "trailing_return_type"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_declarator_macro_specifier"
+                    },
+                    "named": true,
+                    "value": "macro_specifier"
+                  }
+                }
+              ]
             },
             {
               "type": "BLANK"
@@ -38777,12 +38811,34 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "noexcept"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "throw_specifier"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "noexcept"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "throw_specifier"
+                }
+              ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_declarator_macro_specifier"
+                },
+                "named": true,
+                "value": "macro_specifier"
+              }
+            }
+          ]
         },
         {
           "type": "REPEAT1",

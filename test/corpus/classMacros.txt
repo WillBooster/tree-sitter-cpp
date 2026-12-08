@@ -560,6 +560,7 @@ struct Account {
     void reset() noexcept REQUIRES(mutex)
         WARN_UNUSED_RESULT override
         NOINLINE_ATTR;
+    template<class T> int inspect(T) noexcept REQUIRES(mutex);
     template<class T> int apply(T arg) FORWARD_BODY(arg())
 #if ENABLED
     auto read() -> int FORWARD_BODY(impl.read())
@@ -633,6 +634,22 @@ Guard CONCAT(lock_, __LINE__){mutex};
           (virtual_specifier)
           (macro_specifier
             (identifier))))
+      (template_declaration
+        (template_parameter_list
+          (type_parameter_declaration
+            (type_identifier)))
+        (declaration
+          (primitive_type)
+          (function_declarator
+            (identifier)
+            (parameter_list
+              (parameter_declaration
+                (type_identifier)))
+            (noexcept)
+            (macro_specifier
+              (identifier)
+              (argument_list
+                (identifier))))))
       (template_declaration
         (template_parameter_list
           (type_parameter_declaration
