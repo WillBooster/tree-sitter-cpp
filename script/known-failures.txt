@@ -104,7 +104,6 @@ examples/json/tests/src/unit-unicode5.cpp
 examples/json/tests/src/unit-wstring.cpp
 examples/json/tests/thirdparty/Fuzzer/FuzzerInterface.h
 examples/json/tests/thirdparty/Fuzzer/FuzzerTracePC.cpp
-examples/json/tests/thirdparty/Fuzzer/FuzzerUtilWindows.cpp
 examples/json/tests/thirdparty/doctest/doctest.h
 examples/leveldb/include/leveldb/c.h
 examples/leveldb/include/leveldb/env.h
@@ -127,7 +126,6 @@ examples/llvm/llvm/lib/Support/raw_ostream.cpp
 examples/llvm/llvm/lib/Support/raw_socket_stream.cpp
 examples/llvm/llvm/lib/Support/regex_impl.h
 examples/llvm/llvm/lib/Support/rpmalloc/rpmalloc.h
-examples/llvm/llvm/lib/Support/rpmalloc/rpnew.h
 examples/obs-studio/frontend/OBSApp.cpp
 examples/obs-studio/frontend/api/obs-frontend-api.h
 examples/obs-studio/frontend/components/OBSSourceLabel.cpp
@@ -141,7 +139,6 @@ examples/obs-studio/frontend/settings/OBSBasicSettings.cpp
 examples/obs-studio/frontend/settings/OBSBasicSettings_A11y.cpp
 examples/obs-studio/frontend/settings/OBSBasicSettings_Stream.cpp
 examples/obs-studio/frontend/settings/OBSHotkeyEdit.cpp
-examples/obs-studio/frontend/updater/updater.cpp
 examples/obs-studio/frontend/utility/GoLiveAPI_PostData.cpp
 examples/obs-studio/frontend/utility/SimpleOutput.cpp
 examples/obs-studio/frontend/utility/obf.h
@@ -166,7 +163,6 @@ examples/stdexec/include/stdexec/__detail/__completion_behavior.hpp
 examples/stdexec/include/stdexec/__detail/__concepts.hpp
 examples/stdexec/include/stdexec/__detail/__config.hpp
 examples/stdexec/include/stdexec/__detail/__connect.hpp
-examples/stdexec/include/stdexec/__detail/__connect_awaitable.hpp
 examples/stdexec/include/stdexec/__detail/__debug.hpp
 examples/stdexec/include/stdexec/__detail/__env.hpp
 examples/stdexec/include/stdexec/__detail/__get_completion_signatures.hpp
@@ -189,7 +185,6 @@ examples/stdexec/include/stdexec/__detail/__tuple.hpp
 examples/stdexec/include/stdexec/__detail/__typeinfo.hpp
 examples/stdexec/include/stdexec/__detail/__variant.hpp
 examples/stdexec/include/stdexec/coroutine.hpp
-examples/stdexec/include/stdexec/functional.hpp
 examples/stdexec/include/stdexec/stop_token.hpp
 examples/terminal/src/cascadia/TerminalApp/AboutDialog.h
 examples/terminal/src/cascadia/TerminalApp/CommandPalette.h

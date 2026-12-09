@@ -3709,13 +3709,13 @@ int x​ = 1;
 --------------------------------------------------------------------------------
 
 (translation_unit
-  (declaration
+  (ERROR
     (primitive_type)
-    (init_declarator
-      (identifier)
-      (ERROR
-        (UNEXPECTED 8203))
-      (number_literal))))
+    (macro_specifier
+      (identifier))
+    (UNEXPECTED 8203))
+  (expression_statement
+    (number_literal)))
 
 ================================================================================
 Leading call-like annotations on declarations

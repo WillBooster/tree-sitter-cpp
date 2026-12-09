@@ -592,7 +592,7 @@ Declaration macros preserve method names and object initializers
 
 struct ACCOUNT {
     GTEST_API_ HRESULT GET_VALUE(Currency);
-    RSA_PUBLIC_KEY key_ GUARDED_BY_CONTEXT(mutex){};
+    RSA_PUBLIC_KEY key_ Guarded_by_context(mutex){};
     Value visit(Node) {};
     int pending() BODY(value)
         NEXT(item);
@@ -614,6 +614,7 @@ struct ACCOUNT {
 #endif
 };
 Guard CONCAT(lock_, __LINE__){mutex};
+int WINAPI launch(void *handle, int n) { return n; }
 
 ---
 
@@ -794,4 +795,21 @@ Guard CONCAT(lock_, __LINE__){mutex};
           (parameter_declaration
             (type_identifier))))
       (initializer_list
+        (identifier))))
+  (function_definition
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (return_statement
         (identifier)))))
