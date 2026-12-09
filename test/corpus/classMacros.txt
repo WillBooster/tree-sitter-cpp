@@ -598,6 +598,7 @@ Declaration macros preserve method names and object initializers
 struct ACCOUNT {
     GTEST_API_ HRESULT GET_VALUE(Currency);
     RSA_PUBLIC_KEY key_ Guarded_by_context(mutex){};
+    Map map_ GUARDED_BY(mu_){};
     Value visit(Node) {};
     int pending() BODY(value)
         NEXT(item);
@@ -640,6 +641,14 @@ int WINAPI launch(void *handle, int n) { return n; }
           (parameter_list
             (parameter_declaration
               (type_identifier)))))
+      (ambiguous_macro_declaration
+        (type_identifier)
+        (field_identifier)
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)))
+        (initializer_list))
       (ambiguous_macro_declaration
         (type_identifier)
         (field_identifier)

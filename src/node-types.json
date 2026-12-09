@@ -849,15 +849,11 @@
     "named": true,
     "fields": {
       "declarator": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
-            "type": "array_declarator",
-            "named": true
-          },
-          {
-            "type": "attributed_declarator",
+            "type": "_field_declarator",
             "named": true
           },
           {
@@ -865,35 +861,11 @@
             "named": true
           },
           {
-            "type": "field_identifier",
-            "named": true
-          },
-          {
-            "type": "function_declarator",
-            "named": true
-          },
-          {
             "type": "identifier",
             "named": true
           },
           {
-            "type": "operator_name",
-            "named": true
-          },
-          {
-            "type": "parenthesized_declarator",
-            "named": true
-          },
-          {
-            "type": "pointer_declarator",
-            "named": true
-          },
-          {
-            "type": "qualified_identifier",
-            "named": true
-          },
-          {
-            "type": "reference_declarator",
+            "type": "init_declarator",
             "named": true
           },
           {
@@ -902,10 +874,6 @@
           },
           {
             "type": "template_function",
-            "named": true
-          },
-          {
-            "type": "template_method",
             "named": true
           }
         ]
@@ -921,9 +889,13 @@
         ]
       },
       "value": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": "expression",
+            "named": true
+          },
           {
             "type": "initializer_list",
             "named": true
@@ -936,6 +908,10 @@
       "required": true,
       "types": [
         {
+          "type": "array_declarator",
+          "named": true
+        },
+        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -944,7 +920,15 @@
           "named": true
         },
         {
+          "type": "attributed_declarator",
+          "named": true
+        },
+        {
           "type": "call_expression",
+          "named": true
+        },
+        {
+          "type": "function_declarator",
           "named": true
         },
         {
@@ -957,6 +941,14 @@
         },
         {
           "type": "ms_declspec_modifier",
+          "named": true
+        },
+        {
+          "type": "parenthesized_declarator",
+          "named": true
+        },
+        {
+          "type": "pointer_declarator",
           "named": true
         },
         {

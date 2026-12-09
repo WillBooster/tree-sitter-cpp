@@ -57,6 +57,7 @@ enum TokenType {
     MACRO_DECLARATION_BOUNDARY,
     ANNOTATION_CALL_NAME,
     MEMBER_MACRO_TYPE_NAME,
+    POST_TYPE_MACRO_NAME,
     TOKEN_COUNT
 };
 
@@ -109,7 +110,7 @@ typedef struct {
 typedef struct {
     char start[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1];
     size_t length;
-    bool upper, lower, export_marker;
+    bool upper, lower, ends_in_export_marker;
 } AsciiWord;
 
 typedef struct {
@@ -280,7 +281,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
-    return (valid_symbols[MEMBER_MACRO_TYPE_NAME] && !any_attribute_valid(valid_symbols)) || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] ||
+    return valid_symbols[POST_TYPE_MACRO_NAME] || (valid_symbols[MEMBER_MACRO_TYPE_NAME] && !any_attribute_valid(valid_symbols)) || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] ||
         (valid_symbols[LEADING_METHOD_MACRO_NAME] && !any_attribute_valid(valid_symbols));
 }
 
@@ -446,7 +447,13 @@ static bool followed_by_acronym_method(Scanner *scanner, TSLexer *lexer) {
         skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && lexer->lookahead == '(';
 }
 
-/// A call starting a later line may introduce a separate definition after a standalone macro.
+static bool scan_following_declarator(Scanner *scanner, TSLexer *lexer) {
+    AsciiWord name = {0};
+    bool newline = false;
+    return scan_ascii_word(lexer, &name) && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) &&
+        lexer->lookahead == '(';
+}
+
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     if (lexer->lookahead == '/') {
         note_later_line_comment(scanner, lexer, newline);
@@ -471,9 +478,13 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     if (lexer->lookahead == '(')
         return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
     lexer->result_symbol = DECLARATOR_MACRO_NAME;
-    if (name.export_marker && valid_symbols[LEADING_METHOD_MACRO_NAME] && preproc_identifier_character(lexer->lookahead, false)) {
+    if (name.ends_in_export_marker && valid_symbols[LEADING_METHOD_MACRO_NAME] && preproc_identifier_character(lexer->lookahead, false)) {
         lexer->result_symbol = LEADING_METHOD_MACRO_NAME;
         return followed_by_acronym_method(scanner, lexer);
+    }
+    if (valid_symbols[POST_TYPE_MACRO_NAME] && !line_end && !newline) {
+        lexer->result_symbol = POST_TYPE_MACRO_NAME;
+        return scan_following_declarator(scanner, lexer);
     }
     return valid_symbols[DECLARATOR_MACRO_NAME] && scan_declarator_continuation(scanner, lexer, newline);
 }
@@ -522,7 +533,7 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
     bool after_newline = false;
     if (!skip_cpp_trivia(lexer, &after_newline, &scanner->directives, NULL)) return false;
     lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
-    if (newline && valid_symbols[MEMBER_MACRO_TYPE_NAME] && (lexer->lookahead == '=' || lexer->lookahead == '{')) {
+    if (newline && valid_symbols[MEMBER_MACRO_TYPE_NAME] && (lexer->lookahead == '=' || lexer->lookahead == ':' || (lexer->lookahead == '{' && !valid_symbols[TRAILING_OBJECT_DECLARATION_START]))) {
         lexer->result_symbol = MEMBER_MACRO_TYPE_NAME;
         return true;
     }
@@ -625,7 +636,7 @@ static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word) {
         bool lower = c >= 'a' && c <= 'z';
         bool word_end = !upper && !lower && c != '_' && !(c >= '0' && c <= '9');
         if (word_end || c == '_') {
-            word->export_marker = last_component_is_export_marker(component, component_length, word->export_marker);
+            word->ends_in_export_marker = last_component_is_export_marker(component, component_length, word->ends_in_export_marker);
             if (word_end) return !preproc_identifier_character(c, true);
             component_length = 0;
         }
@@ -655,8 +666,11 @@ static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool 
         return scan_function_clause(scanner, lexer);
     }
     AsciiWord word = {0};
-    return scan_ascii_word(lexer, &word) &&
-        ((can_name_annotation_call(&word) && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && lexer->lookahead == '(') || (word.upper && !word.lower) || signature_suffix_word(&word));
+    if (!scan_ascii_word(lexer, &word)) return false;
+    if ((word.upper && !word.lower) || signature_suffix_word(&word)) return true;
+    bool may_continue = !newline || lexer->result_symbol != DECLARATOR_MACRO_NAME;
+    return may_continue && can_name_annotation_call(&word) && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) &&
+        lexer->lookahead == '(';
 }
 
 /// Scans what follows the `=` of `= default`, `= delete`, or `= 0;`. Any other value is the default argument of a
@@ -679,7 +693,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 48, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 49, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
         valid_symbols[ANNOTATION_CLOSE] || valid_symbols[MACRO_DECLARATION_BOUNDARY]) {

@@ -170,6 +170,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_macro_declaration_boundary'),
       sym('_annotation_call_name'),
       sym('_member_macro_type_name'),
+      sym('_post_type_macro_name'),
     ],
 
     conflicts: ($, original) => [
@@ -522,7 +523,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _declaration_specifiers: ($, original = missingOriginalRule()) => seq(original, optional($.macro_specifier)),
+      _declaration_specifiers: ($, original = missingOriginalRule()) =>
+        seq(
+          original,
+          optional(choice(prec.dynamic(-18, $.macro_specifier), alias($._post_type_macro_specifier, $.macro_specifier)))
+        ),
 
       // A function-like macro alone on its line is a statement in C++ (see `_macro_call_end`), so the C readings of
       // `MACRO(T)` as the macro-annotated type of a declaration, as in `REGISTER(Item)` followed by
@@ -1820,7 +1825,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               12,
               seq(
                 optional(sym('_macro_declaration_boundary')),
-                optional(alias(sym('_macro_case_identifier'), $.identifier)),
+                optional(alias(sym('_declarator_macro_name'), $.identifier)),
                 ';'
               )
             ),
@@ -1847,9 +1852,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _object_annotation_call: ($) =>
         seq(
-          field('function', choice($.identifier, alias(sym('_declarator_macro_call_name'), $.identifier))),
+          field(
+            'function',
+            choice(prec.dynamic(-8, $.identifier), alias(sym('_declarator_macro_call_name'), $.identifier))
+          ),
           field('arguments', alias($._nonempty_argument_list, $.argument_list))
         ),
+
+      _post_type_macro_specifier: ($) => field('name', alias(sym('_post_type_macro_name'), $.identifier)),
 
       _constructor_specifiers: ($) => choice($._declaration_modifiers, $.explicit_function_specifier),
 
@@ -3724,8 +3734,13 @@ function withReferenceDeclarator($, declarator, operator = choice(...REFERENCE_O
   return seq(operator, optional($.ms_call_modifier), declarator);
 }
 
+/** @param {GrammarSymbols<'expression' | 'initializer_list'>} $ */
+function objectInitializer($) {
+  return choice(field('value', $.initializer_list), seq('=', field('value', choice($.expression, $.initializer_list))));
+}
+
 /**
- * @typedef {GrammarSymbols<'_contextual_identifier' | 'qualified_identifier' | 'template_function' | 'operator_name' | 'destructor_name' | '_field_identifier' | 'template_method' | 'ms_call_modifier' | 'parenthesized_declarator' | 'function_declarator' | 'pointer_declarator' | 'reference_declarator' | '_function_declarator_seq' | 'structured_binding_declarator' | 'array_declarator' | 'attributed_declarator' | 'attribute_declaration' | '_scope_resolution' | '_declaration_specifiers' | '_object_annotation_call' | '_macro_attribute_call' | 'call_expression' | 'initializer_list'>} BodyDeclaratorSymbols
+ * @typedef {GrammarSymbols<'_contextual_identifier' | 'qualified_identifier' | 'template_function' | 'operator_name' | 'destructor_name' | '_field_identifier' | 'template_method' | 'ms_call_modifier' | 'parenthesized_declarator' | 'function_declarator' | 'pointer_declarator' | 'reference_declarator' | '_function_declarator_seq' | 'structured_binding_declarator' | 'array_declarator' | 'attributed_declarator' | 'attribute_declaration' | '_scope_resolution' | '_declaration_specifiers' | '_object_annotation_call' | 'expression' | 'call_expression' | 'initializer_list'>} BodyDeclaratorSymbols
  */
 
 /**
@@ -3743,11 +3758,14 @@ function bodyDeclarators(kind, name) {
         seq(
           $._declaration_specifiers,
           field('declarator', sym(`_${kind}_object_declarator`)),
-          choice(
-            prec.dynamic(8, repeat1(alias($._object_annotation_call, $.call_expression))),
-            prec.dynamic(
-              18,
-              seq(repeat1(alias($._macro_attribute_call, $.call_expression)), field('value', $.initializer_list))
+          repeat1(alias($._object_annotation_call, $.call_expression)),
+          optional(prec.dynamic(18, objectInitializer($))),
+          repeat(
+            seq(
+              ',',
+              kind === 'function'
+                ? choice(sym('_declaration_declarator'), field('declarator', sym('init_declarator')))
+                : seq(field('declarator', sym('_field_declarator')), optional(objectInitializer($)))
             )
           ),
           ';'
