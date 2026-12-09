@@ -185,6 +185,8 @@ static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bo
 static bool can_name_annotation_call(const AsciiWord *word);
 static bool signature_suffix_word(const AsciiWord *word);
 static inline bool starts_declarator_macro_scan(int32_t c);
+static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia);
+static bool might_start_declarator_macro(TSLexer *lexer);
 static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word);
 static bool ascii_word_is(const AsciiWord *word, const char *text);
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline);
@@ -454,17 +456,9 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
         return false;
     }
     AsciiWord name = {0};
+    if (!might_start_declarator_macro(lexer)) return false;
     if (!scan_ascii_word(lexer, &name)) return false;
-    // This scan consumed the word that the pragma operator starts with, so it finishes that token itself.
-    if (name.lower) {
-        if (ascii_word_is(&name, pragma_word)) {
-            lexer->result_symbol = PRAGMA_OPERATOR;
-            return valid_symbols[PRAGMA_OPERATOR] &&
-                scan_pragma_suffix_end_with(lexer, true, &(PragmaTrivia){empty_directives_skip, &scanner->directives});
-        }
-        return (valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[MEMBER_MACRO_TYPE_NAME]) &&
-            scan_lowercase_macro_call(scanner, lexer, valid_symbols, &name, newline);
-    }
+    if (name.lower) return scan_lowercase_macro_call(scanner, lexer, valid_symbols, &name, newline);
     if (!name.upper) return false;
     lexer->mark_end(lexer);
     bool line_end = false;
@@ -480,18 +474,56 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
 }
 
 static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline) {
+    if (ascii_word_is(name, pragma_word)) {
+        lexer->result_symbol = PRAGMA_OPERATOR;
+        return valid_symbols[PRAGMA_OPERATOR] &&
+            scan_pragma_suffix_end_with(lexer, true, &(PragmaTrivia){empty_directives_skip, &scanner->directives});
+    }
+    if (!valid_symbols[ANNOTATION_CALL_NAME] && !valid_symbols[MEMBER_MACRO_TYPE_NAME]) return false;
     if (!can_name_annotation_call(name)) return false;
     lexer->mark_end(lexer);
     bool line_end = false;
     const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) || lexer->lookahead != '(' ||
-        !function_macro_modifier_balanced(lexer, '(', ')', &trivia)) return false;
+        !balanced_macro_call(lexer, &trivia)) return false;
     line_end = false;
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
     lexer->result_symbol = ANNOTATION_CALL_NAME;
     if (!line_end && !newline && valid_symbols[MEMBER_MACRO_TYPE_NAME] && preproc_identifier_character(lexer->lookahead, false))
         return scan_member_macro_type_follower(scanner, lexer, valid_symbols, false);
     return valid_symbols[ANNOTATION_CALL_NAME] && scan_declarator_continuation(scanner, lexer, newline);
+}
+
+static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia) {
+    uint32_t count, size;
+    const unsigned char *units = lexer->peek_units(lexer, &count, &size);
+    if (size == 1) {
+        unsigned depth = 1;
+        for (uint32_t i = 1; i < count; i++) {
+            unsigned char c = units[i];
+            if (c == '(') depth++;
+            else if (c == ')') {
+                if (--depth == 0) {
+                    lexer->advance_units(lexer, i + 1, 0, i + 1);
+                    return true;
+                }
+            } else if (!(ascii_identifier_unit(c, true) || c == ' ' || c == ',' || c == ':' || c == '*')) break;
+        }
+    }
+    return function_macro_modifier_balanced(lexer, '(', ')', trivia);
+}
+
+static bool might_start_declarator_macro(TSLexer *lexer) {
+    if ((uint32_t)(lexer->lookahead - 'a') >= 26) return true;
+    uint32_t count, size;
+    const unsigned char *units = lexer->peek_units(lexer, &count, &size);
+    if (size != 1) return true;
+    uint32_t i = 0;
+    while (i < count && ascii_identifier_unit(units[i], true)) i++;
+    while (i < count && peek_ascii_space(units[i])) i++;
+    if (i == count) return true;
+    unsigned char next = units[i];
+    return next >= 0x80 || next == '(' || next == '/' || next == '\\' || next == '#';
 }
 
 static bool can_name_annotation_call(const AsciiWord *word) {
@@ -502,10 +534,10 @@ static bool can_name_annotation_call(const AsciiWord *word) {
 }
 
 static bool signature_suffix_word(const AsciiWord *word) {
-    static const char keywords[] = "const\0final\0noexcept\0override\0requires\0throw\0try\0volatile\0";
-    for (const char *keyword = keywords; *keyword; keyword += strlen(keyword) + 1)
-        if (ascii_word_is(word, keyword)) return true;
-    return false;
+    return ascii_word_is(word, "const") || ascii_word_is(word, "final") ||
+        ascii_word_is(word, "noexcept") || ascii_word_is(word, "override") ||
+        ascii_word_is(word, "requires") || ascii_word_is(word, "throw") ||
+        ascii_word_is(word, "try") || ascii_word_is(word, "volatile");
 }
 
 static bool skip_macro_directive(Scanner *scanner, TSLexer *lexer) {
@@ -519,7 +551,7 @@ static bool skip_macro_directive(Scanner *scanner, TSLexer *lexer) {
 
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
-    if (!function_macro_modifier_balanced(lexer, '(', ')', &trivia)) return false;
+    if (!balanced_macro_call(lexer, &trivia)) return false;
     bool after_newline = false;
     if (!skip_cpp_trivia(lexer, &after_newline, &scanner->directives, NULL)) return false;
     lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
@@ -829,17 +861,16 @@ static bool scan_annotation_follower_word(TSLexer *lexer, char *word, size_t cap
 }
 
 static bool annotation_follower_rejected(const char *word) {
-    static const char keywords[] =
-        "_Alignof\0_Pragma\0_Static_assert\0__alignof\0__alignof__\0__asm\0__asm__\0__pragma\0_alignof\0"
-        "alignof\0and\0and_eq\0asm\0bitand\0bitor\0break\0case\0catch\0co_await\0co_return\0co_yield\0compl\0"
-        "concept\0const_cast\0continue\0default\0delete\0do\0dynamic_cast\0else\0export\0false\0for\0goto\0if\0"
-        "namespace\0new\0noexcept\0not\0not_eq\0nullptr\0operator\0or\0or_eq\0private\0protected\0public\0"
-        "reinterpret_cast\0requires\0return\0sizeof\0static_assert\0static_cast\0switch\0template\0this\0"
-        "throw\0true\0try\0typedef\0typeid\0using\0while\0xor\0xor_eq\0";
-    for (const char *keyword = keywords; *keyword; keyword += strlen(keyword) + 1) {
-        if (strcmp(word, keyword) == 0) return true;
-    }
-    return false;
+    static const char *const keywords[] = {
+        "_Alignof", "_Pragma", "_Static_assert", "__alignof", "__alignof__", "__asm", "__asm__", "__pragma",
+        "_alignof", "alignof", "and", "and_eq", "asm", "bitand", "bitor", "break", "case", "catch",
+        "co_await", "co_return", "co_yield", "compl", "concept", "const_cast", "continue", "default",
+        "delete", "do", "dynamic_cast", "else", "export", "false", "for", "goto", "if", "namespace", "new",
+        "noexcept", "not", "not_eq", "nullptr", "operator", "or", "or_eq", "private", "protected", "public",
+        "reinterpret_cast", "requires", "return", "sizeof", "static_assert", "static_cast", "switch",
+        "template", "this", "throw", "true", "try", "typedef", "typeid", "using", "while", "xor", "xor_eq",
+    };
+    return function_macro_word_in(word, keywords, sizeof(keywords) / sizeof(*keywords));
 }
 
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
@@ -937,7 +968,7 @@ static MacroLineKind scan_following_macro_line(Scanner *scanner, TSLexer *lexer,
 static bool macro_arguments_end_line(Scanner *scanner, TSLexer *lexer) {
     const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
     bool newline = false;
-    return lexer->lookahead == '(' && function_macro_modifier_balanced(lexer, '(', ')', &trivia) &&
+    return lexer->lookahead == '(' && balanced_macro_call(lexer, &trivia) &&
         skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && (newline || at_eof(lexer));
 }
 
