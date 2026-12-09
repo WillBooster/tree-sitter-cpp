@@ -39358,6 +39358,27 @@
                 "named": true,
                 "value": "macro_specifier"
               }
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "noexcept"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "throw_specifier"
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
             }
           ]
         }

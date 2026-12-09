@@ -232,10 +232,13 @@ struct Gate {
   DECLARE_Y(b);
   Gate()
     REQUIRES(mu) {}
+  virtual void check() REQUIRES(mu)
+    noexcept final;
 };
 void Gate::lock()
   REQUIRES(mu)
-  EXCLUDES(other) {}
+  EXCLUDES(other)
+  {}
 REGISTER_FLAG(verbose)
 #pragma warning(pop)
 TEST(Suite, Name) {}
@@ -295,7 +298,18 @@ void finish();
             name: (identifier)
             arguments: (argument_list
               (identifier))))
-        body: (compound_statement))))
+        body: (compound_statement))
+      (field_declaration
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (field_identifier)
+          parameters: (parameter_list)
+          (macro_specifier
+            name: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          (noexcept)
+          (virtual_specifier)))))
   (function_definition
     type: (primitive_type)
     declarator: (function_declarator

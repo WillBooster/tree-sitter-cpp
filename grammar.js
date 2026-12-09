@@ -2070,7 +2070,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(choice($.noexcept, $.throw_specifier), repeat(alias($._function_annotation, $.macro_specifier))),
           seq(
             alias($._declarator_macro_specifier, $.macro_specifier),
-            repeat(alias($._function_annotation, $.macro_specifier))
+            repeat(alias($._function_annotation, $.macro_specifier)),
+            optional(choice($.noexcept, $.throw_specifier))
           )
         ),
 
