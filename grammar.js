@@ -1361,6 +1361,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('arguments', alias($._macro_argument_list, $.argument_list))
         ),
 
+      // Prefer an ordinary expression when a macro operand also parses as a type or a lone keyword.
       _macro_argument_list: ($) =>
         seq(
           '(',
@@ -1368,8 +1369,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             callArguments(
               $,
               choice(
-                alias($._macro_argument_words, $.preproc_arg),
-                prec.dynamic(-3, alias($._macro_argument_keyword, $.identifier)),
+                alias($._macro_argument_words, sym('macro_argument_tokens')),
+                prec.dynamic(-3, alias($._macro_argument_keyword, sym('macro_argument_tokens'))),
                 prec.dynamic(-2, $.type_descriptor),
                 prec.dynamic(-1, alias($._sized_type_descriptor, $.type_descriptor))
               )
@@ -3769,9 +3770,8 @@ function bodyDeclarators(kind, name) {
           repeat(
             seq(
               ',',
-              kind === 'function'
-                ? choice(sym('_declaration_declarator'), field('declarator', sym('init_declarator')))
-                : seq(field('declarator', sym('_field_declarator')), optional(objectInitializer($)))
+              field('declarator', sym(kind === 'function' ? '_declarator' : '_field_declarator')),
+              optional(objectInitializer($))
             )
           ),
           ';'

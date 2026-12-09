@@ -447,6 +447,7 @@ static bool followed_by_marked_declarator(Scanner *scanner, TSLexer *lexer) {
         skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && lexer->lookahead == '(';
 }
 
+// Look past the name before claiming it: the same spelling can start the next declaration.
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     if (lexer->lookahead == '/') {
         note_later_line_comment(scanner, lexer, newline);
@@ -616,6 +617,7 @@ static bool last_component_is_declaration_marker(const char *component, size_t l
     return false;
 }
 
+// A Unicode identifier continuation makes the ASCII prefix ineligible as a standalone marker.
 static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word) {
     char component[sizeof("STDMETHODCALLTYPE")] = {0};
     size_t component_length = 0;

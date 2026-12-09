@@ -265,7 +265,7 @@ void finish();
       (call_expression
         function: (identifier)
         arguments: (argument_list
-          (preproc_arg
+          (macro_argument_tokens
             (primitive_type)
             (identifier)
             (identifier)
@@ -273,7 +273,7 @@ void finish();
       (call_expression
         function: (identifier)
         arguments: (argument_list
-          (preproc_arg
+          (macro_argument_tokens
             (primitive_type)
             (identifier)
             (identifier)
@@ -387,7 +387,7 @@ void finish();
     (call_expression
       function: (identifier)
       arguments: (argument_list
-        (identifier
+        (macro_argument_tokens
           (type_qualifier))
         (identifier))))
   (declaration

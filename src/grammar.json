@@ -27656,19 +27656,57 @@
                   "value": ","
                 },
                 {
+                  "type": "FIELD",
+                  "name": "declarator",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_declarator"
+                  }
+                },
+                {
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "SYMBOL",
-                      "name": "_declaration_declarator"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "FIELD",
+                          "name": "value",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "initializer_list"
+                          }
+                        },
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "="
+                            },
+                            {
+                              "type": "FIELD",
+                              "name": "value",
+                              "content": {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "expression"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "initializer_list"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
-                      "type": "FIELD",
-                      "name": "declarator",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "init_declarator"
-                      }
+                      "type": "BLANK"
                     }
                   ]
                 }
@@ -28877,62 +28915,57 @@
                   "value": ","
                 },
                 {
-                  "type": "SEQ",
+                  "type": "FIELD",
+                  "name": "declarator",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_field_declarator"
+                  }
+                },
+                {
+                  "type": "CHOICE",
                   "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "declarator",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_field_declarator"
-                      }
-                    },
                     {
                       "type": "CHOICE",
                       "members": [
                         {
-                          "type": "CHOICE",
+                          "type": "FIELD",
+                          "name": "value",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "initializer_list"
+                          }
+                        },
+                        {
+                          "type": "SEQ",
                           "members": [
+                            {
+                              "type": "STRING",
+                              "value": "="
+                            },
                             {
                               "type": "FIELD",
                               "name": "value",
                               "content": {
-                                "type": "SYMBOL",
-                                "name": "initializer_list"
-                              }
-                            },
-                            {
-                              "type": "SEQ",
-                              "members": [
-                                {
-                                  "type": "STRING",
-                                  "value": "="
-                                },
-                                {
-                                  "type": "FIELD",
-                                  "name": "value",
-                                  "content": {
-                                    "type": "CHOICE",
-                                    "members": [
-                                      {
-                                        "type": "SYMBOL",
-                                        "name": "expression"
-                                      },
-                                      {
-                                        "type": "SYMBOL",
-                                        "name": "initializer_list"
-                                      }
-                                    ]
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "expression"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "initializer_list"
                                   }
-                                }
-                              ]
+                                ]
+                              }
                             }
                           ]
-                        },
-                        {
-                          "type": "BLANK"
                         }
                       ]
+                    },
+                    {
+                      "type": "BLANK"
                     }
                   ]
                 }
@@ -33982,7 +34015,7 @@
                             "name": "_macro_argument_words"
                           },
                           "named": true,
-                          "value": "preproc_arg"
+                          "value": "macro_argument_tokens"
                         },
                         {
                           "type": "PREC_DYNAMIC",
@@ -33994,7 +34027,7 @@
                               "name": "_macro_argument_keyword"
                             },
                             "named": true,
-                            "value": "identifier"
+                            "value": "macro_argument_tokens"
                           }
                         },
                         {
@@ -34069,7 +34102,7 @@
                                     "name": "_macro_argument_words"
                                   },
                                   "named": true,
-                                  "value": "preproc_arg"
+                                  "value": "macro_argument_tokens"
                                 },
                                 {
                                   "type": "PREC_DYNAMIC",
@@ -34081,7 +34114,7 @@
                                       "name": "_macro_argument_keyword"
                                     },
                                     "named": true,
-                                    "value": "identifier"
+                                    "value": "macro_argument_tokens"
                                   }
                                 },
                                 {
@@ -34176,7 +34209,7 @@
                                               "name": "_macro_argument_words"
                                             },
                                             "named": true,
-                                            "value": "preproc_arg"
+                                            "value": "macro_argument_tokens"
                                           },
                                           {
                                             "type": "PREC_DYNAMIC",
@@ -34188,7 +34221,7 @@
                                                 "name": "_macro_argument_keyword"
                                               },
                                               "named": true,
-                                              "value": "identifier"
+                                              "value": "macro_argument_tokens"
                                             }
                                           },
                                           {
