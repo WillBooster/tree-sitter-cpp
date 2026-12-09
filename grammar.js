@@ -566,6 +566,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ),
           seq($._conditional_attributes, $._top_level_item),
           $.ambiguous_macro_declaration,
+          alias(sym('_function_ambiguous_object_declaration'), $.ambiguous_macro_declaration),
           sym('preproc_if'),
           sym('preproc_ifdef'),
           $.namespace_definition,
@@ -1480,11 +1481,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ),
           prec.dynamic(
             3,
-            seq(
-              field('declarator', sym('_function_object_declarator')),
-              repeat(alias($._object_macro_annotation, $.macro_specifier)),
-              field('value', $.initializer_list)
-            )
+            seq(field('declarator', sym('_function_object_declarator')), field('value', $.initializer_list))
           ),
           // Parenthesized names in `long(x)(f());` compete with a cast. A plain `Box x(Arg());` can also introduce a prototype.
           withDeclarator(
@@ -1741,6 +1738,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           original,
           ...cppClassMembers($),
+          alias(sym('_method_ambiguous_object_declaration'), $.ambiguous_macro_declaration),
           alias($._ambiguous_member_declaration, $.ambiguous_macro_declaration),
           alias($._macro_typed_method_declaration, $.field_declaration),
           alias($._macro_typed_method_definition, $.function_definition),
@@ -1792,13 +1790,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 3,
                 seq(
                   field('declarator', sym('_method_object_declarator')),
-                  choice(
-                    seq(optional($.bitfield_clause), field('default_value', $.initializer_list)),
-                    seq(
-                      repeat1(alias($._object_macro_annotation, $.macro_specifier)),
-                      optional(field('default_value', $.initializer_list))
-                    )
-                  )
+                  optional($.bitfield_clause),
+                  field('default_value', $.initializer_list)
                 )
               ),
               seq(
@@ -2096,15 +2089,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           prec.dynamic(-5, original),
           prec.dynamic(5, field('name', alias(sym('_leading_method_macro_name'), $.identifier)))
-        ),
-
-      _object_macro_annotation: ($) =>
-        prec.dynamic(
-          -5,
-          seq(
-            field('name', alias(sym('_declarator_macro_call_name'), $.identifier)),
-            field('arguments', alias($._nonempty_argument_list, $.argument_list))
-          )
         ),
 
       // An unexpanded macro in place of the exception specification, as in `int f() NOEXCEPT {}`. The scanner admits only
@@ -3734,7 +3718,7 @@ function withReferenceDeclarator($, declarator, operator = choice(...REFERENCE_O
 }
 
 /**
- * @typedef {GrammarSymbols<'_contextual_identifier' | 'qualified_identifier' | 'template_function' | 'operator_name' | 'destructor_name' | '_field_identifier' | 'template_method' | 'ms_call_modifier' | 'parenthesized_declarator' | 'function_declarator' | 'pointer_declarator' | 'reference_declarator' | '_function_declarator_seq' | 'structured_binding_declarator' | 'array_declarator' | 'attributed_declarator' | 'attribute_declaration' | '_scope_resolution'>} BodyDeclaratorSymbols
+ * @typedef {GrammarSymbols<'_contextual_identifier' | 'qualified_identifier' | 'template_function' | 'operator_name' | 'destructor_name' | '_field_identifier' | 'template_method' | 'ms_call_modifier' | 'parenthesized_declarator' | 'function_declarator' | 'pointer_declarator' | 'reference_declarator' | '_function_declarator_seq' | 'structured_binding_declarator' | 'array_declarator' | 'attributed_declarator' | 'attribute_declaration' | '_scope_resolution' | '_declaration_specifiers' | '_unexpanded_macro_call' | 'call_expression' | 'initializer_list'>} BodyDeclaratorSymbols
  */
 
 /**
@@ -3746,6 +3730,17 @@ function bodyDeclarators(kind, name) {
   const prefix = `_${kind}_body_`;
   const rule = (/** @type {string} */ part) => sym(prefix + part);
   return {
+    [`_${kind}_ambiguous_object_declaration`]: ($) =>
+      prec.dynamic(
+        12,
+        seq(
+          $._declaration_specifiers,
+          field('declarator', sym(`_${kind}_object_declarator`)),
+          repeat1(alias($._unexpanded_macro_call, $.call_expression)),
+          optional(field('value', $.initializer_list)),
+          ';'
+        )
+      ),
     [`_${kind}_object_declarator`]: ($) =>
       choice(rule('unattributed_object'), alias(rule('object_attributed'), $.attributed_declarator)),
     [prefix + 'unattributed_object']: ($) =>

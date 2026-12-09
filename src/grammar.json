@@ -121,6 +121,15 @@
           "name": "ambiguous_macro_declaration"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_function_ambiguous_object_declaration"
+          },
+          "named": true,
+          "value": "ambiguous_macro_declaration"
+        },
+        {
           "type": "SYMBOL",
           "name": "preproc_if"
         },
@@ -12968,18 +12977,6 @@
                 }
               },
               {
-                "type": "REPEAT",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_object_macro_annotation"
-                  },
-                  "named": true,
-                  "value": "macro_specifier"
-                }
-              },
-              {
                 "type": "FIELD",
                 "name": "value",
                 "content": {
@@ -15739,6 +15736,15 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
+            "name": "_method_ambiguous_object_declaration"
+          },
+          "named": true,
+          "value": "ambiguous_macro_declaration"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
             "name": "_ambiguous_member_declaration"
           },
           "named": true,
@@ -15868,64 +15874,21 @@
                             "type": "CHOICE",
                             "members": [
                               {
-                                "type": "SEQ",
-                                "members": [
-                                  {
-                                    "type": "CHOICE",
-                                    "members": [
-                                      {
-                                        "type": "SYMBOL",
-                                        "name": "bitfield_clause"
-                                      },
-                                      {
-                                        "type": "BLANK"
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "type": "FIELD",
-                                    "name": "default_value",
-                                    "content": {
-                                      "type": "SYMBOL",
-                                      "name": "initializer_list"
-                                    }
-                                  }
-                                ]
+                                "type": "SYMBOL",
+                                "name": "bitfield_clause"
                               },
                               {
-                                "type": "SEQ",
-                                "members": [
-                                  {
-                                    "type": "REPEAT1",
-                                    "content": {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "SYMBOL",
-                                        "name": "_object_macro_annotation"
-                                      },
-                                      "named": true,
-                                      "value": "macro_specifier"
-                                    }
-                                  },
-                                  {
-                                    "type": "CHOICE",
-                                    "members": [
-                                      {
-                                        "type": "FIELD",
-                                        "name": "default_value",
-                                        "content": {
-                                          "type": "SYMBOL",
-                                          "name": "initializer_list"
-                                        }
-                                      },
-                                      {
-                                        "type": "BLANK"
-                                      }
-                                    ]
-                                  }
-                                ]
+                                "type": "BLANK"
                               }
                             ]
+                          },
+                          {
+                            "type": "FIELD",
+                            "name": "default_value",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "initializer_list"
+                            }
                           }
                         ]
                       }
@@ -16042,64 +16005,21 @@
                                   "type": "CHOICE",
                                   "members": [
                                     {
-                                      "type": "SEQ",
-                                      "members": [
-                                        {
-                                          "type": "CHOICE",
-                                          "members": [
-                                            {
-                                              "type": "SYMBOL",
-                                              "name": "bitfield_clause"
-                                            },
-                                            {
-                                              "type": "BLANK"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "FIELD",
-                                          "name": "default_value",
-                                          "content": {
-                                            "type": "SYMBOL",
-                                            "name": "initializer_list"
-                                          }
-                                        }
-                                      ]
+                                      "type": "SYMBOL",
+                                      "name": "bitfield_clause"
                                     },
                                     {
-                                      "type": "SEQ",
-                                      "members": [
-                                        {
-                                          "type": "REPEAT1",
-                                          "content": {
-                                            "type": "ALIAS",
-                                            "content": {
-                                              "type": "SYMBOL",
-                                              "name": "_object_macro_annotation"
-                                            },
-                                            "named": true,
-                                            "value": "macro_specifier"
-                                          }
-                                        },
-                                        {
-                                          "type": "CHOICE",
-                                          "members": [
-                                            {
-                                              "type": "FIELD",
-                                              "name": "default_value",
-                                              "content": {
-                                                "type": "SYMBOL",
-                                                "name": "initializer_list"
-                                              }
-                                            },
-                                            {
-                                              "type": "BLANK"
-                                            }
-                                          ]
-                                        }
-                                      ]
+                                      "type": "BLANK"
                                     }
                                   ]
+                                },
+                                {
+                                  "type": "FIELD",
+                                  "name": "default_value",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "initializer_list"
+                                  }
                                 }
                               ]
                             }
@@ -27404,6 +27324,59 @@
         ]
       }
     },
+    "_function_ambiguous_object_declaration": {
+      "type": "PREC_DYNAMIC",
+      "value": 12,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_declaration_specifiers"
+          },
+          {
+            "type": "FIELD",
+            "name": "declarator",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_function_object_declarator"
+            }
+          },
+          {
+            "type": "REPEAT1",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_unexpanded_macro_call"
+              },
+              "named": true,
+              "value": "call_expression"
+            }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "value",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "initializer_list"
+                }
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "STRING",
+            "value": ";"
+          }
+        ]
+      }
+    },
     "_function_object_declarator": {
       "type": "CHOICE",
       "members": [
@@ -28507,6 +28480,59 @@
           }
         }
       ]
+    },
+    "_method_ambiguous_object_declaration": {
+      "type": "PREC_DYNAMIC",
+      "value": 12,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_declaration_specifiers"
+          },
+          {
+            "type": "FIELD",
+            "name": "declarator",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_method_object_declarator"
+            }
+          },
+          {
+            "type": "REPEAT1",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_unexpanded_macro_call"
+              },
+              "named": true,
+              "value": "call_expression"
+            }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "value",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "initializer_list"
+                }
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "STRING",
+            "value": ";"
+          }
+        ]
+      }
     },
     "_method_object_declarator": {
       "type": "CHOICE",
@@ -39383,41 +39409,6 @@
           }
         }
       ]
-    },
-    "_object_macro_annotation": {
-      "type": "PREC_DYNAMIC",
-      "value": -5,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "name",
-            "content": {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_declarator_macro_call_name"
-              },
-              "named": true,
-              "value": "identifier"
-            }
-          },
-          {
-            "type": "FIELD",
-            "name": "arguments",
-            "content": {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_nonempty_argument_list"
-              },
-              "named": true,
-              "value": "argument_list"
-            }
-          }
-        ]
-      }
     },
     "_declarator_macro_specifier": {
       "type": "PREC_DYNAMIC",

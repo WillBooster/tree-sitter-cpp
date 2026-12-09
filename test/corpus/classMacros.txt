@@ -591,10 +591,10 @@ Guard CONCAT(lock_, __LINE__){mutex};
           (parameter_list
             (parameter_declaration
               (type_identifier)))))
-      (field_declaration
+      (ambiguous_macro_declaration
         (type_identifier)
         (field_identifier)
-        (macro_specifier
+        (call_expression
           (identifier)
           (argument_list
             (identifier)))
