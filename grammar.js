@@ -166,11 +166,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_declarator_macro_call_name'),
       sym('_constructor_macro_call_name'),
       sym('_standalone_macro_call_name'),
-      sym('_leading_method_macro_name'),
+      sym('_declaration_marker_name'),
       sym('_macro_declaration_boundary'),
       sym('_annotation_call_name'),
       sym('_member_macro_type_name'),
-      sym('_post_type_macro_name'),
     ],
 
     conflicts: ($, original) => [
@@ -276,6 +275,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._ambiguous_macro_suffix],
       [$.argument_list, $._object_annotation_call],
       [$._member_macro_call, $._enclosing_class_name],
+      [$.macro_specifier, $._calling_convention_marker],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -524,9 +524,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _declaration_specifiers: ($, original = missingOriginalRule()) =>
-        seq(
-          original,
-          optional(choice(prec.dynamic(-18, $.macro_specifier), alias($._post_type_macro_specifier, $.macro_specifier)))
+        choice(
+          seq(
+            original,
+            optional(
+              choice(prec.dynamic(-18, $.macro_specifier), alias($._calling_convention_marker, $.macro_specifier))
+            )
+          ),
+          seq(repeat($._declaration_modifiers), sym('_bare_post_type_markers'))
         ),
 
       // A function-like macro alone on its line is a statement in C++ (see `_macro_call_end`), so the C readings of
@@ -1131,6 +1136,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             optional('extern'),
             'template',
             choice(
+              seq(
+                $.macro_specifier,
+                field('declarator', alias($._qualified_constructor_declarator, $.function_declarator))
+              ),
               seq(optional($._declaration_specifiers), field('declarator', $._declarator)),
               // `template class Ring<int>;` instantiates a class and declares nothing.
               field(
@@ -1819,7 +1828,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _ambiguous_macro_suffix: ($) =>
         seq(
-          repeat1(alias($._unexpanded_macro_call, $.call_expression)),
+          alias($._unexpanded_macro_call, $.call_expression),
           choice(
             prec.dynamic(
               12,
@@ -1852,14 +1861,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _object_annotation_call: ($) =>
         seq(
-          field(
-            'function',
-            choice(prec.dynamic(-8, $.identifier), alias(sym('_declarator_macro_call_name'), $.identifier))
-          ),
+          field('function', choice($.identifier, alias(sym('_declarator_macro_call_name'), $.identifier))),
           field('arguments', alias($._nonempty_argument_list, $.argument_list))
         ),
 
-      _post_type_macro_specifier: ($) => field('name', alias(sym('_post_type_macro_name'), $.identifier)),
+      _calling_convention_marker: ($) => field('name', alias(sym('_declaration_marker_name'), $.identifier)),
 
       _constructor_specifiers: ($) => choice($._declaration_modifiers, $.explicit_function_specifier),
 
@@ -2096,7 +2102,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       macro_specifier: ($, original = missingOriginalRule()) =>
         choice(
           prec.dynamic(-5, original),
-          prec.dynamic(5, field('name', alias(sym('_leading_method_macro_name'), $.identifier)))
+          prec.dynamic(5, field('name', alias(sym('_declaration_marker_name'), $.identifier)))
         ),
 
       // An unexpanded macro in place of the exception specification, as in `int f() NOEXCEPT {}`. The scanner admits only
@@ -3754,7 +3760,7 @@ function bodyDeclarators(kind, name) {
   return {
     [`_${kind}_ambiguous_object_declaration`]: ($) =>
       prec.dynamic(
-        -6,
+        0,
         seq(
           $._declaration_specifiers,
           field('declarator', sym(`_${kind}_object_declarator`)),

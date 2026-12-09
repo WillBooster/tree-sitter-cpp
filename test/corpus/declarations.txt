@@ -3709,12 +3709,11 @@ int x​ = 1;
 --------------------------------------------------------------------------------
 
 (translation_unit
+  (primitive_type)
   (ERROR
-    (primitive_type)
     (macro_specifier
       (identifier))
-    (UNEXPECTED 8203))
-  (expression_statement
+    (UNEXPECTED 8203)
     (number_literal)))
 
 ================================================================================
