@@ -180,7 +180,7 @@ static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newli
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
-static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
+static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool starts_line);
 static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline);
 static bool can_name_annotation_call(const AsciiWord *word);
 static bool signature_suffix_word(const AsciiWord *word);
@@ -489,7 +489,7 @@ static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bo
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
     lexer->result_symbol = ANNOTATION_CALL_NAME;
     if (!line_end && valid_symbols[MEMBER_MACRO_TYPE_NAME] && preproc_identifier_character(lexer->lookahead, false))
-        return scan_member_macro_type_follower(scanner, lexer, valid_symbols);
+        return scan_member_macro_type_follower(scanner, lexer, valid_symbols, newline);
     return valid_symbols[ANNOTATION_CALL_NAME] && scan_declarator_continuation(scanner, lexer, newline);
 }
 
@@ -522,7 +522,7 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
     bool after_newline = false;
     if (!skip_cpp_trivia(lexer, &after_newline, &scanner->directives, NULL)) return false;
     lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
-    if (newline && lexer->lookahead == '=' && valid_symbols[MEMBER_MACRO_TYPE_NAME]) {
+    if (newline && valid_symbols[MEMBER_MACRO_TYPE_NAME] && (lexer->lookahead == '=' || lexer->lookahead == '{')) {
         lexer->result_symbol = MEMBER_MACRO_TYPE_NAME;
         return true;
     }
@@ -532,15 +532,19 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
     if (after_newline && valid_symbols[DECLARATOR_MACRO_CALL_NAME] &&
         (lexer->lookahead == '#' || lexer->lookahead == '}' || lexer->lookahead == '~')) return true;
     if (!after_newline && valid_symbols[MEMBER_MACRO_TYPE_NAME] && preproc_identifier_character(lexer->lookahead, false)) {
-        return scan_member_macro_type_follower(scanner, lexer, valid_symbols);
+        return scan_member_macro_type_follower(scanner, lexer, valid_symbols, newline);
     }
     return valid_symbols[lexer->result_symbol] && scan_declarator_continuation(scanner, lexer, newline);
 }
 
-static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool starts_line) {
     AsciiWord name = {0};
     if (!scan_ascii_word(lexer, &name)) return false;
     bool newline = false;
+    if (starts_line && signature_suffix_word(&name)) {
+        lexer->result_symbol = MEMBER_MACRO_TYPE_NAME;
+        return true;
+    }
     if (!signature_suffix_word(&name) && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) &&
         lexer->lookahead == '(') {
         lexer->result_symbol = MEMBER_MACRO_TYPE_NAME;

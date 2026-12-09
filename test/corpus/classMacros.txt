@@ -611,7 +611,7 @@ struct ACCOUNT {
         my_locks(mutex);
     ACCOUNT(Token) __acquires(mutex) {}
     int reset_value() BODY(value)
-    ACCOUNT() = default;
+    ACCOUNT() noexcept {}
     STACK_OF(Item) items() { return {}; }
     template<class T> int apply(T arg) FORWARD_BODY(arg())
 #if ENABLED
@@ -621,6 +621,8 @@ struct ACCOUNT {
 #endif
 };
 Guard CONCAT(lock_, __LINE__){mutex};
+int refs_ guarded_by(mu_);
+static int counter __attribute__((used));
 int WINAPI launch(void *handle, int n) { return n; }
 
 ---
@@ -749,8 +751,9 @@ int WINAPI launch(void *handle, int n) { return n; }
       (function_definition
         (function_declarator
           (identifier)
-          (parameter_list))
-        (default_method_clause))
+          (parameter_list)
+          (noexcept))
+        (compound_statement))
       (function_definition
         (macro_type_specifier
           (identifier)
@@ -816,6 +819,20 @@ int WINAPI launch(void *handle, int n) { return n; }
           (parameter_declaration
             (type_identifier))))
       (initializer_list
+        (identifier))))
+  (ambiguous_macro_declaration
+    (primitive_type)
+    (identifier)
+    (call_expression
+      (identifier)
+      (argument_list
+        (identifier))))
+  (declaration
+    (storage_class_specifier)
+    (primitive_type)
+    (identifier)
+    (attribute_specifier
+      (argument_list
         (identifier))))
   (function_definition
     (primitive_type)
