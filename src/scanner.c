@@ -54,7 +54,7 @@ enum TokenType {
     CONSTRUCTOR_MACRO_CALL_NAME,
     STANDALONE_MACRO_CALL_NAME,
     LEADING_METHOD_MACRO_NAME,
-    METHOD_MACRO_BODY_END,
+    MACRO_DECLARATION_BOUNDARY,
     ANNOTATION_CALL_NAME,
     MEMBER_MACRO_TYPE_NAME,
     TOKEN_COUNT
@@ -147,8 +147,7 @@ static bool scan_annotation_name_follower(Scanner *scanner, TSLexer *lexer, cons
 static bool annotation_scope_follows(TSLexer *lexer);
 static bool scan_annotation_follower_word(TSLexer *lexer, char *word, size_t capacity);
 static bool annotation_follower_rejected(const char *word);
-static bool scan_method_macro_body_end(Scanner *scanner, TSLexer *lexer);
-static bool scan_member_after_body_macro(Scanner *scanner, TSLexer *lexer);
+static bool scan_macro_declaration_boundary(Scanner *scanner, TSLexer *lexer);
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, uint32_t *end);
 static inline bool is_macro_call_continuation(int32_t c);
@@ -277,7 +276,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
     memcpy(&v6, valid_symbols + PREPROC_NEWLINE, sizeof v6);
     memcpy(&v19, valid_symbols + GNU_RAW_STRING_BODY, sizeof v19);
     memcpy(&v37, valid_symbols + MACRO_CALL_END, sizeof v37);
-    return (v0 | v5 | v6 | v19 | v37) != 0 || valid_symbols[ANNOTATION_CLOSE] || valid_symbols[METHOD_MACRO_BODY_END];
+    return (v0 | v5 | v6 | v19 | v37) != 0 || valid_symbols[ANNOTATION_CLOSE] || valid_symbols[MACRO_DECLARATION_BOUNDARY];
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
@@ -327,7 +326,7 @@ static bool scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbo
     if (valid_symbols[RAW_STRING_DELIMITER] || valid_symbols[RAW_STRING_CONTENT]) {
         return scan_raw_string_token(scanner, lexer, valid_symbols);
     }
-    if (valid_symbols[METHOD_MACRO_BODY_END]) return scan_method_macro_body_end(scanner, lexer);
+    if (valid_symbols[MACRO_DECLARATION_BOUNDARY]) return scan_macro_declaration_boundary(scanner, lexer);
     if (valid_symbols[ANNOTATION_CLOSE]) return scan_annotation_close(scanner, lexer, valid_symbols);
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END]) {
         return scan_macro_statement_end(scanner, lexer, valid_symbols);
@@ -675,7 +674,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         MACRO_CALL_END == 37 && TOKEN_COUNT == 48, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
-        valid_symbols[ANNOTATION_CLOSE] || valid_symbols[METHOD_MACRO_BODY_END]) {
+        valid_symbols[ANNOTATION_CLOSE] || valid_symbols[MACRO_DECLARATION_BOUNDARY]) {
         return false;
     }
     return empty_directives_only_valid(valid_symbols, extras, sizeof extras);
@@ -843,45 +842,12 @@ static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const boo
     return false;
 }
 
-static bool scan_method_macro_body_end(Scanner *scanner, TSLexer *lexer) {
+static bool scan_macro_declaration_boundary(Scanner *scanner, TSLexer *lexer) {
     lexer->mark_end(lexer);
     bool newline = false;
     if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
-    lexer->result_symbol = METHOD_MACRO_BODY_END;
-    int32_t c = lexer->lookahead;
-    if (newline && c == ':') {
-        advance(lexer);
-        return lexer->lookahead == ':';
-    }
-    if (at_eof(lexer) || c == '}') return true;
-    if (!newline) return false;
-    if (c == '#' || c == '~' || c == '[') return true;
-    return preproc_identifier_character(c, false) && scan_member_after_body_macro(scanner, lexer);
-}
-
-static bool scan_member_after_type(Scanner *scanner, TSLexer *lexer, bool *newline) {
-    if (!skip_cpp_trivia(lexer, newline, &scanner->directives, NULL)) return false;
-    int32_t c = lexer->lookahead;
-    if (c == '*' || c == '&' || c == ':') return true;
-    AsciiWord name = {0};
-    return preproc_identifier_character(c, false) && scan_ascii_word(lexer, &name) && name.lower && !signature_suffix_word(&name);
-}
-
-static bool scan_member_after_body_macro(Scanner *scanner, TSLexer *lexer) {
-    AsciiWord word = {0};
-    bool newline = false;
-    if (!scan_ascii_word(lexer, &word) || signature_suffix_word(&word)) return false;
-    if (word.lower) return true;
-    if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
-    if (lexer->lookahead != '(') return scan_member_after_type(scanner, lexer, &newline);
-
-    const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
-    if (!function_macro_modifier_balanced(lexer, '(', ')', &trivia) ||
-        !skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
-    if (lexer->lookahead == '[') return true;
-    AsciiWord type = {0};
-    if (!scan_ascii_word(lexer, &type) || signature_suffix_word(&type)) return false;
-    return type.lower || scan_member_after_type(scanner, lexer, &newline);
+    lexer->result_symbol = MACRO_DECLARATION_BOUNDARY;
+    return newline || at_eof(lexer) || lexer->lookahead == '}';
 }
 
 // Sets `*end` to the byte of the first character after the trivia.

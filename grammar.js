@@ -167,7 +167,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_constructor_macro_call_name'),
       sym('_standalone_macro_call_name'),
       sym('_leading_method_macro_name'),
-      sym('_method_macro_body_end'),
+      sym('_macro_declaration_boundary'),
       sym('_annotation_call_name'),
       sym('_member_macro_type_name'),
     ],
@@ -298,6 +298,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, $._qualified_constructor_declarator],
       [$._declarator, $._qualified_constructor_declarator, $._logical_or_expression],
       [$._class_declaration_item],
+      [$._ambiguous_macro_suffix],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -564,6 +565,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             (member) => !isOldStyleFunctionDefinition(member) && !isContextualCItem(member)
           ),
           seq($._conditional_attributes, $._top_level_item),
+          $.ambiguous_macro_declaration,
           sym('preproc_if'),
           sym('preproc_ifdef'),
           $.namespace_definition,
@@ -1108,7 +1110,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             $.declaration,
             $.template_declaration,
             $.function_definition,
-            alias($._template_macro_function_definition, $.function_definition),
+            $.ambiguous_macro_declaration,
             $.concept_definition,
             $.friend_declaration,
             alias($.constructor_or_destructor_declaration, $.declaration),
@@ -1118,13 +1120,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _template_macro_function_definition: ($) =>
+      ambiguous_macro_declaration: ($) =>
         prec.dynamic(
           -1,
           seq(
             $._declaration_specifiers,
             field('declarator', sym('_function_body_declarator')),
-            field('body', alias($._method_macro_body, $.call_expression))
+            $._ambiguous_macro_suffix
           )
         ),
 
@@ -1739,6 +1741,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           original,
           ...cppClassMembers($),
+          alias($._ambiguous_member_declaration, $.ambiguous_macro_declaration),
           alias($._macro_typed_method_declaration, $.field_declaration),
           alias($._macro_typed_method_definition, $.function_definition),
           seq(alias($._standalone_macro_line, $.call_expression), sym('_macro_call_end')),
@@ -1819,20 +1822,40 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             ),
             seq(
               field('declarator', sym('_method_body_declarator')),
-              choice(
-                $.default_method_clause,
-                $.delete_method_clause,
-                prec.dynamic(-1, field('body', alias($._method_macro_body, $.call_expression)))
-              )
+              choice($.default_method_clause, $.delete_method_clause)
             )
           )
         ),
 
-      _method_macro_body: ($) =>
+      _ambiguous_member_declaration: ($) =>
+        prec.dynamic(
+          -1,
+          seq($._declaration_specifiers, field('declarator', sym('_method_body_declarator')), $._ambiguous_macro_suffix)
+        ),
+
+      _ambiguous_macro_suffix: ($) =>
         seq(
-          field('function', choice($.identifier, alias(sym('_declarator_macro_call_name'), $.identifier))),
-          field('arguments', $.argument_list),
-          sym('_method_macro_body_end')
+          alias($._unexpanded_macro_call, $.call_expression),
+          choice(
+            seq(
+              sym('_macro_declaration_boundary'),
+              optional(prec.dynamic(9, seq(repeat1(alias($._unexpanded_macro_call, $.call_expression)), ';')))
+            ),
+            prec.dynamic(8, seq(repeat(alias($._unexpanded_macro_call, $.call_expression)), ';'))
+          )
+        ),
+
+      _unexpanded_macro_call: ($) =>
+        seq(
+          field(
+            'function',
+            choice(
+              $.identifier,
+              alias(sym('_declarator_macro_call_name'), $.identifier),
+              alias(sym('_member_macro_type_name'), $.identifier)
+            )
+          ),
+          field('arguments', $.argument_list)
         ),
 
       _constructor_specifiers: ($) => choice($._declaration_modifiers, $.explicit_function_specifier),

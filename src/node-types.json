@@ -845,6 +845,86 @@
     }
   },
   {
+    "type": "ambiguous_macro_declaration",
+    "named": true,
+    "fields": {
+      "declarator": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "array_declarator",
+            "named": true
+          },
+          {
+            "type": "function_declarator",
+            "named": true
+          },
+          {
+            "type": "parenthesized_declarator",
+            "named": true
+          },
+          {
+            "type": "pointer_declarator",
+            "named": true
+          },
+          {
+            "type": "reference_declarator",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "type_specifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "attribute_declaration",
+          "named": true
+        },
+        {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
+          "type": "call_expression",
+          "named": true
+        },
+        {
+          "type": "macro_specifier",
+          "named": true
+        },
+        {
+          "type": "ms_declspec_modifier",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "storage_class_specifier",
+          "named": true
+        },
+        {
+          "type": "type_qualifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "annotation",
     "named": true,
     "fields": {},
@@ -2775,6 +2855,10 @@
           "named": true
         },
         {
+          "type": "ambiguous_macro_declaration",
+          "named": true
+        },
+        {
           "type": "attributed_statement",
           "named": true
         },
@@ -3819,6 +3903,10 @@
           "named": true
         },
         {
+          "type": "ambiguous_macro_declaration",
+          "named": true
+        },
+        {
           "type": "call_expression",
           "named": true
         },
@@ -4529,10 +4617,6 @@
         "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "call_expression",
-            "named": true
-          },
           {
             "type": "compound_statement",
             "named": true
@@ -7153,6 +7237,10 @@
           "named": true
         },
         {
+          "type": "ambiguous_macro_declaration",
+          "named": true
+        },
+        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -7489,6 +7577,10 @@
           "named": true
         },
         {
+          "type": "ambiguous_macro_declaration",
+          "named": true
+        },
+        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -7794,6 +7886,10 @@
         },
         {
           "type": "alias_declaration",
+          "named": true
+        },
+        {
+          "type": "ambiguous_macro_declaration",
           "named": true
         },
         {
@@ -8211,6 +8307,10 @@
           "named": true
         },
         {
+          "type": "ambiguous_macro_declaration",
+          "named": true
+        },
+        {
           "type": "attribute_declaration",
           "named": true
         },
@@ -8544,6 +8644,10 @@
         },
         {
           "type": "alias_declaration",
+          "named": true
+        },
+        {
+          "type": "ambiguous_macro_declaration",
           "named": true
         },
         {
@@ -9745,6 +9849,10 @@
           "named": true
         },
         {
+          "type": "ambiguous_macro_declaration",
+          "named": true
+        },
+        {
           "type": "attribute_specifier",
           "named": true
         },
@@ -10119,6 +10227,10 @@
       "types": [
         {
           "type": "alias_declaration",
+          "named": true
+        },
+        {
+          "type": "ambiguous_macro_declaration",
           "named": true
         },
         {

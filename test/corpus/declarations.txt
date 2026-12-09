@@ -4227,15 +4227,15 @@ struct Annotated {
             (identifier))
           (virtual_specifier))
         (compound_statement))
-      (field_declaration
+      (ambiguous_macro_declaration
         (primitive_type)
         (function_declarator
           (field_identifier)
-          (parameter_list)
-          (macro_specifier
-            (identifier)
-            (argument_list
-              (identifier)))))
+          (parameter_list))
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
       (function_definition
         (primitive_type)
         (function_declarator

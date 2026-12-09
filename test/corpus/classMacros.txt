@@ -555,6 +555,8 @@ struct ACCOUNT {
     GTEST_API_ HRESULT GET_VALUE(Currency);
     RSA_PUBLIC_KEY key_ GUARDED_BY_CONTEXT(mutex){};
     Value visit(Node) {};
+    int pending() BODY(value)
+        NEXT(item);
     int get() FORWARD_BODY(impl.get())
     static_assert(true);
     API unsigned size;
@@ -605,7 +607,20 @@ Guard CONCAT(lock_, __LINE__){mutex};
             (parameter_declaration
               (type_identifier))))
         (compound_statement))
-      (function_definition
+      (ambiguous_macro_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list))
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)))
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (ambiguous_macro_declaration
         (primitive_type)
         (function_declarator
           (field_identifier)
@@ -644,7 +659,7 @@ Guard CONCAT(lock_, __LINE__){mutex};
         (template_parameter_list
           (type_parameter_declaration
             (type_identifier)))
-        (declaration
+        (ambiguous_macro_declaration
           (primitive_type)
           (function_declarator
             (identifier)
@@ -655,15 +670,15 @@ Guard CONCAT(lock_, __LINE__){mutex};
             (attribute_declaration
               (attribute
                 (identifier)
-                (identifier)))
-            (macro_specifier
-              (identifier)
-              (argument_list
-                (identifier)))
-            (macro_specifier
-              (identifier)
-              (argument_list
-                (identifier))))))
+                (identifier))))
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier)))
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier)))))
       (function_definition
         (function_declarator
           (identifier)
@@ -690,7 +705,7 @@ Guard CONCAT(lock_, __LINE__){mutex};
         (template_parameter_list
           (type_parameter_declaration
             (type_identifier)))
-        (function_definition
+        (ambiguous_macro_declaration
           (primitive_type)
           (function_declarator
             (identifier)
@@ -706,7 +721,7 @@ Guard CONCAT(lock_, __LINE__){mutex};
                 (argument_list))))))
       (preproc_if
         (identifier)
-        (function_definition
+        (ambiguous_macro_declaration
           (placeholder_type_specifier
             (auto))
           (function_declarator
