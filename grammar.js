@@ -3733,12 +3733,12 @@ function bodyDeclarators(kind, name) {
   return {
     [`_${kind}_ambiguous_object_declaration`]: ($) =>
       prec.dynamic(
-        12,
+        -6,
         seq(
           $._declaration_specifiers,
           field('declarator', sym(`_${kind}_object_declarator`)),
           repeat1(alias($._unexpanded_macro_call, $.call_expression)),
-          optional(field('value', $.initializer_list)),
+          optional(prec.dynamic(18, field('value', $.initializer_list))),
           ';'
         )
       ),

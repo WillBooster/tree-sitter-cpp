@@ -27326,7 +27326,7 @@
     },
     "_function_ambiguous_object_declaration": {
       "type": "PREC_DYNAMIC",
-      "value": 12,
+      "value": -6,
       "content": {
         "type": "SEQ",
         "members": [
@@ -27358,11 +27358,15 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "FIELD",
-                "name": "value",
+                "type": "PREC_DYNAMIC",
+                "value": 18,
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "initializer_list"
+                  "type": "FIELD",
+                  "name": "value",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "initializer_list"
+                  }
                 }
               },
               {
@@ -28483,7 +28487,7 @@
     },
     "_method_ambiguous_object_declaration": {
       "type": "PREC_DYNAMIC",
-      "value": 12,
+      "value": -6,
       "content": {
         "type": "SEQ",
         "members": [
@@ -28515,11 +28519,15 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "FIELD",
-                "name": "value",
+                "type": "PREC_DYNAMIC",
+                "value": 18,
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "initializer_list"
+                  "type": "FIELD",
+                  "name": "value",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "initializer_list"
+                  }
                 }
               },
               {
