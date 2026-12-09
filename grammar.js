@@ -1886,7 +1886,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field(
             'declarator',
             choice(
-              prec.dynamic(-6, $.function_declarator),
+              $.function_declarator,
               alias($._qualified_constructor_declarator, $.function_declarator),
               alias($._annotated_constructor_declarator, $.function_declarator)
             )
@@ -1912,7 +1912,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field(
             'declarator',
             choice(
-              prec.dynamic(-6, $.function_declarator),
+              $.function_declarator,
               alias($._qualified_constructor_declarator, $.function_declarator),
               alias($._annotated_constructor_declarator, $.function_declarator)
             )

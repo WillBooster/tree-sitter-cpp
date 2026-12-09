@@ -37954,12 +37954,8 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "PREC_DYNAMIC",
-                "value": -6,
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "function_declarator"
-                }
+                "type": "SYMBOL",
+                "name": "function_declarator"
               },
               {
                 "type": "ALIAS",
@@ -38078,12 +38074,8 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "PREC_DYNAMIC",
-                "value": -6,
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "function_declarator"
-                }
+                "type": "SYMBOL",
+                "name": "function_declarator"
               },
               {
                 "type": "ALIAS",

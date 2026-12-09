@@ -499,6 +499,12 @@ struct API_ATTRIBUTE(empty_bases) Adapter : Base {
 };
 }
 
+class LIB_API Event {
+  Event();
+  void notify();
+  DISALLOW(Event);
+};
+
 ---
 
 (translation_unit
@@ -545,7 +551,26 @@ struct API_ATTRIBUTE(empty_bases) Adapter : Base {
               declarator: (function_declarator
                 declarator: (field_identifier)
                 parameters: (parameter_list))
-              body: (compound_statement))))))))
+              body: (compound_statement)))))))
+  (class_specifier
+    (identifier)
+    name: (type_identifier)
+    body: (field_declaration_list
+      (declaration
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list)))
+      (field_declaration
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (field_identifier)
+          parameters: (parameter_list)))
+      (declaration
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier))))))))
 
 ================================================================================
 Declaration macros preserve method names and object initializers
