@@ -43,6 +43,16 @@ to initialize `x`. In `T x(N(i) = value);`, it can introduce a defaulted paramet
 an assignment. The `ambiguous_declarator` node retains the declared name. Its `parameter_or_argument_list`
 spans the parentheses and contains each operand, including any value after `=`, until the consumer can resolve the name.
 
+An `ambiguous_macro_declaration` spans a declaration whose interpretation depends on macro expansion.
+For example, in the following source, the macros may supply a function body or annotate a declaration:
+
+```cpp
+int f() A(x)
+    B(y);
+```
+
+A consumer counting function definitions can leave this range uncounted until the macro definitions are available.
+
 A class member label such as `handlers:` or `public handlers:` preserves the colon and the following members.
 A valid unnamed bit-field keeps its width expression. For example, `Count : sizeof(int);` is one field.
 Qt expands `emit` during preprocessing. In written source, `emit changed();` can form a C++ declaration.

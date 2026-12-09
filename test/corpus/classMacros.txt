@@ -220,3 +220,643 @@ x(3), f(int);
       (parameter_list
         (parameter_declaration
           (primitive_type))))))
+
+================================================================================
+Annotation calls on later lines and adjacent macro definitions
+================================================================================
+
+struct Gate {
+  PROPERTY(int index READ index)
+  PROPERTY(bool active READ active)
+  DECLARE_X(const Value &)
+  DECLARE_Y(b);
+  Gate()
+    REQUIRES(mu) {}
+  virtual void check() REQUIRES(mu)
+    noexcept final;
+};
+void Gate::lock()
+  REQUIRES(mu)
+  my_locks(other)
+  excluded(second)
+  {}
+REGISTER_FLAG(verbose)
+#pragma warning(pop)
+TEST(Suite, Name) {}
+REGISTER_FLAG(trace)
+TEST_CASE("trace", "[flags]") {}
+struct UUID {
+  UUID(int n)
+#if COUNT
+    : count(n)
+#endif
+  {}
+  int count;
+};
+ATTR(noreturn, host)
+void finish();
+
+---
+
+(translation_unit
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (macro_argument_tokens
+            (primitive_type)
+            (identifier)
+            (identifier)
+            (identifier))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (macro_argument_tokens
+            (primitive_type)
+            (identifier)
+            (identifier)
+            (identifier))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (type_descriptor
+            (type_qualifier)
+            type: (type_identifier)
+            declarator: (abstract_reference_declarator))))
+      (declaration
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier)))))
+      (function_definition
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list)
+          (macro_specifier
+            name: (identifier)
+            arguments: (argument_list
+              (identifier))))
+        body: (compound_statement))
+      (field_declaration
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (field_identifier)
+          parameters: (parameter_list)
+          (macro_specifier
+            name: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          (noexcept)
+          (virtual_specifier)))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (qualified_identifier
+        scope: (namespace_identifier)
+        name: (identifier))
+      parameters: (parameter_list)
+      (macro_specifier
+        name: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (macro_specifier
+        name: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (macro_specifier
+        name: (identifier)
+        arguments: (argument_list
+          (identifier))))
+    body: (compound_statement))
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier))))
+  (preproc_call
+    directive: (preproc_directive)
+    argument: (preproc_arg))
+  (function_definition
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (type_identifier))
+        (parameter_declaration
+          type: (type_identifier))))
+    body: (compound_statement))
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier))))
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (string_literal
+          (string_content))
+        (string_literal
+          (string_content))))
+    (compound_statement))
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (function_definition
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type)
+              declarator: (identifier))))
+        (preproc_if
+          condition: (identifier)
+          (field_initializer_list
+            (field_initializer
+              (field_identifier)
+              (argument_list
+                (identifier)))))
+        body: (compound_statement))
+      (field_declaration
+        type: (primitive_type)
+        declarator: (field_identifier))))
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (macro_argument_tokens
+          (type_qualifier))
+        (identifier))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))))
+
+================================================================================
+Attributes before and after a macro-line boundary
+================================================================================
+
+class UUID {
+DISALLOW_COPY(UUID)
+__attribute__((unused)) UUID() {}
+};
+class W {
+DECLARE_X(a)
+#pragma whatever
+[[deprecated]] DECLARE_Y(b);
+};
+class BOX {
+BOX()
+__attribute__((unused)) {}
+};
+
+---
+
+(translation_unit
+  (class_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (function_definition
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list))
+        body: (compound_statement))))
+  (class_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (preproc_call
+        directive: (preproc_directive)
+        argument: (preproc_arg))
+      (declaration
+        (attribute_declaration
+          (attribute
+            name: (identifier)))
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier)))))))
+  (class_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (function_definition
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list)
+          (attribute_specifier
+            (argument_list
+              (identifier))))
+        body: (compound_statement)))))
+
+================================================================================
+Call-shaped annotation on a member template
+================================================================================
+
+namespace outer {
+class Parser {
+  template<class Sax>
+  JSON_HEDLEY_NON_NULL(2)
+  bool run(Sax* sax) { return sax; }
+};
+}
+
+---
+
+(translation_unit
+  (namespace_definition
+    name: (namespace_identifier)
+    body: (declaration_list
+      (class_specifier
+        name: (type_identifier)
+        body: (field_declaration_list
+          (template_declaration
+            parameters: (template_parameter_list
+              (type_parameter_declaration
+                (type_identifier)))
+            (attribute_specifier
+              function: (identifier)
+              arguments: (argument_list
+                (number_literal)))
+            (function_definition
+              type: (primitive_type)
+              declarator: (function_declarator
+                declarator: (identifier)
+                parameters: (parameter_list
+                  (parameter_declaration
+                    type: (type_identifier)
+                    declarator: (pointer_declarator
+                      declarator: (identifier)))))
+              body: (compound_statement
+                (return_statement
+                  (identifier))))))))))
+
+================================================================================
+Function-like macros in namespace and class attributes
+================================================================================
+
+#define API_ATTRIBUTE(x)
+#define LABEL(x) #x
+namespace [[deprecated("use " LABEL(api) " instead")]] legacy {
+template<class Base>
+struct API_ATTRIBUTE(empty_bases) Adapter : Base {
+    void invoke() {};
+};
+}
+
+class LIB_API Event {
+  Event();
+  void notify();
+  DISALLOW(Event);
+};
+
+---
+
+(translation_unit
+  (preproc_function_def
+    name: (identifier)
+    parameters: (preproc_params
+      (identifier)))
+  (preproc_function_def
+    name: (identifier)
+    parameters: (preproc_params
+      (identifier))
+    value: (preproc_arg))
+  (namespace_definition
+    (attribute_declaration
+      (attribute
+        name: (identifier)
+        (argument_list
+          (concatenated_string
+            (string_literal
+              (string_content))
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)))
+            (string_literal
+              (string_content))))))
+    name: (namespace_identifier)
+    body: (declaration_list
+      (template_declaration
+        parameters: (template_parameter_list
+          (type_parameter_declaration
+            (type_identifier)))
+        (struct_specifier
+          (attribute_specifier
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          name: (type_identifier)
+          (base_class_clause
+            (type_identifier))
+          body: (field_declaration_list
+            (function_definition
+              type: (primitive_type)
+              declarator: (function_declarator
+                declarator: (field_identifier)
+                parameters: (parameter_list))
+              body: (compound_statement)))))))
+  (class_specifier
+    (identifier)
+    name: (type_identifier)
+    body: (field_declaration_list
+      (declaration
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list)))
+      (field_declaration
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (field_identifier)
+          parameters: (parameter_list)))
+      (declaration
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier))))))))
+
+================================================================================
+Declaration macros preserve method names and object initializers
+================================================================================
+
+struct ACCOUNT {
+    GTEST_API_ HRESULT GET_VALUE(Currency);
+    RSA_PUBLIC_KEY key_ Guarded_by_context(mutex){};
+    Map map_ GUARDED_BY(mu_){};
+    Value visit(Node) {};
+    int pending() BODY(value)
+        NEXT(item);
+    int get() FORWARD_BODY(impl.get())
+    static_assert(true);
+    API unsigned size;
+    void reset() noexcept REQUIRES(mutex)
+        WARN_UNUSED_RESULT override
+        NOINLINE_ATTR;
+    template<class T> int inspect(T) noexcept [[vendor::cold]] REQUIRES(mutex)
+        my_locks(mutex);
+    ACCOUNT(Token) __acquires(mutex) {}
+    int reset_value() BODY(value)
+    ACCOUNT() noexcept {}
+    STACK_OF(Item) items() { return {}; }
+    template<class T> int apply(T arg) FORWARD_BODY(arg())
+#if ENABLED
+    auto read() -> int FORWARD_BODY(impl.read())
+#else
+    int read();
+#endif
+};
+Guard CONCAT(lock_, __LINE__){mutex};
+int refs_ guarded_by(mu_);
+static int counter __attribute__((used));
+int WINAPI launch(void *handle, int n) { return n; }
+
+---
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (macro_specifier
+          (identifier))
+        (type_identifier)
+        (function_declarator
+          (field_identifier)
+          (parameter_list
+            (parameter_declaration
+              (type_identifier)))))
+      (ambiguous_macro_declaration
+        (type_identifier)
+        (field_identifier)
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)))
+        (initializer_list))
+      (ambiguous_macro_declaration
+        (type_identifier)
+        (field_identifier)
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)))
+        (initializer_list))
+      (function_definition
+        (type_identifier)
+        (function_declarator
+          (field_identifier)
+          (parameter_list
+            (parameter_declaration
+              (type_identifier))))
+        (compound_statement))
+      (ambiguous_macro_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier))))
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (ambiguous_macro_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list))
+        (call_expression
+          (identifier)
+          (argument_list
+            (call_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (argument_list)))))
+      (static_assert_declaration
+        (true))
+      (field_declaration
+        (macro_specifier
+          (identifier))
+        (sized_type_specifier)
+        (field_identifier))
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (noexcept)
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier)))
+          (macro_specifier
+            (identifier))
+          (virtual_specifier)
+          (macro_specifier
+            (identifier))))
+      (template_declaration
+        (template_parameter_list
+          (type_parameter_declaration
+            (type_identifier)))
+        (ambiguous_macro_declaration
+          (primitive_type)
+          (function_declarator
+            (identifier)
+            (parameter_list
+              (parameter_declaration
+                (type_identifier)))
+            (noexcept)
+            (attribute_declaration
+              (attribute
+                (identifier)
+                (identifier)))
+            (macro_specifier
+              (identifier)
+              (argument_list
+                (identifier))))
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier)))))
+      (function_definition
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (type_identifier)))
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier))))
+        (compound_statement))
+      (ambiguous_macro_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list))
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (function_definition
+        (function_declarator
+          (identifier)
+          (parameter_list)
+          (noexcept))
+        (compound_statement))
+      (function_definition
+        (macro_type_specifier
+          (identifier)
+          (type_descriptor
+            (type_identifier)))
+        (function_declarator
+          (field_identifier)
+          (parameter_list))
+        (compound_statement
+          (return_statement
+            (initializer_list))))
+      (template_declaration
+        (template_parameter_list
+          (type_parameter_declaration
+            (type_identifier)))
+        (ambiguous_macro_declaration
+          (primitive_type)
+          (function_declarator
+            (identifier)
+            (parameter_list
+              (parameter_declaration
+                (type_identifier)
+                (identifier))))
+          (call_expression
+            (identifier)
+            (argument_list
+              (call_expression
+                (identifier)
+                (argument_list))))))
+      (preproc_if
+        (identifier)
+        (ambiguous_macro_declaration
+          (placeholder_type_specifier
+            (auto))
+          (function_declarator
+            (field_identifier)
+            (parameter_list)
+            (trailing_return_type
+              (type_descriptor
+                (primitive_type))))
+          (call_expression
+            (identifier)
+            (argument_list
+              (call_expression
+                (field_expression
+                  (identifier)
+                  (field_identifier))
+                (argument_list)))))
+        (preproc_else
+          (field_declaration
+            (primitive_type)
+            (function_declarator
+              (field_identifier)
+              (parameter_list)))))))
+  (declaration
+    (type_identifier)
+    (init_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (type_identifier))
+          (parameter_declaration
+            (type_identifier))))
+      (initializer_list
+        (identifier))))
+  (ambiguous_macro_declaration
+    (primitive_type)
+    (identifier)
+    (call_expression
+      (identifier)
+      (argument_list
+        (identifier))))
+  (declaration
+    (storage_class_specifier)
+    (primitive_type)
+    (identifier)
+    (attribute_specifier
+      (argument_list
+        (identifier))))
+  (function_definition
+    (primitive_type)
+    (macro_specifier
+      (identifier))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (return_statement
+        (identifier)))))

@@ -3709,13 +3709,12 @@ int x​ = 1;
 --------------------------------------------------------------------------------
 
 (translation_unit
-  (declaration
-    (primitive_type)
-    (init_declarator
-      (identifier)
-      (ERROR
-        (UNEXPECTED 8203))
-      (number_literal))))
+  (primitive_type)
+  (ERROR
+    (macro_specifier
+      (identifier))
+    (UNEXPECTED 8203)
+    (number_literal)))
 
 ================================================================================
 Leading call-like annotations on declarations
@@ -3935,3 +3934,316 @@ struct Events {
         (function_declarator
           (field_identifier)
           (parameter_list))))))
+
+==================
+Empty function bodies before semicolons and initialized function pointers
+==================
+
+void f(){};
+class C { public: void f(){}; };
+int x{};
+void (*callbacks[2])(){};
+class D { void (D::*member)(){}; void (*hook [[maybe_unused]])(){}; };
+void (*(handler))(int){};
+int (*factory())(int){};
+int *pointer_result(){};
+int &reference_result(){};
+void C::outside(){};
+using Alias = C;
+Alias::C() {};
+int ::make() {};
+__attribute__((cold)) void cooled() {};
+__declspec(dllexport) void exported() {};
+decltype(auto) VALUE() {};
+S::operator int() {};
+ns::S::operator std::vector<int>() const {};
+class Comparable { bool operator==(const Comparable&) const {}; int *pointer_result(){}; };
+
+#define META /* annotation
+  (see details below
+*/
+struct Annotated {
+  void record() __attribute__((cold)) {};
+  void lock() LOCKS_REQUIRED(mu_) {};
+  void close() Q_DECL_NOEXCEPT Q_DECL_OVERRIDE {};
+  void release() API override {};
+  void wait() LOCKS_REQUIRED(mu_);
+  void finish() const & requires true {
+#ifdef TRACE
+#endif
+  };
+};
+
+
+---
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement))
+  (expression_statement)
+  (class_specifier
+    (type_identifier)
+    (field_declaration_list
+      (access_specifier)
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list))
+        (compound_statement))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (initializer_list)))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (function_declarator
+        (parenthesized_declarator
+          (pointer_declarator
+            (array_declarator
+              (identifier)
+              (number_literal))))
+        (parameter_list))
+      (initializer_list)))
+  (class_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (parenthesized_declarator
+            (qualified_identifier
+              (namespace_identifier)
+              (pointer_declarator
+                (field_identifier))))
+          (parameter_list))
+        (initializer_list))
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (parenthesized_declarator
+            (pointer_declarator
+              (attributed_declarator
+                (field_identifier)
+                (attribute_declaration
+                  (attribute
+                    (identifier))))))
+          (parameter_list))
+        (initializer_list))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (function_declarator
+        (parenthesized_declarator
+          (pointer_declarator
+            (parenthesized_declarator
+              (identifier))))
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))
+      (initializer_list)))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (parenthesized_declarator
+        (pointer_declarator
+          (function_declarator
+            (identifier)
+            (parameter_list))))
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (primitive_type)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list)))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (primitive_type)
+    (reference_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list)))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier))
+      (parameter_list))
+    (compound_statement))
+  (expression_statement)
+  (alias_declaration
+    (type_identifier)
+    (type_descriptor
+      (type_identifier)))
+  (function_definition
+    (function_declarator
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier))
+      (parameter_list))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (qualified_identifier
+        (identifier))
+      (parameter_list))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (attribute_specifier
+      (argument_list
+        (identifier)))
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (ms_declspec_modifier
+      (identifier))
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (placeholder_type_specifier
+      (decltype
+        (auto)))
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (qualified_identifier
+      (namespace_identifier)
+      (operator_cast
+        (primitive_type)
+        (abstract_function_declarator
+          (parameter_list))))
+    (compound_statement))
+  (expression_statement)
+  (function_definition
+    (qualified_identifier
+      (namespace_identifier)
+      (qualified_identifier
+        (namespace_identifier)
+        (operator_cast
+          (qualified_identifier
+            (namespace_identifier)
+            (template_type
+              (type_identifier)
+              (template_argument_list
+                (type_descriptor
+                  (primitive_type)))))
+          (abstract_function_declarator
+            (parameter_list)
+            (type_qualifier)))))
+    (compound_statement))
+  (expression_statement)
+  (class_specifier
+    (type_identifier)
+    (field_declaration_list
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (operator_name)
+          (parameter_list
+            (parameter_declaration
+              (type_qualifier)
+              (type_identifier)
+              (abstract_reference_declarator)))
+          (type_qualifier))
+        (compound_statement))
+      (function_definition
+        (primitive_type)
+        (pointer_declarator
+          (function_declarator
+            (field_identifier)
+            (parameter_list)))
+        (compound_statement))))
+  (preproc_def
+    (identifier)
+    (comment))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (attribute_specifier
+            (argument_list
+              (identifier))))
+        (compound_statement))
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier))))
+        (compound_statement))
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (macro_specifier
+            (identifier))
+          (macro_specifier
+            (identifier)))
+        (compound_statement))
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (macro_specifier
+            (identifier))
+          (virtual_specifier))
+        (compound_statement))
+      (ambiguous_macro_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list))
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (type_qualifier)
+          (ref_qualifier)
+          (requires_clause
+            (true)))
+        (compound_statement
+          (preproc_ifdef
+            (identifier)))))))
