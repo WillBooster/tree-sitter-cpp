@@ -237,7 +237,8 @@ struct Gate {
 };
 void Gate::lock()
   REQUIRES(mu)
-  EXCLUDES(other)
+  my_locks(other)
+  excluded(second)
   {}
 REGISTER_FLAG(verbose)
 #pragma warning(pop)
@@ -317,6 +318,10 @@ void finish();
         scope: (namespace_identifier)
         name: (identifier))
       parameters: (parameter_list)
+      (macro_specifier
+        name: (identifier)
+        arguments: (argument_list
+          (identifier)))
       (macro_specifier
         name: (identifier)
         arguments: (argument_list
@@ -605,6 +610,8 @@ struct ACCOUNT {
     template<class T> int inspect(T) noexcept [[vendor::cold]] REQUIRES(mutex)
         my_locks(mutex);
     ACCOUNT(Token) __acquires(mutex) {}
+    int reset_value() BODY(value)
+    ACCOUNT() = default;
     STACK_OF(Item) items() { return {}; }
     template<class T> int apply(T arg) FORWARD_BODY(arg())
 #if ENABLED
@@ -730,6 +737,20 @@ int WINAPI launch(void *handle, int n) { return n; }
             (argument_list
               (identifier))))
         (compound_statement))
+      (ambiguous_macro_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list))
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))
+      (function_definition
+        (function_declarator
+          (identifier)
+          (parameter_list))
+        (default_method_clause))
       (function_definition
         (macro_type_specifier
           (identifier)

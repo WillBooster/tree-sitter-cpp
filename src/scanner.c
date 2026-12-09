@@ -149,6 +149,7 @@ static bool scan_annotation_follower_word(TSLexer *lexer, char *word, size_t cap
 static bool annotation_follower_rejected(const char *word);
 static bool scan_macro_declaration_boundary(Scanner *scanner, TSLexer *lexer);
 static bool word_starts_macro_sibling(Scanner *scanner, TSLexer *lexer);
+static bool call_starts_macro_sibling(Scanner *scanner, TSLexer *lexer);
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, uint32_t *end);
 static inline bool is_macro_call_continuation(int32_t c);
@@ -523,6 +524,10 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
     bool after_newline = false;
     if (!skip_cpp_trivia(lexer, &after_newline, &scanner->directives, NULL)) return false;
     lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
+    if (newline && lexer->lookahead == '=' && valid_symbols[MEMBER_MACRO_TYPE_NAME]) {
+        lexer->result_symbol = MEMBER_MACRO_TYPE_NAME;
+        return true;
+    }
     if (after_newline && valid_symbols[STANDALONE_MACRO_CALL_NAME]) {
         return scan_macro_line_follower(scanner, lexer, valid_symbols, newline);
     }
@@ -863,9 +868,20 @@ static bool word_starts_macro_sibling(Scanner *scanner, TSLexer *lexer) {
     AsciiWord word = {0};
     if (!scan_ascii_word(lexer, &word)) return true;
     if (ascii_word_is(&word, "try") || ascii_word_is(&word, "requires") || ascii_word_is(&word, "noexcept")) return false;
-    if (!signature_suffix_word(&word) && !(word.upper && !word.lower)) return true;
     if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
+    if (lexer->lookahead == '(') return call_starts_macro_sibling(scanner, lexer);
+    if (!signature_suffix_word(&word) && !(word.upper && !word.lower)) return true;
     return lexer->lookahead != ';' && lexer->lookahead != '{' && lexer->lookahead != '=';
+}
+
+static bool call_starts_macro_sibling(Scanner *scanner, TSLexer *lexer) {
+    bool newline = false;
+    if (!skip_follower_attribute(scanner, lexer, '(')) return true;
+    if (lexer->lookahead == '{' || lexer->lookahead == '-') return false;
+    AsciiWord suffix = {0};
+    if (!scan_ascii_word(lexer, &suffix) || !suffix.length) return true;
+    if (signature_suffix_word(&suffix)) return false;
+    return !skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) || lexer->lookahead != '(';
 }
 
 // Sets `*end` to the byte of the first character after the trivia.
