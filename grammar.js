@@ -298,8 +298,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, $._qualified_constructor_declarator],
       [$._declarator, $._qualified_constructor_declarator, $._logical_or_expression],
       [$._class_declaration_item],
-      [$._ambiguous_macro_suffix],
       [$._unexpanded_macro_call, $._object_annotation_call],
+      [$._ambiguous_macro_suffix],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$.compound_literal_expression, $._logical_or_expression],
@@ -549,8 +549,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _declaration_specifiers: ($, original = missingOriginalRule()) =>
-        seq(original, optional(prec.dynamic(-8, $.macro_specifier))),
+      _declaration_specifiers: ($, original = missingOriginalRule()) => seq(original, optional($.macro_specifier)),
 
       // A function-like macro alone on its line is a statement in C++ (see `_macro_call_end`), so the C readings of
       // `MACRO(T)` as the macro-annotated type of a declaration, as in `REGISTER(Item)` followed by
@@ -1832,27 +1831,35 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _ambiguous_macro_suffix: ($) =>
         seq(
-          alias($._unexpanded_macro_call, $.call_expression),
+          repeat1(alias($._unexpanded_macro_call, $.call_expression)),
           choice(
-            seq(
-              sym('_macro_declaration_boundary'),
-              optional(prec.dynamic(9, seq(repeat1(alias($._unexpanded_macro_call, $.call_expression)), ';')))
+            prec.dynamic(
+              12,
+              seq(
+                optional(sym('_macro_declaration_boundary')),
+                optional(alias(sym('_macro_case_identifier'), $.identifier)),
+                ';'
+              )
             ),
-            prec.dynamic(8, seq(repeat(alias($._unexpanded_macro_call, $.call_expression)), ';'))
+            prec.dynamic(-9, sym('_macro_declaration_boundary'))
           )
         ),
 
       _unexpanded_macro_call: ($) =>
-        seq(
-          field(
-            'function',
-            choice(
-              $.identifier,
-              alias(sym('_declarator_macro_call_name'), $.identifier),
-              alias(sym('_member_macro_type_name'), $.identifier)
-            )
-          ),
-          field('arguments', $.argument_list)
+        prec.dynamic(
+          3,
+          seq(
+            field(
+              'function',
+              choice(
+                $.identifier,
+                alias(sym('_declarator_macro_call_name'), $.identifier),
+                alias(sym('_annotation_call_name'), $.identifier),
+                alias(sym('_member_macro_type_name'), $.identifier)
+              )
+            ),
+            field('arguments', $.argument_list)
+          )
         ),
 
       _object_annotation_call: ($) =>
@@ -1943,7 +1950,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec.dynamic(4, seq(field('declarator', $._enclosing_class_name), $._method_declarator_seq)),
 
       // Outranks the call expression in `X::~X() = default;`, whose assignment reading lexes `default` as an identifier.
-      default_method_clause: () => prec.dynamic(1, seq('=', 'default', ';')),
+      default_method_clause: () => prec.dynamic(12, seq('=', 'default', ';')),
       // The precedences read `= delete("reason")` as the clause rather than as a delete-expression of a string, both within
       // a parse state and against the assignment reading of `A::A() = delete("reason");`.
       delete_method_clause: ($) =>
@@ -2088,10 +2095,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _function_annotation: ($) =>
         choice(
           $._declarator_macro_specifier,
-          prec.dynamic(
-            -3,
-            seq(field('name', alias(sym('_annotation_call_name'), $.identifier)), field('arguments', $.argument_list))
-          )
+          seq(field('name', alias(sym('_annotation_call_name'), $.identifier)), field('arguments', $.argument_list))
         ),
 
       _sized_type_identifier: ($) => prec.dynamic(-9, $._type_identifier),
@@ -2109,7 +2113,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec.dynamic(
           -2,
           choice(
-            field('name', alias(sym('_declarator_macro_name'), $.identifier)),
+            prec.dynamic(-14, field('name', alias(sym('_declarator_macro_name'), $.identifier))),
             seq(
               field('name', alias(sym('_declarator_macro_call_name'), $.identifier)),
               field('arguments', $.argument_list)
@@ -2128,7 +2132,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _function_postfix: ($) => prec.right(choice(repeat1($.virtual_specifier), $.requires_clause)),
+      _function_postfix: ($) => prec.dynamic(40, prec.right(choice(repeat1($.virtual_specifier), $.requires_clause))),
 
       parenthesized_declarator: ($) => prec.dynamic(PREC.PAREN_DECLARATOR, parenthesizedDeclarator($, $._declarator)),
       parenthesized_field_declarator: ($) =>
@@ -3729,7 +3733,7 @@ function withReferenceDeclarator($, declarator, operator = choice(...REFERENCE_O
 }
 
 /**
- * @typedef {GrammarSymbols<'_contextual_identifier' | 'qualified_identifier' | 'template_function' | 'operator_name' | 'destructor_name' | '_field_identifier' | 'template_method' | 'ms_call_modifier' | 'parenthesized_declarator' | 'function_declarator' | 'pointer_declarator' | 'reference_declarator' | '_function_declarator_seq' | 'structured_binding_declarator' | 'array_declarator' | 'attributed_declarator' | 'attribute_declaration' | '_scope_resolution' | '_declaration_specifiers' | '_object_annotation_call' | '_unexpanded_macro_call' | 'call_expression' | 'initializer_list'>} BodyDeclaratorSymbols
+ * @typedef {GrammarSymbols<'_contextual_identifier' | 'qualified_identifier' | 'template_function' | 'operator_name' | 'destructor_name' | '_field_identifier' | 'template_method' | 'ms_call_modifier' | 'parenthesized_declarator' | 'function_declarator' | 'pointer_declarator' | 'reference_declarator' | '_function_declarator_seq' | 'structured_binding_declarator' | 'array_declarator' | 'attributed_declarator' | 'attribute_declaration' | '_scope_resolution' | '_declaration_specifiers' | '_object_annotation_call' | '_macro_attribute_call' | 'call_expression' | 'initializer_list'>} BodyDeclaratorSymbols
  */
 
 /**
@@ -3751,7 +3755,7 @@ function bodyDeclarators(kind, name) {
             repeat1(alias($._object_annotation_call, $.call_expression)),
             prec.dynamic(
               18,
-              seq(repeat1(alias($._unexpanded_macro_call, $.call_expression)), field('value', $.initializer_list))
+              seq(repeat1(alias($._macro_attribute_call, $.call_expression)), field('value', $.initializer_list))
             )
           ),
           ';'

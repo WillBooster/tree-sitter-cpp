@@ -8614,12 +8614,8 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "PREC_DYNAMIC",
-              "value": -8,
-              "content": {
-                "type": "SYMBOL",
-                "name": "macro_specifier"
-              }
+              "type": "SYMBOL",
+              "name": "macro_specifier"
             },
             {
               "type": "BLANK"
@@ -27390,7 +27386,7 @@
                         "type": "ALIAS",
                         "content": {
                           "type": "SYMBOL",
-                          "name": "_unexpanded_macro_call"
+                          "name": "_macro_attribute_call"
                         },
                         "named": true,
                         "value": "call_expression"
@@ -28565,7 +28561,7 @@
                         "type": "ALIAS",
                         "content": {
                           "type": "SYMBOL",
-                          "name": "_unexpanded_macro_call"
+                          "name": "_macro_attribute_call"
                         },
                         "named": true,
                         "value": "call_expression"
@@ -37700,76 +37696,54 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "ALIAS",
+          "type": "REPEAT1",
           "content": {
-            "type": "SYMBOL",
-            "name": "_unexpanded_macro_call"
-          },
-          "named": true,
-          "value": "call_expression"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_unexpanded_macro_call"
+            },
+            "named": true,
+            "value": "call_expression"
+          }
         },
         {
           "type": "CHOICE",
           "members": [
             {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_macro_declaration_boundary"
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "PREC_DYNAMIC",
-                      "value": 9,
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "REPEAT1",
-                            "content": {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_unexpanded_macro_call"
-                              },
-                              "named": true,
-                              "value": "call_expression"
-                            }
-                          },
-                          {
-                            "type": "STRING",
-                            "value": ";"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "BLANK"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
               "type": "PREC_DYNAMIC",
-              "value": 8,
+              "value": 12,
               "content": {
                 "type": "SEQ",
                 "members": [
                   {
-                    "type": "REPEAT",
-                    "content": {
-                      "type": "ALIAS",
-                      "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
                         "type": "SYMBOL",
-                        "name": "_unexpanded_macro_call"
+                        "name": "_macro_declaration_boundary"
                       },
-                      "named": true,
-                      "value": "call_expression"
-                    }
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_macro_case_identifier"
+                        },
+                        "named": true,
+                        "value": "identifier"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
                   },
                   {
                     "type": "STRING",
@@ -37777,54 +37751,75 @@
                   }
                 ]
               }
+            },
+            {
+              "type": "PREC_DYNAMIC",
+              "value": -9,
+              "content": {
+                "type": "SYMBOL",
+                "name": "_macro_declaration_boundary"
+              }
             }
           ]
         }
       ]
     },
     "_unexpanded_macro_call": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "function",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
+      "type": "PREC_DYNAMIC",
+      "value": 3,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "function",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
                   "type": "SYMBOL",
-                  "name": "_declarator_macro_call_name"
+                  "name": "identifier"
                 },
-                "named": true,
-                "value": "identifier"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_member_macro_type_name"
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_declarator_macro_call_name"
+                  },
+                  "named": true,
+                  "value": "identifier"
                 },
-                "named": true,
-                "value": "identifier"
-              }
-            ]
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_annotation_call_name"
+                  },
+                  "named": true,
+                  "value": "identifier"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_member_macro_type_name"
+                  },
+                  "named": true,
+                  "value": "identifier"
+                }
+              ]
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "arguments",
+            "content": {
+              "type": "SYMBOL",
+              "name": "argument_list"
+            }
           }
-        },
-        {
-          "type": "FIELD",
-          "name": "arguments",
-          "content": {
-            "type": "SYMBOL",
-            "name": "argument_list"
-          }
-        }
-      ]
+        ]
+      }
     },
     "_object_annotation_call": {
       "type": "SEQ",
@@ -38270,7 +38265,7 @@
     },
     "default_method_clause": {
       "type": "PREC_DYNAMIC",
-      "value": 1,
+      "value": 12,
       "content": {
         "type": "SEQ",
         "members": [
@@ -39475,34 +39470,30 @@
           "name": "_declarator_macro_specifier"
         },
         {
-          "type": "PREC_DYNAMIC",
-          "value": -3,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "FIELD",
-                "name": "name",
-                "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_annotation_call_name"
-                  },
-                  "named": true,
-                  "value": "identifier"
-                }
-              },
-              {
-                "type": "FIELD",
-                "name": "arguments",
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "name",
+              "content": {
+                "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "argument_list"
-                }
+                  "name": "_annotation_call_name"
+                },
+                "named": true,
+                "value": "identifier"
               }
-            ]
-          }
+            },
+            {
+              "type": "FIELD",
+              "name": "arguments",
+              "content": {
+                "type": "SYMBOL",
+                "name": "argument_list"
+              }
+            }
+          ]
         }
       ]
     },
@@ -39513,16 +39504,20 @@
         "type": "CHOICE",
         "members": [
           {
-            "type": "FIELD",
-            "name": "name",
+            "type": "PREC_DYNAMIC",
+            "value": -14,
             "content": {
-              "type": "ALIAS",
+              "type": "FIELD",
+              "name": "name",
               "content": {
-                "type": "SYMBOL",
-                "name": "_declarator_macro_name"
-              },
-              "named": true,
-              "value": "identifier"
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_declarator_macro_name"
+                },
+                "named": true,
+                "value": "identifier"
+              }
             }
           },
           {
@@ -39619,23 +39614,27 @@
       }
     },
     "_function_postfix": {
-      "type": "PREC_RIGHT",
-      "value": 0,
+      "type": "PREC_DYNAMIC",
+      "value": 40,
       "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "REPEAT1",
-            "content": {
+        "type": "PREC_RIGHT",
+        "value": 0,
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "REPEAT1",
+              "content": {
+                "type": "SYMBOL",
+                "name": "virtual_specifier"
+              }
+            },
+            {
               "type": "SYMBOL",
-              "name": "virtual_specifier"
+              "name": "requires_clause"
             }
-          },
-          {
-            "type": "SYMBOL",
-            "name": "requires_clause"
-          }
-        ]
+          ]
+        }
       }
     },
     "trailing_return_type": {
@@ -50630,11 +50629,11 @@
       "_class_declaration_item"
     ],
     [
-      "_ambiguous_macro_suffix"
-    ],
-    [
       "_unexpanded_macro_call",
       "_object_annotation_call"
+    ],
+    [
+      "_ambiguous_macro_suffix"
     ],
     [
       "_declarator",

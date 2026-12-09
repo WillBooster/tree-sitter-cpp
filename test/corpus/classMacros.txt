@@ -658,11 +658,11 @@ int WINAPI launch(void *handle, int n) { return n; }
         (primitive_type)
         (function_declarator
           (field_identifier)
-          (parameter_list))
-        (call_expression
-          (identifier)
-          (argument_list
-            (identifier)))
+          (parameter_list)
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier))))
         (call_expression
           (identifier)
           (argument_list
@@ -717,11 +717,11 @@ int WINAPI launch(void *handle, int n) { return n; }
             (attribute_declaration
               (attribute
                 (identifier)
+                (identifier)))
+            (macro_specifier
+              (identifier)
+              (argument_list
                 (identifier))))
-          (call_expression
-            (identifier)
-            (argument_list
-              (identifier)))
           (call_expression
             (identifier)
             (argument_list
