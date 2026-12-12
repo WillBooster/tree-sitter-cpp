@@ -193,8 +193,7 @@ and the release build regenerate the parsers before compiling them.
 - checks that the Wasm build parses in Chromium (`test/unit/browser/`) and in Cloudflare Workers with and without
   Node.js compatibility (`test/unit/workers.test.ts`). Run `bun run test/ci-setup` once to install Chromium.
 
-CI also runs these tests on Linux arm64 and macOS, where the parser and scanner are compiled natively against each
-platform's C library, and fuzzes the parser with libFuzzer and sanitizers (`.github/workflows/robustness.yml`).
+CI also runs these tests on Linux arm64, and fuzzes the parser with libFuzzer and sanitizers (`.github/workflows/robustness.yml`).
 
 ### References
 
