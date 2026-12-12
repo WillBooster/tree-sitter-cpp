@@ -79,8 +79,8 @@ field names, and the trees that error recovery produces may change; such changes
 
 The npm package ships `tree-sitter-cpp.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js, Bun,
-browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` 28.0.1 through 28.x or 33.3.1 through 33.x. The parser uses
-WillBooster/tree-sitter ABI `0x5742000e`, which upstream Tree-sitter runtimes reject; upgrade
+browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` 33.4.0 through 33.x. The parser uses
+WillBooster/tree-sitter ABI `0x57420015`, which upstream Tree-sitter runtimes reject; upgrade
 the grammar and runtime together. Install both:
 
 ```sh
@@ -129,11 +129,11 @@ The package also ships the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-cpp) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with. Use `willbooster-tree-sitter` 28.0.1 through 28.x or 33.3.1 through 33.x; upstream Tree-sitter runtimes reject ABI
-`0x5742000e`:
+fuzzed with. Use `willbooster-tree-sitter` 33.4.0 through 33.x; upstream Tree-sitter runtimes reject ABI
+`0x57420015`:
 
 ```sh
-cargo add --rename tree-sitter willbooster-tree-sitter@33.3.1
+cargo add --rename tree-sitter willbooster-tree-sitter@33.4.0
 cargo add --rename tree-sitter-cpp willbooster-tree-sitter-cpp
 ```
 
