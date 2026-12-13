@@ -183,9 +183,10 @@ build gets from them, function-like ones included. Line splices, comments, strin
 `%:` digraph delimit directives as in translation phases 1 to 3, in active and skipped groups alike, so branch
 boundaries do not depend on the build.
 
-An invocation of a name that no local or supplied macro defines, such as `__has_include(<stdio.h>)` or a macro from an
-included file, yields `0` with its arguments, and `external_symbols` reports the name; supply a function-like definition
-such as `__has_include(x)=1` to choose another result. As the standard specifies, `defined` and `#ifdef` treat
+A `__has_*` query such as `__has_include(<stdio.h>)` that no local or supplied macro defines yields `0`, and
+`external_symbols` reports the operator's name; supply a function-like definition such as `__has_include(x)=1` to choose
+another result. Invoking any other undefined name, such as a macro from an included file, fails selection with an error
+that names it, as a compiler does. As the standard specifies, `defined` and `#ifdef` treat
 `__has_include`, `__has_embed` and `__has_cpp_attribute` as defined.
 
 The selector masks conditional directives and inactive text with spaces, preserving line breaks and UTF-8 byte

@@ -102,7 +102,7 @@ impl Macros {
         OPERATORS.contains(&name) || self.lookup(name).is_some()
     }
 
-    /// Expands a `#if` condition, replacing `defined` operators and invocations of undefined names with numbers.
+    /// Expands a `#if` condition, replacing `defined` operators and `__has_*` queries with numbers.
     pub(super) fn expand(&mut self, tokens: &[Token]) -> Result<Vec<Token>, String> {
         let input = tokens
             .iter()
@@ -159,8 +159,11 @@ impl Macros {
                     let body = self.replace(&item, &definition, &mut input, budget, depth)?;
                     prepend(&mut input, body);
                 }
-                None if invoked => {
+                None if invoked && token.text.starts_with("__has_") => {
                     output.push(unknown(token, &mut input)?);
+                }
+                None if invoked => {
+                    return Err(format!("Undefined function-like macro {}", token.text));
                 }
                 _ => output.push(item),
             }
@@ -507,10 +510,10 @@ fn charge<'a>(budget: &mut usize, items: impl IntoIterator<Item = &'a Item>) -> 
     Ok(())
 }
 
-/// Replaces an invocation of a name that no macro defines, such as a `__has_*` query or a macro from an
-/// included file, with `0`.
+/// Replaces a `__has_*` query that no macro defines with `0`.
 fn unknown(name: &Token, input: &mut VecDeque<Item>) -> Result<Item, String> {
-    let close = matching(input.iter().map(|item| &item.token)).ok_or("Unterminated arguments")?;
+    let close =
+        matching(input.iter().map(|item| &item.token)).ok_or("Unterminated __has_ operand")?;
     input.drain(..=close);
     Ok(number(false, name))
 }

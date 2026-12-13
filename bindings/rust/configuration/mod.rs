@@ -61,9 +61,8 @@ pub fn project<'a>(source: &'a str, symbols: &[&str]) -> Result<Projection<'a>, 
 /// Pass `None` for the written file or `Some(&[])` for a build with no supplied definitions.
 /// Each symbol is the argument of a `-D` option: `NAME` defines `NAME` as `1`,
 /// `NAME=value` and `NAME(params)=body` define it as written. Predefined macros such as
-/// `__cplusplus` are defined only when supplied. An invocation of a name that no macro
-/// defines, such as `__has_include(<stdio.h>)` or a macro from an included file, yields `0` with
-/// its arguments; `external_symbols` reports the name.
+/// `__cplusplus` are defined only when supplied. A `__has_*` query that no macro defines
+/// yields `0` and `external_symbols` reports its name; invoking any other undefined name is an error.
 /// Parsing `&projection.view` retains the original UTF-8 byte positions in either case.
 /// Use the written view for round trips. It has no build metadata.
 pub fn select<'a>(source: &'a str, symbols: Option<&[&str]>) -> Result<Projection<'a>, String> {
