@@ -974,8 +974,9 @@ static MacroLineKind following_boundary_line(Scanner *scanner, TSLexer *lexer) {
     return lexer->lookahead == '#' && declarator_group_follows(scanner, lexer) ? MACRO_LINE_INVALID : MACRO_LINE_BOUNDARY;
 }
 
-// A conditional group whose every branch is one `name(...)` line, with an unqualified non-keyword name, and which the
-// opening brace of a body follows makes the preceding line the return type of that function rather than a macro statement.
+// A conditional group whose every branch is a call `name(...)`, with an unqualified non-keyword name starting its line and
+// balanced arguments, possibly over several lines, ending a line, and which the opening brace of a body follows makes the
+// preceding line the return type of that function rather than a macro statement.
 static bool declarator_group_follows(Scanner *scanner, TSLexer *lexer) {
     char word[8];
     if (!scan_group_directive(lexer, word, sizeof word) ||
