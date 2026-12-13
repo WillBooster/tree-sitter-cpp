@@ -1097,6 +1097,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             $.declaration,
             $.template_declaration,
             $.function_definition,
+            alias(sym('_conditional_function_definition'), $.function_definition),
             $.ambiguous_macro_declaration,
             $.concept_definition,
             $.friend_declaration,

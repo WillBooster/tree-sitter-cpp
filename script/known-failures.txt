@@ -1,3 +1,4 @@
+examples/celestia/src/celengine/glshader.cpp
 examples/fluent-bit/lib/mpack-amalgamation-1.1.1/src/mpack/mpack.h
 examples/fmt/include/fmt/args.h
 examples/fmt/include/fmt/chrono.h

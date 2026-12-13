@@ -32492,6 +32492,15 @@
               "name": "function_definition"
             },
             {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_conditional_function_definition"
+              },
+              "named": true,
+              "value": "function_definition"
+            },
+            {
               "type": "SYMBOL",
               "name": "ambiguous_macro_declaration"
             },

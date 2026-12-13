@@ -657,3 +657,82 @@ init_module(void)
     body: (compound_statement
       (return_statement
         (number_literal)))))
+
+================================================================================
+Full signatures in conditional branches after a macro statement
+================================================================================
+
+MODULE_ENTRY
+#if NEW_API
+int make_module(void)
+#else
+int init_module(void)
+#endif
+{
+  return 0;
+}
+
+---
+
+(translation_unit
+  (expression_statement
+    (identifier))
+  (function_definition
+    (preproc_if
+      condition: (identifier)
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type))))
+      alternative: (preproc_else
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type))))))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))
+
+================================================================================
+A function template with conditional declarators shares a body
+================================================================================
+
+template <class T>
+static void
+#if X
+foo(int a)
+#else
+bar(int a)
+#endif
+{ }
+
+---
+
+(translation_unit
+  (template_declaration
+    parameters: (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      (storage_class_specifier)
+      type: (primitive_type)
+      (preproc_if
+        condition: (identifier)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type)
+              declarator: (identifier))))
+        alternative: (preproc_else
+          declarator: (function_declarator
+            declarator: (identifier)
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (primitive_type)
+                declarator: (identifier))))))
+      body: (compound_statement))))
