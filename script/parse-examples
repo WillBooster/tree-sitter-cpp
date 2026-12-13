@@ -67,6 +67,7 @@ clone stdexec https://github.com/NVIDIA/stdexec 0ebd5d5b8bf0887a94d972fa9249566c
 # A large codebase.
 # A Python extension module written in C++.
 clone bullet3 https://github.com/bulletphysics/bullet3 d3afe76132fc76b0f9b2359cbaef47a3766e7fbb /examples/SharedMemory/plugins/eglPlugin/eglRendererPlugin.cpp # Zlib
+clone pyslo https://github.com/malcolmhumphreys/PySlo 23bcf1c8c7f81920d49ad1bfc353875c848cef3e /src/PySloModule.cpp # BSD-3-Clause
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 
 files=$(mktemp)

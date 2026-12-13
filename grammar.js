@@ -2299,7 +2299,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(
           'extern',
           field('value', $.string_literal),
-          field('body', choice($.function_definition, $.declaration, $.alias_declaration, $.declaration_list))
+          field(
+            'body',
+            choice(
+              $.function_definition,
+              alias(sym('_conditional_function_definition'), $.function_definition),
+              $.declaration,
+              $.alias_declaration,
+              $.declaration_list
+            )
+          )
         ),
 
       alias_declaration: ($) =>
