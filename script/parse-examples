@@ -64,6 +64,17 @@ clone terminal https://github.com/microsoft/terminal 69aede5a3f336606336cb0bbee7
 clone folly https://github.com/facebook/folly bb765b5524b42d1a79526449fcb826e2085f13ea /folly/coro '!test/' # Apache-2.0
 # C++20 concepts.
 clone stdexec https://github.com/NVIDIA/stdexec 0ebd5d5b8bf0887a94d972fa9249566ca9ea6911 /include/stdexec # Apache-2.0
+# Python extension modules written in C++.
+clone bullet3 https://github.com/bulletphysics/bullet3 d3afe76132fc76b0f9b2359cbaef47a3766e7fbb /examples/SharedMemory/plugins/eglPlugin/eglRendererPlugin.cpp # Zlib
+clone pyslo https://github.com/malcolmhumphreys/PySlo 23bcf1c8c7f81920d49ad1bfc353875c848cef3e /src/PySloModule.cpp # BSD-3-Clause
+# A compiler runtime library with target-specific declarations.
+clone gcc https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/eh_personality.cc # GPL-3.0-or-later WITH GCC-exception-3.1
+# A C library header that is also compiled as C++.
+clone fluent-bit https://github.com/fluent/fluent-bit 11b1abf9ce8eb925d648fd9f78ab688f18750592 /lib/mpack-amalgamation-1.1.1/src/mpack/mpack.h # MIT
+# A 3D astronomy application using function templates over fmt.
+clone celestia https://github.com/CelestiaProject/Celestia 0fbdfd81a17144f460da00f42dcab1ad6c356954 /src/celengine/glshader.cpp # GPL-2.0-or-later
+# A .NET runtime port with MSVC-specific declarations.
+clone sharplang https://github.com/xen2/SharpLang 07902915970ace70c4ee0430a672d25187a75d3a /src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp # MIT
 # A large codebase.
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 

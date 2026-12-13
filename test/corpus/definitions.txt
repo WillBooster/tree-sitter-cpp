@@ -621,3 +621,208 @@ T::operator int() try { throw 1; } catch (...) { return 2; }
         (compound_statement
           (return_statement
             (number_literal)))))))
+
+================================================================================
+Conditional declarators after a return type line share a body
+================================================================================
+
+MODULE_ENTRY
+#if NEW_API
+make_module(void)
+#else
+init_module(void)
+#endif
+{
+  return 0;
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (type_identifier)
+    (preproc_if
+      condition: (identifier)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type))))
+      alternative: (preproc_else
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type))))))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))
+
+================================================================================
+Full signatures in conditional branches after a macro statement
+================================================================================
+
+MODULE_ENTRY
+#if NEW_API
+int make_module(void)
+#else
+int init_module(void)
+#endif
+{
+  return 0;
+}
+
+---
+
+(translation_unit
+  (expression_statement
+    (identifier))
+  (function_definition
+    (preproc_if
+      condition: (identifier)
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type))))
+      alternative: (preproc_else
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type))))))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))
+
+================================================================================
+A function template with conditional declarators shares a body
+================================================================================
+
+template <class T>
+static void
+#if X
+foo(int a)
+#else
+bar(int a)
+#endif
+{ }
+
+---
+
+(translation_unit
+  (template_declaration
+    parameters: (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      (storage_class_specifier)
+      type: (primitive_type)
+      (preproc_if
+        condition: (identifier)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type)
+              declarator: (identifier))))
+        alternative: (preproc_else
+          declarator: (function_declarator
+            declarator: (identifier)
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (primitive_type)
+                declarator: (identifier))))))
+      body: (compound_statement))))
+
+================================================================================
+Full signatures with GNU attributes in conditional branches after a macro statement
+================================================================================
+
+MACRO
+#if X
+__attribute__((a))
+int first(void)
+#else
+__attribute__((b))
+int second(void)
+#endif
+{
+  return 0;
+}
+
+---
+
+(translation_unit
+  (expression_statement
+    (identifier))
+  (function_definition
+    (preproc_if
+      condition: (identifier)
+      (attribute_specifier
+        (argument_list
+          (identifier)))
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type))))
+      alternative: (preproc_else
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type))))))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))
+
+================================================================================
+Full signatures with __declspec in conditional branches after a macro statement
+================================================================================
+
+MACRO
+#if X
+__declspec(noinline) int first(void)
+#else
+__declspec(noinline) int second(void)
+#endif
+{
+  return 0;
+}
+
+---
+
+(translation_unit
+  (expression_statement
+    (identifier))
+  (function_definition
+    (preproc_if
+      condition: (identifier)
+      (ms_declspec_modifier
+        (identifier))
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type))))
+      alternative: (preproc_else
+        (ms_declspec_modifier
+          (identifier))
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type))))))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))

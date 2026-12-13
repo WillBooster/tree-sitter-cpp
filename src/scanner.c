@@ -153,6 +153,11 @@ static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *va
 static inline bool is_macro_call_continuation(int32_t c);
 typedef enum { MACRO_LINE_INVALID, MACRO_LINE_NAME, MACRO_LINE_CALL, MACRO_LINE_BOUNDARY } MacroLineKind;
 static MacroLineKind scan_following_macro_line(Scanner *scanner, TSLexer *lexer, bool after_call);
+static MacroLineKind following_boundary_line(Scanner *scanner, TSLexer *lexer);
+static bool declarator_group_follows(Scanner *scanner, TSLexer *lexer);
+static bool scan_group_declarator_line(Scanner *scanner, TSLexer *lexer);
+static bool scan_group_directive(TSLexer *lexer, char *word, unsigned capacity);
+static void skip_group_line(TSLexer *lexer);
 static bool inline_namespace_follows(Scanner *scanner, TSLexer *lexer);
 static bool macro_arguments_end_line(Scanner *scanner, TSLexer *lexer);
 static bool scan_macro_identifier_boundary(Scanner *scanner, TSLexer *lexer);
@@ -952,7 +957,7 @@ static bool scan_macro_identifier_boundary(Scanner *scanner, TSLexer *lexer) {
 
 static MacroLineKind scan_following_macro_line(Scanner *scanner, TSLexer *lexer, bool after_call) {
     static const char *const starters[] = {"class", "concept", "decltype", "enum", "export", "namespace", "struct", "template", "union", "using"};
-    if (lexer->lookahead == '#' || lexer->lookahead == '}' || at_eof(lexer)) return MACRO_LINE_BOUNDARY;
+    if (lexer->lookahead == '#' || lexer->lookahead == '}' || at_eof(lexer)) return following_boundary_line(scanner, lexer);
     char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
     MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true};
     if (!scan_macro_name_rest(lexer, &name, false)) return MACRO_LINE_INVALID;
@@ -963,6 +968,56 @@ static MacroLineKind scan_following_macro_line(Scanner *scanner, TSLexer *lexer,
     if (after_call || !skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return MACRO_LINE_INVALID;
     if (newline || at_eof(lexer)) return MACRO_LINE_NAME;
     return macro_arguments_end_line(scanner, lexer) ? MACRO_LINE_CALL : MACRO_LINE_INVALID;
+}
+
+static MacroLineKind following_boundary_line(Scanner *scanner, TSLexer *lexer) {
+    return lexer->lookahead == '#' && declarator_group_follows(scanner, lexer) ? MACRO_LINE_INVALID : MACRO_LINE_BOUNDARY;
+}
+
+// A conditional group whose every branch is a call `name(...)`, with an unqualified non-keyword name starting its line and
+// balanced arguments, possibly over several lines, ending a line, and which the opening brace of a body follows makes the
+// preceding line the return type of that function rather than a macro statement.
+static bool declarator_group_follows(Scanner *scanner, TSLexer *lexer) {
+    char word[8];
+    if (!scan_group_directive(lexer, word, sizeof word) ||
+        (strcmp(word, "if") != 0 && strcmp(word, "ifdef") != 0 && strcmp(word, "ifndef") != 0)) return false;
+    for (;;) {
+        skip_group_line(lexer);
+        if (!scan_group_declarator_line(scanner, lexer) || !scan_group_directive(lexer, word, sizeof word)) return false;
+        if (strcmp(word, "endif") == 0) break;
+        if (strcmp(word, "else") != 0 && strncmp(word, "elif", 4) != 0) return false;
+    }
+    skip_group_line(lexer);
+    return lexer->lookahead == '{';
+}
+
+static bool scan_group_declarator_line(Scanner *scanner, TSLexer *lexer) {
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true, .lookahead_only = true};
+    bool newline = false;
+    return scan_macro_name_rest(lexer, &name, false) && !(name.ascii && function_macro_keyword(word)) &&
+        skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && !newline &&
+        macro_arguments_end_line(scanner, lexer) && lexer->lookahead == '#';
+}
+
+// Reads the name of the directive at `#` without marking the token end, which `empty_directives_scan_word` moves.
+static bool scan_group_directive(TSLexer *lexer, char *word, unsigned capacity) {
+    lexer->advance(lexer, false);
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
+    unsigned length = 0;
+    while (lexer->lookahead >= 'a' && lexer->lookahead <= 'z') {
+        if (length + 1 >= capacity) return false;
+        word[length++] = (char)lexer->lookahead;
+        lexer->advance(lexer, false);
+    }
+    word[length] = '\0';
+    return length > 0;
+}
+
+// Skips the rest of the line, its line splices included, and the whitespace that follows it.
+static void skip_group_line(TSLexer *lexer) {
+    skip_cpp_line_comment_body(lexer);
+    while (is_unicode_whitespace(lexer->lookahead)) lexer->advance(lexer, false);
 }
 
 static bool macro_arguments_end_line(Scanner *scanner, TSLexer *lexer) {

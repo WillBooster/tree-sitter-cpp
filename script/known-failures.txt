@@ -1,3 +1,5 @@
+examples/celestia/src/celengine/glshader.cpp
+examples/fluent-bit/lib/mpack-amalgamation-1.1.1/src/mpack/mpack.h
 examples/fmt/include/fmt/args.h
 examples/fmt/include/fmt/chrono.h
 examples/fmt/include/fmt/core.h
@@ -32,6 +34,7 @@ examples/folly/folly/coro/ViaIfAsync.h
 examples/folly/folly/coro/WithAsyncStack.h
 examples/folly/folly/coro/safe/BindCaptures.h
 examples/folly/folly/coro/safe/detail/AsyncClosure.h
+examples/gcc/libstdc++-v3/libsupc++/eh_personality.cc
 examples/godot/core/object/class_db.cpp
 examples/godot/core/object/method_bind_common.h
 examples/godot/core/object/object.cpp
@@ -156,6 +159,7 @@ examples/obs-studio/frontend/widgets/OBSBasic_SceneCollections.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneItems.cpp
 examples/obs-studio/frontend/wizards/AutoConfig.cpp
 examples/obs-studio/frontend/wizards/AutoConfigStreamPage.cpp
+examples/sharplang/src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp
 examples/stdexec/include/stdexec/__detail/__any.hpp
 examples/stdexec/include/stdexec/__detail/__as_awaitable.hpp
 examples/stdexec/include/stdexec/__detail/__bulk.hpp
