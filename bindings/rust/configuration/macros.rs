@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 /// Bounds the work of one condition so that recursive or nested definitions cannot exhaust memory or the stack.
 /// Every token that expansion copies, pastes, stringizes or rescans is charged before the next one is built,
-/// by its bytes plus one plus the names hidden from it.
+/// by its bytes plus one plus the bytes of the names hidden from it.
 const MAX_BYTES: usize = 1 << 20;
 const TOO_LARGE: &str = "Macro expansion is too large";
 const MAX_DEPTH: usize = 256;
@@ -234,7 +234,7 @@ impl Macros {
             i = last + 1;
         }
         *budget = budget
-            .checked_sub(output.len() * hidden.len())
+            .checked_sub(output.len().saturating_mul(names_size(&hidden)))
             .ok_or(TOO_LARGE)?;
         Ok(output
             .into_iter()
@@ -284,9 +284,11 @@ impl Macros {
             {
                 return Ok((Vec::new(), close));
             }
+            *budget = budget.checked_sub(close - i).ok_or(TOO_LARGE)?;
             let inner = Macro {
+                params: definition.params.clone(),
+                variadic: true,
                 body: body[i + 2..close].to_vec(),
-                ..definition.clone()
             };
             let items = self.substitute(&inner, args, Rc::default(), budget, depth + 1)?;
             return Ok((items.into_iter().map(Some).collect(), close));
@@ -408,9 +410,9 @@ fn arguments(
 }
 
 /// Index of the parenthesis closing the one at the start of `tokens`.
-fn matching(tokens: &[Token]) -> Option<usize> {
+fn matching<'a>(tokens: impl IntoIterator<Item = &'a Token>) -> Option<usize> {
     let mut depth = 0usize;
-    for (i, token) in tokens.iter().enumerate() {
+    for (i, token) in tokens.into_iter().enumerate() {
         if token.is("(") {
             depth += 1;
         } else if token.is(")") {
@@ -473,10 +475,14 @@ fn prepend(input: &mut VecDeque<Item>, items: Vec<Item>) {
     }
 }
 
+fn names_size(names: &[String]) -> usize {
+    names.iter().map(|name| name.len() + 1).sum()
+}
+
 fn charge<'a>(budget: &mut usize, items: impl IntoIterator<Item = &'a Item>) -> Result<(), String> {
     let size: usize = items
         .into_iter()
-        .map(|item| item.token.text.len() + 1 + item.hidden.len())
+        .map(|item| item.token.text.len() + 1 + names_size(&item.hidden))
         .sum();
     *budget = budget.checked_sub(size).ok_or(TOO_LARGE)?;
     Ok(())
@@ -484,8 +490,8 @@ fn charge<'a>(budget: &mut usize, items: impl IntoIterator<Item = &'a Item>) -> 
 
 /// Replaces a `__has_*` query that no macro defines with `0`.
 fn unknown(name: &Token, input: &mut VecDeque<Item>) -> Result<Item, String> {
-    let tokens: Vec<Token> = input.iter().map(|item| item.token.clone()).collect();
-    let close = matching(&tokens).ok_or("Unterminated __has_ operand")?;
+    let close =
+        matching(input.iter().map(|item| &item.token)).ok_or("Unterminated __has_ operand")?;
     input.drain(..=close);
     Ok(number(false, name))
 }
