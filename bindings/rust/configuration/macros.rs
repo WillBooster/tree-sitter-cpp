@@ -102,7 +102,7 @@ impl Macros {
     }
 
     pub(super) fn defined(&mut self, name: &str) -> bool {
-        OPERATORS.contains(&name) || self.lookup(name).is_some()
+        self.lookup(name).is_some() || OPERATORS.contains(&name)
     }
 
     /// Expands a `#if` condition, replacing `defined` operators and `__has_*` queries with numbers.
