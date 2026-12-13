@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 /// Bounds the work of one condition so that recursive or nested definitions cannot exhaust memory or the stack.
 /// Every token that expansion copies, pastes, stringizes or rescans is charged before the next one is built,
-/// by its bytes plus one plus the bytes of the names hidden from it.
+/// by its bytes plus one plus the number of names hidden from it.
 const MAX_BYTES: usize = 1 << 20;
 const TOO_LARGE: &str = "Macro expansion is too large";
 /// Operators that `defined` and `#ifdef` treat as defined macros, as the standard specifies.
@@ -53,8 +53,11 @@ pub(super) struct Macros {
 #[derive(Clone)]
 struct Item {
     token: Token,
-    hidden: Rc<Vec<String>>,
+    hidden: Names,
 }
+
+/// A hide set. Names are shared so that copying a set does not copy their text.
+type Names = Rc<Vec<Rc<str>>>;
 
 impl Macros {
     /// Reads definitions spelled as `-D` option arguments: `NAME`, `NAME=value` or `NAME(params)=body`.
@@ -142,7 +145,7 @@ impl Macros {
         while let Some(item) = input.pop_front() {
             let token = &item.token;
             if token.kind != Kind::Identifier
-                || item.hidden.contains(&token.text)
+                || item.hidden.iter().any(|name| **name == *token.text)
                 || constant(&token.text)
             {
                 output.push(item);
@@ -191,7 +194,7 @@ impl Macros {
                 .collect();
             (args, common)
         };
-        hidden.push(item.token.text.clone());
+        hidden.push(item.token.text.as_str().into());
         self.substitute(
             definition,
             &definition.body,
@@ -224,7 +227,7 @@ impl Macros {
         definition: &Macro,
         body: &[Token],
         args: &[Vec<Item>],
-        hidden: Rc<Vec<String>>,
+        hidden: Names,
         budget: &mut usize,
         depth: usize,
     ) -> Result<Vec<Item>, String> {
@@ -261,16 +264,14 @@ impl Macros {
             i += last + 1;
         }
         *budget = budget
-            .checked_sub(output.len().saturating_mul(names_size(&hidden)))
+            .checked_sub(output.len().saturating_mul(hidden.len()))
             .ok_or(TOO_LARGE)?;
         Ok(output
             .into_iter()
             .flatten()
-            .map(|mut item| {
-                let mut names = (*item.hidden).clone();
-                names.extend(hidden.iter().cloned());
-                item.hidden = Rc::new(names);
-                item
+            .map(|item| Item {
+                hidden: union(&item.hidden, &hidden),
+                ..item
             })
             .collect())
     }
@@ -491,20 +492,22 @@ fn glue(left: Option<Item>, right: Option<Item>) -> Result<Option<Item>, String>
     }))
 }
 
+fn union(left: &[Rc<str>], right: &[Rc<str>]) -> Names {
+    let mut names = left.to_vec();
+    names.extend(right.iter().filter(|name| !left.contains(name)).cloned());
+    Rc::new(names)
+}
+
 fn prepend(input: &mut VecDeque<Item>, items: Vec<Item>) {
     for item in items.into_iter().rev() {
         input.push_front(item);
     }
 }
 
-fn names_size(names: &[String]) -> usize {
-    names.iter().map(|name| name.len() + 1).sum()
-}
-
 fn charge<'a>(budget: &mut usize, items: impl IntoIterator<Item = &'a Item>) -> Result<(), String> {
     let size: usize = items
         .into_iter()
-        .map(|item| item.token.text.len() + 1 + names_size(&item.hidden))
+        .map(|item| item.token.text.len() + 1 + item.hidden.len())
         .sum();
     *budget = budget.checked_sub(size).ok_or(TOO_LARGE)?;
     Ok(())
