@@ -22,7 +22,7 @@ export interface Projection {
  * Omit symbols to round-trip written source without build metadata.
  * Pass symbols for exact branch ranges. Use [] for a build with no supplied definitions.
  * Each symbol is a `-D` option argument: `NAME` (defined as 1), `NAME=value` or `NAME(params)=body`.
- * A `__has_*` operator no macro defines is undefined and yields 0; externalSymbols reports its name.
+ * An invocation of a name no macro defines, such as `__has_include(<stdio.h>)`, yields 0; externalSymbols reports the name.
  * Explicit selection throws an Error synchronously for invalid symbols,
  * unmatched groups, invalid active definitions or invalid conditions it evaluates.
  * It records skipped conditions without evaluating them.

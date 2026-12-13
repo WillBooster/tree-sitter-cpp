@@ -8,6 +8,16 @@ use std::rc::Rc;
 /// by its bytes plus one plus the bytes of the names hidden from it.
 const MAX_BYTES: usize = 1 << 20;
 const TOO_LARGE: &str = "Macro expansion is too large";
+/// Operators that `defined` and `#ifdef` treat as defined macros, as the standard specifies.
+const OPERATORS: [&str; 3] = [
+    "__has_include",
+    "__has_embed",
+    if CPLUSPLUS {
+        "__has_cpp_attribute"
+    } else {
+        "__has_c_attribute"
+    },
+];
 const MAX_DEPTH: usize = 256;
 
 #[derive(Clone, Debug)]
@@ -89,10 +99,10 @@ impl Macros {
     }
 
     pub(super) fn defined(&mut self, name: &str) -> bool {
-        self.lookup(name).is_some()
+        OPERATORS.contains(&name) || self.lookup(name).is_some()
     }
 
-    /// Expands a `#if` condition, replacing `defined` operators and `__has_*` queries with numbers.
+    /// Expands a `#if` condition, replacing `defined` operators and invocations of undefined names with numbers.
     pub(super) fn expand(&mut self, tokens: &[Token]) -> Result<Vec<Token>, String> {
         let input = tokens
             .iter()
@@ -149,7 +159,7 @@ impl Macros {
                     let body = self.replace(&item, &definition, &mut input, budget, depth)?;
                     prepend(&mut input, body);
                 }
-                None if invoked && token.text.starts_with("__has_") => {
+                None if invoked => {
                     output.push(unknown(token, &mut input)?);
                 }
                 _ => output.push(item),
@@ -179,7 +189,14 @@ impl Macros {
             (args, common)
         };
         hidden.push(item.token.text.clone());
-        self.substitute(definition, &args, Rc::new(hidden), budget, depth)
+        self.substitute(
+            definition,
+            &definition.body,
+            &args,
+            Rc::new(hidden),
+            budget,
+            depth,
+        )
     }
 
     fn defined_operator(&mut self, input: &mut VecDeque<Item>) -> Result<bool, String> {
@@ -198,9 +215,11 @@ impl Macros {
         Ok(self.defined(&name.token.text))
     }
 
+    /// Substitutes `args` into `body`, the replacement list of `definition` or a `__VA_OPT__` in it.
     fn substitute(
         &mut self,
         definition: &Macro,
+        body: &[Token],
         args: &[Vec<Item>],
         hidden: Rc<Vec<String>>,
         budget: &mut usize,
@@ -209,7 +228,11 @@ impl Macros {
         if depth > MAX_DEPTH {
             return Err("Macro replacement is nested too deeply".into());
         }
-        let body = &definition.body;
+        // Each body token is matched against every parameter.
+        let params = definition.params.as_ref().map_or(0, Vec::len);
+        *budget = budget
+            .checked_sub(body.len().saturating_mul(params + 1))
+            .ok_or(TOO_LARGE)?;
         // `None` is a placemarker for an empty argument.
         let mut output: Vec<Option<Item>> = Vec::new();
         let mut paste = false;
@@ -220,7 +243,8 @@ impl Macros {
                 i += 1;
                 continue;
             }
-            let (mut segment, last) = self.segment(definition, args, i, paste, budget, depth)?;
+            let (mut segment, last) =
+                self.segment(definition, &body[i..], args, paste, budget, depth)?;
             if segment.is_empty() {
                 segment.push(None);
             }
@@ -231,7 +255,7 @@ impl Macros {
             }
             charge(budget, segment.iter().flatten())?;
             output.extend(segment);
-            i = last + 1;
+            i += last + 1;
         }
         *budget = budget
             .checked_sub(output.len().saturating_mul(names_size(&hidden)))
@@ -248,19 +272,18 @@ impl Macros {
             .collect())
     }
 
-    /// Replaces the body token at `i`, returning the index of the last token it used.
+    /// Replaces the first token of `rest`, returning the index of the last token it used.
     fn segment(
         &mut self,
         definition: &Macro,
+        rest: &[Token],
         args: &[Vec<Item>],
-        i: usize,
         pasted_before: bool,
         budget: &mut usize,
         depth: usize,
     ) -> Result<(Vec<Option<Item>>, usize), String> {
-        let body = &definition.body;
-        let token = &body[i];
-        let next = body.get(i + 1);
+        let token = &rest[0];
+        let next = rest.get(1);
         let item = |token: Token| {
             Some(Item {
                 token,
@@ -272,10 +295,10 @@ impl Macros {
             && let Some(index) = next.and_then(|t| definition.param(t))
         {
             charge(budget, &args[index])?;
-            return Ok((vec![item(stringify(&args[index], token))], i + 1));
+            return Ok((vec![item(stringify(&args[index], token))], 1));
         }
         if definition.variadic && token.is("__VA_OPT__") && next.is_some_and(|t| t.is("(")) {
-            let close = matching(&body[i + 1..]).ok_or("Unterminated __VA_OPT__")? + i + 1;
+            let close = matching(&rest[1..]).ok_or("Unterminated __VA_OPT__")? + 1;
             // The variable arguments count as empty when they expand to no tokens.
             let variable = args.last().map_or(&[][..], Vec::as_slice);
             if self
@@ -284,17 +307,13 @@ impl Macros {
             {
                 return Ok((Vec::new(), close));
             }
-            *budget = budget.checked_sub(close - i).ok_or(TOO_LARGE)?;
-            let inner = Macro {
-                params: definition.params.clone(),
-                variadic: true,
-                body: body[i + 2..close].to_vec(),
-            };
-            let items = self.substitute(&inner, args, Rc::default(), budget, depth + 1)?;
+            let inner = &rest[2..close];
+            let items =
+                self.substitute(definition, inner, args, Rc::default(), budget, depth + 1)?;
             return Ok((items.into_iter().map(Some).collect(), close));
         }
         let Some(index) = definition.param(token) else {
-            return Ok((vec![item(token.clone())], i));
+            return Ok((vec![item(token.clone())], 0));
         };
         let arg = &args[index];
         let items = if pasted_before || next.is_some_and(Token::is_paste) {
@@ -303,7 +322,7 @@ impl Macros {
         } else {
             self.rescan(arg.iter().cloned().collect(), budget, depth + 1)?
         };
-        Ok((items.into_iter().map(Some).collect(), i))
+        Ok((items.into_iter().map(Some).collect(), 0))
     }
 }
 
@@ -488,10 +507,10 @@ fn charge<'a>(budget: &mut usize, items: impl IntoIterator<Item = &'a Item>) -> 
     Ok(())
 }
 
-/// Replaces a `__has_*` query that no macro defines with `0`.
+/// Replaces an invocation of a name that no macro defines, such as a `__has_*` query or a macro from an
+/// included file, with `0`.
 fn unknown(name: &Token, input: &mut VecDeque<Item>) -> Result<Item, String> {
-    let close =
-        matching(input.iter().map(|item| &item.token)).ok_or("Unterminated __has_ operand")?;
+    let close = matching(input.iter().map(|item| &item.token)).ok_or("Unterminated arguments")?;
     input.drain(..=close);
     Ok(number(false, name))
 }

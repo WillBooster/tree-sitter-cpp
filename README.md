@@ -179,14 +179,14 @@ standard specifies, with `defined`, object-like and function-like macro expansio
 and `true` to `1`. The alternative tokens `and`, `or`, `not`, `bitand`, `bitor`, `xor`, `compl` and `not_eq` are
 operators. Character constants follow GCC on x86-64 Linux, where `char` and `wchar_t` are signed. Active
 `#define` and `#undef` directives apply in source order. Included files are not read, so supply the macros a
-build gets from them, function-like ones included: a missing one evaluates to `0`, and invoking it makes selection fail
-with an error. Line splices, comments, string and raw string literals and the
+build gets from them, function-like ones included. Line splices, comments, string and raw string literals and the
 `%:` digraph delimit directives as in translation phases 1 to 3, in active and skipped groups alike, so branch
 boundaries do not depend on the build.
 
-A `__has_*` operator such as `__has_include` or `__has_cpp_attribute` expands like any macro when a local or supplied
-macro of that name is defined. Otherwise `defined` does not hold for it, an invocation yields `0`, and `external_symbols`
-reports the operator's name; supply a function-like definition such as `__has_include(x)=1` to choose another result.
+An invocation of a name that no local or supplied macro defines, such as `__has_include(<stdio.h>)` or a macro from an
+included file, yields `0` with its arguments, and `external_symbols` reports the name; supply a function-like definition
+such as `__has_include(x)=1` to choose another result. As the standard specifies, `defined` and `#ifdef` treat
+`__has_include`, `__has_embed` and `__has_cpp_attribute` as defined.
 
 The selector masks conditional directives and inactive text with spaces, preserving line breaks and UTF-8 byte
 offsets. Other active directives, including `#define`, `#undef` and `#include`, stay in the view, and `definitions`
