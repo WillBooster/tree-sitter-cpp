@@ -165,7 +165,8 @@ impl Macros {
                 None if invoked && token.text.starts_with("__has_") => {
                     output.push(unknown(token, &mut input)?);
                 }
-                None if invoked => {
+                // Argument prescans keep call-shaped tokens that a macro may still discard.
+                None if invoked && depth == 0 => {
                     return Err(format!("Undefined function-like macro {}", token.text));
                 }
                 _ => output.push(item),
