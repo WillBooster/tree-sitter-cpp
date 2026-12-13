@@ -68,12 +68,13 @@ working-draft splices, function contracts, pack indexing and alternative tokens 
 
 ## Support Scope
 
-This fork maintains only full parsing, optimized for binary size and parse speed: valid code as found in
-real-world projects yields a correct tree, rare valid syntax whose support would noticeably grow the parser may instead
-yield `ERROR` or `MISSING` nodes, and valid code never yields an incorrect tree without them. Any input parses without
-crashing, hanging, or taking more than linear time. Invalid input may parse without `ERROR` or `MISSING` nodes.
-Incremental parsing is not supported, and no queries (highlights, locals, injections, tags) are shipped. Node types,
-field names, and the trees that error recovery produces may change; such changes are released as new major versions.
+This fork maintains only full parsing of open-source code, optimized for binary size and parse speed. The goal is a
+correct tree, in linear time, for the open-source files that `script/parse-examples` pins. Syntax that none of those
+files contains is out of scope and may yield `ERROR` or `MISSING` nodes or an incorrect tree; to get it supported, open
+an issue that cites open-source code using it (repository, commit, path, and line). Any input parses without crashing or
+failing to terminate. Invalid input may parse without `ERROR` or `MISSING` nodes. Incremental parsing is not supported,
+and no queries (highlights, locals, injections, tags) are shipped. Node types, field names, and the trees that error
+recovery produces may change; such changes are released as new major versions.
 
 ## Usage
 
