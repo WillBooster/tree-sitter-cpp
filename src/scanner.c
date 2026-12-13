@@ -153,11 +153,11 @@ static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *va
 static inline bool is_macro_call_continuation(int32_t c);
 typedef enum { MACRO_LINE_INVALID, MACRO_LINE_NAME, MACRO_LINE_CALL, MACRO_LINE_BOUNDARY } MacroLineKind;
 static MacroLineKind scan_following_macro_line(Scanner *scanner, TSLexer *lexer, bool after_call);
-typedef enum { GROUP_LINE_OTHER, GROUP_LINE_BRANCH, GROUP_LINE_END } GroupLine;
+typedef enum { GROUP_LINE_OTHER, GROUP_LINE_BRANCH, GROUP_LINE_SPLIT, GROUP_LINE_END } GroupLine;
 static MacroLineKind following_boundary_line(TSLexer *lexer);
 static bool declarator_group_follows(TSLexer *lexer);
-static GroupLine scan_group_line(TSLexer *lexer);
-static bool scan_group_branch_line(TSLexer *lexer);
+static GroupLine scan_group_line(TSLexer *lexer, bool branch_start);
+static bool scan_group_declarator_line(TSLexer *lexer);
 static bool scan_group_directive(TSLexer *lexer, char *word, unsigned capacity);
 static void skip_group_line(TSLexer *lexer);
 static bool inline_namespace_follows(Scanner *scanner, TSLexer *lexer);
@@ -984,36 +984,42 @@ static bool declarator_group_follows(TSLexer *lexer) {
     char word[8];
     if (!scan_group_directive(lexer, word, sizeof word) ||
         (strcmp(word, "if") != 0 && strcmp(word, "ifdef") != 0 && strcmp(word, "ifndef") != 0)) return false;
+    GroupLine line = GROUP_LINE_SPLIT;
     for (unsigned lines = 0; lines < 16; lines++) {
-        GroupLine line = scan_group_line(lexer);
-        if (line != GROUP_LINE_BRANCH) return line == GROUP_LINE_END && lexer->lookahead == '{';
+        line = scan_group_line(lexer, line == GROUP_LINE_SPLIT);
+        if (line == GROUP_LINE_OTHER || line == GROUP_LINE_END) return line == GROUP_LINE_END && lexer->lookahead == '{';
     }
     return false;
 }
 
-static GroupLine scan_group_line(TSLexer *lexer) {
+static GroupLine scan_group_line(TSLexer *lexer, bool branch_start) {
     skip_group_line(lexer);
-    if (lexer->lookahead != '#') return scan_group_branch_line(lexer) ? GROUP_LINE_BRANCH : GROUP_LINE_OTHER;
+    if (lexer->lookahead != '#') {
+        bool branch = branch_start ? scan_group_declarator_line(lexer) : preproc_identifier_character(lexer->lookahead, false);
+        return branch ? GROUP_LINE_BRANCH : GROUP_LINE_OTHER;
+    }
     char word[8];
     if (!scan_group_directive(lexer, word, sizeof word)) return GROUP_LINE_OTHER;
     if (strcmp(word, "endif") == 0) {
         skip_group_line(lexer);
         return GROUP_LINE_END;
     }
-    return strcmp(word, "else") == 0 || strncmp(word, "elif", 4) == 0 ? GROUP_LINE_BRANCH : GROUP_LINE_OTHER;
+    return strcmp(word, "else") == 0 || strncmp(word, "elif", 4) == 0 ? GROUP_LINE_SPLIT : GROUP_LINE_OTHER;
 }
 
-// A GNU attribute line before a branch's declarator has no tree as a return type, unlike a macro statement that keeps
-// the directives of an enclosing group in place (GCC libsupc++ eh_personality.cc).
-static bool scan_group_branch_line(TSLexer *lexer) {
+// A branch can supply only a declarator, a possibly qualified name before its parameter list. A return type or a GNU
+// attribute line before it has no tree there, unlike a macro statement that keeps the directives of an enclosing group
+// in place (GCC libsupc++ eh_personality.cc, fluent-bit mpack.h).
+static bool scan_group_declarator_line(TSLexer *lexer) {
     static const char attribute[] = "__attribute";
     unsigned length = 0;
     bool attribute_prefix = true;
-    for (; preproc_identifier_character(lexer->lookahead, length > 0); length++) {
+    for (; preproc_identifier_character(lexer->lookahead, length > 0) || (length && lexer->lookahead == ':'); length++) {
         if (length < sizeof attribute - 1 && lexer->lookahead != attribute[length]) attribute_prefix = false;
         lexer->advance(lexer, false);
     }
-    return length && !(attribute_prefix && length >= sizeof attribute - 1);
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
+    return length && !(attribute_prefix && length >= sizeof attribute - 1) && lexer->lookahead == '(';
 }
 
 // Reads the name of the directive at `#` without marking the token end, which `empty_directives_scan_word` moves.
