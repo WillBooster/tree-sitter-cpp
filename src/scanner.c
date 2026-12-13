@@ -1018,11 +1018,7 @@ static bool scan_group_directive(TSLexer *lexer, char *word, unsigned capacity) 
 
 // Skips the rest of the line, its line splices included, and the whitespace that follows it.
 static void skip_group_line(TSLexer *lexer) {
-    while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !at_eof(lexer)) {
-        bool splice = lexer->lookahead == '\\';
-        lexer->advance(lexer, false);
-        if (splice && (lexer->lookahead == '\n' || lexer->lookahead == '\r')) lexer->advance(lexer, false);
-    }
+    skip_cpp_line_comment_body(lexer);
     while (is_unicode_whitespace(lexer->lookahead)) lexer->advance(lexer, false);
 }
 
