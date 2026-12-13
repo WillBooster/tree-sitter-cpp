@@ -850,26 +850,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             choice(...conditionalForms('function_head')),
             field('body', choice($.compound_statement, $.try_statement))
+          ),
+          seq(
+            $._declaration_specifiers,
+            optional($.ms_call_modifier),
+            choice(...conditionalForms('function_declarator_head')),
+            field('body', choice($.compound_statement, $.try_statement))
           )
         ),
-      preproc_if_in_function_head: ($) =>
-        seq(preprocessor('if'), ...preprocessorConditionFields(), signatureArm($), preprocessor('endif')),
-      preproc_ifdef_in_function_head: ($) =>
-        seq(
-          choice(preprocessor('ifdef'), preprocessor('ifndef')),
-          field('name', sym('_preproc_ifdef_name')),
-          signatureArm($),
-          preprocessor('endif')
-        ),
-      preproc_else_in_function_head: ($) => seq(preprocessor('else'), $._conditional_signature),
-      preproc_elif_in_function_head: ($) =>
-        seq(preprocessor('elif'), ...preprocessorConditionFields(), signatureArm($)),
-      preproc_elifdef_in_function_head: ($) =>
-        seq(
-          choice(preprocessor('elifdef'), preprocessor('elifndef')),
-          field('name', sym('_preproc_ifdef_name')),
-          signatureArm($)
-        ),
+      ...signatureConditionals('function_head', () => sym('_conditional_signature')),
+      ...signatureConditionals('function_declarator_head', () => field('declarator', sym('_function_body_declarator'))),
       _conditional_signature: ($) =>
         seq(
           optional($.ms_call_modifier),
@@ -3542,21 +3532,40 @@ function leadingCallAnnotation($) {
   return seq(alias($.call_expression, $.attribute_specifier), sym('_annotation_close'));
 }
 
-/** @param {NoInfer<GrammarSymbols<'_conditional_signature' | 'preproc_else_in_function_head' | 'preproc_elif_in_function_head' | 'preproc_elifdef_in_function_head'>>} $ */
-function signatureArm($) {
-  return seq(
-    $._conditional_signature,
-    optional(
-      field(
-        'alternative',
-        choice(
-          alias($.preproc_else_in_function_head, sym('preproc_else')),
-          alias($.preproc_elif_in_function_head, sym('preproc_elif')),
-          alias($.preproc_elifdef_in_function_head, sym('preproc_elifdef'))
+/**
+ * @param {string} context
+ * @param {() => Rule} signature
+ * @returns {Record<string, () => Rule>}
+ */
+function signatureConditionals(context, signature) {
+  const suffix = '_in_' + context;
+  const arm = () =>
+    seq(
+      signature(),
+      optional(
+        field(
+          'alternative',
+          choice(
+            ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) => alias(sym(name + suffix), sym(name)))
+          )
         )
       )
-    )
-  );
+    );
+  return {
+    ['preproc_if' + suffix]: () =>
+      seq(preprocessor('if'), ...preprocessorConditionFields(), arm(), preprocessor('endif')),
+    ['preproc_ifdef' + suffix]: () =>
+      seq(
+        choice(preprocessor('ifdef'), preprocessor('ifndef')),
+        field('name', sym('_preproc_ifdef_name')),
+        arm(),
+        preprocessor('endif')
+      ),
+    ['preproc_else' + suffix]: () => seq(preprocessor('else'), signature()),
+    ['preproc_elif' + suffix]: () => seq(preprocessor('elif'), ...preprocessorConditionFields(), arm()),
+    ['preproc_elifdef' + suffix]: () =>
+      seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), field('name', sym('_preproc_ifdef_name')), arm()),
+  };
 }
 
 function preprocessorConditionFields() {

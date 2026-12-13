@@ -621,3 +621,39 @@ T::operator int() try { throw 1; } catch (...) { return 2; }
         (compound_statement
           (return_statement
             (number_literal)))))))
+
+================================================================================
+Conditional declarators after a return type line share a body
+================================================================================
+
+MODULE_ENTRY
+#if NEW_API
+make_module(void)
+#else
+init_module(void)
+#endif
+{
+  return 0;
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (type_identifier)
+    (preproc_if
+      condition: (identifier)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type))))
+      alternative: (preproc_else
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type))))))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))
