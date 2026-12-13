@@ -32,6 +32,7 @@ examples/folly/folly/coro/ViaIfAsync.h
 examples/folly/folly/coro/WithAsyncStack.h
 examples/folly/folly/coro/safe/BindCaptures.h
 examples/folly/folly/coro/safe/detail/AsyncClosure.h
+examples/gcc/libstdc++-v3/libsupc++/eh_personality.cc
 examples/godot/core/object/class_db.cpp
 examples/godot/core/object/method_bind_common.h
 examples/godot/core/object/object.cpp

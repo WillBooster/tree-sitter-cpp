@@ -157,6 +157,7 @@ typedef enum { GROUP_LINE_OTHER, GROUP_LINE_BRANCH, GROUP_LINE_END } GroupLine;
 static MacroLineKind following_boundary_line(TSLexer *lexer);
 static bool declarator_group_follows(TSLexer *lexer);
 static GroupLine scan_group_line(TSLexer *lexer);
+static bool scan_group_branch_line(TSLexer *lexer);
 static bool scan_group_directive(TSLexer *lexer, char *word, unsigned capacity);
 static void skip_group_line(TSLexer *lexer);
 static bool inline_namespace_follows(Scanner *scanner, TSLexer *lexer);
@@ -992,7 +993,7 @@ static bool declarator_group_follows(TSLexer *lexer) {
 
 static GroupLine scan_group_line(TSLexer *lexer) {
     skip_group_line(lexer);
-    if (lexer->lookahead != '#') return preproc_identifier_character(lexer->lookahead, false) ? GROUP_LINE_BRANCH : GROUP_LINE_OTHER;
+    if (lexer->lookahead != '#') return scan_group_branch_line(lexer) ? GROUP_LINE_BRANCH : GROUP_LINE_OTHER;
     char word[8];
     if (!scan_group_directive(lexer, word, sizeof word)) return GROUP_LINE_OTHER;
     if (strcmp(word, "endif") == 0) {
@@ -1000,6 +1001,19 @@ static GroupLine scan_group_line(TSLexer *lexer) {
         return GROUP_LINE_END;
     }
     return strcmp(word, "else") == 0 || strncmp(word, "elif", 4) == 0 ? GROUP_LINE_BRANCH : GROUP_LINE_OTHER;
+}
+
+// A GNU attribute line before a branch's declarator has no tree as a return type, unlike a macro statement that keeps
+// the directives of an enclosing group in place (GCC libsupc++ eh_personality.cc).
+static bool scan_group_branch_line(TSLexer *lexer) {
+    static const char attribute[] = "__attribute";
+    unsigned length = 0;
+    bool attribute_prefix = true;
+    for (; preproc_identifier_character(lexer->lookahead, length > 0); length++) {
+        if (length < sizeof attribute - 1 && lexer->lookahead != attribute[length]) attribute_prefix = false;
+        lexer->advance(lexer, false);
+    }
+    return length && !(attribute_prefix && length >= sizeof attribute - 1);
 }
 
 // Reads the name of the directive at `#` without marking the token end, which `empty_directives_scan_word` moves.
