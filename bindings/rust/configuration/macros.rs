@@ -4,9 +4,10 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 
 /// Bounds the work of one condition so that recursive or nested definitions cannot exhaust memory or the stack.
-/// Counts bytes, plus one per token, of every replacement and of every sequence rescanned, so that pasting,
-/// stringizing and copies of nested arguments count by length.
+/// Every token that expansion copies, pastes, stringizes or rescans is charged before the next one is built,
+/// by its bytes plus one plus the names hidden from it.
 const MAX_BYTES: usize = 1 << 20;
+const TOO_LARGE: &str = "Macro expansion is too large";
 const MAX_DEPTH: usize = 256;
 
 #[derive(Clone, Debug)]
@@ -228,13 +229,16 @@ impl Macros {
                 let right = segment.remove(0);
                 segment.insert(0, glue(left, right)?);
             }
+            charge(budget, segment.iter().flatten())?;
             output.extend(segment);
             i = last + 1;
         }
-        let output: Vec<Item> = output.into_iter().flatten().collect();
-        charge(budget, &output)?;
+        *budget = budget
+            .checked_sub(output.len() * hidden.len())
+            .ok_or(TOO_LARGE)?;
         Ok(output
             .into_iter()
+            .flatten()
             .map(|mut item| {
                 let mut names = (*item.hidden).clone();
                 names.extend(hidden.iter().cloned());
@@ -267,6 +271,7 @@ impl Macros {
             && token.is_hash()
             && let Some(index) = next.and_then(|t| definition.param(t))
         {
+            charge(budget, &args[index])?;
             return Ok((vec![item(stringify(&args[index], token))], i + 1));
         }
         if definition.variadic && token.is("__VA_OPT__") && next.is_some_and(|t| t.is("(")) {
@@ -291,6 +296,7 @@ impl Macros {
         };
         let arg = &args[index];
         let items = if pasted_before || next.is_some_and(Token::is_paste) {
+            charge(budget, arg)?;
             arg.clone()
         } else {
             self.rescan(arg.iter().cloned().collect(), budget, depth + 1)?
@@ -470,11 +476,9 @@ fn prepend(input: &mut VecDeque<Item>, items: Vec<Item>) {
 fn charge<'a>(budget: &mut usize, items: impl IntoIterator<Item = &'a Item>) -> Result<(), String> {
     let size: usize = items
         .into_iter()
-        .map(|item| item.token.text.len() + 1)
+        .map(|item| item.token.text.len() + 1 + item.hidden.len())
         .sum();
-    *budget = budget
-        .checked_sub(size)
-        .ok_or("Macro expansion is too large")?;
+    *budget = budget.checked_sub(size).ok_or(TOO_LARGE)?;
     Ok(())
 }
 
