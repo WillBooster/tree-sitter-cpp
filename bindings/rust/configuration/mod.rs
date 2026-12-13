@@ -22,9 +22,9 @@ pub struct Projection<'a> {
     /// Active #define and #undef lines, which stay in the view.
     pub definitions: Vec<Range<usize>>,
     pub branches: Vec<Branch>,
-    /// Names and `__has_*` queries read while selecting a build, including file-local names.
+    /// Names read while selecting a build, including file-local names.
     pub tested_symbols: HashSet<String>,
-    /// Names and `__has_*` queries read from the supplied configuration, that is,
+    /// Names read from the supplied configuration, that is,
     /// before an active local definition or undefinition overrides them.
     pub external_symbols: HashSet<String>,
 }
@@ -61,9 +61,8 @@ pub fn project<'a>(source: &'a str, symbols: &[&str]) -> Result<Projection<'a>, 
 /// Pass `None` for the written file or `Some(&[])` for a build with no supplied definitions.
 /// Each symbol is the argument of a `-D` option: `NAME` defines `NAME` as `1`,
 /// `NAME=value` and `NAME(params)=body` define it as written. Predefined macros such as
-/// `__cplusplus` are defined only when supplied. A `__has_*` query that no macro defines
-/// yields `0` unless answered with a `?` entry such as `?__has_include(<version>)` or
-/// `?__has_cpp_attribute(nodiscard)=201907L`, spelled as `external_symbols` reports it.
+/// `__cplusplus` are defined only when supplied. A `__has_*` operator that no macro defines
+/// is undefined and yields `0` when invoked; `external_symbols` reports its name.
 /// Parsing `&projection.view` retains the original UTF-8 byte positions in either case.
 /// Use the written view for round trips. It has no build metadata.
 pub fn select<'a>(source: &'a str, symbols: Option<&[&str]>) -> Result<Projection<'a>, String> {
@@ -325,7 +324,7 @@ mod tests {
             ),
             (
                 "__has_cpp_attribute(nodiscard) >= 201603L",
-                &["?__has_cpp_attribute(nodiscard)=201907L"],
+                &["__has_cpp_attribute(x)=201907L"],
                 true,
             ),
         ];
@@ -400,7 +399,7 @@ mod tests {
         let selected = project(source, &["A"]).unwrap();
         assert!(selected.tested_symbols.contains("B"));
         // Expansion of the whole condition precedes short-circuit evaluation.
-        let query = ["__has_include".into(), "?__has_include(<stdio.h>)".into()];
+        let query = ["__has_include".into()];
         let reads = |names: &[&str]| {
             let mut reads: HashSet<String> = names.iter().map(|&name| name.into()).collect();
             reads.extend(query.clone());
@@ -410,14 +409,16 @@ mod tests {
         let other = project(source, &[]).unwrap();
         assert_eq!(other.external_symbols, reads(&["A", "B"]));
         assert!(!other.view.code().contains("int x;"));
-        let found = project(source, &["?__has_include(<stdio.h>)"]).unwrap();
-        assert!(found.view.code().contains("int x;"));
-        let operand = "#define H <stdio.h>\n#if __has_include(H)\nint x;\n#endif\n";
-        let expanded = project(operand, &["?__has_include(<stdio.h>)"]).unwrap();
-        assert!(expanded.view.code().contains("int x;"));
-        let embed = "#define LIM 0\n#if __has_embed(\"LICENSE\" limit(LIM)) == 2\nint x;\n#endif\n";
-        let empty = project(embed, &["?__has_embed(\"LICENSE\" limit(0))=2"]).unwrap();
-        assert!(empty.view.code().contains("int x;"));
+        let guarded = "#ifndef __has_include\n#define __has_include(x) 0\n#endif\n#if __has_include(<a.h>)\nint x;\n#endif\n";
+        assert!(
+            !project(guarded, &[])
+                .unwrap()
+                .view
+                .code()
+                .contains("int x;")
+        );
+        let supplied = project(guarded, &["__has_include(x)=1"]).unwrap();
+        assert!(supplied.view.code().contains("int x;"));
     }
 
     #[test]
@@ -435,6 +436,11 @@ mod tests {
             assert!(project(source, &[]).is_err(), "{source:?}");
         }
         assert!(project("#if 1\n#elif 1 / 0\n#endif\n#if 0\n#define\n#endif\n", &[]).is_ok());
+        let feature = project(
+            "#if defined(__has_feature)\n#endif\n",
+            &["__has_feature(x)=1"],
+        );
+        assert!(feature.unwrap().external_symbols.contains("__has_feature"));
         assert!(project("", &["1A"]).is_err());
     }
 }

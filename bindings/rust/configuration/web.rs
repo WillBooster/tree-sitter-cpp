@@ -64,14 +64,10 @@ fn mask(source: &JsString, text: &str, excluded: &[Range<usize>]) -> JsString {
     let mut unit = 0;
     for range in excluded {
         let start = unit + text[byte..range.start].encode_utf16().count() as u32;
-        // Line splices and comments can put line feeds inside one range; keep them as the Rust view does.
-        let hidden: String = text[range.clone()]
-            .encode_utf16()
-            .map(|u| if u == u16::from(b'\n') { '\n' } else { ' ' })
-            .collect();
+        let width = text[range.clone()].encode_utf16().count() as u32;
         parts.push(&source.slice(unit, start));
-        parts.push(&JsString::from(hidden.as_str()));
-        unit = start + hidden.len() as u32;
+        parts.push(&JsString::from(" ").repeat(width as i32));
+        unit = start + width;
         byte = range.end;
     }
     parts.push(&source.slice(unit, source.length()));

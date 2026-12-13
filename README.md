@@ -182,12 +182,9 @@ operators. Character constants follow GCC on x86-64 Linux, where `char` and `wch
 `%:` digraph delimit directives as in translation phases 1 to 3, in active and skipped groups alike, so branch
 boundaries do not depend on the build.
 
-A `__has_*` operator followed by a parenthesized operand, such as `__has_include(<version>)` or
-`__has_cpp_attribute(nodiscard)`, queries the build environment unless a local or supplied macro of that name is
-defined, which expands as usual. The selector macro-expands the operand after any leading header name or string literal. A
-query yields `0` unless the configuration answers it with an entry starting with `?`, spelled as `external_symbols`
-reports it, with an optional value: `?__has_include(<version>)` or `?__has_cpp_attribute(nodiscard)=201907L`. No `-D`
-definition can start with `?`, so `__has_feature(x)=0` still defines a function-like macro.
+A `__has_*` operator such as `__has_include` or `__has_cpp_attribute` expands like any macro when a local or supplied
+macro of that name is defined. Otherwise `defined` does not hold for it, an invocation yields `0`, and `external_symbols`
+reports the operator's name; supply a function-like definition such as `__has_include(x)=1` to choose another result.
 
 The selector masks conditional directives and inactive text with spaces, preserving line breaks and UTF-8 byte
 offsets. Other active directives, including `#define`, `#undef` and `#include`, stay in the view, and `definitions`
@@ -195,7 +192,7 @@ lists the active `#define` and `#undef` lines. For each branch, `branches` holds
 group, its directive line (excluding the terminator), condition (absent for `#else`), body and selection. The body
 stops at the next alternative or closing directive. Nested bodies overlap their parents.
 
-`tested_symbols` (`testedSymbols` on the Web) collects the names and queries consulted for that build, including
+`tested_symbols` (`testedSymbols` on the Web) collects the names consulted for that build, including
 locally defined names. `external_symbols` (`externalSymbols` on the Web) contains only those read from the supplied
 configuration before a local override. Evaluate each candidate build with its own symbols and retain those symbols
 with its results. Further builds can consult new symbols, and a different value of a name already read can select

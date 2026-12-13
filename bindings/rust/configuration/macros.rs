@@ -3,8 +3,10 @@ use super::lexical::{Kind, Lexer, Token};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 
-/// Bounds the work of one condition so that recursive definitions cannot exhaust memory or the stack.
-const MAX_TOKENS: usize = 1 << 16;
+/// Bounds the work of one condition so that recursive or nested definitions cannot exhaust memory or the stack.
+/// Counts bytes, plus one per token, of every replacement and of every sequence rescanned, so that pasting,
+/// stringizing and copies of nested arguments count by length.
+const MAX_BYTES: usize = 1 << 20;
 const MAX_DEPTH: usize = 256;
 
 #[derive(Clone, Debug)]
@@ -31,8 +33,6 @@ impl Macro {
 
 pub(super) struct Macros {
     supplied: HashMap<String, Rc<Macro>>,
-    /// Answers keyed by query spellings such as `?__has_include(<stdio.h>)`.
-    queries: HashMap<String, Vec<Token>>,
     /// `None` records a local `#undef`.
     local: HashMap<String, Option<Rc<Macro>>>,
     pub tested: HashSet<String>,
@@ -46,34 +46,23 @@ struct Item {
 }
 
 impl Macros {
-    /// Reads definitions spelled as `-D` option arguments: `NAME`, `NAME=value` or `NAME(params)=body`,
-    /// and query answers spelled as `?__has_include(<stdio.h>)` or `?__has_c_attribute(nodiscard)=202003L`.
+    /// Reads definitions spelled as `-D` option arguments: `NAME`, `NAME=value` or `NAME(params)=body`.
     pub(super) fn supplied(symbols: &[&str]) -> Result<Self, String> {
         let mut macros = Self {
             supplied: HashMap::new(),
-            queries: HashMap::new(),
             local: HashMap::new(),
             tested: HashSet::new(),
             external: HashSet::new(),
         };
         for symbol in symbols {
             let invalid = || format!("Invalid symbol definition: {symbol}");
-            let (answer, definition) = match symbol.strip_prefix('?') {
-                Some(answer) => (true, answer),
-                None => (false, *symbol),
-            };
-            let (head, value) = definition.split_once('=').unwrap_or((definition, "1"));
+            let (head, value) = symbol.split_once('=').unwrap_or((symbol, "1"));
             let head = Lexer::new(head).tokens();
             let value = Lexer::new(value).tokens();
             let name = match head.first() {
                 Some(name) if name.kind == Kind::Identifier => name.text.clone(),
                 _ => return Err(invalid()),
             };
-            if answer {
-                let query = query(&head).ok_or_else(invalid)?;
-                macros.queries.insert(query, value);
-                continue;
-            }
             let mut definition = parse(&head).ok_or_else(invalid)?;
             if !definition.body.is_empty() {
                 return Err(invalid());
@@ -111,7 +100,7 @@ impl Macros {
                 hidden: Rc::default(),
             })
             .collect();
-        let mut budget = MAX_TOKENS;
+        let mut budget = MAX_BYTES;
         Ok(self
             .rescan(input, &mut budget, 0)?
             .into_iter()
@@ -137,6 +126,7 @@ impl Macros {
         if depth > MAX_DEPTH {
             return Err("Macro arguments are nested too deeply".into());
         }
+        charge(budget, &input)?;
         let mut output = Vec::new();
         while let Some(item) = input.pop_front() {
             let token = &item.token;
@@ -159,7 +149,7 @@ impl Macros {
                     prepend(&mut input, body);
                 }
                 None if invoked && token.text.starts_with("__has_") => {
-                    output.extend(self.answer(token, &mut input, budget, depth)?);
+                    output.push(unknown(token, &mut input)?);
                 }
                 _ => output.push(item),
             }
@@ -191,45 +181,6 @@ impl Macros {
         self.substitute(definition, &args, Rc::new(hidden), budget, depth)
     }
 
-    /// Replaces a `__has_*` query with its supplied value, or `0`.
-    fn answer(
-        &mut self,
-        name: &Token,
-        input: &mut VecDeque<Item>,
-        budget: &mut usize,
-        depth: usize,
-    ) -> Result<Vec<Item>, String> {
-        let tokens: Vec<Token> = input.iter().map(|item| item.token.clone()).collect();
-        let close = matching(&tokens).ok_or("Unterminated __has_ operand")?;
-        let mut operand: VecDeque<Item> = input.drain(..=close).skip(1).take(close - 1).collect();
-        // A leading header name or string is used as written; the remaining tokens are macro-expanded.
-        let literal = operand
-            .front()
-            .is_some_and(|item| matches!(item.token.kind, Kind::Header | Kind::String));
-        let resource = if literal { operand.pop_front() } else { None };
-        let operand: Vec<Token> = resource
-            .into_iter()
-            .chain(self.rescan(operand, budget, depth + 1)?)
-            .map(|item| item.token)
-            .collect();
-        let query = spell_query(&name.text, &operand);
-        self.tested.insert(query.clone());
-        self.external.insert(query.clone());
-        let Some(value) = self.queries.get(&query) else {
-            return Ok(vec![number(false, name)]);
-        };
-        Ok(value
-            .iter()
-            .map(|token| Item {
-                token: Token {
-                    range: name.range.clone(),
-                    ..token.clone()
-                },
-                hidden: Rc::default(),
-            })
-            .collect())
-    }
-
     fn defined_operator(&mut self, input: &mut VecDeque<Item>) -> Result<bool, String> {
         const INVALID: &str = "Expected a macro name after defined";
         let parenthesized = input.front().is_some_and(|item| item.token.is("("));
@@ -254,6 +205,9 @@ impl Macros {
         budget: &mut usize,
         depth: usize,
     ) -> Result<Vec<Item>, String> {
+        if depth > MAX_DEPTH {
+            return Err("Macro replacement is nested too deeply".into());
+        }
         let body = &definition.body;
         // `None` is a placemarker for an empty argument.
         let mut output: Vec<Option<Item>> = Vec::new();
@@ -277,12 +231,10 @@ impl Macros {
             output.extend(segment);
             i = last + 1;
         }
-        *budget = budget
-            .checked_sub(output.len())
-            .ok_or("Macro expansion is too large")?;
+        let output: Vec<Item> = output.into_iter().flatten().collect();
+        charge(budget, &output)?;
         Ok(output
             .into_iter()
-            .flatten()
             .map(|mut item| {
                 let mut names = (*item.hidden).clone();
                 names.extend(hidden.iter().cloned());
@@ -331,7 +283,7 @@ impl Macros {
                 body: body[i + 2..close].to_vec(),
                 ..definition.clone()
             };
-            let items = self.substitute(&inner, args, Rc::default(), budget, depth)?;
+            let items = self.substitute(&inner, args, Rc::default(), budget, depth + 1)?;
             return Ok((items.into_iter().map(Some).collect(), close));
         }
         let Some(index) = definition.param(token) else {
@@ -449,19 +401,6 @@ fn arguments(
     Ok((args, close))
 }
 
-/// Spells a complete `__has_*(operand)` answer head as its query key.
-fn query(tokens: &[Token]) -> Option<String> {
-    let (name, rest) = tokens.split_first()?;
-    let close = matching(rest)?;
-    (name.text.starts_with("__has_") && rest[0].is("(") && close + 1 == rest.len())
-        .then(|| spell_query(&name.text, &rest[1..close]))
-}
-
-/// Query keys start with `?` so that no `-D` definition can spell one.
-fn spell_query(name: &str, operand: &[Token]) -> String {
-    format!("?{name}({})", spell(operand))
-}
-
 /// Index of the parenthesis closing the one at the start of `tokens`.
 fn matching(tokens: &[Token]) -> Option<usize> {
     let mut depth = 0usize;
@@ -476,17 +415,6 @@ fn matching(tokens: &[Token]) -> Option<usize> {
         }
     }
     None
-}
-
-fn spell(tokens: &[Token]) -> String {
-    let mut text = String::new();
-    for (i, token) in tokens.iter().enumerate() {
-        if i > 0 && token.space {
-            text.push(' ');
-        }
-        text.push_str(&token.text);
-    }
-    text
 }
 
 fn stringify(arg: &[Item], hash: &Token) -> Token {
@@ -537,6 +465,25 @@ fn prepend(input: &mut VecDeque<Item>, items: Vec<Item>) {
     for item in items.into_iter().rev() {
         input.push_front(item);
     }
+}
+
+fn charge<'a>(budget: &mut usize, items: impl IntoIterator<Item = &'a Item>) -> Result<(), String> {
+    let size: usize = items
+        .into_iter()
+        .map(|item| item.token.text.len() + 1)
+        .sum();
+    *budget = budget
+        .checked_sub(size)
+        .ok_or("Macro expansion is too large")?;
+    Ok(())
+}
+
+/// Replaces a `__has_*` query that no macro defines with `0`.
+fn unknown(name: &Token, input: &mut VecDeque<Item>) -> Result<Item, String> {
+    let tokens: Vec<Token> = input.iter().map(|item| item.token.clone()).collect();
+    let close = matching(&tokens).ok_or("Unterminated __has_ operand")?;
+    input.drain(..=close);
+    Ok(number(false, name))
 }
 
 fn number(value: bool, at: &Token) -> Item {
