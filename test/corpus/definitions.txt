@@ -736,3 +736,93 @@ bar(int a)
                 type: (primitive_type)
                 declarator: (identifier))))))
       body: (compound_statement))))
+
+================================================================================
+Full signatures with GNU attributes in conditional branches after a macro statement
+================================================================================
+
+MACRO
+#if X
+__attribute__((a))
+int first(void)
+#else
+__attribute__((b))
+int second(void)
+#endif
+{
+  return 0;
+}
+
+---
+
+(translation_unit
+  (expression_statement
+    (identifier))
+  (function_definition
+    (preproc_if
+      condition: (identifier)
+      (attribute_specifier
+        (argument_list
+          (identifier)))
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type))))
+      alternative: (preproc_else
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type))))))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))
+
+================================================================================
+Full signatures with __declspec in conditional branches after a macro statement
+================================================================================
+
+MACRO
+#if X
+__declspec(noinline) int first(void)
+#else
+__declspec(noinline) int second(void)
+#endif
+{
+  return 0;
+}
+
+---
+
+(translation_unit
+  (expression_statement
+    (identifier))
+  (function_definition
+    (preproc_if
+      condition: (identifier)
+      (ms_declspec_modifier
+        (identifier))
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type))))
+      alternative: (preproc_else
+        (ms_declspec_modifier
+          (identifier))
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type))))))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))

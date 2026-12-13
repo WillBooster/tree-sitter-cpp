@@ -1007,19 +1007,20 @@ static GroupLine scan_group_line(TSLexer *lexer, bool branch_start) {
     return strcmp(word, "else") == 0 || strncmp(word, "elif", 4) == 0 ? GROUP_LINE_SPLIT : GROUP_LINE_OTHER;
 }
 
-// A branch can supply only a declarator, a possibly qualified name before its parameter list. A return type or a GNU
-// attribute line before it has no tree there, unlike a macro statement that keeps the directives of an enclosing group
-// in place (GCC libsupc++ eh_personality.cc, fluent-bit mpack.h).
+// A branch can supply only a declarator, a possibly qualified name before its parameter list. A return type or a
+// keyword-led specifier before it, such as `__attribute__((...))` or `__declspec(...)`, has no tree there, unlike a macro
+// statement that keeps the directives of an enclosing group in place (GCC libsupc++ eh_personality.cc, fluent-bit
+// mpack.h, SharpLang floatnative.cpp).
 static bool scan_group_declarator_line(TSLexer *lexer) {
-    static const char attribute[] = "__attribute";
+    // One byte past the longest keyword, so that a truncated longer word matches none.
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 2] = {0};
     unsigned length = 0;
-    bool attribute_prefix = true;
     for (; preproc_identifier_character(lexer->lookahead, length > 0) || (length && lexer->lookahead == ':'); length++) {
-        if (length < sizeof attribute - 1 && lexer->lookahead != attribute[length]) attribute_prefix = false;
+        if (length < sizeof word - 1) word[length] = lexer->lookahead < 0x80 ? (char)lexer->lookahead : '?';
         lexer->advance(lexer, false);
     }
     while (lexer->lookahead == ' ' || lexer->lookahead == '\t') lexer->advance(lexer, false);
-    return length && !(attribute_prefix && length >= sizeof attribute - 1) && lexer->lookahead == '(';
+    return length && lexer->lookahead == '(' && !function_macro_keyword(word) && strcmp(word, "decltype") != 0;
 }
 
 // Reads the name of the directive at `#` without marking the token end, which `empty_directives_scan_word` moves.
