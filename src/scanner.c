@@ -976,8 +976,9 @@ static MacroLineKind following_boundary_line(TSLexer *lexer) {
 }
 
 // A short conditional group whose branches each name a function and which the opening brace of a body follows makes
-// the preceding line the return type of that function rather than a macro statement. The bound keeps the lookahead
-// constant; such branches hold a declarator of a line or two.
+// the preceding line the return type of that function rather than a macro statement. The bound caps the number of
+// lines classified, since such branches hold a declarator of a line or two; blank lines and the content of each
+// classified line are read without a bound.
 static bool declarator_group_follows(TSLexer *lexer) {
     char word[8];
     if (!scan_group_directive(lexer, word, sizeof word) ||

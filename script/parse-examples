@@ -64,10 +64,10 @@ clone terminal https://github.com/microsoft/terminal 69aede5a3f336606336cb0bbee7
 clone folly https://github.com/facebook/folly bb765b5524b42d1a79526449fcb826e2085f13ea /folly/coro '!test/' # Apache-2.0
 # C++20 concepts.
 clone stdexec https://github.com/NVIDIA/stdexec 0ebd5d5b8bf0887a94d972fa9249566ca9ea6911 /include/stdexec # Apache-2.0
-# A large codebase.
-# A Python extension module written in C++.
+# Python extension modules written in C++.
 clone bullet3 https://github.com/bulletphysics/bullet3 d3afe76132fc76b0f9b2359cbaef47a3766e7fbb /examples/SharedMemory/plugins/eglPlugin/eglRendererPlugin.cpp # Zlib
 clone pyslo https://github.com/malcolmhumphreys/PySlo 23bcf1c8c7f81920d49ad1bfc353875c848cef3e /src/PySloModule.cpp # BSD-3-Clause
+# A large codebase.
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 
 files=$(mktemp)
