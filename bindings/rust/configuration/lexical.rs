@@ -143,6 +143,8 @@ impl<'a> Lexer<'a> {
             };
             self.pos = match b {
                 b' ' | b'\t' | b'\x0b' | b'\x0c' | 0 => self.pos + 1,
+                // Compilers skip a byte order mark at the start of a file.
+                0xef if self.pos == 0 && self.bytes.starts_with(b"\xef\xbb\xbf") => 3,
                 b'/' => match self.read(self.pos + 1) {
                     Some((b'/', after)) => self.line_comment_end(after),
                     Some((b'*', after)) => self.block_comment_end(after),

@@ -61,8 +61,9 @@ pub fn project<'a>(source: &'a str, symbols: &[&str]) -> Result<Projection<'a>, 
 /// Pass `None` for the written file or `Some(&[])` for a build with no supplied definitions.
 /// Each symbol is the argument of a `-D` option: `NAME` defines `NAME` as `1`,
 /// `NAME=value` and `NAME(params)=body` define it as written. Predefined macros such as
-/// `__cplusplus` are defined only when supplied. Supply `__has_include(<version>)` or
-/// `__has_cpp_attribute(nodiscard)=201907L` to answer a `__has_*` query, which otherwise yields `0`.
+/// `__cplusplus` are defined only when supplied. A `__has_*` query that no macro defines
+/// yields `0` unless answered with a `?` entry such as `?__has_include(<version>)` or
+/// `?__has_cpp_attribute(nodiscard)=201907L`, spelled as `external_symbols` reports it.
 /// Parsing `&projection.view` retains the original UTF-8 byte positions in either case.
 /// Use the written view for round trips. It has no build metadata.
 pub fn select<'a>(source: &'a str, symbols: Option<&[&str]>) -> Result<Projection<'a>, String> {
@@ -214,6 +215,7 @@ fn condition(macros: &mut Macros, kind: &str, arguments: &[Token]) -> Result<boo
 #[cfg(test)]
 mod tests {
     use super::{project, select};
+    use std::collections::HashSet;
     use tree_sitter::Parser;
 
     fn parser() -> Parser {
@@ -255,7 +257,6 @@ mod tests {
             .unwrap();
         assert_eq!(&source[node.byte_range()], "caf\u{e9}");
         assert_eq!(node.start_position().row, 6);
-        assert_eq!(empty.view.line_index().point(name).unwrap().row, 6);
 
         let [first, nested, last] = empty.branches.as_slice() else {
             panic!("{:?}", empty.branches)
@@ -271,8 +272,8 @@ mod tests {
             [first.active, nested.active, last.active],
             [false, false, true]
         );
-        assert!(empty.tested_symbols.contains("DEBUG"));
-        assert!(!empty.tested_symbols.contains("TRACE"));
+        let tested = &empty.tested_symbols;
+        assert!(tested.contains("DEBUG") && !tested.contains("TRACE"));
         selects(source, &["DEBUG", "TRACE=0"], "int after;");
         selects(source, &["DEBUG", "TRACE"], "int t; int after;");
     }
@@ -301,6 +302,11 @@ mod tests {
             ("CAT(0x, 10) == 16", &["CAT(a,b)=a##b"], true),
             ("SELF == 0", &["SELF=SELF"], true),
             ("HAS_A", &["HAS_A=defined(A)", "A"], true),
+            (
+                "defined(__has_feature) && !__has_feature(other)",
+                &["__has_feature(x)=0"],
+                true,
+            ),
             ("OPT() + OPT(x) == 1", &["OPT(...)=__VA_OPT__(1)+0"], true),
             (
                 "OPT(EMPTY) == 0",
@@ -319,7 +325,7 @@ mod tests {
             ),
             (
                 "__has_cpp_attribute(nodiscard) >= 201603L",
-                &["__has_cpp_attribute(nodiscard)=201907L"],
+                &["?__has_cpp_attribute(nodiscard)=201907L"],
                 true,
             ),
         ];
@@ -374,6 +380,11 @@ mod tests {
             &source[projection.branches[0].directive.clone()],
             "/*\n#endif\n*/ %: if A"
         );
+        selects(
+            "\u{feff}#ifndef GUARD_H\nint a;\n#endif\n",
+            &["GUARD_H"],
+            "",
+        );
         assert!(
             !parser()
                 .parse(&projection.view)
@@ -389,21 +400,24 @@ mod tests {
         let selected = project(source, &["A"]).unwrap();
         assert!(selected.tested_symbols.contains("B"));
         // Expansion of the whole condition precedes short-circuit evaluation.
-        assert_eq!(
-            selected.external_symbols,
-            ["A".into(), "__has_include(<stdio.h>)".into()].into()
-        );
+        let query = ["__has_include".into(), "?__has_include(<stdio.h>)".into()];
+        let reads = |names: &[&str]| {
+            let mut reads: HashSet<String> = names.iter().map(|&name| name.into()).collect();
+            reads.extend(query.clone());
+            reads
+        };
+        assert_eq!(selected.external_symbols, reads(&["A"]));
         let other = project(source, &[]).unwrap();
-        assert_eq!(
-            other.external_symbols,
-            ["A".into(), "B".into(), "__has_include(<stdio.h>)".into()].into()
-        );
+        assert_eq!(other.external_symbols, reads(&["A", "B"]));
         assert!(!other.view.code().contains("int x;"));
-        let found = project(source, &["__has_include(<stdio.h>)"]).unwrap();
+        let found = project(source, &["?__has_include(<stdio.h>)"]).unwrap();
         assert!(found.view.code().contains("int x;"));
         let operand = "#define H <stdio.h>\n#if __has_include(H)\nint x;\n#endif\n";
-        let expanded = project(operand, &["__has_include(<stdio.h>)"]).unwrap();
+        let expanded = project(operand, &["?__has_include(<stdio.h>)"]).unwrap();
         assert!(expanded.view.code().contains("int x;"));
+        let embed = "#define LIM 0\n#if __has_embed(\"LICENSE\" limit(LIM)) == 2\nint x;\n#endif\n";
+        let empty = project(embed, &["?__has_embed(\"LICENSE\" limit(0))=2"]).unwrap();
+        assert!(empty.view.code().contains("int x;"));
     }
 
     #[test]

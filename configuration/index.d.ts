@@ -22,7 +22,8 @@ export interface Projection {
  * Omit symbols to round-trip written source without build metadata.
  * Pass symbols for exact branch ranges. Use [] for a build with no supplied definitions.
  * Each symbol is a `-D` option argument: `NAME` (defined as 1), `NAME=value` or `NAME(params)=body`.
- * `__has_include(<version>)` or `__has_cpp_attribute(nodiscard)=201907L` answers a query, which otherwise yields 0.
+ * A `__has_*` query no macro defines yields 0 unless answered with an entry spelled as externalSymbols reports it,
+ * such as `?__has_include(<version>)` or `?__has_cpp_attribute(nodiscard)=201907L`.
  * Explicit selection throws an Error synchronously for invalid symbols,
  * unmatched groups, invalid active definitions or invalid conditions it evaluates.
  * It records skipped conditions without evaluating them.
