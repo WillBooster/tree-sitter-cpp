@@ -282,6 +282,17 @@ mod tests {
         let cases: &[(&str, &[&str], bool)] = &[
             ("VERSION >= 202311L", &["VERSION=202311L"], true),
             ("VERSION >= 202311L", &["VERSION"], false),
+            (
+                "!IS_EQ(5, 1) && IS_EQ(1, 1)",
+                &[
+                    "IS_EQ(a,b)=HAS_COMMA(CAT(IS_,a,_EQ_,b)())",
+                    "CAT(a,b,c,d)=a##b##c##d",
+                    "IS_1_EQ_1(...)=,",
+                    "HAS_COMMA(...)=PICK(__VA_ARGS__,1,0)",
+                    "PICK(a,b,c,...)=c",
+                ],
+                true,
+            ),
             ("-1 < 0u", &[], false),
             ("-1 < 0", &[], true),
             ("0xFFFFFFFFFFFFFFFF == -1", &[], true),

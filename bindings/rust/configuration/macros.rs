@@ -137,9 +137,6 @@ impl Macros {
         budget: &mut usize,
         depth: usize,
     ) -> Result<Vec<Item>, String> {
-        if depth > MAX_DEPTH {
-            return Err("Macro arguments are nested too deeply".into());
-        }
         charge(budget, &input)?;
         let mut output = Vec::new();
         while let Some(item) = input.pop_front() {
@@ -164,10 +161,6 @@ impl Macros {
                 }
                 None if invoked && token.text.starts_with("__has_") => {
                     output.push(unknown(token, &mut input)?);
-                }
-                // Argument prescans keep call-shaped tokens that a macro may still discard.
-                None if invoked && depth == 0 => {
-                    return Err(format!("Undefined function-like macro {}", token.text));
                 }
                 _ => output.push(item),
             }
@@ -233,7 +226,7 @@ impl Macros {
         depth: usize,
     ) -> Result<Vec<Item>, String> {
         if depth > MAX_DEPTH {
-            return Err("Macro replacement is nested too deeply".into());
+            return Err("Macro expansion is nested too deeply".into());
         }
         // Each body token is matched against every parameter.
         let params = definition.params.as_ref().map_or(0, Vec::len);

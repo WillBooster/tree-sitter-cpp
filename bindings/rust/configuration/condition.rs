@@ -157,10 +157,18 @@ impl Parser<'_> {
             _ => match token.kind {
                 Kind::Number => number(&token.text),
                 Kind::Character => character(&token.text),
-                Kind::Identifier if operator.is_none() => Ok(Value::truth(token.text == "true")),
+                Kind::Identifier if operator.is_none() => self.identifier(&token.text),
                 _ => Err(format!("Unexpected {} in condition", token.text)),
             },
         }
+    }
+
+    /// Identifiers left after expansion are `0`, except `true`; a call of one is an error.
+    fn identifier(&self, name: &str) -> Result<Value, String> {
+        if self.at("(") {
+            return Err(format!("Undefined function-like macro {name}"));
+        }
+        Ok(Value::truth(name == "true"))
     }
 
     fn at(&self, op: &str) -> bool {
