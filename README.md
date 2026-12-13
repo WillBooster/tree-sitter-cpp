@@ -130,7 +130,7 @@ The package also ships the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-cpp) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with. Use `willbooster-tree-sitter` 34.1.0 through 34.x; upstream Tree-sitter runtimes reject ABI
+fuzzed with. This crate requires `willbooster-tree-sitter` 34.1.0 exactly; upstream Tree-sitter runtimes reject ABI
 `0x57420015`:
 
 ```sh

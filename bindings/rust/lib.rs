@@ -1,6 +1,6 @@
 //! This crate provides C++ language support for the [tree-sitter] parsing library.
 //!
-//! Use [willbooster-tree-sitter] 34.1.0 through 34.x. The parser carries
+//! Use [willbooster-tree-sitter] 34.1.0, which this crate requires exactly. The parser carries
 //! WillBooster/tree-sitter ABI `0x57420015`, which upstream Tree-sitter runtimes reject.
 //!
 //! Typically, you will use the [`LANGUAGE`] constant to add this language to a
