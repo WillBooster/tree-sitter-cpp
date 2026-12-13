@@ -80,7 +80,7 @@ recovery produces may change; such changes are released as new major versions.
 
 The npm package ships `tree-sitter-cpp.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js, Bun,
-browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` 33.4.0 through 33.x. The parser uses
+browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` 34.1.0 through 34.x. The parser uses
 WillBooster/tree-sitter ABI `0x57420015`, which upstream Tree-sitter runtimes reject; upgrade
 the grammar and runtime together. Install both:
 
@@ -130,11 +130,11 @@ The package also ships the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-cpp) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with. Use `willbooster-tree-sitter` 33.4.0 through 33.x; upstream Tree-sitter runtimes reject ABI
+fuzzed with. This crate requires `willbooster-tree-sitter` 34.1.0 exactly; upstream Tree-sitter runtimes reject ABI
 `0x57420015`:
 
 ```sh
-cargo add --rename tree-sitter willbooster-tree-sitter@33.4.0
+cargo add --rename tree-sitter willbooster-tree-sitter@34.1.0
 cargo add --rename tree-sitter-cpp willbooster-tree-sitter-cpp
 ```
 
@@ -144,6 +144,86 @@ parser.set_language(&tree_sitter_cpp::LANGUAGE.into())?;
 ```
 
 The crate ships the same `tree-sitter.json` as the npm package.
+
+### Selecting a C++ build configuration
+
+Use the same language for the written file and each selected build. In Rust, pass the view
+directly to the parser. The original source stays available even when the tree skips a branch.
+
+```rust
+use tree_sitter_cpp::configuration::select;
+
+let written = select(source, None)?;
+let empty = select(source, Some(&[]))?;
+let debug = select(source, Some(&["DEBUG", "LEVEL=2", "MAX(a,b)=((a)>(b)?(a):(b))"]))?;
+let tree = parser.parse(&debug.view).unwrap();
+let lines = debug.view.line_index();
+let node = tree.root_node();
+let original = &debug.view.source()[node.byte_range()];
+let start = lines.point(node.start_byte()).unwrap();
+```
+
+With no configuration, `written.view.code()` returns the entire source. Use this view to inspect syntax and
+round-trip the file. It has no exclusions and its branches, definitions and tested symbols are empty.
+
+For a selected build, pass symbols to `select(source, Some(symbols))` in Rust or `project(source, symbols)` in
+JavaScript; `configuration::project(source, symbols)` is shorthand for the former in Rust. Each symbol is the
+argument of a compiler `-D` option: `NAME` defines `NAME` as `1`, `NAME=` defines it as empty, and `NAME=value` or
+`NAME(params)=body` define it as written. An empty list selects a build with no supplied definitions; predefined
+macros such as `__cplusplus` or `__GNUC__` are defined only when supplied. Use `projection.view.source()`,
+`.code()` and `.excluded()` to access the source, parser input and masked ranges.
+
+The selector evaluates `#if`, `#ifdef`, `#ifndef`, `#elif`, `#elifdef`, `#elifndef`, `#else` and `#endif` as the C++
+standard specifies, with `defined`, object-like and function-like macro expansion (including `#`, `##` and
+`__VA_OPT__`), and integer arithmetic in `intmax_t` and `uintmax_t`. Identifiers left after expansion evaluate to `0`
+and `true` to `1`. The alternative tokens `and`, `or`, `not`, `bitand`, `bitor`, `xor`, `compl` and `not_eq` are
+operators. Character constants follow GCC on x86-64 Linux, where `char` and `wchar_t` are signed. Active
+`#define` and `#undef` directives apply in source order. Included files are not read, so supply the macros a
+build gets from them, function-like ones included. Line splices, comments, string and raw string literals and the
+`%:` digraph delimit directives as in translation phases 1 to 3, in active and skipped groups alike, so branch
+boundaries do not depend on the build.
+
+A `__has_*` query such as `__has_include(<stdio.h>)` that no local or supplied macro defines yields `0`, and
+`external_symbols` reports the operator's name; supply a function-like definition such as `__has_include(x)=1` to choose
+another result. Invoking any other undefined name, such as a macro from an included file, fails selection with an error
+that names it, as a compiler does. As the standard specifies, `defined` and `#ifdef` treat
+`__has_include`, `__has_embed` and `__has_cpp_attribute` as defined.
+
+The selector masks conditional directives and inactive text with spaces, preserving line breaks and UTF-8 byte
+offsets. Other active directives, including `#define`, `#undef` and `#include`, stay in the view, and `definitions`
+lists the active `#define` and `#undef` lines. For each branch, `branches` holds the index of the first branch of its
+group, its directive line (excluding the terminator), condition (absent for `#else`), body and selection. The body
+stops at the next alternative or closing directive. Nested bodies overlap their parents.
+
+`tested_symbols` (`testedSymbols` on the Web) collects the names consulted for that build, including
+locally defined names. `external_symbols` (`externalSymbols` on the Web) contains only those read from the supplied
+configuration before a local override. Evaluate each candidate build with its own symbols and retain those symbols
+with its results. Further builds can consult new symbols, and a different value of a name already read can select
+other branches. Keep masked ranges intact when formatting and validate edits in every affected build before writing
+them back.
+
+The npm package includes an optional WebAssembly module built from the same Rust selector.
+In a browser, serve its Wasm next to the JavaScript module or supply its URL to the initializer.
+In Node.js, initialize it with the bytes.
+
+```js
+import { readFile } from 'node:fs/promises';
+
+import { initSync, project } from '@willbooster/tree-sitter-cpp/configuration/index.js';
+
+const url = import.meta.resolve('@willbooster/tree-sitter-cpp/configuration/index_bg.wasm');
+initSync({ module: await readFile(new URL(url)) });
+const written = project(source);
+const empty = project(source, []);
+const debug = project(source, ['DEBUG', 'LEVEL=2']);
+const tree = parser.parse(debug.code);
+const startByte = debug.byteOffsets[tree.rootNode.startIndex];
+```
+
+In JavaScript, `written.excluded` is `undefined`. A selected build has an array of excluded ranges and a Boolean
+`active` on each branch. Web Tree-sitter uses UTF-16 indices. Use `byteOffsets` for both endpoints before slicing
+UTF-8 bytes. All ranges are half-open offsets in the original UTF-8 text. `lineStarts` and Rust's `line_index()` count
+CRLF as one break and also recognize CR, LF, NEL, LS and PS. Parser rows count only LF.
 
 ## Development
 

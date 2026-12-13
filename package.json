@@ -16,14 +16,15 @@
   "files": [
     "tree-sitter.json",
     "src/node-types.json",
-    "*.wasm"
+    "*.wasm",
+    "configuration"
   ],
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "build-wasm": "script/generate --build-wasm",
+    "build-wasm": "script/generate --build-wasm && script/build-configuration",
     "build/ci": "bun run build-wasm",
     "cleanup": "bun wb lint --fix --format",
     "format": "bun wb lint --format",
@@ -50,7 +51,7 @@
     "@willbooster/oxlint-config": "1.4.9",
     "@willbooster/tree-sitter-c": "52.0.0",
     "@willbooster/wb": "24.4.2",
-    "@willbooster/web-tree-sitter": "33.4.0",
+    "@willbooster/web-tree-sitter": "34.1.0",
     "lefthook": "2.3.1",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
@@ -61,7 +62,7 @@
     "wrangler": "4.156.0"
   },
   "peerDependencies": {
-    "@willbooster/web-tree-sitter": "^33.4.0"
+    "@willbooster/web-tree-sitter": "^34.1.0"
   },
   "peerDependenciesMeta": {
     "@willbooster/web-tree-sitter": {
