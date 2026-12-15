@@ -596,6 +596,55 @@ void foo() try {} catch(...) {}
         (compound_statement)))))
 
 ================================================================================
+Constructor and destructor function-try-block body field
+================================================================================
+
+struct S {
+  int v;
+  S(int x) try : v(x) {} catch (...) {}
+  ~S() try {} catch (...) {}
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (field_declaration
+        type: (primitive_type)
+        declarator: (field_identifier))
+      (function_definition
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type)
+              declarator: (identifier))))
+        body: (try_statement
+          (field_initializer_list
+            (field_initializer
+              (field_identifier)
+              (argument_list
+                (identifier))))
+          body: (compound_statement)
+          (catch_clause
+            parameters: (parameter_list
+              (variadic_parameter))
+            body: (compound_statement))))
+      (function_definition
+        declarator: (function_declarator
+          declarator: (destructor_name
+            (identifier))
+          parameters: (parameter_list))
+        body: (try_statement
+          body: (compound_statement)
+          (catch_clause
+            parameters: (parameter_list
+              (variadic_parameter))
+            body: (compound_statement)))))))
+
+================================================================================
 Conversion operator definitions
 ================================================================================
 

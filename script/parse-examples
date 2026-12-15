@@ -75,6 +75,8 @@ clone fluent-bit https://github.com/fluent/fluent-bit 11b1abf9ce8eb925d648fd9f78
 clone celestia https://github.com/CelestiaProject/Celestia 0fbdfd81a17144f460da00f42dcab1ad6c356954 /src/celengine/glshader.cpp # GPL-2.0-or-later
 # A .NET runtime port with MSVC-specific declarations.
 clone sharplang https://github.com/xen2/SharpLang 07902915970ace70c4ee0430a672d25187a75d3a /src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp # MIT
+# A SYCL engine with constructor function-try-blocks.
+clone strata https://github.com/Niko1221/Strata 53f58154dc32c889d34be7ccd2a0985fc4fa97c7 /engine/sycl/src/core/pinned.dp.cpp # MIT
 # A large codebase.
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 

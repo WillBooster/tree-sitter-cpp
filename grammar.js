@@ -1904,8 +1904,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             seq(
               optional($._constructor_prefix),
               choice(
-                $.try_statement,
-                alias($.constructor_try_statement, $.try_statement),
+                field('body', choice($.try_statement, alias($.constructor_try_statement, $.try_statement))),
                 $.default_method_clause,
                 $.delete_method_clause,
                 $.pure_virtual_clause

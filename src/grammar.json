@@ -39028,17 +39028,26 @@
                   "type": "CHOICE",
                   "members": [
                     {
-                      "type": "SYMBOL",
-                      "name": "try_statement"
-                    },
-                    {
-                      "type": "ALIAS",
+                      "type": "FIELD",
+                      "name": "body",
                       "content": {
-                        "type": "SYMBOL",
-                        "name": "constructor_try_statement"
-                      },
-                      "named": true,
-                      "value": "try_statement"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "try_statement"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "constructor_try_statement"
+                            },
+                            "named": true,
+                            "value": "try_statement"
+                          }
+                        ]
+                      }
                     },
                     {
                       "type": "SYMBOL",

@@ -4747,10 +4747,6 @@
           "named": true
         },
         {
-          "type": "try_statement",
-          "named": true
-        },
-        {
           "type": "type_qualifier",
           "named": true
         }
