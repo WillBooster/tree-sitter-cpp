@@ -883,7 +883,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ';'
         ),
 
-      _statement_declaration: ($) => cppDeclaration($),
+      _statement_declaration: ($) => cppDeclaration($, [sym('_declaration_specifiers')]),
 
       // A call-shaped operand such as `f()` can be a function type or a call. The narrower default-free path
       // keeps the direct-initializer preference for parenthesized outer names, such as `long(x)(f());`.
@@ -3608,10 +3608,11 @@ function preprocessorConditionFields() {
 
 /**
  * @param {NoInfer<GrammarSymbols<'attribute_specifier' | 'init_declarator' | '_declarator' | 'gnu_asm_expression' | 'ms_call_modifier' | 'ambiguous_declarator'>>} $
+ * @param {Rule[]} [head]
  */
-function cppDeclaration($) {
+function cppDeclaration($, head = declarationHead()) {
   return seq(
-    ...declarationHead(),
+    ...head,
     commaSep1(
       choice(
         field('declarator', declarationItem($)),
