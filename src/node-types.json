@@ -2365,6 +2365,20 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -5069,6 +5083,14 @@
         "required": true,
         "types": [
           {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
+            "named": true
+          },
+          {
             "type": "statement",
             "named": true
           }
@@ -7181,11 +7203,7 @@
         "required": false,
         "types": [
           {
-            "type": "_logical_or_expression",
-            "named": true
-          },
-          {
-            "type": "conditional_expression",
+            "type": "expression",
             "named": true
           }
         ]
@@ -7521,11 +7539,7 @@
         "required": false,
         "types": [
           {
-            "type": "_logical_or_expression",
-            "named": true
-          },
-          {
-            "type": "conditional_expression",
+            "type": "expression",
             "named": true
           }
         ]
@@ -7833,11 +7847,7 @@
         "required": false,
         "types": [
           {
-            "type": "_logical_or_expression",
-            "named": true
-          },
-          {
-            "type": "conditional_expression",
+            "type": "expression",
             "named": true
           }
         ]
@@ -8251,11 +8261,7 @@
         "required": false,
         "types": [
           {
-            "type": "_logical_or_expression",
-            "named": true
-          },
-          {
-            "type": "conditional_expression",
+            "type": "expression",
             "named": true
           }
         ]
@@ -8591,11 +8597,7 @@
         "required": false,
         "types": [
           {
-            "type": "_logical_or_expression",
-            "named": true
-          },
-          {
-            "type": "conditional_expression",
+            "type": "expression",
             "named": true
           }
         ]

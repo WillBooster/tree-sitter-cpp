@@ -1,4 +1,3 @@
-examples/celestia/src/celengine/glshader.cpp
 examples/fluent-bit/lib/mpack-amalgamation-1.1.1/src/mpack/mpack.h
 examples/fmt/include/fmt/args.h
 examples/fmt/include/fmt/chrono.h
@@ -125,7 +124,6 @@ examples/llvm/llvm/lib/Support/MemAlloc.cpp
 examples/llvm/llvm/lib/Support/Parallel.cpp
 examples/llvm/llvm/lib/Support/PrettyStackTrace.cpp
 examples/llvm/llvm/lib/Support/RandomNumberGenerator.cpp
-examples/llvm/llvm/lib/Support/raw_ostream.cpp
 examples/llvm/llvm/lib/Support/raw_socket_stream.cpp
 examples/llvm/llvm/lib/Support/regex_impl.h
 examples/llvm/llvm/lib/Support/rpmalloc/rpmalloc.h
@@ -140,7 +138,6 @@ examples/obs-studio/frontend/dialogs/OBSBasicProperties.cpp
 examples/obs-studio/frontend/obs-main.cpp
 examples/obs-studio/frontend/settings/OBSBasicSettings.cpp
 examples/obs-studio/frontend/settings/OBSBasicSettings_A11y.cpp
-examples/obs-studio/frontend/settings/OBSBasicSettings_Stream.cpp
 examples/obs-studio/frontend/settings/OBSHotkeyEdit.cpp
 examples/obs-studio/frontend/utility/GoLiveAPI_PostData.cpp
 examples/obs-studio/frontend/utility/SimpleOutput.cpp
