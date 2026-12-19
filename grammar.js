@@ -598,7 +598,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...singleItemConditionals(
         'if_open',
         () => seq(repeat(sym('_block_item')), ifChainPrefix(sym('_if_open_prefix'), true)),
-        { requireElse: true }
+        { requireAlternative: true }
       ),
       _if_open_prefix: ($) => ifChainPrefix($._if_open_prefix, true),
       _split_if: ($) =>
@@ -3598,26 +3598,26 @@ function leadingCallAnnotation($) {
 /**
  * @param {string} context
  * @param {() => Rule} item
- * @param {{requireElse?:boolean, allowEmptyElse?:boolean}} [options]
+ * @param {{requireAlternative?:boolean, allowEmptyElse?:boolean}} [options]
  * @returns {Record<string, () => Rule>}
  */
 function singleItemConditionals(context, item, options = {}) {
   const suffix = '_in_' + context;
-  const arm = () => {
+  const arm = (required = false) => {
     const alternative = field(
       'alternative',
       choice(...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) => alias(sym(name + suffix), sym(name))))
     );
-    return seq(item(), options.requireElse ? alternative : optional(alternative));
+    return seq(item(), required ? alternative : optional(alternative));
   };
   return {
     ['preproc_if' + suffix]: () =>
-      seq(preprocessor('if'), ...preprocessorConditionFields(), arm(), preprocessor('endif')),
+      seq(preprocessor('if'), ...preprocessorConditionFields(), arm(options.requireAlternative), preprocessor('endif')),
     ['preproc_ifdef' + suffix]: () =>
       seq(
         choice(preprocessor('ifdef'), preprocessor('ifndef')),
         field('name', sym('_preproc_ifdef_name')),
-        arm(),
+        arm(options.requireAlternative),
         preprocessor('endif')
       ),
     ['preproc_else' + suffix]: () => seq(preprocessor('else'), options.allowEmptyElse ? optional(item()) : item()),

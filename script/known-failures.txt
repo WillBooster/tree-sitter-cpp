@@ -202,3 +202,4 @@ examples/terminal/src/cascadia/TerminalApp/TerminalPage.cpp
 examples/terminal/src/cascadia/TerminalApp/TerminalPage.h
 examples/terminal/src/cascadia/TerminalApp/TerminalTabStatus.h
 examples/terminal/src/cascadia/TerminalApp/TerminalWindow.h
+examples/v8/src/codegen/riscv/assembler-riscv.cc
