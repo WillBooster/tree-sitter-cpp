@@ -438,6 +438,11 @@ mod tests {
         let source = r#"
 #define COUNT 4
 #define stdio replaced
+#define CHECK __has_include
+#define HEADER <stdio.h>
+#if CHECK(<stdio.h>) && !CHECK(HEADER)
+int literal;
+#endif
 #ifndef __has_feature
 #define __has_feature(x) 0
 #endif
@@ -470,6 +475,7 @@ int embedded;
         let selected = project(source, &answers).unwrap();
         for declaration in [
             "int fast;",
+            "int literal;",
             "int fallback;",
             "int included;",
             "int attributed;",

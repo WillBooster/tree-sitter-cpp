@@ -202,10 +202,22 @@ impl Macros {
         let close =
             matching(input.iter().map(|item| &item.token)).ok_or("Unterminated __has_ operand")?;
         input.pop_front();
-        let operand = input.drain(..close - 1).collect();
+        let mut operand: VecDeque<_> = input.drain(..close - 1).collect();
         input.pop_front();
+        let mut tokens = Vec::new();
+        // An alias can expose a literal header only after lexing the condition.
+        if matches!(
+            name.text.as_str(),
+            "__has_include" | "__has_include_next" | "__has_embed"
+        ) && operand
+            .front()
+            .is_some_and(|item| item.hidden.is_empty() && item.token.is("<"))
+            && let Some(end) = operand.iter().position(|item| item.token.is(">"))
+        {
+            tokens.extend(operand.drain(..=end).map(|item| item.token));
+        }
         let expanded = self.rescan(operand, budget, depth + 1)?;
-        let tokens: Vec<_> = expanded.into_iter().map(|item| item.token).collect();
+        tokens.extend(expanded.into_iter().map(|item| item.token));
         let key = query_key(&name.text, &tokens).ok_or("Invalid __has_ operand")?;
         if self.local.contains_key(&name.text) && !OPERATORS.contains(&name.text.as_str()) {
             return Ok(number(0, name));
