@@ -854,22 +854,26 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             $._declaration_specifiers,
             optional($.ms_call_modifier),
-            $._conditional_declarator,
+            $._split_declarator,
             field('body', choice($.compound_statement, $.try_statement))
           )
         ),
-      _conditional_declarator: ($) =>
+      _split_declarator: ($) =>
         choice(
           ...conditionalForms('function_declarator_head'),
           field('declarator', alias($._conditional_pointer, $.pointer_declarator)),
           field('declarator', alias($._conditional_reference, $.reference_declarator))
         ),
-      _conditional_pointer: ($) => seq('*', $._conditional_declarator),
-      _conditional_reference: ($) => seq(choice(...REFERENCE_OPERATORS), $._conditional_declarator),
+      _conditional_pointer: ($) => seq('*', $._split_declarator),
+      _conditional_reference: ($) => seq(choice(...REFERENCE_OPERATORS), $._split_declarator),
       ...singleItemConditionals('function_head', () => sym('_conditional_signature')),
-      ...singleItemConditionals('function_declarator_head', () =>
-        field('declarator', sym('_function_body_declarator'))
-      ),
+      ...singleItemConditionals('function_declarator_head', () => sym('_conditional_declarator')),
+      _conditional_declarator: ($) =>
+        seq(
+          repeat($._standalone_preproc_directive),
+          field('declarator', sym('_function_body_declarator')),
+          repeat($._standalone_preproc_directive)
+        ),
       _conditional_signature: ($) =>
         seq(
           optional($.ms_call_modifier),
@@ -1813,7 +1817,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           optional(seq($.attribute_declaration, choice(...conditionalForms('method_specifier')))),
           $._declaration_specifiers,
           choice(
-            seq($._conditional_declarator, field('body', choice($.compound_statement, $.try_statement))),
+            seq($._split_declarator, field('body', choice($.compound_statement, $.try_statement))),
             seq(
               field('declarator', $._field_declarator),
               choice(field('body', choice($.compound_statement, $.try_statement)), $.pure_virtual_clause)
