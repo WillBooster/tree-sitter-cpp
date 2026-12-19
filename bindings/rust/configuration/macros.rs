@@ -43,6 +43,8 @@ impl Macro {
 }
 
 pub(super) struct Macros {
+    answers: HashMap<String, u64>,
+    operators: HashSet<String>,
     supplied: HashMap<String, Rc<Macro>>,
     /// `None` records a local `#undef`.
     local: HashMap<String, Option<Rc<Macro>>>,
@@ -60,15 +62,23 @@ struct Item {
 type Names = Rc<Vec<Rc<str>>>;
 
 impl Macros {
-    /// Reads definitions spelled as `-D` option arguments: `NAME`, `NAME=value` or `NAME(params)=body`.
     pub(super) fn supplied(symbols: &[&str]) -> Result<Self, String> {
         let mut macros = Self {
+            answers: HashMap::new(),
+            operators: HashSet::new(),
             supplied: HashMap::new(),
             local: HashMap::new(),
             tested: HashSet::new(),
             external: HashSet::new(),
         };
         for symbol in symbols {
+            if let Some(answer) = symbol.strip_prefix('?') {
+                let (name, key, value) = parse_answer(answer)
+                    .ok_or_else(|| format!("Invalid query answer: {symbol}"))?;
+                macros.operators.insert(name);
+                macros.answers.insert(key, value);
+                continue;
+            }
             let invalid = || format!("Invalid symbol definition: {symbol}");
             let (head, value) = symbol.split_once('=').unwrap_or((symbol, "1"));
             let head = Lexer::new(head).tokens();
@@ -102,7 +112,9 @@ impl Macros {
     }
 
     pub(super) fn defined(&mut self, name: &str) -> bool {
-        self.lookup(name).is_some() || OPERATORS.contains(&name)
+        self.lookup(name, false).is_some()
+            || OPERATORS.contains(&name)
+            || self.operators.contains(name)
     }
 
     /// Expands a `#if` condition, replacing `defined` operators and `__has_*` queries with numbers.
@@ -122,13 +134,16 @@ impl Macros {
             .collect())
     }
 
-    fn lookup(&mut self, name: &str) -> Option<Rc<Macro>> {
+    fn lookup(&mut self, name: &str, query: bool) -> Option<Rc<Macro>> {
         self.tested.insert(name.to_owned());
         if let Some(local) = self.local.get(name) {
             return local.clone();
         }
-        self.external.insert(name.to_owned());
-        self.supplied.get(name).cloned()
+        let supplied = self.supplied.get(name);
+        if !query || supplied.is_some() {
+            self.external.insert(name.to_owned());
+        }
+        supplied.cloned()
     }
 
     fn rescan(
@@ -149,23 +164,52 @@ impl Macros {
                 continue;
             }
             if token.text == "defined" {
+                // A macro argument may land in a query parameter where defined is a literal token.
+                if depth != 0 {
+                    output.push(item);
+                    continue;
+                }
                 let value = self.defined_operator(&mut input)?;
-                output.push(number(value, token));
+                output.push(number(u64::from(value), token));
                 continue;
             }
             let invoked = input.front().is_some_and(|next| next.token.is("("));
-            match self.lookup(&token.text) {
+            let query = invoked && token.text.starts_with("__has_");
+            match self.lookup(&token.text, query) {
                 Some(definition) if invoked || definition.params.is_none() => {
                     let body = self.replace(&item, &definition, &mut input, budget, depth)?;
                     prepend(&mut input, body);
                 }
-                None if invoked && token.text.starts_with("__has_") => {
-                    output.push(unknown(token, &mut input)?);
+                None if query => {
+                    output.push(self.query(token, &mut input, budget, depth)?);
                 }
                 _ => output.push(item),
             }
         }
         Ok(output)
+    }
+
+    fn query(
+        &mut self,
+        name: &Token,
+        input: &mut VecDeque<Item>,
+        budget: &mut usize,
+        depth: usize,
+    ) -> Result<Item, String> {
+        if depth >= MAX_DEPTH {
+            return Err("Query expansion is nested too deeply".into());
+        }
+        let close =
+            matching(input.iter().map(|item| &item.token)).ok_or("Unterminated __has_ operand")?;
+        input.pop_front();
+        let operand = input.drain(..close - 1).collect();
+        input.pop_front();
+        let expanded = self.rescan(operand, budget, depth + 1)?;
+        let tokens: Vec<_> = expanded.into_iter().map(|item| item.token).collect();
+        let key = query_key(&name.text, &tokens).ok_or("Invalid __has_ operand")?;
+        let value = self.answers.get(&key).copied().unwrap_or(0);
+        self.external.insert(key);
+        Ok(number(value, name))
     }
 
     fn replace(
@@ -507,19 +551,123 @@ fn charge<'a>(budget: &mut usize, items: impl IntoIterator<Item = &'a Item>) -> 
     Ok(())
 }
 
-/// Replaces a `__has_*` query that no macro defines with `0`.
-fn unknown(name: &Token, input: &mut VecDeque<Item>) -> Result<Item, String> {
-    let close =
-        matching(input.iter().map(|item| &item.token)).ok_or("Unterminated __has_ operand")?;
-    input.drain(..=close);
-    Ok(number(false, name))
+fn parse_answer(answer: &str) -> Option<(String, String, u64)> {
+    // Lex one directive line so a later line cannot close a broken literal or header.
+    let directive = format!("#{answer}");
+    let line = Lexer::new(&directive).line()?;
+    if line.content.end != directive.len() {
+        return None;
+    }
+    let tokens = line.directive?;
+    let [name, open, ..] = tokens.as_slice() else {
+        return None;
+    };
+    if name.kind != Kind::Identifier
+        || !name.text.starts_with("__has_")
+        || name.text == "__has_"
+        || !open.is("(")
+    {
+        return None;
+    }
+    let close = 1 + matching(&tokens[1..])?;
+    let suffix = directive[tokens[close].range.end..].trim();
+    let value = if suffix.is_empty() {
+        1
+    } else {
+        let digits = suffix.strip_prefix('=')?.trim();
+        if !digits.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        digits.parse().ok()?
+    };
+    Some((
+        name.text.clone(),
+        query_key(&name.text, &tokens[2..close])?,
+        value,
+    ))
 }
 
-fn number(value: bool, at: &Token) -> Item {
+fn query_key(name: &str, tokens: &[Token]) -> Option<String> {
+    let operand = query_operand(name, tokens)?;
+    Some(format!("?{name}({operand})"))
+}
+
+fn query_operand(name: &str, tokens: &[Token]) -> Option<String> {
+    let (mut key, rest) = match name {
+        "__has_include" | "__has_include_next" => {
+            let (header, rest) = query_header(tokens)?;
+            return rest.is_empty().then_some(header);
+        }
+        "__has_embed" => query_header(tokens)?,
+        "__has_c_attribute" | "__has_cpp_attribute" => {
+            if !after_qualified_name(tokens)?.is_empty() {
+                return None;
+            }
+            (String::new(), tokens)
+        }
+        _ if tokens.is_empty() => return None,
+        _ => (String::new(), tokens),
+    };
+    let mut depth = 0usize;
+    for token in rest {
+        if token.is("(") {
+            depth += 1;
+        }
+        if token.is(")") {
+            depth = depth.checked_sub(1)?;
+        }
+        if token.is(",") && depth == 0 {
+            return None;
+        }
+        if !key.is_empty() {
+            key.push(' ');
+        }
+        key.push_str(&token.text);
+    }
+    (depth == 0).then_some(key)
+}
+
+fn after_qualified_name(tokens: &[Token]) -> Option<&[Token]> {
+    let (first, rest) = tokens.split_first()?;
+    if first.kind != Kind::Identifier {
+        return None;
+    }
+    if !rest.first().is_some_and(|t| t.is("::")) {
+        return Some(rest);
+    }
+    (rest.get(1)?.kind == Kind::Identifier).then(|| &rest[2..])
+}
+
+fn query_header(tokens: &[Token]) -> Option<(String, &[Token])> {
+    let first = tokens.first()?;
+    let quoted =
+        first.kind == Kind::String && first.text.starts_with('"') && first.text.ends_with('"');
+    if (first.kind == Kind::Header || quoted) && first.text.len() > 2 {
+        return Some((first.text.clone(), &tokens[1..]));
+    }
+    // Macro expansion can produce an angle header as separate preprocessing tokens.
+    if !first.is("<") {
+        return None;
+    }
+    let end = tokens.iter().position(|t| t.is(">"))?;
+    if end == 1 {
+        return None;
+    }
+    let mut header = String::from("<");
+    for token in &tokens[1..=end] {
+        if token.space {
+            header.push(' ');
+        }
+        header.push_str(&token.text);
+    }
+    Some((header, &tokens[end + 1..]))
+}
+
+fn number(value: u64, at: &Token) -> Item {
     Item {
         token: Token {
             kind: Kind::Number,
-            text: if value { "1" } else { "0" }.into(),
+            text: value.to_string(),
             range: at.range.clone(),
             space: at.space,
         },

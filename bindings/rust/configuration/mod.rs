@@ -24,8 +24,7 @@ pub struct Projection<'a> {
     pub branches: Vec<Branch>,
     /// Names read while selecting a build, including file-local names.
     pub tested_symbols: HashSet<String>,
-    /// Names read from the supplied configuration, that is,
-    /// before an active local definition or undefinition overrides them.
+    /// Externally read macro names and expanded queries in answer syntax.
     pub external_symbols: HashSet<String>,
 }
 
@@ -59,10 +58,12 @@ pub fn project<'a>(source: &'a str, symbols: &[&str]) -> Result<Projection<'a>, 
 }
 
 /// Pass `None` for the written file or `Some(&[])` for a build with no supplied definitions.
-/// Each symbol is the argument of a `-D` option: `NAME` defines `NAME` as `1`,
+/// Symbols can be arguments of a `-D` option: `NAME` defines `NAME` as `1`,
 /// `NAME=value` and `NAME(params)=body` define it as written. Predefined macros such as
-/// `__cplusplus` are defined only when supplied. A `__has_*` query that no macro defines
-/// yields `0` and `external_symbols` reports its name; invoking any other undefined name is an error.
+/// `__cplusplus` are defined only when supplied. Answer an individual query with
+/// `?__has_include(<stdio.h>)` (value 1) or append `=N` for a decimal u64. Queries without an
+/// answer yield 0. Explicit macros take precedence. Other undefined calls are errors.
+/// Embed parameters match by expanded tokens. The compiler checks their meaning.
 /// Parsing `&projection.view` retains the original UTF-8 byte positions in either case.
 /// Use the written view for round trips. It has no build metadata.
 pub fn select<'a>(source: &'a str, symbols: Option<&[&str]>) -> Result<Projection<'a>, String> {
@@ -410,7 +411,7 @@ mod tests {
         let selected = project(source, &["A"]).unwrap();
         assert!(selected.tested_symbols.contains("B"));
         // Expansion of the whole condition precedes short-circuit evaluation.
-        let query = ["__has_include".into()];
+        let query = ["?__has_include(<stdio.h>)".into()];
         let reads = |names: &[&str]| {
             let mut reads: HashSet<String> = names.iter().map(|&name| name.into()).collect();
             reads.extend(query.clone());
@@ -430,6 +431,59 @@ mod tests {
         );
         let supplied = project(guarded, &["__has_include(x)=1"]).unwrap();
         assert!(supplied.view.code().contains("int x;"));
+    }
+
+    #[test]
+    fn selects_by_expanded_query_and_reuses_reported_answers() {
+        let source = r#"
+#define COUNT 4
+#define stdio replaced
+#ifndef __has_feature
+#define __has_feature(x) 0
+#endif
+#if defined(__has_feature) && __has_feature(fast) && !__has_feature(slow)
+int fast;
+#endif
+#if __has_include(<stdio.h>) && !__has_include(<threads.h>)
+int included;
+#endif
+#if __has_cpp_attribute(gnu::always_inline) and not __has_cpp_attribute(gnu::cold)
+int attributed;
+#endif
+#if __has_embed("stdio" limit(COUNT)) == 2
+int embedded;
+#endif
+"#;
+        let answers = [
+            "?__has_feature(fast)",
+            "?__has_include(<stdio.h>)",
+            "?__has_cpp_attribute(gnu :: always_inline)",
+            "?__has_embed(\"stdio\" limit(4))=2",
+        ];
+        let selected = project(source, &answers).unwrap();
+        for declaration in [
+            "int fast;",
+            "int included;",
+            "int attributed;",
+            "int embedded;",
+        ] {
+            assert!(selected.view.code().contains(declaration));
+        }
+        assert!(selected.external_symbols.contains("?__has_feature(slow)"));
+        let include = "#define H <stdio.h>\n#if __has_include(H)\nint enabled;\n#endif\n";
+        let first = project(include, &[]).unwrap();
+        let key = first
+            .external_symbols
+            .get("?__has_include(<stdio.h>)")
+            .unwrap();
+        assert!(!first.view.code().contains("int enabled;"));
+        assert!(
+            project(include, &[key])
+                .unwrap()
+                .view
+                .code()
+                .contains("int enabled;")
+        );
     }
 
     #[test]
@@ -453,5 +507,22 @@ mod tests {
         );
         assert!(feature.unwrap().external_symbols.contains("__has_feature"));
         assert!(project("", &["1A"]).is_err());
+        for answer in [
+            "?",
+            "?other(x)",
+            "?__has_feature)",
+            "?__has_include(<a.h>",
+            "?__has_include()",
+            "?__has_include(<a>)=",
+            "?__has_feature(x,y)",
+            "?__has_include(L\"stdio.h\")",
+            "?__has_include(<sys/\ntypes.h>)",
+            "?__has_warning(\"-Wformat\n)",
+            "?__has_embed(u8\"file.bin\")",
+            "?__has_cpp_attribute(nodiscard + deprecated)",
+            "?__has_feature(x)=18446744073709551616",
+        ] {
+            assert!(project("", &[answer]).is_err(), "{answer}");
+        }
     }
 }
