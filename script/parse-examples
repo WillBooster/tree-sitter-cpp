@@ -67,6 +67,7 @@ clone stdexec https://github.com/NVIDIA/stdexec 0ebd5d5b8bf0887a94d972fa9249566c
 # Python extension modules written in C++.
 clone bullet3 https://github.com/bulletphysics/bullet3 d3afe76132fc76b0f9b2359cbaef47a3766e7fbb /examples/SharedMemory/plugins/eglPlugin/eglRendererPlugin.cpp # Zlib
 clone pyslo https://github.com/malcolmhumphreys/PySlo 23bcf1c8c7f81920d49ad1bfc353875c848cef3e /src/PySloModule.cpp # BSD-3-Clause
+clone sortedmap https://github.com/llllllllll/sortedmap e60d56baa3a6380c36d74f57240e86efa736ed14 /sortedmap/_sortedmap.cpp # LGPL-2.1
 # A compiler runtime library with target-specific declarations.
 clone gcc https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/eh_personality.cc # GPL-3.0-or-later WITH GCC-exception-3.1
 # A C library header that is also compiled as C++.
