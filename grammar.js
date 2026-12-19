@@ -1892,8 +1892,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               'declarator',
               choice($.operator_cast, alias($.qualified_operator_cast_identifier, $.qualified_identifier))
             ),
-            optional(seq('=', field('default_value', $.expression))),
-            ';'
+            choice(';', $.pure_virtual_clause)
           )
         ),
 

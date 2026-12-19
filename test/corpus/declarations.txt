@@ -1910,7 +1910,7 @@ operator T*();
       (type_identifier)
       (abstract_function_declarator
         (parameter_list)))
-    (number_literal))
+    (pure_virtual_clause))
   (declaration
     (qualified_identifier
       (namespace_identifier)
@@ -2002,7 +2002,7 @@ class A {
           (type_identifier)
           (abstract_function_declarator
             (parameter_list)))
-        (number_literal))
+        (pure_virtual_clause))
       (declaration
         (qualified_identifier
           (namespace_identifier)
