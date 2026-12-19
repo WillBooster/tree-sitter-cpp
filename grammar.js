@@ -675,6 +675,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _preproc_include_token: ($, original = missingOriginalRule()) => choice(original, $.raw_string_literal),
 
       _conditional_attributes: () => choice(...conditionalForms('attributes')),
+      _conditional_declarator_attributes: ($) => seq($._conditional_attributes, repeat($.attribute_specifier)),
       _conditional_attribute: ($) =>
         prec(-1, choice($.attribute_specifier, $.attribute_declaration, $._conditional_attributes)),
       ...preprocIf('_in_attributes', () => sym('_conditional_attribute'), -1),
@@ -854,10 +855,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             $._declaration_specifiers,
             optional($.ms_call_modifier),
-            choice(
-              ...conditionalForms('function_declarator_head'),
-              seq($._conditional_attributes, repeat($.attribute_specifier), field('declarator', $._declarator))
-            ),
+            choice(...conditionalForms('function_declarator_head')),
             field('body', choice($.compound_statement, $.try_statement))
           )
         ),
@@ -2081,7 +2079,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _conditional_function_suffix: ($) => choice($.noexcept, $.attribute_specifier),
+      _conditional_function_suffix: ($) => choice($.noexcept, $.throw_specifier, $.attribute_specifier),
       ...preprocIf('_in_function_suffix', () => sym('_conditional_function_suffix')),
       _function_exception_specification: ($) =>
         choice(
@@ -3547,7 +3545,12 @@ function fieldExpressionMember($) {
  * @param {NoInfer<GrammarSymbols<'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | 'default_method_clause' | 'delete_method_clause'>>} $
  */
 function functionDefinition($) {
-  const head = [optional($.ms_call_modifier), $._declaration_specifiers, optional($.ms_call_modifier)];
+  const head = [
+    optional($.ms_call_modifier),
+    $._declaration_specifiers,
+    optional(sym('_conditional_declarator_attributes')),
+    optional($.ms_call_modifier),
+  ];
   return choice(
     seq(...head, field('declarator', $._declarator), field('body', choice($.compound_statement, $.try_statement))),
     seq(
@@ -3609,6 +3612,7 @@ function preprocessorConditionFields() {
 function cppDeclaration($) {
   return seq(
     $._declaration_specifiers,
+    optional(sym('_conditional_declarator_attributes')),
     commaSep1(
       choice(
         field('declarator', declarationItem($)),

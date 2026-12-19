@@ -6046,6 +6046,18 @@
               "members": [
                 {
                   "type": "SYMBOL",
+                  "name": "_conditional_declarator_attributes"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
                   "name": "ms_call_modifier"
                 },
                 {
@@ -6098,6 +6110,18 @@
             {
               "type": "SYMBOL",
               "name": "_declaration_specifiers"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_conditional_declarator_attributes"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
             },
             {
               "type": "CHOICE",
@@ -6682,30 +6706,6 @@
                   },
                   "named": true,
                   "value": "preproc_ifdef"
-                },
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_conditional_attributes"
-                    },
-                    {
-                      "type": "REPEAT",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      }
-                    },
-                    {
-                      "type": "FIELD",
-                      "name": "declarator",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_declarator"
-                      }
-                    }
-                  ]
                 }
               ]
             },
@@ -7111,6 +7111,18 @@
           "name": "_declaration_specifiers"
         },
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_conditional_declarator_attributes"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
           "type": "SEQ",
           "members": [
             {
@@ -7289,6 +7301,18 @@
         {
           "type": "SYMBOL",
           "name": "_declaration_specifiers"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_conditional_declarator_attributes"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "SEQ",
@@ -25506,6 +25530,18 @@
               "name": "_declaration_specifiers"
             },
             {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_conditional_declarator_attributes"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
               "type": "SEQ",
               "members": [
                 {
@@ -25728,6 +25764,18 @@
                   "members": [
                     {
                       "type": "SYMBOL",
+                      "name": "_conditional_declarator_attributes"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
                       "name": "ms_call_modifier"
                     },
                     {
@@ -25780,6 +25828,18 @@
                 {
                   "type": "SYMBOL",
                   "name": "_declaration_specifiers"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_conditional_declarator_attributes"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
                 },
                 {
                   "type": "CHOICE",
@@ -25897,6 +25957,22 @@
           },
           "named": true,
           "value": "preproc_ifdef"
+        }
+      ]
+    },
+    "_conditional_declarator_attributes": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_conditional_attributes"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute_specifier"
+          }
         }
       ]
     },
@@ -40374,6 +40450,10 @@
         {
           "type": "SYMBOL",
           "name": "noexcept"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "throw_specifier"
         },
         {
           "type": "SYMBOL",

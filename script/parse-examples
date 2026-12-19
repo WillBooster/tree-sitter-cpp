@@ -79,6 +79,8 @@ clone sharplang https://github.com/xen2/SharpLang 07902915970ace70c4ee0430a672d2
 # A SYCL engine with constructor function-try-blocks.
 clone strata https://github.com/Niko1221/Strata 53f58154dc32c889d34be7ccd2a0985fc4fa97c7 /engine/sycl/src/core/pinned.dp.cpp # MIT
 # Functions with conditional attributes and exception specifications.
+clone cib https://github.com/tbfleming/cib 51a7e96207d21dd7e91f1abc74ea3cf81b458e9c /src/cxa_new_delete.cpp # MIT
+clone mesa https://github.com/lfdevs/mesa-for-android-container 77b8afa883310c73e74a17f3a0037c4d89848a50 /src/gallium/auxiliary/util/u_framebuffer.h # MIT
 clone node-packer https://github.com/pmq20/node-packer 12c46c6e44fbc14d9ee645ebd17d5296b324f7e0 /current/src/large_pages/node_large_page.cc # MIT
 clone openmw https://github.com/OpenMW/openmw 14494349d01be8e809ef58c27fb570a9a6d4dd53 /extern/sol3/sol/function_types_stateful.hpp /extern/sol3/sol/function_types_stateless.hpp # MIT
 # A large codebase.

@@ -126,6 +126,7 @@ examples/llvm/llvm/lib/Support/RandomNumberGenerator.cpp
 examples/llvm/llvm/lib/Support/raw_socket_stream.cpp
 examples/llvm/llvm/lib/Support/regex_impl.h
 examples/llvm/llvm/lib/Support/rpmalloc/rpmalloc.h
+examples/mesa/src/gallium/auxiliary/util/u_framebuffer.h
 examples/node-packer/current/src/large_pages/node_large_page.cc
 examples/obs-studio/frontend/OBSApp.cpp
 examples/obs-studio/frontend/api/obs-frontend-api.h
