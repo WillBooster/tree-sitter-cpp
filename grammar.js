@@ -3557,11 +3557,7 @@ function functionDefinition($) {
     optional($.ms_call_modifier),
   ];
   return choice(
-    seq(
-      ...head,
-      field('declarator', $._declarator),
-      choice(field('body', choice($.compound_statement, $.try_statement)), ...conditionalForms('function_end'))
-    ),
+    seq(...head, field('declarator', $._declarator), field('body', choice($.compound_statement, $.try_statement))),
     seq(
       ...head,
       field('declarator', sym('_function_body_declarator')),
