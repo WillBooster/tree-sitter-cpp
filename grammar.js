@@ -858,8 +858,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             field('body', choice($.compound_statement, $.try_statement))
           )
         ),
-      ...signatureConditionals('function_head', () => sym('_conditional_signature')),
-      ...signatureConditionals('function_declarator_head', () => field('declarator', sym('_function_body_declarator'))),
+      ...singleItemConditionals('function_head', () => sym('_conditional_signature')),
+      ...singleItemConditionals('function_declarator_head', () =>
+        field('declarator', sym('_function_body_declarator'))
+      ),
       _conditional_signature: ($) =>
         seq(
           optional($.ms_call_modifier),
@@ -2369,6 +2371,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       while_statement: ($) => seq('while', field('condition', $.condition_clause), field('body', $._single_statement)),
 
+      ...singleItemConditionals('if_consequence', () => sym('_single_statement')),
       if_statement: ($) =>
         prec.right(
           seq(
@@ -2376,7 +2379,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             choice(
               seq(
                 ifConditionHead($),
-                field('consequence', $._single_statement),
+                field('consequence', choice($._single_statement, ...conditionalForms('if_consequence'))),
                 optional(field('alternative', $.else_clause))
               ),
               seq(
@@ -3543,14 +3546,14 @@ function leadingCallAnnotation($) {
 
 /**
  * @param {string} context
- * @param {() => Rule} signature
+ * @param {() => Rule} item
  * @returns {Record<string, () => Rule>}
  */
-function signatureConditionals(context, signature) {
+function singleItemConditionals(context, item) {
   const suffix = '_in_' + context;
   const arm = () =>
     seq(
-      signature(),
+      item(),
       optional(
         field(
           'alternative',
@@ -3570,7 +3573,7 @@ function signatureConditionals(context, signature) {
         arm(),
         preprocessor('endif')
       ),
-    ['preproc_else' + suffix]: () => seq(preprocessor('else'), signature()),
+    ['preproc_else' + suffix]: () => seq(preprocessor('else'), item()),
     ['preproc_elif' + suffix]: () => seq(preprocessor('elif'), ...preprocessorConditionFields(), arm()),
     ['preproc_elifdef' + suffix]: () =>
       seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), field('name', sym('_preproc_ifdef_name')), arm()),
