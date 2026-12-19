@@ -2421,7 +2421,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       init_statement: ($) => choice($.alias_declaration, $.type_definition, $.declaration, $.expression_statement),
 
       condition_clause: ($) =>
-        seq('(', field('initializer', optional($.init_statement)), field('value', conditionValue($)), ')'),
+        seq(
+          '(',
+          field('initializer', optional($.init_statement)),
+          field('value', conditionValue($)),
+          repeat(choice(...conditionalForms('condition_tail'))),
+          ')'
+        ),
+      ...singleItemConditionals('condition_tail', () =>
+        seq(field('operator', choice('&&', '||', 'and', 'or')), field('right', sym('expression')))
+      ),
 
       condition_declaration: ($) =>
         seq(
