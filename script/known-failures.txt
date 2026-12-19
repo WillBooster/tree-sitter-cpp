@@ -108,7 +108,6 @@ examples/json/tests/thirdparty/Fuzzer/FuzzerInterface.h
 examples/json/tests/thirdparty/Fuzzer/FuzzerTracePC.cpp
 examples/json/tests/thirdparty/doctest/doctest.h
 examples/leveldb/include/leveldb/c.h
-examples/leveldb/include/leveldb/env.h
 examples/llvm/llvm/include/llvm/ADT/ArrayRef.h
 examples/llvm/llvm/include/llvm/ADT/GenericUniformityImpl.h
 examples/llvm/llvm/include/llvm/ADT/PointerEmbeddedInt.h

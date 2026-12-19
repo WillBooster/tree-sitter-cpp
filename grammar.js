@@ -2081,10 +2081,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      ...preprocIf('_in_function_exception', () => sym('noexcept'), 0, false),
+      _conditional_function_suffix: ($) => choice($.noexcept, $.attribute_specifier),
+      ...preprocIf('_in_function_suffix', () => sym('_conditional_function_suffix')),
       _function_exception_specification: ($) =>
         choice(
-          ...conditionalForms('function_exception'),
+          ...conditionalForms('function_suffix'),
           seq(choice($.noexcept, $.throw_specifier), repeat(alias($._function_annotation, $.macro_specifier))),
           seq(
             alias($._declarator_macro_specifier, $.macro_specifier),
