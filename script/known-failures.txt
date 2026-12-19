@@ -37,7 +37,6 @@ examples/gcc/libstdc++-v3/libsupc++/eh_personality.cc
 examples/godot/core/object/class_db.cpp
 examples/godot/core/object/method_bind_common.h
 examples/godot/core/object/object.cpp
-examples/godot/core/object/script_language_extension.h
 examples/godot/scene/main/multiplayer_peer.cpp
 examples/godot/scene/main/node.cpp
 examples/godot/scene/main/scene_tree.cpp
@@ -138,8 +137,6 @@ examples/obs-studio/frontend/obs-main.cpp
 examples/obs-studio/frontend/settings/OBSBasicSettings.cpp
 examples/obs-studio/frontend/settings/OBSBasicSettings_A11y.cpp
 examples/obs-studio/frontend/settings/OBSHotkeyEdit.cpp
-examples/obs-studio/frontend/utility/GoLiveAPI_PostData.cpp
-examples/obs-studio/frontend/utility/SimpleOutput.cpp
 examples/obs-studio/frontend/utility/obf.h
 examples/obs-studio/frontend/utility/platform-windows.cpp
 examples/obs-studio/frontend/utility/platform.hpp
@@ -152,8 +149,9 @@ examples/obs-studio/frontend/widgets/OBSBasic_Preview.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_Profiles.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneCollections.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneItems.cpp
-examples/obs-studio/frontend/wizards/AutoConfigStreamPage.cpp
 examples/pysubnettree/SubnetTree_wrap.cc
+examples/qtbase/qmake/main.cpp
+examples/qtbase/src/gui/image/qimagereader.cpp
 examples/sharplang/src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp
 examples/stdexec/include/stdexec/__detail/__any.hpp
 examples/stdexec/include/stdexec/__detail/__as_awaitable.hpp

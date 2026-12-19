@@ -427,6 +427,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.expression_keyword_parameter, $.operator_argument],
       [$._declarator, $._argument_initialized_name],
       [$.initializer_pair, $.comma_expression],
+      [$._block_item, $._non_case_statement],
       [$.expression_statement, $._for_statement_body],
       [$.field_expression, $.template_method, $.template_type],
       [$.field_expression, $.template_method],
@@ -579,7 +580,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _block_item: ($) =>
-        choice($._block_statement_item, ...conditionalForms('block'), alias($._split_if, $.if_statement)),
+        choice(
+          $._block_statement_item,
+          ...conditionalForms('block'),
+          alias($._split_if, $.if_statement),
+          seq($.if_statement, choice(...conditionalForms('if_alternative')), optional($.else_clause))
+        ),
+      ...singleItemConditionals('if_alternative', () => seq(sym('else_clause'), repeat(sym('_block_item')))),
 
       do_statement: ($, original = missingOriginalRule()) =>
         choice(original, seq('do', field('body', alias($._split_do_body, $.compound_statement)))),
@@ -717,12 +724,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...preprocIf('_in_attributes', () => sym('_conditional_attribute'), -1),
       _catch_with_directives: ($) => seq(repeat($._standalone_preproc_directive), $.catch_clause),
       _namespace_conditional_item: ($) => conditionalScopeItems('', $._top_level_item),
-      _block_conditional_item: ($) =>
-        choice(
-          conditionalScopeItems('_in_block', $._block_item),
-          $.else_clause,
-          seq('else', $.expression_statement, repeat1($._block_item))
-        ),
+      _block_conditional_item: ($) => conditionalScopeItems('_in_block', $._block_item),
       _field_conditional_item: ($) =>
         conditionalScopeItems('_in_field_declaration_list', $._field_declaration_list_item),
       ...preprocIf('', () => sym('_namespace_conditional_item'), 0, false),
@@ -2413,6 +2415,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       while_statement: ($) => seq('while', field('condition', $.condition_clause), field('body', $._single_statement)),
 
+      ...singleItemConditionals('if_links', () =>
+        repeat1(seq('}', 'else', alias(sym('_if_link'), sym('if_statement'))))
+      ),
+      _if_link: ($) => seq('if', ifConditionHead(), '{', repeat($._block_item)),
+      _guarded_if_links: ($) => seq('{', repeat($._block_item), repeat1(choice(...conditionalForms('if_links'))), '}'),
       ...singleItemConditionals('if_consequence', () => sym('_single_statement')),
       if_statement: ($) =>
         prec.right(
@@ -2421,7 +2428,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             choice(
               seq(
                 ifConditionHead(),
-                field('consequence', choice($._single_statement, ...conditionalForms('if_consequence'))),
+                field(
+                  'consequence',
+                  choice(
+                    $._single_statement,
+                    alias($._guarded_if_links, $.compound_statement),
+                    ...conditionalForms('if_consequence')
+                  )
+                ),
                 optional(field('alternative', $.else_clause))
               ),
               seq(
