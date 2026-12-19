@@ -26061,8 +26061,16 @@
           "value": "#else"
         },
         {
-          "type": "SYMBOL",
-          "name": "_if_head_branch"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_if_head_branch"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },
@@ -26345,31 +26353,43 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "if"
-                },
-                {
                   "type": "SEQ",
                   "members": [
                     {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "STRING",
-                          "value": "constexpr"
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "FIELD",
-                      "name": "condition",
+                      "type": "REPEAT",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "condition_clause"
+                        "name": "_block_item"
                       }
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "if"
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "constexpr"
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "FIELD",
+                          "name": "condition",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "condition_clause"
+                          }
+                        }
+                      ]
                     }
                   ]
                 },
@@ -26469,31 +26489,43 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "if"
-                },
-                {
                   "type": "SEQ",
                   "members": [
                     {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "STRING",
-                          "value": "constexpr"
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "FIELD",
-                      "name": "condition",
+                      "type": "REPEAT",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "condition_clause"
+                        "name": "_block_item"
                       }
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "if"
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "constexpr"
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "FIELD",
+                          "name": "condition",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "condition_clause"
+                          }
+                        }
+                      ]
                     }
                   ]
                 },
@@ -26568,31 +26600,43 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "STRING",
-              "value": "if"
-            },
-            {
               "type": "SEQ",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "constexpr"
-                    },
-                    {
-                      "type": "BLANK"
-                    }
-                  ]
-                },
-                {
-                  "type": "FIELD",
-                  "name": "condition",
+                  "type": "REPEAT",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "condition_clause"
+                    "name": "_block_item"
                   }
+                },
+                {
+                  "type": "STRING",
+                  "value": "if"
+                },
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "constexpr"
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "condition",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "condition_clause"
+                      }
+                    }
+                  ]
                 }
               ]
             },
@@ -26643,31 +26687,43 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "if"
-                },
-                {
                   "type": "SEQ",
                   "members": [
                     {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "STRING",
-                          "value": "constexpr"
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "FIELD",
-                      "name": "condition",
+                      "type": "REPEAT",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "condition_clause"
+                        "name": "_block_item"
                       }
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "if"
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "constexpr"
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "FIELD",
+                          "name": "condition",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "condition_clause"
+                          }
+                        }
+                      ]
                     }
                   ]
                 },
@@ -26758,31 +26814,43 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "if"
-                },
-                {
                   "type": "SEQ",
                   "members": [
                     {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "STRING",
-                          "value": "constexpr"
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "FIELD",
-                      "name": "condition",
+                      "type": "REPEAT",
                       "content": {
                         "type": "SYMBOL",
-                        "name": "condition_clause"
+                        "name": "_block_item"
                       }
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "if"
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "constexpr"
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "FIELD",
+                          "name": "condition",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "condition_clause"
+                          }
+                        }
+                      ]
                     }
                   ]
                 },

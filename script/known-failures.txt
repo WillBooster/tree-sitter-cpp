@@ -124,6 +124,8 @@ examples/llvm/llvm/lib/Support/PrettyStackTrace.cpp
 examples/llvm/llvm/lib/Support/RandomNumberGenerator.cpp
 examples/llvm/llvm/lib/Support/regex_impl.h
 examples/llvm/llvm/lib/Support/rpmalloc/rpmalloc.h
+examples/mariadb/sql/sql_prepare.cc
+examples/mariadb/storage/connect/filamvct.cpp
 examples/obs-studio/frontend/OBSApp.cpp
 examples/obs-studio/frontend/api/obs-frontend-api.h
 examples/obs-studio/frontend/components/OBSSourceLabel.cpp

@@ -587,10 +587,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...singleItemConditionals('do_tail', () => sym('_do_tail')),
       _do_tail: ($) => seq(repeat($._block_item), '}', 'while', field('condition', $.parenthesized_expression), ';'),
 
-      ...singleItemConditionals('if_head', () => sym('_if_head_branch')),
-      _if_head_branch: ($) =>
-        choice(seq(repeat($._block_item), 'if', ifConditionHead()), ...conditionalForms('if_head')),
-      ...singleItemConditionals('if_open', () => seq('if', ifConditionHead(), '{'), true),
+      ...singleItemConditionals('if_head', () => sym('_if_head_branch'), { allowEmptyElse: true }),
+      _if_head_branch: () => choice(ifBranchPrefix(), ...conditionalForms('if_head')),
+      ...singleItemConditionals('if_open', () => seq(ifBranchPrefix(), '{'), { requireElse: true }),
       _split_if: ($) =>
         prec.right(
           seq(
@@ -3583,17 +3582,17 @@ function leadingCallAnnotation($) {
 /**
  * @param {string} context
  * @param {() => Rule} item
- * @param {boolean} [requireElse]
+ * @param {{requireElse?:boolean, allowEmptyElse?:boolean}} [options]
  * @returns {Record<string, () => Rule>}
  */
-function singleItemConditionals(context, item, requireElse = false) {
+function singleItemConditionals(context, item, options = {}) {
   const suffix = '_in_' + context;
   const arm = () => {
     const alternative = field(
       'alternative',
       choice(...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) => alias(sym(name + suffix), sym(name))))
     );
-    return seq(item(), requireElse ? alternative : optional(alternative));
+    return seq(item(), options.requireElse ? alternative : optional(alternative));
   };
   return {
     ['preproc_if' + suffix]: () =>
@@ -3605,7 +3604,7 @@ function singleItemConditionals(context, item, requireElse = false) {
         arm(),
         preprocessor('endif')
       ),
-    ['preproc_else' + suffix]: () => seq(preprocessor('else'), item()),
+    ['preproc_else' + suffix]: () => seq(preprocessor('else'), options.allowEmptyElse ? optional(item()) : item()),
     ['preproc_elif' + suffix]: () => seq(preprocessor('elif'), ...preprocessorConditionFields(), arm()),
     ['preproc_elifdef' + suffix]: () =>
       seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), field('name', sym('_preproc_ifdef_name')), arm()),
@@ -3657,6 +3656,10 @@ function cppTypeSpecifier($, sized) {
 /** @param {NoInfer<GrammarSymbols<'expression' | 'comma_expression' | 'condition_declaration' | 'declaration'>>} $ */
 function conditionValue($) {
   return choice($.expression, $.comma_expression, alias($.condition_declaration, $.declaration));
+}
+
+function ifBranchPrefix() {
+  return seq(repeat(sym('_block_item')), 'if', ifConditionHead());
 }
 
 function ifConditionHead() {

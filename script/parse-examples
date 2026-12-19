@@ -81,6 +81,8 @@ clone strata https://github.com/Niko1221/Strata 53f58154dc32c889d34be7ccd2a0985f
 clone lldb https://github.com/llvm/llvm-project d28af7c654d8db0b68c175db5ce212d74fb5e9bc /lldb/source/Plugins/ScriptInterpreter/Python/PythonReadline.cpp # Apache-2.0 WITH LLVM-exception
 clone pysubnettree https://github.com/zeek/pysubnettree dd7b09cf434b57e19bcf553618dfd0ac46f14a32 /SubnetTree_wrap.cc # BSD-3-Clause
 clone cutlass https://github.com/NVIDIA/cutlass 4c307811cae344367ea98073ae871383bc20cc75 /include/cutlass/cluster_launch.hpp # BSD-3-Clause
+clone libreoffice https://github.com/LibreOffice/core cc118b7f61cf060ab070af74ccd37b9f3c051767 /sd/source/ui/view/sdview4.cxx # MPL-2.0
+clone mariadb https://github.com/MariaDB/server 852f8fbf99c8bcbeac9e87154bdfa46bd220e73e /sql/sql_prepare.cc /storage/connect/filamvct.cpp # GPL-2.0
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 
 files=$(mktemp)
