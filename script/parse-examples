@@ -83,6 +83,7 @@ clone pysubnettree https://github.com/zeek/pysubnettree dd7b09cf434b57e19bcf5536
 clone cutlass https://github.com/NVIDIA/cutlass 4c307811cae344367ea98073ae871383bc20cc75 /include/cutlass/cluster_launch.hpp # BSD-3-Clause
 clone libreoffice https://github.com/LibreOffice/core cc118b7f61cf060ab070af74ccd37b9f3c051767 /sd/source/ui/view/sdview4.cxx # MPL-2.0
 clone mariadb https://github.com/MariaDB/server 852f8fbf99c8bcbeac9e87154bdfa46bd220e73e /sql/sql_prepare.cc /storage/connect/filamvct.cpp # GPL-2.0
+clone mysql https://github.com/mysql/mysql-server 4573da3722ad8cb3395b032b06f990226dd2db4d /extra/boost/boost_1_92_0/boost/multiprecision/cpp_int/bitwise.hpp # BSL-1.0
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 
 files=$(mktemp)

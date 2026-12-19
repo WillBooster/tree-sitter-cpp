@@ -7172,6 +7172,16 @@
           }
         ]
       },
+      "consequence": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "statement",
+            "named": true
+          }
+        ]
+      },
       "declarator": {
         "multiple": false,
         "required": false,
@@ -7291,6 +7301,10 @@
         },
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {
@@ -7499,7 +7513,7 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -7508,6 +7522,16 @@
           },
           {
             "type": "parenthesized_expression",
+            "named": true
+          }
+        ]
+      },
+      "consequence": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "statement",
             "named": true
           }
         ]
@@ -7641,6 +7665,10 @@
         },
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {
@@ -7831,7 +7859,7 @@
     "named": true,
     "fields": {
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -7840,6 +7868,16 @@
           },
           {
             "type": "parenthesized_expression",
+            "named": true
+          }
+        ]
+      },
+      "consequence": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "statement",
             "named": true
           }
         ]
@@ -7963,6 +8001,10 @@
         },
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {
@@ -8262,6 +8304,16 @@
           }
         ]
       },
+      "consequence": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "statement",
+            "named": true
+          }
+        ]
+      },
       "declarator": {
         "multiple": false,
         "required": false,
@@ -8381,6 +8433,10 @@
         },
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {
@@ -8589,7 +8645,7 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -8598,6 +8654,16 @@
           },
           {
             "type": "parenthesized_expression",
+            "named": true
+          }
+        ]
+      },
+      "consequence": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "statement",
             "named": true
           }
         ]
@@ -8731,6 +8797,10 @@
         },
         {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "else_clause",
           "named": true
         },
         {

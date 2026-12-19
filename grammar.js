@@ -588,8 +588,19 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _do_tail: ($) => seq(repeat($._block_item), '}', 'while', field('condition', $.parenthesized_expression), ';'),
 
       ...singleItemConditionals('if_head', () => sym('_if_head_branch'), { allowEmptyElse: true }),
-      _if_head_branch: () => choice(ifBranchPrefix(), ...conditionalForms('if_head')),
-      ...singleItemConditionals('if_open', () => seq(ifBranchPrefix(), '{'), { requireElse: true }),
+      _if_head_branch: ($) =>
+        choice(
+          seq(repeat($._block_item), $._if_chain_prefix),
+          seq('else', $._if_chain_prefix),
+          ...conditionalForms('if_head')
+        ),
+      _if_chain_prefix: ($) => ifChainPrefix($._if_chain_prefix, false),
+      ...singleItemConditionals(
+        'if_open',
+        () => seq(repeat(sym('_block_item')), ifChainPrefix(sym('_if_open_prefix'), true)),
+        { requireElse: true }
+      ),
+      _if_open_prefix: ($) => ifChainPrefix($._if_open_prefix, true),
       _split_if: ($) =>
         prec.right(
           seq(
@@ -706,7 +717,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...preprocIf('_in_attributes', () => sym('_conditional_attribute'), -1),
       _catch_with_directives: ($) => seq(repeat($._standalone_preproc_directive), $.catch_clause),
       _namespace_conditional_item: ($) => conditionalScopeItems('', $._top_level_item),
-      _block_conditional_item: ($) => conditionalScopeItems('_in_block', $._block_item),
+      _block_conditional_item: ($) =>
+        choice(
+          conditionalScopeItems('_in_block', $._block_item),
+          $.else_clause,
+          seq('else', $.expression_statement, repeat1($._block_item))
+        ),
       _field_conditional_item: ($) =>
         conditionalScopeItems('_in_field_declaration_list', $._field_declaration_list_item),
       ...preprocIf('', () => sym('_namespace_conditional_item'), 0, false),
@@ -3658,8 +3674,13 @@ function conditionValue($) {
   return choice($.expression, $.comma_expression, alias($.condition_declaration, $.declaration));
 }
 
-function ifBranchPrefix() {
-  return seq(repeat(sym('_block_item')), 'if', ifConditionHead());
+/**
+ * @param {Rule} next
+ * @param {boolean} opensBlock
+ */
+function ifChainPrefix(next, opensBlock) {
+  const continuation = seq(field('consequence', sym('_single_statement')), 'else', next);
+  return seq('if', ifConditionHead(), opensBlock ? choice('{', continuation) : optional(continuation));
 }
 
 function ifConditionHead() {

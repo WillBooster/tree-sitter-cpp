@@ -126,6 +126,7 @@ examples/llvm/llvm/lib/Support/regex_impl.h
 examples/llvm/llvm/lib/Support/rpmalloc/rpmalloc.h
 examples/mariadb/sql/sql_prepare.cc
 examples/mariadb/storage/connect/filamvct.cpp
+examples/mysql/extra/boost/boost_1_92_0/boost/multiprecision/cpp_int/bitwise.hpp
 examples/obs-studio/frontend/OBSApp.cpp
 examples/obs-studio/frontend/api/obs-frontend-api.h
 examples/obs-studio/frontend/components/OBSSourceLabel.cpp
@@ -143,7 +144,6 @@ examples/obs-studio/frontend/utility/obf.h
 examples/obs-studio/frontend/utility/platform-windows.cpp
 examples/obs-studio/frontend/utility/platform.hpp
 examples/obs-studio/frontend/widgets/AudioMixer.cpp
-examples/obs-studio/frontend/widgets/OBSBasic.cpp
 examples/obs-studio/frontend/widgets/OBSBasicControls.cpp
 examples/obs-studio/frontend/widgets/OBSBasicPreview.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_Docks.cpp
@@ -152,7 +152,6 @@ examples/obs-studio/frontend/widgets/OBSBasic_Preview.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_Profiles.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneCollections.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneItems.cpp
-examples/obs-studio/frontend/wizards/AutoConfig.cpp
 examples/obs-studio/frontend/wizards/AutoConfigStreamPage.cpp
 examples/pysubnettree/SubnetTree_wrap.cc
 examples/sharplang/src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp
