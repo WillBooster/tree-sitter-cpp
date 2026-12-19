@@ -470,6 +470,26 @@ int embedded;
             assert!(selected.view.code().contains(declaration));
         }
         assert!(selected.external_symbols.contains("?__has_feature(slow)"));
+        for (prefix, symbols) in [
+            (
+                "#define HAS(x) __has_include(<x>)\n",
+                vec!["?__has_include(<vector>)"],
+            ),
+            (
+                "",
+                vec!["HAS(x)=__has_include(<x>)", "?__has_include(<vector>)"],
+            ),
+        ] {
+            let source =
+                format!("{prefix}#if HAS(vector) && !HAS(missing.h)\nint available;\n#endif\n");
+            let selected = project(&source, &symbols).unwrap();
+            assert!(selected.view.code().contains("int available;"));
+            assert!(
+                selected
+                    .external_symbols
+                    .contains("?__has_include(<missing.h>)")
+            );
+        }
         let include = "#define H <stdio.h>\n#if __has_include(H)\nint enabled;\n#endif\n";
         let first = project(include, &[]).unwrap();
         let key = first
