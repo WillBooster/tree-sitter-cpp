@@ -427,6 +427,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.expression_keyword_parameter, $.operator_argument],
       [$._declarator, $._argument_initialized_name],
       [$.initializer_pair, $.comma_expression],
+      [$._block_item, $._guarded_block],
       [$.expression_statement, $._for_statement_body],
       [$.field_expression, $.template_method, $.template_type],
       [$.field_expression, $.template_method],
@@ -583,6 +584,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $._block_statement_item,
           seq(choice(...conditionalForms('block')), optional($.else_clause)),
           alias($._split_if, $.if_statement),
+          ...conditionalForms('block_open'),
           alias($._guarded_block, $.compound_statement)
         ),
 
@@ -590,6 +592,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(
           choice(...conditionalForms('block_open')),
           repeat($._block_item),
+          optional($.identifier),
           choice(...conditionalForms('block_close'))
         ),
       ...guardedItem('block_open', () =>
@@ -598,7 +601,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(seq(optional('try'), '{', repeat(sym('_block_item'))), ifChainPrefix(sym('_if_open_prefix'), true))
         )
       ),
-      ...guardedItem('block_close', () => seq('}', choice(repeat(sym('catch_clause')), sym('else_clause')))),
+      ...guardedItem('block_close', () =>
+        seq(
+          '}',
+          choice(repeat(sym('catch_clause')), sym('else_clause')),
+          repeat(sym('_block_item')),
+          optional(conditionalAlternative('_in_block'))
+        )
+      ),
 
       do_statement: ($, original = missingOriginalRule()) =>
         choice(original, seq('do', field('body', alias($._split_do_body, $.compound_statement)))),
@@ -606,7 +616,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...singleItemConditionals('do_tail', () => sym('_do_tail')),
       _do_tail: ($) => seq(repeat($._block_item), '}', 'while', field('condition', $.parenthesized_expression), ';'),
 
-      ...singleItemConditionals('if_head', () => sym('_if_head_branch'), { allowEmptyElse: true }),
+      ...singleItemConditionals('if_head', () => sym('_if_head_branch'), {
+        elseItem: () => optional(sym('_if_head_branch')),
+      }),
       _if_head_branch: ($) =>
         choice(
           seq(repeat($._block_item), $._if_chain_prefix),
@@ -737,11 +749,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _namespace_conditional_item: ($) => conditionalScopeItems('', $._top_level_item),
       _block_conditional_item: ($) =>
         choice(conditionalScopeItems('_in_block', $._block_item), seq($.else_clause, repeat($._block_item))),
-      ...singleItemConditionals('if_links', () =>
-        repeat1(seq('}', 'else', alias(sym('_if_link'), sym('if_statement'))))
-      ),
+      ...singleItemConditionals('if_links', () => sym('_if_links'), {
+        elseItem: () => choice(sym('_if_links'), repeat1(sym('_standalone_preproc_directive'))),
+      }),
+      _if_links: ($) =>
+        repeat1(seq('}', 'else', choice(alias($._if_link, $.if_statement), seq('{', repeat($._block_item))))),
       _if_link: ($) => seq('if', ifConditionHead(), '{', repeat($._block_item)),
-      _guarded_if_links: ($) => seq('{', repeat($._block_item), repeat1(choice(...conditionalForms('if_links'))), '}'),
+      _guarded_if_links: ($) =>
+        seq('{', repeat($._block_item), repeat1(choice(...conditionalForms('if_links'))), repeat($._block_item), '}'),
       _field_conditional_item: ($) =>
         conditionalScopeItems('_in_field_declaration_list', $._field_declaration_list_item),
       ...preprocIf('', () => sym('_namespace_conditional_item'), 0, false),
@@ -3631,21 +3646,18 @@ function leadingCallAnnotation($) {
 /**
  * @param {string} context
  * @param {() => Rule} item
- * @param {{requireAlternative?:boolean, allowEmptyElse?:boolean}} [options]
+ * @param {{requireAlternative?:boolean, elseItem?:() => Rule}} [options]
  * @returns {Record<string, () => Rule>}
  */
 function singleItemConditionals(context, item, options = {}) {
   const suffix = '_in_' + context;
   const arm = (required = false) => {
-    const alternative = field(
-      'alternative',
-      choice(...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) => alias(sym(name + suffix), sym(name))))
-    );
+    const alternative = conditionalAlternative(suffix);
     return seq(item(), required ? alternative : optional(alternative));
   };
   return {
     ...guardedItem(context, () => arm(options.requireAlternative)),
-    ['preproc_else' + suffix]: () => seq(preprocessor('else'), options.allowEmptyElse ? optional(item()) : item()),
+    ['preproc_else' + suffix]: () => seq(preprocessor('else'), (options.elseItem ?? item)()),
     ['preproc_elif' + suffix]: () => seq(preprocessor('elif'), ...preprocessorConditionFields(), arm()),
     ['preproc_elifdef' + suffix]: () =>
       seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), field('name', sym('_preproc_ifdef_name')), arm()),
@@ -3670,6 +3682,14 @@ function guardedItem(context, item) {
         preprocessor('endif')
       ),
   };
+}
+
+/** @param {string} suffix */
+function conditionalAlternative(suffix) {
+  return field(
+    'alternative',
+    choice(...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) => alias(sym(name + suffix), sym(name))))
+  );
 }
 
 function preprocessorConditionFields() {

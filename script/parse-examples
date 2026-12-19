@@ -84,10 +84,10 @@ clone pysubnettree https://github.com/zeek/pysubnettree dd7b09cf434b57e19bcf5536
 clone cutlass https://github.com/NVIDIA/cutlass 4c307811cae344367ea98073ae871383bc20cc75 /include/cutlass/cluster_launch.hpp /include/cute/arch/mma_sm90.hpp # BSD-3-Clause
 clone libreoffice https://github.com/LibreOffice/core cc118b7f61cf060ab070af74ccd37b9f3c051767 /sd/source/ui/view/sdview4.cxx /editeng/source/editeng/editdoc.cxx # MPL-2.0
 clone mariadb https://github.com/MariaDB/server 852f8fbf99c8bcbeac9e87154bdfa46bd220e73e /sql/sql_prepare.cc /storage/connect/filamvct.cpp # GPL-2.0
-clone mysql https://github.com/mysql/mysql-server 4573da3722ad8cb3395b032b06f990226dd2db4d /extra/boost/boost_1_92_0/boost/multiprecision/cpp_int/bitwise.hpp /storage/ndb/src/kernel/blocks/thrman.cpp /extra/boost/boost_1_92_0/boost/wave/util/macro_definition.hpp /extra/boost/boost_1_92_0/boost/exception/diagnostic_information.hpp /extra/boost/boost_1_92_0/boost/leaf/on_error.hpp # BSL-1.0 and GPL-2.0-only
+clone mysql https://github.com/mysql/mysql-server 4573da3722ad8cb3395b032b06f990226dd2db4d /extra/boost/boost_1_92_0/boost/multiprecision/cpp_int/bitwise.hpp /storage/ndb/src/kernel/blocks/thrman.cpp /extra/boost/boost_1_92_0/boost/wave/util/macro_definition.hpp /extra/boost/boost_1_92_0/boost/exception/diagnostic_information.hpp /extra/boost/boost_1_92_0/boost/leaf/on_error.hpp /extra/icu/icu-release-77-1/source/common/ucase.cpp # BSL-1.0, GPL-2.0-only and Unicode-3.0
 clone v8 https://github.com/v8/v8 d98a9ca1e6984b4bad447df45baf2ffbd23e99fc /src/codegen/riscv/assembler-riscv.cc /src/builtins/builtins-array.cc # BSD-3-Clause
-clone qtbase https://github.com/qt/qtbase 0d46e2a52ce8bf61ed1f72f238bd22abf0c5d5d9 /qmake/main.cpp /src/gui/image/qimagereader.cpp /util/accessibilityinspector/main.cpp # GPL-3.0-only WITH Qt-GPL-exception-1.0 and GPL-3.0-only
-clone rocm https://github.com/ROCm/rocm-libraries 4dead361ce230a277899c5b757b178ab1b6a6911 /projects/composablekernel/example/ck_tile/03_gemm/gemm_basic.cpp /projects/composablekernel/library/include/ck/library/tensor_operation_instance/gpu/avg_pool3d_bwd.hpp # MIT
+clone qtbase https://github.com/qt/qtbase 0d46e2a52ce8bf61ed1f72f238bd22abf0c5d5d9 /qmake/main.cpp /src/gui/image/qimagereader.cpp /util/accessibilityinspector/main.cpp /src/plugins/styles/modernwindows/qwindowsvistastyle.cpp # GPL-3.0-only WITH Qt-GPL-exception-1.0 and GPL-3.0-only
+clone rocm https://github.com/ROCm/rocm-libraries 4dead361ce230a277899c5b757b178ab1b6a6911 /projects/composablekernel/example/ck_tile/03_gemm/gemm_basic.cpp /projects/composablekernel/library/include/ck/library/tensor_operation_instance/gpu/avg_pool3d_bwd.hpp /projects/miopen/test/gtest/dropout.cpp # MIT
 clone vtk https://github.com/Kitware/VTK 4591af0eb4c1549b77a59de95d79f21d43834cc6 /IO/IOSS/vtkIOSSReaderInternal.cxx # BSD-3-Clause
 clone kodi https://github.com/xbmc/xbmc f991faa072ff2fd0d2387425bfbdb413647bbd0e /xbmc/cores/AudioEngine/Utils/AEPackIEC61937.cpp /xbmc/filesystem/FileFactory.cpp # GPL-2.0-or-later
 # Functions with conditional attributes and exception specifications.
@@ -98,6 +98,8 @@ clone openmw https://github.com/OpenMW/openmw 14494349d01be8e809ef58c27fb570a9a6
 # A browser with inline bodies selected by build flags.
 clone firefox https://github.com/mozilla-firefox/firefox ac8fd43fe1a87308d30ba1faab5f6a2c3cb33f68 /layout/generic/nsImageFrame.h /dom/quota/ActorsChild.h /dom/indexedDB/IDBCursor.h /dom/indexedDB/IDBRequest.h # MPL-2.0
 # A large codebase.
+clone kokkos https://github.com/kokkos/kokkos 9ad5cb72d246f9ead4b67414aec12fdc011109c5 /tpls/desul/include/desul/atomics/Compare_Exchange_OpenACC.hpp # BSD-3-Clause
+clone onetbb https://github.com/uxlfoundation/oneTBB 13dc34667c6ab1ea12911bf65d32756652275ff9 /test/common/doctest.h # MIT with Apache-2.0 modifications
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 
 files=$(mktemp)

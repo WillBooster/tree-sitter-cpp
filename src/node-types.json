@@ -2218,6 +2218,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "macro_specifier",
           "named": true
         },
