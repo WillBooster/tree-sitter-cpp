@@ -1884,6 +1884,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       ...singleItemConditionals('method_specifier', () => sym('storage_class_specifier')),
+      ...singleItemConditionals('method_head', () => sym('_conditional_method_signature')),
+      _conditional_method_signature: ($) =>
+        seq($._declaration_specifiers, field('declarator', sym('_method_body_declarator'))),
+      _split_method: ($) =>
+        seq(choice(...conditionalForms('method_head')), field('body', choice($.compound_statement, $.try_statement))),
       inline_method_definition: ($) =>
         seq(
           optional(seq($.attribute_declaration, choice(...conditionalForms('method_specifier')))),
@@ -3621,6 +3626,7 @@ function cppClassMembers($) {
   return [
     $.template_declaration,
     alias($.inline_method_definition, $.function_definition),
+    alias(sym('_split_method'), $.function_definition),
     alias(sym('_split_constructor'), $.function_definition),
     alias($.constructor_or_destructor_definition, $.function_definition),
     alias($.constructor_or_destructor_declaration, $.declaration),
