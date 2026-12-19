@@ -590,7 +590,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             repeat1(seq(choice(...conditionalForms('if_alternative')), optional($.else_clause)))
           )
         ),
-      ...singleItemConditionals('if_alternative', () => seq(sym('else_clause'), repeat(sym('_block_item')))),
+      ...singleItemConditionals('if_alternative', () =>
+        choice(seq(sym('else_clause'), repeat(sym('_block_item'))), repeat1(sym('_block_item')))
+      ),
 
       do_statement: ($, original = missingOriginalRule()) =>
         choice(original, seq('do', field('body', alias($._split_do_body, $.compound_statement)))),
@@ -606,12 +608,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ...conditionalForms('if_head')
         ),
       _if_chain_prefix: ($) => ifChainPrefix($._if_chain_prefix, false),
-      ...singleItemConditionals(
-        'if_open',
-        () => seq(repeat(sym('_block_item')), ifChainPrefix(sym('_if_open_prefix'), true)),
-        { requireAlternative: true }
-      ),
-      _if_open_prefix: ($) => ifChainPrefix($._if_open_prefix, true),
+      ...singleItemConditionals('if_open', () => seq(repeat(sym('_block_item')), sym('_if_open_prefix')), {
+        requireAlternative: true,
+      }),
+      _if_open_prefix: ($) => choice('{', ifChainPrefix($._if_open_prefix, true)),
       _split_if: ($) =>
         prec.right(
           seq(
@@ -728,7 +728,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...preprocIf('_in_attributes', () => sym('_conditional_attribute'), -1),
       _catch_with_directives: ($) => seq(repeat($._standalone_preproc_directive), $.catch_clause),
       _namespace_conditional_item: ($) => conditionalScopeItems('', $._top_level_item),
-      _block_conditional_item: ($) => conditionalScopeItems('_in_block', $._block_item),
+      _block_conditional_item: ($) =>
+        choice(
+          conditionalScopeItems('_in_block', $._block_item),
+          repeat1(seq('}', 'else', alias($._if_link, $.if_statement)))
+        ),
+      _if_link: ($) => seq('if', ifConditionHead(), '{', repeat($._block_item)),
       _field_conditional_item: ($) =>
         conditionalScopeItems('_in_field_declaration_list', $._field_declaration_list_item),
       ...preprocIf('', () => sym('_namespace_conditional_item'), 0, false),
@@ -2419,11 +2424,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       while_statement: ($) => seq('while', field('condition', $.condition_clause), field('body', $._single_statement)),
 
-      ...singleItemConditionals('if_links', () =>
-        repeat1(seq('}', 'else', alias(sym('_if_link'), sym('if_statement'))))
-      ),
-      _if_link: ($) => seq('if', ifConditionHead(), '{', repeat($._block_item)),
-      _guarded_if_links: ($) => seq('{', repeat($._block_item), repeat1(choice(...conditionalForms('if_links'))), '}'),
       ...singleItemConditionals('if_consequence', () => sym('_single_statement')),
       if_statement: ($) =>
         prec.right(
@@ -2432,14 +2432,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             choice(
               seq(
                 ifConditionHead(),
-                field(
-                  'consequence',
-                  choice(
-                    $._single_statement,
-                    alias($._guarded_if_links, $.compound_statement),
-                    ...conditionalForms('if_consequence')
-                  )
-                ),
+                field('consequence', choice($._single_statement, ...conditionalForms('if_consequence'))),
                 optional(field('alternative', $.else_clause))
               ),
               seq(
@@ -2986,7 +2979,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
       argument_list: ($) => choice(seq('(', ')'), $._nonempty_argument_list),
-      _nonempty_argument_list: ($) => seq('(', callArguments($), ')'),
+      _nonempty_argument_list: ($) => seq('(', choice(callArguments($), $._conditional_initializer), ')'),
 
       operator_argument: () =>
         choice(
@@ -3698,7 +3691,11 @@ function conditionValue($) {
  */
 function ifChainPrefix(next, opensBlock) {
   const continuation = seq(field('consequence', sym('_single_statement')), 'else', next);
-  return seq('if', ifConditionHead(), opensBlock ? choice('{', continuation) : optional(continuation));
+  return seq(
+    'if',
+    ifConditionHead(),
+    opensBlock ? choice(seq('{', repeat(sym('_block_item'))), continuation) : optional(continuation)
+  );
 }
 
 function ifConditionHead() {
