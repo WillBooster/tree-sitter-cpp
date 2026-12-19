@@ -444,6 +444,13 @@ mod tests {
 #if defined(__has_feature) && __has_feature(fast) && !__has_feature(slow)
 int fast;
 #endif
+#undef __has_feature
+#if !defined(__has_feature) && !__has_feature(fast)
+#define __has_feature(x) 2
+#endif
+#if __has_feature(fast) == 2
+int fallback;
+#endif
 #if __has_include(<stdio.h>) && !__has_include(<threads.h>)
 int included;
 #endif
@@ -463,6 +470,7 @@ int embedded;
         let selected = project(source, &answers).unwrap();
         for declaration in [
             "int fast;",
+            "int fallback;",
             "int included;",
             "int attributed;",
             "int embedded;",

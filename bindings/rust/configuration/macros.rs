@@ -114,7 +114,7 @@ impl Macros {
     pub(super) fn defined(&mut self, name: &str) -> bool {
         self.lookup(name, false).is_some()
             || OPERATORS.contains(&name)
-            || self.operators.contains(name)
+            || (!self.local.contains_key(name) && self.operators.contains(name))
     }
 
     /// Expands a `#if` condition, replacing `defined` operators and `__has_*` queries with numbers.
@@ -207,6 +207,9 @@ impl Macros {
         let expanded = self.rescan(operand, budget, depth + 1)?;
         let tokens: Vec<_> = expanded.into_iter().map(|item| item.token).collect();
         let key = query_key(&name.text, &tokens).ok_or("Invalid __has_ operand")?;
+        if self.local.contains_key(&name.text) && !OPERATORS.contains(&name.text.as_str()) {
+            return Ok(number(0, name));
+        }
         let value = self.answers.get(&key).copied().unwrap_or(0);
         self.external.insert(key);
         Ok(number(value, name))
