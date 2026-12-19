@@ -1687,7 +1687,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('arguments', $.argument_list)
         ),
       _constructor_initializer_branch: ($) =>
-        choice($.noexcept, $.throw_specifier, seq($._constructor_initializers, optional(','))),
+        choice(...exceptionSpecifiers(), seq($._constructor_initializers, optional(','))),
       _standalone_preproc_directive: ($) =>
         choice($.preproc_include, $.preproc_def, $.preproc_function_def, $.preproc_call),
       ...preprocIf('_in_constructor_initializers', () => sym('_constructor_initializer_branch'), 0, false),
@@ -2084,16 +2084,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _conditional_function_suffix: ($) => choice($.noexcept, $.throw_specifier, $.attribute_specifier),
+      _conditional_function_suffix: ($) => choice(...exceptionSpecifiers(), $.attribute_specifier),
       ...preprocIf('_in_function_suffix', () => sym('_conditional_function_suffix')),
       _function_exception_specification: ($) =>
         choice(
           ...conditionalForms('function_suffix'),
-          seq(choice($.noexcept, $.throw_specifier), repeat(alias($._function_annotation, $.macro_specifier))),
+          seq(choice(...exceptionSpecifiers()), repeat(alias($._function_annotation, $.macro_specifier))),
           seq(
             alias($._declarator_macro_specifier, $.macro_specifier),
             repeat(alias($._function_annotation, $.macro_specifier)),
-            optional(choice($.noexcept, $.throw_specifier))
+            optional(choice(...exceptionSpecifiers()))
           )
         ),
 
@@ -3547,15 +3547,10 @@ function fieldExpressionMember($) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'ms_call_modifier' | '_declaration_specifiers' | '_declarator' | 'compound_statement' | 'try_statement' | 'default_method_clause' | 'delete_method_clause'>>} $
+ * @param {NoInfer<GrammarSymbols<'ms_call_modifier' | '_declarator' | 'compound_statement' | 'try_statement' | 'default_method_clause' | 'delete_method_clause'>>} $
  */
 function functionDefinition($) {
-  const head = [
-    optional($.ms_call_modifier),
-    $._declaration_specifiers,
-    optional(sym('_conditional_declarator_attributes')),
-    optional($.ms_call_modifier),
-  ];
+  const head = [optional($.ms_call_modifier), ...declarationHead(), optional($.ms_call_modifier)];
   return choice(
     seq(...head, field('declarator', $._declarator), field('body', choice($.compound_statement, $.try_statement))),
     seq(
@@ -3612,12 +3607,11 @@ function preprocessorConditionFields() {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'_declaration_specifiers' | 'attribute_specifier' | 'init_declarator' | '_declarator' | 'gnu_asm_expression' | 'ms_call_modifier' | 'ambiguous_declarator'>>} $
+ * @param {NoInfer<GrammarSymbols<'attribute_specifier' | 'init_declarator' | '_declarator' | 'gnu_asm_expression' | 'ms_call_modifier' | 'ambiguous_declarator'>>} $
  */
 function cppDeclaration($) {
   return seq(
-    $._declaration_specifiers,
-    optional(sym('_conditional_declarator_attributes')),
+    ...declarationHead(),
     commaSep1(
       choice(
         field('declarator', declarationItem($)),
@@ -3626,6 +3620,14 @@ function cppDeclaration($) {
     ),
     ';'
   );
+}
+
+function declarationHead() {
+  return [sym('_declaration_specifiers'), optional(sym('_conditional_declarator_attributes'))];
+}
+
+function exceptionSpecifiers() {
+  return [sym('noexcept'), sym('throw_specifier')];
 }
 
 /**
