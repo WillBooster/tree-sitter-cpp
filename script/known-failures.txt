@@ -154,6 +154,7 @@ examples/pysubnettree/SubnetTree_wrap.cc
 examples/qtbase/qmake/main.cpp
 examples/qtbase/src/gui/image/qimagereader.cpp
 examples/qtbase/src/plugins/styles/modernwindows/qwindowsvistastyle.cpp
+examples/qtbase/src/widgets/kernel/qwidgetwindow.cpp
 examples/rocm/projects/miopen/test/gtest/dropout.cpp
 examples/sharplang/src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp
 examples/stdexec/include/stdexec/__detail/__any.hpp
@@ -205,4 +206,6 @@ examples/terminal/src/cascadia/TerminalApp/TerminalTabStatus.h
 examples/terminal/src/cascadia/TerminalApp/TerminalWindow.h
 examples/v8/src/builtins/builtins-array.cc
 examples/v8/src/codegen/riscv/assembler-riscv.cc
+examples/v8/src/compiler/backend/riscv/code-generator-riscv.cc
+examples/v8/src/compiler/bytecode-graph-builder.cc
 examples/vtk/IO/IOSS/vtkIOSSReaderInternal.cxx

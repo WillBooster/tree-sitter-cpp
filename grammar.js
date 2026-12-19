@@ -644,7 +644,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _shared_if_body: ($) => seq(repeat($._block_item), '}'),
+      _shared_if_body: ($) =>
+        seq(repeat($._block_item), choice('}', ...conditionalForms('block_close'), $._if_link_tail)),
 
       // Only what may appear in a function body, so that a statement starting with a name, such as `CHECK(x == y);`,
       // does not also start definitions that bodies never contain.
@@ -755,8 +756,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _if_links: ($) =>
         repeat1(seq('}', 'else', choice(alias($._if_link, $.if_statement), seq('{', repeat($._block_item))))),
       _if_link: ($) => seq('if', ifConditionHead(), '{', repeat($._block_item)),
-      _guarded_if_links: ($) =>
-        seq('{', repeat($._block_item), repeat1(choice(...conditionalForms('if_links'))), repeat($._block_item), '}'),
+      _guarded_if_links: ($) => seq('{', repeat($._block_item), $._if_link_tail),
+      _if_link_tail: ($) =>
+        choice(
+          seq(repeat1(choice(...conditionalForms('if_links'))), repeat($._block_item), '}'),
+          ...conditionalForms('if_close')
+        ),
+      ...singleItemConditionals('if_close', () => seq(sym('_if_links'), '}'), {
+        requireAlternative: true,
+        elseItem: () => seq(optional(sym('_if_links')), '}'),
+      }),
       _field_conditional_item: ($) =>
         conditionalScopeItems('_in_field_declaration_list', $._field_declaration_list_item),
       ...preprocIf('', () => sym('_namespace_conditional_item'), 0, false),
