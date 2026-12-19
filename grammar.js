@@ -427,8 +427,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.expression_keyword_parameter, $.operator_argument],
       [$._declarator, $._argument_initialized_name],
       [$.initializer_pair, $.comma_expression],
-      [$._block_item],
-      [$._block_item, $._non_case_statement],
       [$.expression_statement, $._for_statement_body],
       [$.field_expression, $.template_method, $.template_type],
       [$.field_expression, $.template_method],
@@ -583,16 +581,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _block_item: ($) =>
         choice(
           $._block_statement_item,
-          ...conditionalForms('block'),
-          alias($._split_if, $.if_statement),
-          seq(
-            choice($.if_statement, alias($._split_if, $.if_statement)),
-            repeat1(seq(choice(...conditionalForms('if_alternative')), optional($.else_clause)))
-          )
+          seq(choice(...conditionalForms('block')), optional($.else_clause)),
+          alias($._split_if, $.if_statement)
         ),
-      ...singleItemConditionals('if_alternative', () =>
-        choice(seq(sym('else_clause'), repeat(sym('_block_item'))), repeat1(sym('_block_item')))
-      ),
 
       do_statement: ($, original = missingOriginalRule()) =>
         choice(original, seq('do', field('body', alias($._split_do_body, $.compound_statement)))),
@@ -732,6 +723,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _block_conditional_item: ($) =>
         choice(
           conditionalScopeItems('_in_block', $._block_item),
+          seq($.else_clause, repeat($._block_item)),
           repeat1(seq('}', 'else', alias($._if_link, $.if_statement)))
         ),
       _if_link: ($) => seq('if', ifConditionHead(), '{', repeat($._block_item)),
