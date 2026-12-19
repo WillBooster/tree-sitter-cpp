@@ -427,6 +427,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.expression_keyword_parameter, $.operator_argument],
       [$._declarator, $._argument_initialized_name],
       [$.initializer_pair, $.comma_expression],
+      [$._standalone_macro_line, $._guarded_constructor_name],
       [$._block_item, $._guarded_block],
       [$.expression_statement, $._for_statement_body],
       [$.field_expression, $.template_method, $.template_type],
@@ -1979,6 +1980,31 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       constructor_try_statement: ($) =>
         seq('try', $._constructor_initializers, field('body', $.compound_statement), repeat($._catch_item)),
 
+      ...singleItemConditionals('constructor_head', () => sym('_constructor_head')),
+      _constructor_head: ($) =>
+        seq(
+          repeat($._constructor_specifiers),
+          field(
+            'declarator',
+            choice(
+              $.function_declarator,
+              alias($._annotated_constructor_declarator, $.function_declarator),
+              alias($._guarded_constructor_declarator, $.function_declarator)
+            )
+          ),
+          optional(alias(sym('_macro_case_identifier'), $.macro_specifier)),
+          optional($.field_initializer_list)
+        ),
+      _guarded_constructor_name: ($) => alias(sym('_standalone_macro_call_name'), $.identifier),
+      _guarded_constructor_declarator: ($) =>
+        seq(field('declarator', $._guarded_constructor_name), $._method_declarator_seq),
+      _split_constructor: ($) =>
+        seq(
+          choice(...conditionalForms('constructor_head')),
+          optional($._constructor_initializers),
+          field('body', $.compound_statement)
+        ),
+
       constructor_or_destructor_definition: ($) =>
         seq(
           repeat($._constructor_specifiers),
@@ -2027,8 +2053,31 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _enclosing_class_name: ($) => choice($.identifier, alias(sym('_member_macro_type_name'), $.identifier)),
 
+      _constructor_macro_parameter: ($) =>
+        seq(field('type', $.macro_type_specifier), field('declarator', $.identifier)),
+      _constructor_macro_parameters: ($) =>
+        seq(
+          '(',
+          alias($._constructor_macro_parameter, $.parameter_declaration),
+          optional(seq(',', $._parameter_clause)),
+          ')'
+        ),
       _annotated_constructor_declarator: ($) =>
-        prec.dynamic(4, seq(field('declarator', $._enclosing_class_name), $._method_declarator_seq)),
+        prec.dynamic(
+          4,
+          seq(
+            field('declarator', $._enclosing_class_name),
+            choice(
+              $._method_declarator_seq,
+              prec.right(
+                seq(
+                  field('parameters', alias($._constructor_macro_parameters, $.parameter_list)),
+                  optional(alias(sym('_macro_case_identifier'), $.macro_specifier))
+                )
+              )
+            )
+          )
+        ),
 
       // Outranks the call expression in `X::~X() = default;`, whose assignment reading lexes `default` as an identifier.
       default_method_clause: () => prec.dynamic(12, seq('=', 'default', ';')),
@@ -3572,6 +3621,7 @@ function cppClassMembers($) {
   return [
     $.template_declaration,
     alias($.inline_method_definition, $.function_definition),
+    alias(sym('_split_constructor'), $.function_definition),
     alias($.constructor_or_destructor_definition, $.function_definition),
     alias($.constructor_or_destructor_declaration, $.declaration),
     alias($.operator_cast_definition, $.function_definition),
