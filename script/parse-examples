@@ -77,7 +77,9 @@ clone celestia https://github.com/CelestiaProject/Celestia 0fbdfd81a17144f460da0
 clone sharplang https://github.com/xen2/SharpLang 07902915970ace70c4ee0430a672d25187a75d3a /src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp # MIT
 # A SYCL engine with constructor function-try-blocks.
 clone strata https://github.com/Niko1221/Strata 53f58154dc32c889d34be7ccd2a0985fc4fa97c7 /engine/sycl/src/core/pinned.dp.cpp # MIT
-# A large codebase.
+clone lldb https://github.com/llvm/llvm-project d28af7c654d8db0b68c175db5ce212d74fb5e9bc /lldb/source/Plugins/ScriptInterpreter/Python/PythonReadline.cpp # Apache-2.0 WITH LLVM-exception
+clone pysubnettree https://github.com/zeek/pysubnettree dd7b09cf434b57e19bcf553618dfd0ac46f14a32 /SubnetTree_wrap.cc # BSD-3-Clause
+clone cutlass https://github.com/NVIDIA/cutlass 4c307811cae344367ea98073ae871383bc20cc75 /include/cutlass/cluster_launch.hpp # BSD-3-Clause
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 
 files=$(mktemp)

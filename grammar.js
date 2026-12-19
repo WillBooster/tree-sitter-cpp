@@ -854,10 +854,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             $._declaration_specifiers,
             optional($.ms_call_modifier),
-            choice(...conditionalForms('function_declarator_head')),
+            $._conditional_declarator,
             field('body', choice($.compound_statement, $.try_statement))
           )
         ),
+      _conditional_declarator: ($) =>
+        choice(
+          ...conditionalForms('function_declarator_head'),
+          field('declarator', alias($._conditional_pointer, $.pointer_declarator)),
+          field('declarator', alias($._conditional_reference, $.reference_declarator))
+        ),
+      _conditional_pointer: ($) => seq('*', $._conditional_declarator),
+      _conditional_reference: ($) => seq(choice(...REFERENCE_OPERATORS), $._conditional_declarator),
       ...singleItemConditionals('function_head', () => sym('_conditional_signature')),
       ...singleItemConditionals('function_declarator_head', () =>
         field('declarator', sym('_function_body_declarator'))
@@ -1799,10 +1807,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ';'
         ),
 
+      ...singleItemConditionals('method_specifier', () => sym('storage_class_specifier')),
       inline_method_definition: ($) =>
         seq(
+          optional(seq($.attribute_declaration, choice(...conditionalForms('method_specifier')))),
           $._declaration_specifiers,
           choice(
+            seq($._conditional_declarator, field('body', choice($.compound_statement, $.try_statement))),
             seq(
               field('declarator', $._field_declarator),
               choice(field('body', choice($.compound_statement, $.try_statement)), $.pure_virtual_clause)

@@ -156,6 +156,7 @@ examples/obs-studio/frontend/widgets/OBSBasic_SceneCollections.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneItems.cpp
 examples/obs-studio/frontend/wizards/AutoConfig.cpp
 examples/obs-studio/frontend/wizards/AutoConfigStreamPage.cpp
+examples/pysubnettree/SubnetTree_wrap.cc
 examples/sharplang/src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp
 examples/stdexec/include/stdexec/__detail/__any.hpp
 examples/stdexec/include/stdexec/__detail/__as_awaitable.hpp
