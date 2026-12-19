@@ -875,3 +875,42 @@ __declspec(noinline) int second(void)
     body: (compound_statement
       (return_statement
         (number_literal)))))
+
+================================================================================
+Conditional declarators with branch-local definitions
+================================================================================
+
+MODULE_RESULT
+#if MODERN
+#define FAIL 0
+open_module()
+#else
+load_module()
+#define FAIL
+#endif
+{
+  return FAIL;
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (type_identifier)
+    (preproc_if
+      condition: (identifier)
+      (preproc_def
+        name: (identifier)
+        value: (preproc_arg))
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list))
+      alternative: (preproc_else
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list))
+        (preproc_def
+          name: (identifier))))
+    body: (compound_statement
+      (return_statement
+        (identifier)))))

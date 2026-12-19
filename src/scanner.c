@@ -155,6 +155,7 @@ typedef enum { MACRO_LINE_INVALID, MACRO_LINE_NAME, MACRO_LINE_CALL, MACRO_LINE_
 static MacroLineKind scan_following_macro_line(Scanner *scanner, TSLexer *lexer, bool after_call);
 static MacroLineKind following_boundary_line(Scanner *scanner, TSLexer *lexer);
 static bool declarator_group_follows(Scanner *scanner, TSLexer *lexer);
+static bool scan_group_arm(Scanner *scanner, TSLexer *lexer, char *word, unsigned capacity);
 static bool scan_group_declarator_line(Scanner *scanner, TSLexer *lexer);
 static bool scan_group_directive(TSLexer *lexer, char *word, unsigned capacity);
 static void skip_group_line(TSLexer *lexer);
@@ -974,21 +975,30 @@ static MacroLineKind following_boundary_line(Scanner *scanner, TSLexer *lexer) {
     return lexer->lookahead == '#' && declarator_group_follows(scanner, lexer) ? MACRO_LINE_INVALID : MACRO_LINE_BOUNDARY;
 }
 
-// A conditional group whose every branch is a call `name(...)`, with an unqualified non-keyword name starting its line and
-// balanced arguments, possibly over several lines, ending a line, and which the opening brace of a body follows makes the
-// preceding line the return type of that function rather than a macro statement.
+// A macro on its own line can be the return type. Require one call-shaped declarator per
+// branch and a shared body before suppressing the macro statement boundary.
 static bool declarator_group_follows(Scanner *scanner, TSLexer *lexer) {
-    char word[8];
+    char word[10];
     if (!scan_group_directive(lexer, word, sizeof word) ||
         (strcmp(word, "if") != 0 && strcmp(word, "ifdef") != 0 && strcmp(word, "ifndef") != 0)) return false;
-    for (;;) {
-        skip_group_line(lexer);
-        if (!scan_group_declarator_line(scanner, lexer) || !scan_group_directive(lexer, word, sizeof word)) return false;
-        if (strcmp(word, "endif") == 0) break;
-        if (strcmp(word, "else") != 0 && strncmp(word, "elif", 4) != 0) return false;
-    }
+    do {
+        if (!scan_group_arm(scanner, lexer, word, sizeof word)) return false;
+    } while (strcmp(word, "endif") != 0);
     skip_group_line(lexer);
     return lexer->lookahead == '{';
+}
+
+static bool scan_group_arm(Scanner *scanner, TSLexer *lexer, char *word, unsigned capacity) {
+    bool has_declarator = false;
+    do {
+        skip_group_line(lexer);
+        if (lexer->lookahead != '#') {
+            if (has_declarator || !scan_group_declarator_line(scanner, lexer)) return false;
+            has_declarator = true;
+        }
+        if (!scan_group_directive(lexer, word, capacity) || strncmp(word, "if", 2) == 0) return false;
+    } while (strcmp(word, "endif") != 0 && strcmp(word, "else") != 0 && strncmp(word, "elif", 4) != 0);
+    return has_declarator;
 }
 
 static bool scan_group_declarator_line(Scanner *scanner, TSLexer *lexer) {

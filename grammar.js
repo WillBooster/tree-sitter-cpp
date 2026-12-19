@@ -859,9 +859,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
       ...singleItemConditionals('function_head', () => sym('_conditional_signature')),
-      ...singleItemConditionals('function_declarator_head', () =>
-        field('declarator', sym('_function_body_declarator'))
-      ),
+      ...singleItemConditionals('function_declarator_head', () => sym('_conditional_declarator')),
+      _conditional_declarator: ($) =>
+        seq(
+          repeat($._standalone_preproc_directive),
+          field('declarator', sym('_function_body_declarator')),
+          repeat($._standalone_preproc_directive)
+        ),
       _conditional_signature: ($) =>
         seq(
           optional($.ms_call_modifier),

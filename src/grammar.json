@@ -30588,12 +30588,8 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "FIELD",
-              "name": "declarator",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_function_body_declarator"
-              }
+              "type": "SYMBOL",
+              "name": "_conditional_declarator"
             },
             {
               "type": "CHOICE",
@@ -30690,12 +30686,8 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "FIELD",
-              "name": "declarator",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_function_body_declarator"
-              }
+              "type": "SYMBOL",
+              "name": "_conditional_declarator"
             },
             {
               "type": "CHOICE",
@@ -30767,12 +30759,8 @@
           "value": "#else"
         },
         {
-          "type": "FIELD",
-          "name": "declarator",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_function_body_declarator"
-          }
+          "type": "SYMBOL",
+          "name": "_conditional_declarator"
         }
       ]
     },
@@ -30812,12 +30800,8 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "FIELD",
-              "name": "declarator",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_function_body_declarator"
-              }
+              "type": "SYMBOL",
+              "name": "_conditional_declarator"
             },
             {
               "type": "CHOICE",
@@ -30905,12 +30889,8 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "FIELD",
-              "name": "declarator",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_function_body_declarator"
-              }
+              "type": "SYMBOL",
+              "name": "_conditional_declarator"
             },
             {
               "type": "CHOICE",
@@ -30957,6 +30937,33 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    "_conditional_declarator": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_standalone_preproc_directive"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_function_body_declarator"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_standalone_preproc_directive"
+          }
         }
       ]
     },
