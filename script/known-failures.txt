@@ -43,11 +43,11 @@ examples/godot/scene/main/scene_tree.cpp
 examples/godot/scene/main/scene_tree_fti.cpp
 examples/godot/scene/main/scene_tree_fti_tests.cpp
 examples/godot/scene/main/viewport.cpp
+examples/godot/thirdparty/tinyexr/tinyexr.h
 examples/json/include/nlohmann/detail/conversions/from_json.hpp
 examples/json/include/nlohmann/detail/conversions/to_chars.hpp
 examples/json/include/nlohmann/detail/conversions/to_json.hpp
 examples/json/include/nlohmann/detail/exceptions.hpp
-examples/json/include/nlohmann/detail/input/binary_reader.hpp
 examples/json/include/nlohmann/detail/input/input_adapters.hpp
 examples/json/include/nlohmann/detail/iterators/iter_impl.hpp
 examples/json/include/nlohmann/detail/iterators/iteration_proxy.hpp
@@ -124,8 +124,8 @@ examples/llvm/llvm/lib/Support/rpmalloc/rpmalloc.h
 examples/mariadb/sql/sql_prepare.cc
 examples/mariadb/storage/connect/filamvct.cpp
 examples/mesa/src/gallium/auxiliary/util/u_framebuffer.h
+examples/mysql/extra/boost/boost_1_92_0/boost/leaf/on_error.hpp
 examples/mysql/extra/boost/boost_1_92_0/boost/multiprecision/cpp_int/bitwise.hpp
-examples/mysql/storage/ndb/src/kernel/blocks/thrman.cpp
 examples/node-packer/current/src/large_pages/node_large_page.cc
 examples/obs-studio/frontend/OBSApp.cpp
 examples/obs-studio/frontend/api/obs-frontend-api.h

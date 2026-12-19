@@ -58,7 +58,7 @@ clone arrayfire https://github.com/arrayfire/arrayfire b11d7007980bee208f8e1c89d
 # A Qt application. Its Objective-C++ headers are left out.
 clone obs-studio https://github.com/obsproject/obs-studio d6101e1a8a38447f10eddc434c30f347ea827452 /frontend '!/frontend/utility/OBSSparkle.hpp' '!/frontend/utility/OBSUpdateDelegate.h' # GPL-2.0
 # A game engine application with its own reflection macros.
-clone godot https://github.com/godotengine/godot 5ba7e0ac415f3c73859c42241a0c4c174f7d29a1 /core/object /scene/main /drivers/gles3/storage/render_scene_buffers_gles3.cpp # MIT
+clone godot https://github.com/godotengine/godot 5ba7e0ac415f3c73859c42241a0c4c174f7d29a1 /core/object /scene/main /drivers/gles3/storage/render_scene_buffers_gles3.cpp /thirdparty/tinyexr/tinyexr.h # MIT and BSD-3-Clause
 # A Windows application in MSVC style with C++/WinRT.
 clone terminal https://github.com/microsoft/terminal 69aede5a3f336606336cb0bbee758559a2680221 /src/cascadia/TerminalApp # MIT
 # C++20 coroutines.
@@ -82,9 +82,9 @@ clone strata https://github.com/Niko1221/Strata 53f58154dc32c889d34be7ccd2a0985f
 clone lldb https://github.com/llvm/llvm-project d28af7c654d8db0b68c175db5ce212d74fb5e9bc /lldb/source/Plugins/ScriptInterpreter/Python/PythonReadline.cpp # Apache-2.0 WITH LLVM-exception
 clone pysubnettree https://github.com/zeek/pysubnettree dd7b09cf434b57e19bcf553618dfd0ac46f14a32 /SubnetTree_wrap.cc # BSD-3-Clause
 clone cutlass https://github.com/NVIDIA/cutlass 4c307811cae344367ea98073ae871383bc20cc75 /include/cutlass/cluster_launch.hpp /include/cute/arch/mma_sm90.hpp # BSD-3-Clause
-clone libreoffice https://github.com/LibreOffice/core cc118b7f61cf060ab070af74ccd37b9f3c051767 /sd/source/ui/view/sdview4.cxx # MPL-2.0
+clone libreoffice https://github.com/LibreOffice/core cc118b7f61cf060ab070af74ccd37b9f3c051767 /sd/source/ui/view/sdview4.cxx /editeng/source/editeng/editdoc.cxx # MPL-2.0
 clone mariadb https://github.com/MariaDB/server 852f8fbf99c8bcbeac9e87154bdfa46bd220e73e /sql/sql_prepare.cc /storage/connect/filamvct.cpp # GPL-2.0
-clone mysql https://github.com/mysql/mysql-server 4573da3722ad8cb3395b032b06f990226dd2db4d /extra/boost/boost_1_92_0/boost/multiprecision/cpp_int/bitwise.hpp /storage/ndb/src/kernel/blocks/thrman.cpp /extra/boost/boost_1_92_0/boost/wave/util/macro_definition.hpp # BSL-1.0 and GPL-2.0-only
+clone mysql https://github.com/mysql/mysql-server 4573da3722ad8cb3395b032b06f990226dd2db4d /extra/boost/boost_1_92_0/boost/multiprecision/cpp_int/bitwise.hpp /storage/ndb/src/kernel/blocks/thrman.cpp /extra/boost/boost_1_92_0/boost/wave/util/macro_definition.hpp /extra/boost/boost_1_92_0/boost/exception/diagnostic_information.hpp /extra/boost/boost_1_92_0/boost/leaf/on_error.hpp # BSL-1.0 and GPL-2.0-only
 clone v8 https://github.com/v8/v8 d98a9ca1e6984b4bad447df45baf2ffbd23e99fc /src/codegen/riscv/assembler-riscv.cc /src/builtins/builtins-array.cc # BSD-3-Clause
 clone qtbase https://github.com/qt/qtbase 0d46e2a52ce8bf61ed1f72f238bd22abf0c5d5d9 /qmake/main.cpp /src/gui/image/qimagereader.cpp /util/accessibilityinspector/main.cpp # GPL-3.0-only WITH Qt-GPL-exception-1.0 and GPL-3.0-only
 clone rocm https://github.com/ROCm/rocm-libraries 4dead361ce230a277899c5b757b178ab1b6a6911 /projects/composablekernel/example/ck_tile/03_gemm/gemm_basic.cpp /projects/composablekernel/library/include/ck/library/tensor_operation_instance/gpu/avg_pool3d_bwd.hpp # MIT
