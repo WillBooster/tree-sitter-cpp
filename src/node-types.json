@@ -3225,7 +3225,7 @@
       },
       "condition": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "parenthesized_expression",
@@ -7505,6 +7505,10 @@
           {
             "type": "condition_clause",
             "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
           }
         ]
       },
@@ -7832,6 +7836,10 @@
         "types": [
           {
             "type": "condition_clause",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
             "named": true
           }
         ]
@@ -8586,6 +8594,10 @@
         "types": [
           {
             "type": "condition_clause",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
             "named": true
           }
         ]

@@ -581,15 +581,31 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _block_item: ($) =>
         choice($._block_statement_item, ...conditionalForms('block'), alias($._split_if, $.if_statement)),
 
-      ...singleItemConditionals('if_head', () => seq('if', ifConditionHead())),
+      do_statement: ($, original = missingOriginalRule()) =>
+        choice(original, seq('do', field('body', alias($._split_do_body, $.compound_statement)))),
+      _split_do_body: ($) => seq('{', repeat($._block_item), choice(...conditionalForms('do_tail'))),
+      ...singleItemConditionals('do_tail', () => sym('_do_tail')),
+      _do_tail: ($) => seq(repeat($._block_item), '}', 'while', field('condition', $.parenthesized_expression), ';'),
+
+      ...singleItemConditionals('if_head', () => sym('_if_head_branch')),
+      _if_head_branch: ($) =>
+        choice(seq(repeat($._block_item), 'if', ifConditionHead()), ...conditionalForms('if_head')),
+      ...singleItemConditionals('if_open', () => seq('if', ifConditionHead(), '{'), true),
       _split_if: ($) =>
         prec.right(
           seq(
-            choice(...conditionalForms('if_head')),
-            field('consequence', $._single_statement),
+            choice(
+              seq(choice(...conditionalForms('if_head')), field('consequence', $._single_statement)),
+              seq(
+                choice(...conditionalForms('if_open')),
+                field('consequence', alias($._shared_if_body, $.compound_statement))
+              )
+            ),
             optional(field('alternative', $.else_clause))
           )
         ),
+
+      _shared_if_body: ($) => seq(repeat($._block_item), '}'),
 
       // Only what may appear in a function body, so that a statement starting with a name, such as `CHECK(x == y);`,
       // does not also start definitions that bodies never contain.
@@ -3567,22 +3583,18 @@ function leadingCallAnnotation($) {
 /**
  * @param {string} context
  * @param {() => Rule} item
+ * @param {boolean} [requireElse]
  * @returns {Record<string, () => Rule>}
  */
-function singleItemConditionals(context, item) {
+function singleItemConditionals(context, item, requireElse = false) {
   const suffix = '_in_' + context;
-  const arm = () =>
-    seq(
-      item(),
-      optional(
-        field(
-          'alternative',
-          choice(
-            ...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) => alias(sym(name + suffix), sym(name)))
-          )
-        )
-      )
+  const arm = () => {
+    const alternative = field(
+      'alternative',
+      choice(...['preproc_else', 'preproc_elif', 'preproc_elifdef'].map((name) => alias(sym(name + suffix), sym(name))))
     );
+    return seq(item(), requireElse ? alternative : optional(alternative));
+  };
   return {
     ['preproc_if' + suffix]: () =>
       seq(preprocessor('if'), ...preprocessorConditionFields(), arm(), preprocessor('endif')),
