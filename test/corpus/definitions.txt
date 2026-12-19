@@ -914,3 +914,63 @@ load_module()
     body: (compound_statement
       (return_statement
         (identifier)))))
+
+================================================================================
+Conditional attributes and exception specifications keep the shared function body
+================================================================================
+
+int
+#if FAST
+__attribute__((hot))
+#else
+__attribute__((cold))
+#endif
+__attribute__((noinline))
+load() {}
+
+struct Handler {
+  int operator()()
+#if LEGACY
+#else
+  noexcept(T::safe)
+#endif
+  {}
+};
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    (preproc_if
+      condition: (identifier)
+      (attribute_specifier
+        (argument_list
+          (identifier)))
+      alternative: (preproc_else
+        (attribute_specifier
+          (argument_list
+            (identifier)))))
+    (attribute_specifier
+      (argument_list
+        (identifier)))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement))
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (function_definition
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (operator_name)
+          parameters: (parameter_list)
+          (preproc_if
+            condition: (identifier)
+            alternative: (preproc_else
+              (noexcept
+                (qualified_identifier
+                  scope: (namespace_identifier)
+                  name: (identifier))))))
+        body: (compound_statement)))))

@@ -83,12 +83,20 @@ clone pysubnettree https://github.com/zeek/pysubnettree dd7b09cf434b57e19bcf5536
 clone cutlass https://github.com/NVIDIA/cutlass 4c307811cae344367ea98073ae871383bc20cc75 /include/cutlass/cluster_launch.hpp /include/cute/arch/mma_sm90.hpp # BSD-3-Clause
 clone libreoffice https://github.com/LibreOffice/core cc118b7f61cf060ab070af74ccd37b9f3c051767 /sd/source/ui/view/sdview4.cxx # MPL-2.0
 clone mariadb https://github.com/MariaDB/server 852f8fbf99c8bcbeac9e87154bdfa46bd220e73e /sql/sql_prepare.cc /storage/connect/filamvct.cpp # GPL-2.0
-clone mysql https://github.com/mysql/mysql-server 4573da3722ad8cb3395b032b06f990226dd2db4d /extra/boost/boost_1_92_0/boost/multiprecision/cpp_int/bitwise.hpp /storage/ndb/src/kernel/blocks/thrman.cpp # BSL-1.0
+clone mysql https://github.com/mysql/mysql-server 4573da3722ad8cb3395b032b06f990226dd2db4d /extra/boost/boost_1_92_0/boost/multiprecision/cpp_int/bitwise.hpp /storage/ndb/src/kernel/blocks/thrman.cpp # BSL-1.0 and GPL-2.0-only
 clone v8 https://github.com/v8/v8 d98a9ca1e6984b4bad447df45baf2ffbd23e99fc /src/codegen/riscv/assembler-riscv.cc /src/builtins/builtins-array.cc # BSD-3-Clause
 clone qtbase https://github.com/qt/qtbase 0d46e2a52ce8bf61ed1f72f238bd22abf0c5d5d9 /qmake/main.cpp /src/gui/image/qimagereader.cpp /util/accessibilityinspector/main.cpp # GPL-3.0-only WITH Qt-GPL-exception-1.0 and GPL-3.0-only
 clone rocm https://github.com/ROCm/rocm-libraries 4dead361ce230a277899c5b757b178ab1b6a6911 /projects/composablekernel/example/ck_tile/03_gemm/gemm_basic.cpp # MIT
 clone vtk https://github.com/Kitware/VTK 4591af0eb4c1549b77a59de95d79f21d43834cc6 /IO/IOSS/vtkIOSSReaderInternal.cxx # BSD-3-Clause
 clone kodi https://github.com/xbmc/xbmc f991faa072ff2fd0d2387425bfbdb413647bbd0e /xbmc/cores/AudioEngine/Utils/AEPackIEC61937.cpp /xbmc/filesystem/FileFactory.cpp # GPL-2.0-or-later
+# Functions with conditional attributes and exception specifications.
+clone cib https://github.com/tbfleming/cib 51a7e96207d21dd7e91f1abc74ea3cf81b458e9c /src/cxa_new_delete.cpp # MIT
+clone mesa https://github.com/lfdevs/mesa-for-android-container 77b8afa883310c73e74a17f3a0037c4d89848a50 /src/gallium/auxiliary/util/u_framebuffer.h # MIT
+clone node-packer https://github.com/pmq20/node-packer 12c46c6e44fbc14d9ee645ebd17d5296b324f7e0 /current/src/large_pages/node_large_page.cc # MIT
+clone openmw https://github.com/OpenMW/openmw 14494349d01be8e809ef58c27fb570a9a6d4dd53 /extern/sol3/sol/function_types_stateful.hpp /extern/sol3/sol/function_types_stateless.hpp # MIT
+# A browser with inline bodies selected by build flags.
+clone firefox https://github.com/mozilla-firefox/firefox ac8fd43fe1a87308d30ba1faab5f6a2c3cb33f68 /layout/generic/nsImageFrame.h /dom/quota/ActorsChild.h /dom/indexedDB/IDBCursor.h /dom/indexedDB/IDBRequest.h # MPL-2.0
+# A large codebase.
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 
 files=$(mktemp)
