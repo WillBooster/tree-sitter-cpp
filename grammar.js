@@ -859,6 +859,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             field('body', choice($.compound_statement, $.try_statement))
           )
         ),
+      ...singleItemConditionals('function_end', () => choice(';', field('body', sym('compound_statement')))),
       ...singleItemConditionals('function_head', () => sym('_conditional_signature')),
       ...singleItemConditionals('function_declarator_head', () => sym('_conditional_declarator')),
       _conditional_declarator: ($) =>
@@ -1810,7 +1811,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(
             seq(
               field('declarator', $._field_declarator),
-              choice(field('body', choice($.compound_statement, $.try_statement)), $.pure_virtual_clause)
+              choice(
+                field('body', choice($.compound_statement, $.try_statement)),
+                ...conditionalForms('function_end'),
+                $.pure_virtual_clause
+              )
             ),
             seq(
               field('declarator', sym('_method_body_declarator')),
@@ -3552,7 +3557,11 @@ function functionDefinition($) {
     optional($.ms_call_modifier),
   ];
   return choice(
-    seq(...head, field('declarator', $._declarator), field('body', choice($.compound_statement, $.try_statement))),
+    seq(
+      ...head,
+      field('declarator', $._declarator),
+      choice(field('body', choice($.compound_statement, $.try_statement)), ...conditionalForms('function_end'))
+    ),
     seq(
       ...head,
       field('declarator', sym('_function_body_declarator')),

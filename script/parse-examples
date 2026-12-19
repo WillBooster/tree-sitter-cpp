@@ -83,6 +83,8 @@ clone cib https://github.com/tbfleming/cib 51a7e96207d21dd7e91f1abc74ea3cf81b458
 clone mesa https://github.com/lfdevs/mesa-for-android-container 77b8afa883310c73e74a17f3a0037c4d89848a50 /src/gallium/auxiliary/util/u_framebuffer.h # MIT
 clone node-packer https://github.com/pmq20/node-packer 12c46c6e44fbc14d9ee645ebd17d5296b324f7e0 /current/src/large_pages/node_large_page.cc # MIT
 clone openmw https://github.com/OpenMW/openmw 14494349d01be8e809ef58c27fb570a9a6d4dd53 /extern/sol3/sol/function_types_stateful.hpp /extern/sol3/sol/function_types_stateless.hpp # MIT
+# A browser with inline bodies selected by build flags.
+clone firefox https://github.com/mozilla-firefox/firefox ac8fd43fe1a87308d30ba1faab5f6a2c3cb33f68 /layout/generic/nsImageFrame.h /dom/quota/ActorsChild.h /dom/indexedDB/IDBCursor.h /dom/indexedDB/IDBRequest.h # MPL-2.0
 # A large codebase.
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 
