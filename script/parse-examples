@@ -80,12 +80,13 @@ clone sharplang https://github.com/xen2/SharpLang 07902915970ace70c4ee0430a672d2
 clone strata https://github.com/Niko1221/Strata 53f58154dc32c889d34be7ccd2a0985fc4fa97c7 /engine/sycl/src/core/pinned.dp.cpp # MIT
 clone lldb https://github.com/llvm/llvm-project d28af7c654d8db0b68c175db5ce212d74fb5e9bc /lldb/source/Plugins/ScriptInterpreter/Python/PythonReadline.cpp # Apache-2.0 WITH LLVM-exception
 clone pysubnettree https://github.com/zeek/pysubnettree dd7b09cf434b57e19bcf553618dfd0ac46f14a32 /SubnetTree_wrap.cc # BSD-3-Clause
-clone cutlass https://github.com/NVIDIA/cutlass 4c307811cae344367ea98073ae871383bc20cc75 /include/cutlass/cluster_launch.hpp # BSD-3-Clause
+clone cutlass https://github.com/NVIDIA/cutlass 4c307811cae344367ea98073ae871383bc20cc75 /include/cutlass/cluster_launch.hpp /include/cute/arch/mma_sm90.hpp # BSD-3-Clause
 clone libreoffice https://github.com/LibreOffice/core cc118b7f61cf060ab070af74ccd37b9f3c051767 /sd/source/ui/view/sdview4.cxx # MPL-2.0
 clone mariadb https://github.com/MariaDB/server 852f8fbf99c8bcbeac9e87154bdfa46bd220e73e /sql/sql_prepare.cc /storage/connect/filamvct.cpp # GPL-2.0
 clone mysql https://github.com/mysql/mysql-server 4573da3722ad8cb3395b032b06f990226dd2db4d /extra/boost/boost_1_92_0/boost/multiprecision/cpp_int/bitwise.hpp # BSL-1.0
 clone v8 https://github.com/v8/v8 d98a9ca1e6984b4bad447df45baf2ffbd23e99fc /src/codegen/riscv/assembler-riscv.cc # BSD-3-Clause
-clone qtbase https://github.com/qt/qtbase 0d46e2a52ce8bf61ed1f72f238bd22abf0c5d5d9 /qmake/main.cpp /src/gui/image/qimagereader.cpp # GPL-3.0-only WITH Qt-GPL-exception-1.0 and GPL-3.0-only
+clone qtbase https://github.com/qt/qtbase 0d46e2a52ce8bf61ed1f72f238bd22abf0c5d5d9 /qmake/main.cpp /src/gui/image/qimagereader.cpp /util/accessibilityinspector/main.cpp # GPL-3.0-only WITH Qt-GPL-exception-1.0 and GPL-3.0-only
+clone rocm https://github.com/ROCm/rocm-libraries 4dead361ce230a277899c5b757b178ab1b6a6911 /projects/composablekernel/example/ck_tile/03_gemm/gemm_basic.cpp # MIT
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 
 files=$(mktemp)

@@ -146,7 +146,6 @@ examples/obs-studio/frontend/widgets/OBSBasicPreview.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_Docks.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_MainControls.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_Preview.cpp
-examples/obs-studio/frontend/widgets/OBSBasic_Profiles.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneCollections.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneItems.cpp
 examples/pysubnettree/SubnetTree_wrap.cc

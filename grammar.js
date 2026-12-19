@@ -427,6 +427,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.expression_keyword_parameter, $.operator_argument],
       [$._declarator, $._argument_initialized_name],
       [$.initializer_pair, $.comma_expression],
+      [$._block_item],
       [$._block_item, $._non_case_statement],
       [$.expression_statement, $._for_statement_body],
       [$.field_expression, $.template_method, $.template_type],
@@ -584,7 +585,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $._block_statement_item,
           ...conditionalForms('block'),
           alias($._split_if, $.if_statement),
-          seq($.if_statement, choice(...conditionalForms('if_alternative')), optional($.else_clause))
+          seq(
+            choice($.if_statement, alias($._split_if, $.if_statement)),
+            repeat1(seq(choice(...conditionalForms('if_alternative')), optional($.else_clause)))
+          )
         ),
       ...singleItemConditionals('if_alternative', () => seq(sym('else_clause'), repeat(sym('_block_item')))),
 
