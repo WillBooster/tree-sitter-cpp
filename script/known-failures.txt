@@ -108,7 +108,6 @@ examples/json/tests/thirdparty/Fuzzer/FuzzerInterface.h
 examples/json/tests/thirdparty/Fuzzer/FuzzerTracePC.cpp
 examples/json/tests/thirdparty/doctest/doctest.h
 examples/leveldb/include/leveldb/c.h
-examples/leveldb/include/leveldb/env.h
 examples/llvm/llvm/include/llvm/ADT/ArrayRef.h
 examples/llvm/llvm/include/llvm/ADT/GenericUniformityImpl.h
 examples/llvm/llvm/include/llvm/ADT/PointerEmbeddedInt.h
@@ -127,6 +126,8 @@ examples/llvm/llvm/lib/Support/RandomNumberGenerator.cpp
 examples/llvm/llvm/lib/Support/raw_socket_stream.cpp
 examples/llvm/llvm/lib/Support/regex_impl.h
 examples/llvm/llvm/lib/Support/rpmalloc/rpmalloc.h
+examples/mesa/src/gallium/auxiliary/util/u_framebuffer.h
+examples/node-packer/current/src/large_pages/node_large_page.cc
 examples/obs-studio/frontend/OBSApp.cpp
 examples/obs-studio/frontend/api/obs-frontend-api.h
 examples/obs-studio/frontend/components/OBSSourceLabel.cpp
