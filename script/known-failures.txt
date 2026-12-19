@@ -114,11 +114,9 @@ examples/llvm/llvm/include/llvm/ADT/GenericUniformityImpl.h
 examples/llvm/llvm/include/llvm/ADT/PointerEmbeddedInt.h
 examples/llvm/llvm/include/llvm/ADT/iterator_range.h
 examples/llvm/llvm/lib/Support/APInt.cpp
-examples/llvm/llvm/lib/Support/Caching.cpp
 examples/llvm/llvm/lib/Support/CommandLine.cpp
 examples/llvm/llvm/lib/Support/DenseMap.cpp
 examples/llvm/llvm/lib/Support/ErrorHandling.cpp
-examples/llvm/llvm/lib/Support/FileUtilities.cpp
 examples/llvm/llvm/lib/Support/MD5.cpp
 examples/llvm/llvm/lib/Support/MemAlloc.cpp
 examples/llvm/llvm/lib/Support/Parallel.cpp

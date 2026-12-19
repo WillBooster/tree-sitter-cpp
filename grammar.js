@@ -578,7 +578,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._annotated_function_definition, $.function_definition)
         ),
 
-      _block_item: ($) => choice($._block_statement_item, ...conditionalForms('block')),
+      _block_item: ($) =>
+        choice($._block_statement_item, ...conditionalForms('block'), alias($._split_if, $.if_statement)),
+
+      ...singleItemConditionals('if_head', () => seq('if', ifConditionHead())),
+      _split_if: ($) =>
+        prec.right(
+          seq(
+            choice(...conditionalForms('if_head')),
+            field('consequence', $._single_statement),
+            optional(field('alternative', $.else_clause))
+          )
+        ),
 
       // Only what may appear in a function body, so that a statement starting with a name, such as `CHECK(x == y);`,
       // does not also start definitions that bodies never contain.
@@ -2378,7 +2389,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             'if',
             choice(
               seq(
-                ifConditionHead($),
+                ifConditionHead(),
                 field('consequence', choice($._single_statement, ...conditionalForms('if_consequence'))),
                 optional(field('alternative', $.else_clause))
               ),
@@ -3636,9 +3647,8 @@ function conditionValue($) {
   return choice($.expression, $.comma_expression, alias($.condition_declaration, $.declaration));
 }
 
-/** @param {NoInfer<GrammarSymbols<'condition_clause'>>} $ */
-function ifConditionHead($) {
-  return seq(optional('constexpr'), field('condition', $.condition_clause));
+function ifConditionHead() {
+  return seq(optional('constexpr'), field('condition', sym('condition_clause')));
 }
 
 function constevalHead() {

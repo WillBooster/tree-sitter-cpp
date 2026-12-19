@@ -5096,6 +5096,20 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -7117,7 +7131,7 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -7130,6 +7144,10 @@
           },
           {
             "type": "char_literal",
+            "named": true
+          },
+          {
+            "type": "condition_clause",
             "named": true
           },
           {
@@ -7480,6 +7498,16 @@
           }
         ]
       },
+      "condition": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "condition_clause",
+            "named": true
+          }
+        ]
+      },
       "declarator": {
         "multiple": false,
         "required": false,
@@ -7798,6 +7826,16 @@
     "type": "preproc_else",
     "named": true,
     "fields": {
+      "condition": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "condition_clause",
+            "named": true
+          }
+        ]
+      },
       "declarator": {
         "multiple": false,
         "required": false,
@@ -8175,7 +8213,7 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -8188,6 +8226,10 @@
           },
           {
             "type": "char_literal",
+            "named": true
+          },
+          {
+            "type": "condition_clause",
             "named": true
           },
           {
@@ -8534,6 +8576,16 @@
           },
           {
             "type": "preproc_else",
+            "named": true
+          }
+        ]
+      },
+      "condition": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "condition_clause",
             "named": true
           }
         ]
