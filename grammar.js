@@ -854,7 +854,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             $._declaration_specifiers,
             optional($.ms_call_modifier),
-            choice(...conditionalForms('function_declarator_head')),
+            choice(
+              ...conditionalForms('function_declarator_head'),
+              seq($._conditional_attributes, repeat($.attribute_specifier), field('declarator', $._declarator))
+            ),
             field('body', choice($.compound_statement, $.try_statement))
           )
         ),
@@ -2078,8 +2081,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
+      ...preprocIf('_in_function_exception', () => sym('noexcept'), 0, false),
       _function_exception_specification: ($) =>
         choice(
+          ...conditionalForms('function_exception'),
           seq(choice($.noexcept, $.throw_specifier), repeat(alias($._function_annotation, $.macro_specifier))),
           seq(
             alias($._declarator_macro_specifier, $.macro_specifier),

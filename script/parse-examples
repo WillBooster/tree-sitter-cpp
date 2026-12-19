@@ -78,6 +78,9 @@ clone celestia https://github.com/CelestiaProject/Celestia 0fbdfd81a17144f460da0
 clone sharplang https://github.com/xen2/SharpLang 07902915970ace70c4ee0430a672d25187a75d3a /src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp # MIT
 # A SYCL engine with constructor function-try-blocks.
 clone strata https://github.com/Niko1221/Strata 53f58154dc32c889d34be7ccd2a0985fc4fa97c7 /engine/sycl/src/core/pinned.dp.cpp # MIT
+# Functions with conditional attributes and exception specifications.
+clone node-packer https://github.com/pmq20/node-packer 12c46c6e44fbc14d9ee645ebd17d5296b324f7e0 /current/src/large_pages/node_large_page.cc # MIT
+clone openmw https://github.com/OpenMW/openmw 14494349d01be8e809ef58c27fb570a9a6d4dd53 /extern/sol3/sol/function_types_stateful.hpp /extern/sol3/sol/function_types_stateless.hpp # MIT
 # A large codebase.
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 
