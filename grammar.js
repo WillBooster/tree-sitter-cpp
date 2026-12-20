@@ -767,11 +767,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         repeat1(seq('}', 'else', choice(alias($._if_link, $.if_statement), seq('{', repeat($._block_item))))),
       _if_link: ($) => seq('if', ifConditionHead(), '{', repeat($._block_item)),
       _guarded_if_links: ($) => seq('{', repeat($._block_item), $._if_link_tail),
-      _if_link_tail: ($) =>
-        choice(
-          seq(repeat1(choice(...conditionalForms('if_links'))), repeat($._block_item), '}'),
-          ...conditionalForms('if_close')
-        ),
+      _if_link_tail: ($) => {
+        const links = choice(...conditionalForms('if_links'));
+        return choice(seq(links, repeat(choice($._block_item, links)), '}'), ...conditionalForms('if_close'));
+      },
       ...singleItemConditionals('if_close', () => seq(sym('_if_links'), '}'), {
         requireAlternative: true,
         elseItem: () => seq(optional(sym('_if_links')), '}'),
