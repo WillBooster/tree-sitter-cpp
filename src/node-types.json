@@ -1058,6 +1058,10 @@
           "named": true
         },
         {
+          "type": "preproc_arg",
+          "named": true
+        },
+        {
           "type": "preproc_defined",
           "named": true
         },
@@ -1071,6 +1075,10 @@
         },
         {
           "type": "primitive_type",
+          "named": true
+        },
+        {
+          "type": "raw_string_literal",
           "named": true
         },
         {
@@ -5090,7 +5098,7 @@
       },
       "consequence": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "preproc_if",
@@ -5640,7 +5648,7 @@
       },
       "name": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "identifier",
@@ -5654,6 +5662,16 @@
     "type": "macro_type_specifier",
     "named": true,
     "fields": {
+      "arguments": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "argument_list",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
@@ -5666,7 +5684,7 @@
       },
       "type": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "type_descriptor",
@@ -6460,6 +6478,10 @@
         "required": true,
         "types": [
           {
+            "type": "macro_type_specifier",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }
@@ -6710,7 +6732,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
@@ -6742,11 +6764,27 @@
           "named": true
         },
         {
+          "type": "initializer_list",
+          "named": true
+        },
+        {
+          "type": "initializer_pair",
+          "named": true
+        },
+        {
           "type": "number_literal",
           "named": true
         },
         {
+          "type": "parameter_declaration",
+          "named": true
+        },
+        {
           "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "preproc_arg",
           "named": true
         },
         {
@@ -6758,7 +6796,15 @@
           "named": true
         },
         {
+          "type": "raw_string_literal",
+          "named": true
+        },
+        {
           "type": "template_function",
+          "named": true
+        },
+        {
+          "type": "type_descriptor",
           "named": true
         },
         {
@@ -6873,7 +6919,7 @@
     "fields": {
       "declarator": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "_declarator",
@@ -6924,6 +6970,10 @@
         },
         {
           "type": "ms_pointer_modifier",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
           "named": true
         },
         {
@@ -7304,6 +7354,10 @@
           "named": true
         },
         {
+          "type": "explicit_function_specifier",
+          "named": true
+        },
+        {
           "type": "explicit_object_parameter_declaration",
           "named": true
         },
@@ -7650,6 +7704,10 @@
           "named": true
         },
         {
+          "type": "explicit_function_specifier",
+          "named": true
+        },
+        {
           "type": "explicit_object_parameter_declaration",
           "named": true
         },
@@ -7965,6 +8023,10 @@
         },
         {
           "type": "enumerator",
+          "named": true
+        },
+        {
+          "type": "explicit_function_specifier",
           "named": true
         },
         {
@@ -8392,6 +8454,10 @@
           "named": true
         },
         {
+          "type": "explicit_function_specifier",
+          "named": true
+        },
+        {
           "type": "explicit_object_parameter_declaration",
           "named": true
         },
@@ -8735,6 +8801,10 @@
         },
         {
           "type": "enumerator",
+          "named": true
+        },
+        {
+          "type": "explicit_function_specifier",
           "named": true
         },
         {
@@ -9177,10 +9247,25 @@
   {
     "type": "reference_declarator",
     "named": true,
-    "fields": {},
+    "fields": {
+      "declarator": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "pointer_declarator",
+            "named": true
+          },
+          {
+            "type": "reference_declarator",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "_declarator",
@@ -9196,6 +9281,14 @@
         },
         {
           "type": "ms_call_modifier",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
           "named": true
         },
         {
