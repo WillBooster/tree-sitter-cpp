@@ -583,7 +583,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           $._block_statement_item,
           seq(choice(...conditionalForms('block')), optional($.else_clause)),
-          alias($._split_if, $.if_statement),
+          $.preproc_if_statement,
           alias($._guarded_block, $.compound_statement)
         ),
 
@@ -626,15 +626,19 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _if_head_branch: ($) =>
         choice(
           seq(repeat($._block_item), $._if_chain_prefix),
-          seq('else', $._if_chain_prefix),
+          alias($._if_chain_else, $.else_clause),
           ...conditionalForms('if_head')
         ),
-      _if_chain_prefix: ($) => ifChainPrefix($._if_chain_prefix, false),
+      _if_chain_prefix: ($) => alias($._if_chain_test, $.if_statement),
+      _if_chain_test: ($) => ifChainPrefix(alias($._if_chain_else, $.else_clause), false),
+      _if_chain_else: ($) => seq('else', $._if_chain_prefix),
       ...singleItemConditionals('if_open', () => seq(repeat(sym('_block_item')), sym('_if_open_prefix')), {
         requireAlternative: true,
       }),
-      _if_open_prefix: ($) => choice('{', ifChainPrefix($._if_open_prefix, true)),
-      _split_if: ($) =>
+      _if_open_prefix: ($) => choice('{', alias($._if_open_test, $.if_statement)),
+      _if_open_test: ($) => ifChainPrefix(alias($._if_open_else, $.else_clause), true),
+      _if_open_else: ($) => seq('else', $._if_open_prefix),
+      preproc_if_statement: ($) =>
         prec.right(
           seq(
             choice(
@@ -3817,11 +3821,11 @@ function conditionValue($) {
 }
 
 /**
- * @param {Rule} next
+ * @param {Rule} alternative
  * @param {boolean} opensBlock
  */
-function ifChainPrefix(next, opensBlock) {
-  const continuation = seq(field('consequence', sym('_single_statement')), 'else', next);
+function ifChainPrefix(alternative, opensBlock) {
+  const continuation = seq(field('consequence', sym('_single_statement')), field('alternative', alternative));
   return seq(
     'if',
     ifConditionHead(),

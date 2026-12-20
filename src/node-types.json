@@ -2258,6 +2258,10 @@
           "named": true
         },
         {
+          "type": "preproc_if_statement",
+          "named": true
+        },
+        {
           "type": "preproc_ifdef",
           "named": true
         },
@@ -5172,6 +5176,10 @@
           "named": true
         },
         {
+          "type": "preproc_if_statement",
+          "named": true
+        },
+        {
           "type": "preproc_ifdef",
           "named": true
         },
@@ -7301,10 +7309,6 @@
             "named": true
           },
           {
-            "type": "condition_clause",
-            "named": true
-          },
-          {
             "type": "identifier",
             "named": true
           },
@@ -7322,16 +7326,6 @@
           },
           {
             "type": "unary_expression",
-            "named": true
-          }
-        ]
-      },
-      "consequence": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "statement",
             "named": true
           }
         ]
@@ -7582,6 +7576,10 @@
           "named": true
         },
         {
+          "type": "preproc_if_statement",
+          "named": true
+        },
+        {
           "type": "preproc_ifdef",
           "named": true
         },
@@ -7681,25 +7679,11 @@
         ]
       },
       "condition": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "condition_clause",
-            "named": true
-          },
           {
             "type": "parenthesized_expression",
-            "named": true
-          }
-        ]
-      },
-      "consequence": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "statement",
             "named": true
           }
         ]
@@ -7960,6 +7944,10 @@
           "named": true
         },
         {
+          "type": "preproc_if_statement",
+          "named": true
+        },
+        {
           "type": "preproc_ifdef",
           "named": true
         },
@@ -8041,25 +8029,11 @@
         ]
       },
       "condition": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "condition_clause",
-            "named": true
-          },
           {
             "type": "parenthesized_expression",
-            "named": true
-          }
-        ]
-      },
-      "consequence": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "statement",
             "named": true
           }
         ]
@@ -8307,6 +8281,10 @@
         },
         {
           "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_if_statement",
           "named": true
         },
         {
@@ -8475,10 +8453,6 @@
             "named": true
           },
           {
-            "type": "condition_clause",
-            "named": true
-          },
-          {
             "type": "identifier",
             "named": true
           },
@@ -8496,16 +8470,6 @@
           },
           {
             "type": "unary_expression",
-            "named": true
-          }
-        ]
-      },
-      "consequence": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "statement",
             "named": true
           }
         ]
@@ -8756,6 +8720,10 @@
           "named": true
         },
         {
+          "type": "preproc_if_statement",
+          "named": true
+        },
+        {
           "type": "preproc_ifdef",
           "named": true
         },
@@ -8823,6 +8791,46 @@
     }
   },
   {
+    "type": "preproc_if_statement",
+    "named": true,
+    "fields": {
+      "alternative": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "else_clause",
+            "named": true
+          }
+        ]
+      },
+      "consequence": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "statement",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "preproc_ifdef",
     "named": true,
     "fields": {
@@ -8855,25 +8863,11 @@
         ]
       },
       "condition": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "condition_clause",
-            "named": true
-          },
           {
             "type": "parenthesized_expression",
-            "named": true
-          }
-        ]
-      },
-      "consequence": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "statement",
             "named": true
           }
         ]
@@ -9131,6 +9125,10 @@
         },
         {
           "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_if_statement",
           "named": true
         },
         {
