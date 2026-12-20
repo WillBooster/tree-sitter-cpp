@@ -25711,37 +25711,68 @@
           "value": "{"
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "if"
-            },
-            {
-              "type": "STRING",
-              "value": "constexpr"
-            },
-            {
-              "type": "FIELD",
-              "name": "condition",
-              "content": {
-                "type": "SYMBOL",
-                "name": "condition_clause"
-              }
-            },
-            {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_guarded_constexpr_if"
+          },
+          "named": true,
+          "value": "if_statement"
+        }
+      ]
+    },
+    "_guarded_constexpr_if": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "if"
+        },
+        {
+          "type": "STRING",
+          "value": "constexpr"
+        },
+        {
+          "type": "FIELD",
+          "name": "condition",
+          "content": {
+            "type": "SYMBOL",
+            "name": "condition_clause"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "consequence",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_single_statement"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "alternative",
+          "content": {
+            "type": "ALIAS",
+            "content": {
               "type": "SYMBOL",
-              "name": "_single_statement"
+              "name": "_guarded_constexpr_else"
             },
-            {
-              "type": "STRING",
-              "value": "else"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_guarded_else_prefix"
-            }
-          ]
+            "named": true,
+            "value": "else_clause"
+          }
+        }
+      ]
+    },
+    "_guarded_constexpr_else": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "else"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_guarded_else_prefix"
         }
       ]
     },

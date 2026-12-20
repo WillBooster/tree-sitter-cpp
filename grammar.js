@@ -595,18 +595,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(...conditionalForms('block_close'))
         ),
       ...guardedItem('block_open', () => choice(seq('try', '{'), sym('_guarded_else_prefix'))),
-      _guarded_else_prefix: ($) =>
-        choice(
-          '{',
-          seq(
-            'if',
-            'constexpr',
-            field('condition', $.condition_clause),
-            $._single_statement,
-            'else',
-            $._guarded_else_prefix
-          )
+      _guarded_else_prefix: ($) => choice('{', alias($._guarded_constexpr_if, $.if_statement)),
+      _guarded_constexpr_if: ($) =>
+        seq(
+          'if',
+          'constexpr',
+          field('condition', $.condition_clause),
+          field('consequence', $._single_statement),
+          field('alternative', alias($._guarded_constexpr_else, $.else_clause))
         ),
+      _guarded_constexpr_else: ($) => seq('else', $._guarded_else_prefix),
       ...guardedItem('block_close', () =>
         seq(
           '}',
