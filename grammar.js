@@ -428,7 +428,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, $._argument_initialized_name],
       [$.initializer_pair, $.comma_expression],
       [$._standalone_macro_line, $._guarded_constructor_name],
-      [$._block_item, $._guarded_block],
       [$.expression_statement, $._for_statement_body],
       [$.field_expression, $.template_method, $.template_type],
       [$.field_expression, $.template_method],
@@ -585,7 +584,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $._block_statement_item,
           seq(choice(...conditionalForms('block')), optional($.else_clause)),
           alias($._split_if, $.if_statement),
-          ...conditionalForms('block_open'),
           alias($._guarded_block, $.compound_statement)
         ),
 
@@ -596,12 +594,19 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           optional($.identifier),
           choice(...conditionalForms('block_close'))
         ),
-      ...guardedItem('block_open', () =>
-        seq(
-          repeat(sym('_block_item')),
-          choice(seq(optional('try'), '{', repeat(sym('_block_item'))), ifChainPrefix(sym('_if_open_prefix'), true))
-        )
-      ),
+      ...guardedItem('block_open', () => choice(seq('try', '{'), sym('_guarded_else_prefix'))),
+      _guarded_else_prefix: ($) =>
+        choice(
+          '{',
+          seq(
+            'if',
+            'constexpr',
+            field('condition', $.condition_clause),
+            $._single_statement,
+            'else',
+            $._guarded_else_prefix
+          )
+        ),
       ...guardedItem('block_close', () =>
         seq(
           '}',

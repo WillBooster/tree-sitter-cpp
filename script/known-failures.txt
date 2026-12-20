@@ -107,6 +107,7 @@ examples/json/tests/thirdparty/Fuzzer/FuzzerInterface.h
 examples/json/tests/thirdparty/Fuzzer/FuzzerTracePC.cpp
 examples/json/tests/thirdparty/doctest/doctest.h
 examples/leveldb/include/leveldb/c.h
+examples/libreoffice/editeng/source/editeng/editdoc.cxx
 examples/llvm/llvm/include/llvm/ADT/ArrayRef.h
 examples/llvm/llvm/include/llvm/ADT/GenericUniformityImpl.h
 examples/llvm/llvm/include/llvm/ADT/PointerEmbeddedInt.h
@@ -127,6 +128,7 @@ examples/mesa/src/gallium/auxiliary/util/u_framebuffer.h
 examples/mysql/extra/boost/boost_1_92_0/boost/leaf/on_error.hpp
 examples/mysql/extra/boost/boost_1_92_0/boost/log/detail/light_function.hpp
 examples/mysql/extra/boost/boost_1_92_0/boost/multiprecision/cpp_int/bitwise.hpp
+examples/mysql/storage/ndb/src/kernel/blocks/thrman.cpp
 examples/node-packer/current/src/large_pages/node_large_page.cc
 examples/obs-studio/frontend/OBSApp.cpp
 examples/obs-studio/frontend/api/obs-frontend-api.h
