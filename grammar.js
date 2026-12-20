@@ -584,14 +584,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $._block_statement_item,
           seq(choice(...conditionalForms('block')), optional($.else_clause)),
           $.preproc_if_statement,
-          alias($._guarded_block, $.compound_statement)
+          $.preproc_block
         ),
 
-      _guarded_block: ($) =>
+      preproc_block: ($) =>
         seq(
           choice(...conditionalForms('block_open')),
-          repeat($._block_item),
-          optional($.identifier),
+          field('body', repeat($._block_item)),
+          optional(field('body', $.identifier)),
           choice(...conditionalForms('block_close'))
         ),
       ...guardedItem('block_open', () => choice(seq('try', '{'), sym('_guarded_else_prefix'))),
@@ -645,15 +645,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               seq(choice(...conditionalForms('if_head')), field('consequence', $._single_statement)),
               seq(
                 choice(...conditionalForms('if_open')),
-                field('consequence', alias($._shared_if_body, $.compound_statement))
+                choice(
+                  field('consequence', alias($._shared_if_body, $.compound_statement)),
+                  seq(field('consequence', repeat($._block_item)), choice(...conditionalForms('block_close')))
+                )
               )
             ),
             optional(field('alternative', $.else_clause))
           )
         ),
 
-      _shared_if_body: ($) =>
-        seq(repeat($._block_item), choice('}', ...conditionalForms('block_close'), $._if_link_tail)),
+      _shared_if_body: ($) => seq(repeat($._block_item), choice('}', $._if_link_tail)),
 
       // Only what may appear in a function body, so that a statement starting with a name, such as `CHECK(x == y);`,
       // does not also start definitions that bodies never contain.

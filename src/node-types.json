@@ -2226,10 +2226,6 @@
           "named": true
         },
         {
-          "type": "identifier",
-          "named": true
-        },
-        {
           "type": "macro_specifier",
           "named": true
         },
@@ -2239,6 +2235,10 @@
         },
         {
           "type": "namespace_alias_definition",
+          "named": true
+        },
+        {
+          "type": "preproc_block",
           "named": true
         },
         {
@@ -5160,6 +5160,10 @@
           "named": true
         },
         {
+          "type": "preproc_block",
+          "named": true
+        },
+        {
           "type": "preproc_call",
           "named": true
         },
@@ -7166,6 +7170,128 @@
     }
   },
   {
+    "type": "preproc_block",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": ";",
+            "named": false
+          },
+          {
+            "type": "alias_declaration",
+            "named": true
+          },
+          {
+            "type": "consteval_block_declaration",
+            "named": true
+          },
+          {
+            "type": "declaration",
+            "named": true
+          },
+          {
+            "type": "else_clause",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "macro_specifier",
+            "named": true
+          },
+          {
+            "type": "ms_declspec_modifier",
+            "named": true
+          },
+          {
+            "type": "namespace_alias_definition",
+            "named": true
+          },
+          {
+            "type": "preproc_block",
+            "named": true
+          },
+          {
+            "type": "preproc_call",
+            "named": true
+          },
+          {
+            "type": "preproc_def",
+            "named": true
+          },
+          {
+            "type": "preproc_function_def",
+            "named": true
+          },
+          {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_if_statement",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
+            "named": true
+          },
+          {
+            "type": "preproc_include",
+            "named": true
+          },
+          {
+            "type": "statement",
+            "named": true
+          },
+          {
+            "type": "static_assert_declaration",
+            "named": true
+          },
+          {
+            "type": "storage_class_specifier",
+            "named": true
+          },
+          {
+            "type": "type_definition",
+            "named": true
+          },
+          {
+            "type": "type_qualifier",
+            "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
+          },
+          {
+            "type": "using_declaration",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "preproc_call",
     "named": true,
     "fields": {
@@ -7560,6 +7686,10 @@
           "named": true
         },
         {
+          "type": "preproc_block",
+          "named": true
+        },
+        {
           "type": "preproc_call",
           "named": true
         },
@@ -7928,6 +8058,10 @@
           "named": true
         },
         {
+          "type": "preproc_block",
+          "named": true
+        },
+        {
           "type": "preproc_call",
           "named": true
         },
@@ -8265,6 +8399,10 @@
         },
         {
           "type": "pragma_operator",
+          "named": true
+        },
+        {
+          "type": "preproc_block",
           "named": true
         },
         {
@@ -8704,6 +8842,10 @@
           "named": true
         },
         {
+          "type": "preproc_block",
+          "named": true
+        },
+        {
           "type": "preproc_call",
           "named": true
         },
@@ -8805,18 +8947,106 @@
         ]
       },
       "consequence": {
-        "multiple": false,
-        "required": true,
+        "multiple": true,
+        "required": false,
         "types": [
           {
+            "type": ";",
+            "named": false
+          },
+          {
+            "type": "alias_declaration",
+            "named": true
+          },
+          {
+            "type": "consteval_block_declaration",
+            "named": true
+          },
+          {
+            "type": "declaration",
+            "named": true
+          },
+          {
+            "type": "else_clause",
+            "named": true
+          },
+          {
+            "type": "macro_specifier",
+            "named": true
+          },
+          {
+            "type": "ms_declspec_modifier",
+            "named": true
+          },
+          {
+            "type": "namespace_alias_definition",
+            "named": true
+          },
+          {
+            "type": "preproc_block",
+            "named": true
+          },
+          {
+            "type": "preproc_call",
+            "named": true
+          },
+          {
+            "type": "preproc_def",
+            "named": true
+          },
+          {
+            "type": "preproc_function_def",
+            "named": true
+          },
+          {
+            "type": "preproc_if",
+            "named": true
+          },
+          {
+            "type": "preproc_if_statement",
+            "named": true
+          },
+          {
+            "type": "preproc_ifdef",
+            "named": true
+          },
+          {
+            "type": "preproc_include",
+            "named": true
+          },
+          {
             "type": "statement",
+            "named": true
+          },
+          {
+            "type": "static_assert_declaration",
+            "named": true
+          },
+          {
+            "type": "storage_class_specifier",
+            "named": true
+          },
+          {
+            "type": "type_definition",
+            "named": true
+          },
+          {
+            "type": "type_qualifier",
+            "named": true
+          },
+          {
+            "type": "type_specifier",
+            "named": true
+          },
+          {
+            "type": "using_declaration",
             "named": true
           }
         ]
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
@@ -9109,6 +9339,10 @@
         },
         {
           "type": "pragma_operator",
+          "named": true
+        },
+        {
+          "type": "preproc_block",
           "named": true
         },
         {
