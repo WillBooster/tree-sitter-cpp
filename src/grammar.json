@@ -21938,6 +21938,10 @@
                   },
                   {
                     "type": "SYMBOL",
+                    "name": "pack_index_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
                     "name": "primitive_type"
                   },
                   {

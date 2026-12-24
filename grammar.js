@@ -3146,6 +3146,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               choice(
                 $._class_name,
                 alias($._dependent_class_name, $.dependent_type),
+                $.pack_index_specifier,
                 $.primitive_type,
                 alias(choice('unsigned', 'signed', 'long', 'short'), $.sized_type_specifier)
               )

@@ -3307,6 +3307,7 @@ void g(Ts... ts) {
   Ts...[1] x = ts...[1];
   h(ts...);
   h(ts... [0]);
+  ((ts...[0] = Ts...[0]{}), ...);
   switch (1) {
   case 0 ... 2:
     break;
@@ -3411,6 +3412,18 @@ template<class... T> void arrays(T... []);
               (pack_index_expression
                 pack: (identifier)
                 index: (number_literal)))))
+        (expression_statement
+          (fold_expression
+            left: (parenthesized_expression
+              (assignment_expression
+                left: (pack_index_expression
+                  pack: (identifier)
+                  index: (number_literal))
+                right: (compound_literal_expression
+                  type: (pack_index_specifier
+                    pack: (type_identifier)
+                    index: (number_literal))
+                  value: (initializer_list))))))
         (switch_statement
           condition: (condition_clause
             value: (number_literal))
