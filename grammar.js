@@ -174,6 +174,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_type_name_specifier'), sym('_nonempty_argument_list')],
       [$._type_name_specifier, $._macro_argument_words],
       [sym('storage_class_specifier'), sym('friend_declaration')],
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
@@ -2700,20 +2701,42 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       co_await_expression: ($) =>
         prec.left(PREC.UNARY, seq(field('operator', 'co_await'), field('argument', $._logical_or_expression))),
 
-      new_expression: ($) =>
-        prec.right(
+      new_expression: ($) => {
+        const parenthesizedType = seq('(', field('type', $.type_descriptor), ')');
+        const initializer = field('arguments', choice($.argument_list, $.initializer_list));
+        const placement = field('placement', choice($.argument_list, alias($._nothrow_placement, $.argument_list)));
+        return prec.right(
           PREC.NEW,
           seq(
             optional('::'),
             'new',
-            field('placement', optional($.argument_list)),
-            repeat($._new_type_qualifier),
-            field('type', $.type_specifier),
-            repeat($._new_type_qualifier),
-            field('declarator', optional($._new_declarator)),
-            field('arguments', optional(choice($.argument_list, $.initializer_list)))
+            choice(
+              seq(
+                optional(placement),
+                repeat($._new_type_qualifier),
+                field('type', $.type_specifier),
+                repeat($._new_type_qualifier),
+                field('declarator', optional($._new_declarator)),
+                optional(initializer)
+              ),
+              parenthesizedType,
+              // Two parenthesized groups also read as a placement and a parenthesized type. Real code means a type and
+              // its initializer (`new (Handle)(arg)`), except after `std::nothrow`, which `_nothrow_placement` lexes
+              // apart.
+              prec.dynamic(10, seq(parenthesizedType, initializer)),
+              seq(placement, parenthesizedType),
+              // Outweighs a call of the two-group form, which `new (p) (T)(x)` would otherwise read as.
+              prec.dynamic(20, seq(placement, parenthesizedType, initializer))
+            )
           )
-        ),
+        );
+      },
+
+      // `nothrow` is a keyword after `new (std::`, so every placement accepts this form, with any further arguments.
+      _nothrow_placement: ($) =>
+        seq('(', alias($._std_nothrow, $.qualified_identifier), optional(seq(',', callArguments($))), ')'),
+      _std_nothrow: ($) =>
+        seq(field('scope', $._namespace_identifier), '::', field('name', alias('nothrow', $.identifier))),
 
       _new_type_qualifier: ($) => alias(choice('const', 'volatile'), $.type_qualifier),
 
