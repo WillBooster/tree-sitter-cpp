@@ -180,6 +180,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('try_statement')],
       [sym('if_statement')],
       [sym('_if_conditional_alternatives')],
+      [sym('_single_statement'), sym('_braced_else_clause')],
       [sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('template_type'), sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('_logical_or_expression'), sym('parenthesized_qualified_identifier')],
@@ -2450,23 +2451,27 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...singleItemConditionals('if_consequence', () => sym('_single_statement')),
       // The first branch opens with an `else`, possibly inside a nested conditional (`#if A` `#if B` `else if (b) {}`
       // `#endif` `#endif`), which tells it from a following conditional of block items, and may continue with simple
-      // statements; a later branch may omit the `else` and hold any block items. Compound statements or directives
-      // after the first branch's `else` would let error recovery in branches with unbalanced braces (`#ifdef X`
-      // `} else if (b) {`) merge the functions that follow into one.
+      // statements, or after a braced `else` with any block items; a later branch may omit the `else` and hold any
+      // block items. Compound statements or directives after any other `else` of the first branch would let error
+      // recovery in branches with unbalanced braces (`#ifdef X` `} else if (b) {`) merge the functions that follow
+      // into one.
       ...singleItemConditionals(
         'if_alternative',
         () =>
-          seq(
-            ifBranchAlternative(),
-            repeat(
-              choice(
-                sym('expression_statement'),
-                sym('declaration'),
-                sym('return_statement'),
-                sym('break_statement'),
-                sym('continue_statement')
+          choice(
+            seq(
+              ifBranchAlternative(),
+              repeat(
+                choice(
+                  sym('expression_statement'),
+                  sym('declaration'),
+                  sym('return_statement'),
+                  sym('break_statement'),
+                  sym('continue_statement')
+                )
               )
-            )
+            ),
+            seq(alias(sym('_braced_else_clause'), sym('else_clause')), repeat1(sym('_block_item')))
           ),
         () => seq(optional(ifBranchAlternative()), repeat(sym('_block_item')))
       ),
@@ -2496,7 +2501,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                   1,
                   seq(
                     field('consequence', $.compound_statement),
-                    field('alternative', alias($._consteval_else_clause, $.else_clause))
+                    field('alternative', alias($._braced_else_clause, $.else_clause))
                   )
                 )
               )
@@ -2513,7 +2518,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         );
       },
 
-      _consteval_else_clause: ($) => seq('else', $.compound_statement),
+      _braced_else_clause: ($) => seq('else', $.compound_statement),
 
       // Using prec(1) instead of prec.dynamic(1) causes issues with the
       // range loop's declaration specifiers if `int` is passed in, it'll

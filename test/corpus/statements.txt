@@ -962,6 +962,15 @@ void f() {
 #else
   int d = 1;
 #endif
+  if (a)
+    g(b);
+#ifdef Y
+  else {
+    h(b);
+  }
+  if (c) {
+  }
+#endif
 }
 
 --------------------------------------------------------------------------------
@@ -998,4 +1007,25 @@ void f() {
               (primitive_type)
               (init_declarator
                 (identifier)
-                (number_literal)))))))))
+                (number_literal))))))
+      (if_statement
+        (condition_clause
+          (identifier))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier))))
+        (preproc_ifdef
+          (identifier)
+          (else_clause
+            (compound_statement
+              (expression_statement
+                (call_expression
+                  (identifier)
+                  (argument_list
+                    (identifier))))))
+          (if_statement
+            (condition_clause
+              (identifier))
+            (compound_statement)))))))
