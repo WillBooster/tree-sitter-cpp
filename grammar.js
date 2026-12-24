@@ -2732,8 +2732,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         );
       },
 
-      // `nothrow` is a keyword only after `new (std::`, so every placement accepts this form.
-      _nothrow_placement: ($) => seq('(', alias($._std_nothrow, $.qualified_identifier), ')'),
+      // `nothrow` is a keyword after `new (std::`, so every placement accepts this form, with any further arguments.
+      _nothrow_placement: ($) =>
+        seq('(', alias($._std_nothrow, $.qualified_identifier), optional(seq(',', callArguments($))), ')'),
       _std_nothrow: ($) =>
         seq(field('scope', $._namespace_identifier), '::', field('name', alias('nothrow', $.identifier))),
 
