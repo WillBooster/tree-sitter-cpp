@@ -3308,6 +3308,7 @@ void g(Ts... ts) {
   h(ts...);
   h(ts... [0]);
   ((ts...[0] = Ts...[0]{}), ...);
+  (&ts...[0])->~Ts...[0]();
   switch (1) {
   case 0 ... 2:
     break;
@@ -3424,6 +3425,19 @@ template<class... T> void arrays(T... []);
                     pack: (type_identifier)
                     index: (number_literal))
                   value: (initializer_list))))))
+        (expression_statement
+          (call_expression
+            function: (field_expression
+              argument: (parenthesized_expression
+                (pointer_expression
+                  argument: (pack_index_expression
+                    pack: (identifier)
+                    index: (number_literal))))
+              field: (destructor_name
+                (pack_index_specifier
+                  pack: (type_identifier)
+                  index: (number_literal))))
+            arguments: (argument_list)))
         (switch_statement
           condition: (condition_clause
             value: (number_literal))

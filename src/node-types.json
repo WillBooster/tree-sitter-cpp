@@ -3225,6 +3225,10 @@
           "named": true
         },
         {
+          "type": "pack_index_specifier",
+          "named": true
+        },
+        {
           "type": "template_argument_list",
           "named": true
         }

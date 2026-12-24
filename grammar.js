@@ -3137,6 +3137,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _template_destructor_name: ($) => prec(1, seq('~', $._contextual_identifier, $.template_argument_list)),
 
+      // Only after `.`, `->` or a scope, since an expression starting with `~Ts...[0]` is a complement.
+      _pack_index_destructor_name: ($) => seq('~', $.pack_index_specifier),
+
       compound_literal_expression: ($, original = missingOriginalRule()) =>
         choice(
           original,
@@ -3207,7 +3210,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               prec.dynamic(1, seq(optional('template'), contextualIdentifier($))),
               $.operator_name,
               $.destructor_name,
-              alias($._template_destructor_name, $.destructor_name)
+              alias($._template_destructor_name, $.destructor_name),
+              alias($._pack_index_destructor_name, $.destructor_name)
             )
           )
         ),
@@ -3669,7 +3673,7 @@ function nonBinaryExpressions($, original) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'_field_identifier' | '_member_operator_cast' | '_template_destructor_name' | 'dependent_field_identifier' | 'destructor_name' | 'operator_cast' | 'operator_name' | 'qualified_field_identifier' | 'qualified_identifier' | 'template_method'>>} $
+ * @param {NoInfer<GrammarSymbols<'_field_identifier' | '_member_operator_cast' | '_pack_index_destructor_name' | '_template_destructor_name' | 'dependent_field_identifier' | 'destructor_name' | 'operator_cast' | 'operator_name' | 'qualified_field_identifier' | 'qualified_identifier' | 'template_method'>>} $
  * @returns {Rule}
  */
 function fieldExpressionMember($) {
@@ -3678,6 +3682,7 @@ function fieldExpressionMember($) {
     alias($.qualified_field_identifier, $.qualified_identifier),
     $.destructor_name,
     alias($._template_destructor_name, $.destructor_name),
+    alias($._pack_index_destructor_name, $.destructor_name),
     $.template_method,
     alias($.dependent_field_identifier, sym('dependent_name')),
     $.operator_name,

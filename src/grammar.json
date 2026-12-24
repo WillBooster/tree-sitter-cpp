@@ -21836,6 +21836,15 @@
                 "value": "destructor_name"
               },
               {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_pack_index_destructor_name"
+                },
+                "named": true,
+                "value": "destructor_name"
+              },
+              {
                 "type": "SYMBOL",
                 "name": "template_method"
               },
@@ -37279,6 +37288,15 @@
                 "content": {
                   "type": "SYMBOL",
                   "name": "_template_destructor_name"
+                },
+                "named": true,
+                "value": "destructor_name"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_pack_index_destructor_name"
                 },
                 "named": true,
                 "value": "destructor_name"
@@ -53795,6 +53813,15 @@
                   "value": "destructor_name"
                 },
                 {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_pack_index_destructor_name"
+                  },
+                  "named": true,
+                  "value": "destructor_name"
+                },
+                {
                   "type": "SYMBOL",
                   "name": "template_method"
                 },
@@ -54306,6 +54333,19 @@
         ]
       }
     },
+    "_pack_index_destructor_name": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "~"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "pack_index_specifier"
+        }
+      ]
+    },
     "dependent_identifier": {
       "type": "SEQ",
       "members": [
@@ -54568,6 +54608,15 @@
                 "content": {
                   "type": "SYMBOL",
                   "name": "_template_destructor_name"
+                },
+                "named": true,
+                "value": "destructor_name"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_pack_index_destructor_name"
                 },
                 "named": true,
                 "value": "destructor_name"
