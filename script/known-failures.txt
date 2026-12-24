@@ -146,7 +146,6 @@ examples/obs-studio/frontend/utility/obf.h
 examples/obs-studio/frontend/utility/platform-windows.cpp
 examples/obs-studio/frontend/utility/platform.hpp
 examples/obs-studio/frontend/widgets/AudioMixer.cpp
-examples/obs-studio/frontend/widgets/OBSBasic.cpp
 examples/obs-studio/frontend/widgets/OBSBasicControls.cpp
 examples/obs-studio/frontend/widgets/OBSBasicPreview.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_Docks.cpp
@@ -155,8 +154,6 @@ examples/obs-studio/frontend/widgets/OBSBasic_Preview.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_Profiles.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneCollections.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneItems.cpp
-examples/obs-studio/frontend/wizards/AutoConfig.cpp
-examples/obs-studio/frontend/wizards/AutoConfigStreamPage.cpp
 examples/sharplang/src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp
 examples/sortedmap/sortedmap/_sortedmap.cpp
 examples/stdexec/include/stdexec/__detail/__any.hpp

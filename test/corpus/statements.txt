@@ -837,3 +837,88 @@ Task<S> f() {
             (number_literal))))
       (co_return_statement
         (initializer_list)))))
+
+================================================================================
+If alternatives split across preprocessor branches
+================================================================================
+
+void f() {
+  if (a) {
+  }
+#ifdef X
+  else if (b) {
+  }
+#endif
+  else {
+  }
+  if (c)
+    g();
+#if Y
+  else
+    h();
+#else
+  else
+    k();
+#endif
+  if (d)
+    g();
+#ifdef Z
+  h();
+#endif
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (if_statement
+        (condition_clause
+          (identifier))
+        (compound_statement)
+        (preproc_ifdef
+          (identifier)
+          (else_clause
+            (if_statement
+              (condition_clause
+                (identifier))
+              (compound_statement))))
+        (else_clause
+          (compound_statement)))
+      (if_statement
+        (condition_clause
+          (identifier))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list)))
+        (preproc_if
+          (identifier)
+          (else_clause
+            (expression_statement
+              (call_expression
+                (identifier)
+                (argument_list))))
+          (preproc_else
+            (else_clause
+              (expression_statement
+                (call_expression
+                  (identifier)
+                  (argument_list)))))))
+      (if_statement
+        (condition_clause
+          (identifier))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list))))
+      (preproc_ifdef
+        (identifier)
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list)))))))
