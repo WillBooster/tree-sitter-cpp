@@ -2153,6 +2153,10 @@
             "named": true
           },
           {
+            "type": "pack_index_specifier",
+            "named": true
+          },
+          {
             "type": "primitive_type",
             "named": true
           },
