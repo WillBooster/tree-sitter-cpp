@@ -90,6 +90,8 @@ clone qtbase https://github.com/qt/qtbase 0d46e2a52ce8bf61ed1f72f238bd22abf0c5d5
 clone rocm https://github.com/ROCm/rocm-libraries 4dead361ce230a277899c5b757b178ab1b6a6911 /projects/composablekernel/example/ck_tile/03_gemm/gemm_basic.cpp /projects/composablekernel/library/include/ck/library/tensor_operation_instance/gpu/avg_pool3d_bwd.hpp /projects/miopen/test/gtest/dropout.cpp # MIT
 clone vtk https://github.com/Kitware/VTK 4591af0eb4c1549b77a59de95d79f21d43834cc6 /IO/IOSS/vtkIOSSReaderInternal.cxx /ThirdParty/viskores/vtkviskores/viskores/viskores/filter/flow/internal/ParticleExchanger.h # BSD-3-Clause
 clone kodi https://github.com/xbmc/xbmc f991faa072ff2fd0d2387425bfbdb413647bbd0e /xbmc/cores/AudioEngine/Utils/AEPackIEC61937.cpp /xbmc/filesystem/FileFactory.cpp # GPL-2.0-or-later
+# Allocation of a parenthesized type-id.
+clone electric https://github.com/levush/electric a0309e536f904a6226748845966c866725ffa8f4 /src/sim/simspice.cpp # GPL-2.0
 # C++26 pack indexing.
 clone xieite https://github.com/Eczbek/xieite 8d56b3b45c42b6669a370670ab495b62dbb86214 /include/xte/make.hpp # MIT
 clone bounded-integer https://github.com/davidstone/bounded-integer 10ec8ecf8bf5f52675e7dc1086ec947198d65eed /source/tv/get_index.cpp # BSL-1.0

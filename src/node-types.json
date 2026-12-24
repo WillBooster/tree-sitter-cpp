@@ -6086,6 +6086,10 @@
         "required": true,
         "types": [
           {
+            "type": "type_descriptor",
+            "named": true
+          },
+          {
             "type": "type_specifier",
             "named": true
           }

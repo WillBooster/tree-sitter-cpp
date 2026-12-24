@@ -174,6 +174,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_type_name_specifier'), sym('_nonempty_argument_list')],
       [$._type_name_specifier, $._macro_argument_words],
       [sym('storage_class_specifier'), sym('friend_declaration')],
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
@@ -2707,10 +2708,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             optional('::'),
             'new',
             field('placement', optional($.argument_list)),
-            repeat($._new_type_qualifier),
-            field('type', $.type_specifier),
-            repeat($._new_type_qualifier),
-            field('declarator', optional($._new_declarator)),
+            choice(
+              seq(
+                repeat($._new_type_qualifier),
+                field('type', $.type_specifier),
+                repeat($._new_type_qualifier),
+                field('declarator', optional($._new_declarator))
+              ),
+              seq('(', field('type', $.type_descriptor), ')')
+            ),
             field('arguments', optional(choice($.argument_list, $.initializer_list)))
           )
         ),

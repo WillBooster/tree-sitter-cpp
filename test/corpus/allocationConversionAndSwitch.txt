@@ -170,3 +170,86 @@ int f(int n) {
             (primitive_type))))
       (return_statement
         (number_literal)))))
+
+================================================================================
+Allocation of a parenthesized type-id
+================================================================================
+
+char **a = new (char *[n]);
+auto b = new (int (*)[3]);
+auto c = new (std::vector<int>)();
+auto d = new (buf) (int);
+auto e = new (buf) Node(1);
+auto f = new (T);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (pointer_declarator
+        (pointer_declarator
+          (identifier)))
+      (new_expression
+        (type_descriptor
+          (primitive_type)
+          (abstract_pointer_declarator
+            (abstract_array_declarator
+              (identifier)))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (new_expression
+        (type_descriptor
+          (primitive_type)
+          (abstract_array_declarator
+            (abstract_parenthesized_declarator
+              (abstract_pointer_declarator))
+            (number_literal))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (new_expression
+        (type_descriptor
+          (qualified_identifier
+            (namespace_identifier)
+            (template_type
+              (type_identifier)
+              (template_argument_list
+                (type_descriptor
+                  (primitive_type))))))
+        (argument_list))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (new_expression
+        (argument_list
+          (identifier))
+        (type_descriptor
+          (primitive_type)))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (new_expression
+        (argument_list
+          (identifier))
+        (type_identifier)
+        (argument_list
+          (number_literal)))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (new_expression
+        (type_descriptor
+          (type_identifier))))))
