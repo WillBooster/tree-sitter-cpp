@@ -36741,6 +36741,15 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
+            "name": "_unnamed_variadic_array_declarator"
+          },
+          "named": true,
+          "value": "array_declarator"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
             "name": "variadic_pointer_declarator"
           },
           "named": true,
@@ -36821,6 +36830,22 @@
             "value": "]"
           }
         ]
+      }
+    },
+    "_unnamed_variadic_array_declarator": {
+      "type": "FIELD",
+      "name": "declarator",
+      "content": {
+        "type": "ALIAS",
+        "content": {
+          "type": "TOKEN",
+          "content": {
+            "type": "PATTERN",
+            "value": "\\.\\.\\.\\s*\\[\\s*\\]"
+          }
+        },
+        "named": true,
+        "value": "variadic_declarator"
       }
     },
     "variadic_pointer_declarator": {
@@ -53459,8 +53484,8 @@
       "content": {
         "type": "TOKEN",
         "content": {
-          "type": "STRING",
-          "value": "...["
+          "type": "PATTERN",
+          "value": "\\.\\.\\.\\s*\\["
         }
       },
       "named": false,

@@ -3306,11 +3306,13 @@ template <class... Ts>
 void g(Ts... ts) {
   Ts...[1] x = ts...[1];
   h(ts...);
+  h(ts... [0]);
   switch (1) {
   case 0 ... 2:
     break;
   }
 }
+template<class... T> void arrays(T... []);
 
 --------------------------------------------------------------------------------
 
@@ -3402,6 +3404,13 @@ void g(Ts... ts) {
             arguments: (argument_list
               (parameter_pack_expansion
                 pattern: (identifier)))))
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (pack_index_expression
+                pack: (identifier)
+                index: (number_literal)))))
         (switch_statement
           condition: (condition_clause
             value: (number_literal))
@@ -3409,4 +3418,17 @@ void g(Ts... ts) {
             (case_statement
               value: (number_literal)
               end_value: (number_literal)
-              (break_statement))))))))
+              (break_statement)))))))
+  (template_declaration
+    parameters: (template_parameter_list
+      (variadic_type_parameter_declaration
+        (type_identifier)))
+    (declaration
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (variadic_parameter_declaration
+            type: (type_identifier)
+            declarator: (array_declarator
+              declarator: (variadic_declarator))))))))

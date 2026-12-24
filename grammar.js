@@ -1471,11 +1471,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           $.variadic_declarator,
           alias($.variadic_array_declarator, $.array_declarator),
+          alias($._unnamed_variadic_array_declarator, $.array_declarator),
           alias($.variadic_pointer_declarator, $.pointer_declarator),
           alias($.variadic_reference_declarator, $.reference_declarator)
         ),
 
       variadic_array_declarator: ($) => withDeclarator(C.grammar.rules.array_declarator, $._variadic_declarator),
+
+      // `T... []` as one token, so that it outlexes the pack-index token `... [`, and so that every rule ending before
+      // `...` need not decide on that token whether a pack index follows.
+      _unnamed_variadic_array_declarator: () =>
+        field('declarator', alias(token(/\.\.\.\s*\[\s*\]/), sym('variadic_declarator'))),
 
       variadic_pointer_declarator: ($) => withPointerDeclarator($, $._variadic_declarator),
 
@@ -2902,8 +2908,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       fold_expression: ($) => seq('(', choice($._unary_right_fold, $._unary_left_fold, $._binary_fold), ')'),
 
       // pack-index-specifier and pack-index-expression ([dcl.type.pack.index], [expr.prim.pack.index]). One `...[`
-      // token keeps the pack name from conflicting with every other `...` that can follow a name; it admits no space,
-      // so `T... []` stays a pack of array parameters.
+      // token keeps the pack name from conflicting with every other `...` that can follow a name. It admits the space
+      // real code puts in `members... [I]`.
       pack_index_specifier: ($) =>
         seq(
           field('pack', alias($.identifier, sym('type_identifier'))),
@@ -2913,7 +2919,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       pack_index_expression: ($) =>
         seq(field('pack', $.identifier), $._pack_index_open, field('index', $.expression), ']'),
-      _pack_index_open: () => alias(token('...['), '...['),
+      _pack_index_open: () => alias(token(/\.\.\.\s*\[/), '...['),
 
       parameter_pack_expansion: ($) => packExpansion($.expression),
       _constant_pack_expansion: ($) => packExpansion($._constant_expression),
