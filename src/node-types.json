@@ -9284,6 +9284,10 @@
             "named": true
           },
           {
+            "type": "pack_index_specifier",
+            "named": true
+          },
+          {
             "type": "template_type",
             "named": true
           }

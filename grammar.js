@@ -2902,7 +2902,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       fold_expression: ($) => seq('(', choice($._unary_right_fold, $._unary_left_fold, $._binary_fold), ')'),
 
       // pack-index-specifier and pack-index-expression ([dcl.type.pack.index], [expr.prim.pack.index]). One `...[`
-      // token keeps the pack name from conflicting with every other `...` that can follow a name.
+      // token keeps the pack name from conflicting with every other `...` that can follow a name; it admits no space,
+      // so `T... []` stays a pack of array parameters.
       pack_index_specifier: ($) =>
         seq(
           field('pack', alias($.identifier, sym('type_identifier'))),
@@ -2912,7 +2913,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       pack_index_expression: ($) =>
         seq(field('pack', $.identifier), $._pack_index_open, field('index', $.expression), ']'),
-      _pack_index_open: () => alias(token(/\.\.\.\s*\[/), '...['),
+      _pack_index_open: () => alias(token('...['), '...['),
 
       parameter_pack_expansion: ($) => packExpansion($.expression),
       _constant_pack_expansion: ($) => packExpansion($._constant_expression),
@@ -3162,6 +3163,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                   $._namespace_identifier,
                   $.template_type,
                   $.decltype,
+                  $.pack_index_specifier,
                   alias($.dependent_type_identifier, sym('dependent_name'))
                 )
               )

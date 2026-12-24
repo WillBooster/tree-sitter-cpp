@@ -53459,8 +53459,8 @@
       "content": {
         "type": "TOKEN",
         "content": {
-          "type": "PATTERN",
-          "value": "\\.\\.\\.\\s*\\["
+          "type": "STRING",
+          "value": "...["
         }
       },
       "named": false,
@@ -54342,6 +54342,10 @@
                     {
                       "type": "SYMBOL",
                       "name": "decltype"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "pack_index_specifier"
                     },
                     {
                       "type": "ALIAS",

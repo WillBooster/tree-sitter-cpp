@@ -64,7 +64,7 @@ declaration keeps both in their enclosing scope.
 
 Some directive placements still produce diagnostics, including splitting a `try` body's braces between conditional
 groups or starting an `if` condition inside each branch and finishing it after `#endif`. Other omitted forms include
-working-draft splices, function contracts, pack indexing and alternative tokens such as `bitand` in reference declarators.
+working-draft splices, function contracts and alternative tokens such as `bitand` in reference declarators.
 
 ## Support Scope
 

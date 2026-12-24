@@ -3296,6 +3296,8 @@ Pack indexing
 
 template <class N, class... Ts>
 using At = Ts...[N::value];
+template <class... Ts>
+using Member = typename Ts...[0]::type;
 template <class... Args>
 auto first(Args &&...args) {
   return std::forward<Args...[0]>(args...[0]);
@@ -3327,6 +3329,19 @@ void g(Ts... ts) {
           index: (qualified_identifier
             scope: (namespace_identifier)
             name: (identifier))))))
+  (template_declaration
+    parameters: (template_parameter_list
+      (variadic_type_parameter_declaration
+        (type_identifier)))
+    (alias_declaration
+      name: (type_identifier)
+      type: (type_descriptor
+        type: (dependent_type
+          (qualified_identifier
+            scope: (pack_index_specifier
+              pack: (type_identifier)
+              index: (number_literal))
+            name: (type_identifier))))))
   (template_declaration
     parameters: (template_parameter_list
       (variadic_type_parameter_declaration
