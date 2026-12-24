@@ -3724,7 +3724,12 @@ function singleItemConditionals(context, item, laterItem = item) {
 }
 
 function ifBranchAlternative() {
-  return choice(sym('else_clause'), seq(choice(...conditionalForms('if_alternative')), optional(sym('else_clause'))));
+  // `else` never begins a block item, so the branch outweighs readings of `else` as a type name, such as the
+  // `ambiguous_declarator` of `else g(h(t));`.
+  return prec.dynamic(
+    10,
+    choice(sym('else_clause'), seq(choice(...conditionalForms('if_alternative')), optional(sym('else_clause'))))
+  );
 }
 
 function preprocessorConditionFields() {

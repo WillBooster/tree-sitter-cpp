@@ -971,6 +971,12 @@ void f() {
   if (c) {
   }
 #endif
+  if (b)
+    g(b);
+#ifndef Z
+  else
+    g(h(b));
+#endif
 }
 
 --------------------------------------------------------------------------------
@@ -1028,4 +1034,23 @@ void f() {
           (if_statement
             condition: (condition_clause
               value: (identifier))
-            consequence: (compound_statement)))))))
+            consequence: (compound_statement))))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier))))
+        alternative: (preproc_ifdef
+          name: (identifier)
+          (else_clause
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list
+                      (identifier))))))))))))
