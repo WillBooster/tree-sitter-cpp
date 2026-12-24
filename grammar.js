@@ -2448,9 +2448,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       while_statement: ($) => seq('while', field('condition', $.condition_clause), field('body', $._single_statement)),
 
       ...singleItemConditionals('if_consequence', () => sym('_single_statement')),
-      // A branch can open with a nested conditional, as in `#if A` `#if B` `else if (b) {}` `#endif` `#endif`.
-      ...singleItemConditionals('if_alternative', () =>
-        choice(sym('else_clause'), seq(choice(...conditionalForms('if_alternative')), optional(sym('else_clause'))))
+      // The first branch opens with an `else`, possibly inside a nested conditional (`#if A` `#if B` `else if (b) {}`
+      // `#endif` `#endif`), which tells it from a following conditional of block items; any branch may continue
+      // with block items, and a later branch may omit the `else`.
+      ...singleItemConditionals(
+        'if_alternative',
+        () => seq(ifBranchAlternative(), repeat(sym('_block_item'))),
+        () => seq(optional(ifBranchAlternative()), repeat(sym('_block_item')))
       ),
       // The generator weighs a shift by the precedence of the step before it, so `prec(1)` covers the consequence or
       // the conditional that an `else` follows: a dangling `else` then attaches to the innermost `if` ([stmt.if])
@@ -3661,13 +3665,15 @@ function leadingCallAnnotation($) {
 /**
  * @param {string} context
  * @param {() => Rule} item
+ * @param {() => Rule} [laterItem] the content of an `#elif`, `#elifdef`, or `#else` branch
  * @returns {Record<string, () => Rule>}
  */
-function singleItemConditionals(context, item) {
+function singleItemConditionals(context, item, laterItem = item) {
   const suffix = '_in_' + context;
-  const arm = () =>
+  /** @param {() => Rule} armItem */
+  const arm = (armItem) =>
     seq(
-      item(),
+      armItem(),
       optional(
         field(
           'alternative',
@@ -3679,19 +3685,27 @@ function singleItemConditionals(context, item) {
     );
   return {
     ['preproc_if' + suffix]: () =>
-      seq(preprocessor('if'), ...preprocessorConditionFields(), arm(), preprocessor('endif')),
+      seq(preprocessor('if'), ...preprocessorConditionFields(), arm(item), preprocessor('endif')),
     ['preproc_ifdef' + suffix]: () =>
       seq(
         choice(preprocessor('ifdef'), preprocessor('ifndef')),
         field('name', sym('_preproc_ifdef_name')),
-        arm(),
+        arm(item),
         preprocessor('endif')
       ),
-    ['preproc_else' + suffix]: () => seq(preprocessor('else'), item()),
-    ['preproc_elif' + suffix]: () => seq(preprocessor('elif'), ...preprocessorConditionFields(), arm()),
+    ['preproc_else' + suffix]: () => seq(preprocessor('else'), laterItem()),
+    ['preproc_elif' + suffix]: () => seq(preprocessor('elif'), ...preprocessorConditionFields(), arm(laterItem)),
     ['preproc_elifdef' + suffix]: () =>
-      seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), field('name', sym('_preproc_ifdef_name')), arm()),
+      seq(
+        choice(preprocessor('elifdef'), preprocessor('elifndef')),
+        field('name', sym('_preproc_ifdef_name')),
+        arm(laterItem)
+      ),
   };
+}
+
+function ifBranchAlternative() {
+  return choice(sym('else_clause'), seq(choice(...conditionalForms('if_alternative')), optional(sym('else_clause'))));
 }
 
 function preprocessorConditionFields() {
