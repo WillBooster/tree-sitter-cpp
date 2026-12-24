@@ -3289,3 +3289,109 @@ auto y = offsetof(S, a.b[2]);
         (field_identifier)
         (field_identifier)
         (number_literal)))))
+
+================================================================================
+Pack indexing
+================================================================================
+
+template <class N, class... Ts>
+using At = Ts...[N::value];
+template <class... Args>
+auto first(Args &&...args) {
+  return std::forward<Args...[0]>(args...[0]);
+}
+template <class... Ts>
+void g(Ts... ts) {
+  Ts...[1] x = ts...[1];
+  h(ts...);
+  switch (1) {
+  case 0 ... 2:
+    break;
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    parameters: (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier))
+      (variadic_type_parameter_declaration
+        (type_identifier)))
+    (alias_declaration
+      name: (type_identifier)
+      type: (type_descriptor
+        type: (pack_index_specifier
+          pack: (type_identifier)
+          index: (qualified_identifier
+            scope: (namespace_identifier)
+            name: (identifier))))))
+  (template_declaration
+    parameters: (template_parameter_list
+      (variadic_type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      type: (placeholder_type_specifier
+        (auto))
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (variadic_parameter_declaration
+            type: (type_identifier)
+            declarator: (reference_declarator
+              (variadic_declarator
+                (identifier))))))
+      body: (compound_statement
+        (return_statement
+          (call_expression
+            function: (qualified_identifier
+              scope: (namespace_identifier)
+              name: (template_function
+                name: (identifier)
+                arguments: (template_argument_list
+                  (type_descriptor
+                    type: (pack_index_specifier
+                      pack: (type_identifier)
+                      index: (number_literal))))))
+            arguments: (argument_list
+              (pack_index_expression
+                pack: (identifier)
+                index: (number_literal))))))))
+  (template_declaration
+    parameters: (template_parameter_list
+      (variadic_type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (variadic_parameter_declaration
+            type: (type_identifier)
+            declarator: (variadic_declarator
+              (identifier)))))
+      body: (compound_statement
+        (declaration
+          type: (pack_index_specifier
+            pack: (type_identifier)
+            index: (number_literal))
+          declarator: (init_declarator
+            declarator: (identifier)
+            value: (pack_index_expression
+              pack: (identifier)
+              index: (number_literal))))
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (parameter_pack_expansion
+                pattern: (identifier)))))
+        (switch_statement
+          condition: (condition_clause
+            value: (number_literal))
+          body: (compound_statement
+            (case_statement
+              value: (number_literal)
+              end_value: (number_literal)
+              (break_statement))))))))

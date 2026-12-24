@@ -13942,6 +13942,10 @@
           "name": "typeof_specifier"
         },
         {
+          "type": "SYMBOL",
+          "name": "pack_index_specifier"
+        },
+        {
           "type": "PREC_RIGHT",
           "value": 0,
           "content": {
@@ -14065,6 +14069,10 @@
         {
           "type": "SYMBOL",
           "name": "typeof_specifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "pack_index_specifier"
         },
         {
           "type": "PREC_RIGHT",
@@ -18966,6 +18974,10 @@
         {
           "type": "SYMBOL",
           "name": "fold_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "pack_index_expression"
         },
         {
           "type": "SYMBOL",
@@ -53379,6 +53391,81 @@
         }
       ]
     },
+    "pack_index_specifier": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "pack",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "identifier"
+            },
+            "named": true,
+            "value": "type_identifier"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_pack_index_open"
+        },
+        {
+          "type": "FIELD",
+          "name": "index",
+          "content": {
+            "type": "SYMBOL",
+            "name": "expression"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
+    },
+    "pack_index_expression": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "pack",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_pack_index_open"
+        },
+        {
+          "type": "FIELD",
+          "name": "index",
+          "content": {
+            "type": "SYMBOL",
+            "name": "expression"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "]"
+        }
+      ]
+    },
+    "_pack_index_open": {
+      "type": "ALIAS",
+      "content": {
+        "type": "TOKEN",
+        "content": {
+          "type": "PATTERN",
+          "value": "\\.\\.\\.\\s*\\["
+        }
+      },
+      "named": false,
+      "value": "...["
+    },
     "parameter_pack_expansion": {
       "type": "PREC",
       "value": -1,
@@ -54774,6 +54861,10 @@
         {
           "type": "SYMBOL",
           "name": "fold_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "pack_index_expression"
         },
         {
           "type": "SYMBOL",
@@ -56344,6 +56435,10 @@
     ],
     [
       "if_statement"
+    ],
+    [
+      "pack_index_specifier",
+      "pack_index_expression"
     ],
     [
       "_if_conditional_alternatives"
