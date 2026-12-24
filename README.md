@@ -5,7 +5,7 @@
 [![Test](https://github.com/WillBooster/tree-sitter-cpp/actions/workflows/test.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-cpp/actions/workflows/test.yml)
 [![Test rust](https://github.com/WillBooster/tree-sitter-cpp/actions/workflows/test-rust.yml/badge.svg)](https://github.com/WillBooster/tree-sitter-cpp/actions/workflows/test-rust.yml)
 [![semantic-release](https://img.shields.io/badge/%20%20%F0%9F%93%A6%F0%9F%9A%80-semantic--release-e10079.svg)](https://github.com/semantic-release/semantic-release)
-[![wbfy](https://img.shields.io/badge/wbfy-22.10.6-1e90ff.svg)](https://github.com/WillBooster/shared/tree/main/packages/wbfy)
+[![wbfy](https://img.shields.io/badge/wbfy-22.13.0-1e90ff.svg)](https://github.com/WillBooster/shared/tree/main/packages/wbfy)
 [![crates.io](https://img.shields.io/crates/v/willbooster-tree-sitter-cpp.svg)](https://crates.io/crates/willbooster-tree-sitter-cpp)
 
 C++ grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), forked from
@@ -80,7 +80,7 @@ recovery produces may change; such changes are released as new major versions.
 
 The npm package ships `tree-sitter-cpp.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js, Bun,
-browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` 34.1.0 through 34.x. The parser uses
+browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` in the range `^34.1.0 || ^36.0.3 || ^38.0.0`. The parser uses
 WillBooster/tree-sitter ABI `0x57420015`, which upstream Tree-sitter runtimes reject; upgrade
 the grammar and runtime together. Install both:
 
@@ -130,11 +130,11 @@ The package also ships the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-cpp) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with. This crate requires `willbooster-tree-sitter` 34.1.0 exactly; upstream Tree-sitter runtimes reject ABI
+fuzzed with. This crate requires `willbooster-tree-sitter` 38.0.0 exactly; upstream Tree-sitter runtimes reject ABI
 `0x57420015`:
 
 ```sh
-cargo add --rename tree-sitter willbooster-tree-sitter@34.1.0
+cargo add --rename tree-sitter 'willbooster-tree-sitter@=38.0.0'
 cargo add --rename tree-sitter-cpp willbooster-tree-sitter-cpp
 ```
 
@@ -167,8 +167,9 @@ With no configuration, `written.view.code()` returns the entire source. Use this
 round-trip the file. It has no exclusions and its branches, definitions and tested symbols are empty.
 
 For a selected build, pass symbols to `select(source, Some(symbols))` in Rust or `project(source, symbols)` in
-JavaScript; `configuration::project(source, symbols)` is shorthand for the former in Rust. Each symbol is the
-argument of a compiler `-D` option: `NAME` defines `NAME` as `1`, `NAME=` defines it as empty, and `NAME=value` or
+JavaScript. In Rust, `configuration::project(source, symbols)` is shorthand for the former. The list accepts
+query answers beginning with `?` and macro definitions written as compiler `-D` arguments.
+`NAME` defines `NAME` as `1`, `NAME=` defines it as empty, and `NAME=value` or
 `NAME(params)=body` define it as written. An empty list selects a build with no supplied definitions; predefined
 macros such as `__cplusplus` or `__GNUC__` are defined only when supplied. Use `projection.view.source()`,
 `.code()` and `.excluded()` to access the source, parser input and masked ranges.
@@ -183,11 +184,17 @@ build gets from them, function-like ones included. Line splices, comments, strin
 `%:` digraph delimit directives as in translation phases 1 to 3, in active and skipped groups alike, so branch
 boundaries do not depend on the build.
 
-A `__has_*` query such as `__has_include(<stdio.h>)` that no local or supplied macro defines yields `0`, and
-`external_symbols` reports the operator's name; supply a function-like definition such as `__has_include(x)=1` to choose
-another result. Invoking any other undefined name, such as a macro from an included file, fails selection with an error
-that names it, as a compiler does. As the standard specifies, `defined` and `#ifdef` treat
-`__has_include`, `__has_embed` and `__has_cpp_attribute` as defined.
+To answer individual compiler queries, include entries such as `?__has_include(<stdio.h>)` or
+`?__has_embed("data.bin" limit(4))=2` in the symbols list. The optional value is an unsigned 64-bit decimal
+integer and defaults to 1. Other queries yield 0. An explicit macro definition such as `__has_include(x)=1`
+takes precedence for all operands. Invoking any other undefined name fails selection.
+
+Use the expanded operand in each answer. Literal header names and strings stay intact, and embed parameters
+expand like the rest of the condition. The selector matches embed parameters as tokens with balanced
+parentheses. The compiler checks their meaning, including whether a `limit` expression is valid.
+Copy a `?` entry from `external_symbols` to answer the exact query in
+another build. The last answer for a query wins. Even a zero answer makes its operator visible to `defined`
+and `#ifdef`. The standard operators `__has_include`, `__has_embed` and `__has_cpp_attribute` are always visible.
 
 The selector masks conditional directives and inactive text with spaces, preserving line breaks and UTF-8 byte
 offsets. Other active directives, including `#define`, `#undef` and `#include`, stay in the view, and `definitions`
@@ -196,8 +203,8 @@ group, its directive line (excluding the terminator), condition (absent for `#el
 stops at the next alternative or closing directive. Nested bodies overlap their parents.
 
 `tested_symbols` (`testedSymbols` on the Web) collects the names consulted for that build, including
-locally defined names. `external_symbols` (`externalSymbols` on the Web) contains only those read from the supplied
-configuration before a local override. Evaluate each candidate build with its own symbols and retain those symbols
+locally defined names. `external_symbols` (`externalSymbols` on the Web) contains expanded queries and names read
+from the supplied configuration before a local override. Evaluate each candidate build with its own symbols and retain those symbols
 with its results. Further builds can consult new symbols, and a different value of a name already read can select
 other branches. Keep masked ranges intact when formatting and validate edits in every affected build before writing
 them back.

@@ -135,6 +135,7 @@ const LINE_SPLICE = /\\(?:\r\n?|\n\r?)/;
 
 const preprocIf = cppPreprocIf;
 const preprocessor = C.preprocessor;
+const blockConditionals = preprocIf('_in_block', () => sym('_block_conditional_item'), 0, false);
 
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
 module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
@@ -428,6 +429,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.expression_keyword_parameter, $.operator_argument],
       [$._declarator, $._argument_initialized_name],
       [$.initializer_pair, $.comma_expression],
+      [$._standalone_macro_line, $._guarded_constructor_name],
       [$.expression_statement, $._for_statement_body],
       [$.field_expression, $.template_method, $.template_type],
       [$.field_expression, $.template_method],
@@ -686,7 +688,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _field_conditional_item: ($) =>
         conditionalScopeItems('_in_field_declaration_list', $._field_declaration_list_item),
       ...preprocIf('', () => sym('_namespace_conditional_item'), 0, false),
-      ...preprocIf('_in_block', () => sym('_block_conditional_item'), 0, false),
+      ...blockConditionals,
+      preproc_elif_in_block: ($) =>
+        choice(
+          blockConditionals.preproc_elif_in_block?.($) ?? missingOriginalRule(),
+          seq(
+            preprocessor('elif'),
+            ...preprocessorConditionFields(),
+            alias($._conditional_if_header, $.if_statement),
+            field('alternative', alias(sym('preproc_else_in_block'), sym('preproc_else')))
+          )
+        ),
+      _conditional_if_header: ($) => seq('if', ifConditionHead($)),
       ...preprocIf('_in_field_declaration_list', () => sym('_field_conditional_item'), 0, false),
 
       placeholder_type_specifier: ($) =>
@@ -856,19 +869,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             $._declaration_specifiers,
             optional($.ms_call_modifier),
-            choice(...conditionalForms('function_declarator_head')),
+            sym('_function_body_split'),
             field('body', choice($.compound_statement, $.try_statement))
           )
         ),
       ...singleItemConditionals('function_end', () => choice(';', field('body', sym('compound_statement')))),
       ...singleItemConditionals('function_head', () => sym('_conditional_signature')),
-      ...singleItemConditionals('function_declarator_head', () => sym('_conditional_declarator')),
-      _conditional_declarator: ($) =>
-        seq(
-          repeat($._standalone_preproc_directive),
-          field('declarator', sym('_function_body_declarator')),
-          repeat($._standalone_preproc_directive)
-        ),
       _conditional_signature: ($) =>
         seq(
           optional($.ms_call_modifier),
@@ -1806,10 +1812,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ';'
         ),
 
+      ...singleItemConditionals('method_specifier', () => sym('storage_class_specifier')),
+      ...singleItemConditionals('method_head', () => sym('_conditional_method_signature')),
+      _conditional_method_signature: ($) =>
+        seq($._declaration_specifiers, field('declarator', sym('_method_body_declarator'))),
+      _split_method: ($) =>
+        seq(choice(...conditionalForms('method_head')), field('body', choice($.compound_statement, $.try_statement))),
       inline_method_definition: ($) =>
         seq(
+          optional(seq($.attribute_declaration, choice(...conditionalForms('method_specifier')))),
           $._declaration_specifiers,
           choice(
+            seq(sym('_method_body_split'), field('body', choice($.compound_statement, $.try_statement))),
             seq(
               field('declarator', $._field_declarator),
               choice(
@@ -1900,6 +1914,31 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       constructor_try_statement: ($) =>
         seq('try', $._constructor_initializers, field('body', $.compound_statement), repeat($._catch_item)),
 
+      ...singleItemConditionals('constructor_head', () => sym('_constructor_head')),
+      _constructor_head: ($) =>
+        seq(
+          repeat($._constructor_specifiers),
+          field(
+            'declarator',
+            choice(
+              $.function_declarator,
+              alias($._annotated_constructor_declarator, $.function_declarator),
+              alias($._guarded_constructor_declarator, $.function_declarator)
+            )
+          ),
+          optional(alias(sym('_macro_case_identifier'), $.macro_specifier)),
+          optional($.field_initializer_list)
+        ),
+      _guarded_constructor_name: ($) => alias(sym('_standalone_macro_call_name'), $.identifier),
+      _guarded_constructor_declarator: ($) =>
+        seq(field('declarator', $._guarded_constructor_name), $._method_declarator_seq),
+      _split_constructor: ($) =>
+        seq(
+          choice(...conditionalForms('constructor_head')),
+          optional($._constructor_initializers),
+          field('body', $.compound_statement)
+        ),
+
       constructor_or_destructor_definition: ($) =>
         seq(
           repeat($._constructor_specifiers),
@@ -1948,8 +1987,31 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _enclosing_class_name: ($) => choice($.identifier, alias(sym('_member_macro_type_name'), $.identifier)),
 
+      _constructor_macro_parameter: ($) =>
+        seq(field('type', $.macro_type_specifier), field('declarator', $.identifier)),
+      _constructor_macro_parameters: ($) =>
+        seq(
+          '(',
+          alias($._constructor_macro_parameter, $.parameter_declaration),
+          optional(seq(',', $._parameter_clause)),
+          ')'
+        ),
       _annotated_constructor_declarator: ($) =>
-        prec.dynamic(4, seq(field('declarator', $._enclosing_class_name), $._method_declarator_seq)),
+        prec.dynamic(
+          4,
+          seq(
+            field('declarator', $._enclosing_class_name),
+            choice(
+              $._method_declarator_seq,
+              prec.right(
+                seq(
+                  field('parameters', alias($._constructor_macro_parameters, $.parameter_list)),
+                  optional(alias(sym('_macro_case_identifier'), $.macro_specifier))
+                )
+              )
+            )
+          )
+        ),
 
       // Outranks the call expression in `X::~X() = default;`, whose assignment reading lexes `default` as an identifier.
       default_method_clause: () => prec.dynamic(12, seq('=', 'default', ';')),
@@ -2949,7 +3011,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
-      argument_list: ($) => choice(seq('(', ')'), $._nonempty_argument_list),
+      argument_list: ($) => choice(seq('(', optional($._conditional_initializer), ')'), $._nonempty_argument_list),
       _nonempty_argument_list: ($) => seq('(', callArguments($), ')'),
 
       operator_argument: () =>
@@ -3497,6 +3559,8 @@ function cppClassMembers($) {
   return [
     $.template_declaration,
     alias($.inline_method_definition, $.function_definition),
+    alias(sym('_split_method'), $.function_definition),
+    alias(sym('_split_constructor'), $.function_definition),
     alias($.constructor_or_destructor_definition, $.function_definition),
     alias($.constructor_or_destructor_declaration, $.declaration),
     alias($.operator_cast_definition, $.function_definition),
@@ -3822,6 +3886,21 @@ function bodyDeclarators(kind, name) {
   const prefix = `_${kind}_body_`;
   const rule = (/** @type {string} */ part) => sym(prefix + part);
   return {
+    [prefix + 'split']: ($) =>
+      choice(
+        ...conditionalForms(kind + '_declarator_head'),
+        field('declarator', alias(rule('split_pointer'), $.pointer_declarator)),
+        field('declarator', alias(rule('split_reference'), $.reference_declarator))
+      ),
+    [prefix + 'split_pointer']: () => seq('*', rule('split')),
+    [prefix + 'split_reference']: () => seq(choice(...REFERENCE_OPERATORS), rule('split')),
+    ...singleItemConditionals(kind + '_declarator_head', () => rule('branch')),
+    [prefix + 'branch']: () =>
+      seq(
+        repeat(sym('_standalone_preproc_directive')),
+        field('declarator', rule('declarator')),
+        repeat(sym('_standalone_preproc_directive'))
+      ),
     [`_${kind}_ambiguous_object_declaration`]: ($) =>
       prec.dynamic(
         0,

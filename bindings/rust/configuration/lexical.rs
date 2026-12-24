@@ -113,7 +113,7 @@ impl<'a> Lexer<'a> {
                 self.pos += width;
                 continue;
             }
-            let (kind, range) = self.token(header_follows(&tokens));
+            let (kind, range) = self.token(false);
             tokens.push(self.spell(kind, range, space));
         }
     }
@@ -373,6 +373,7 @@ fn header_follows(tokens: &[Token]) -> bool {
             name.text.as_str(),
             "include" | "include_next" | "import" | "embed"
         ),
+        [name, ..] if name.is("define") => false,
         [.., operator, open] => {
             open.is("(")
                 && matches!(
