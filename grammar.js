@@ -179,6 +179,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
       [sym('try_statement')],
       [sym('if_statement')],
+      [sym('_if_conditional_alternatives')],
       [sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('template_type'), sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('_logical_or_expression'), sym('parenthesized_qualified_identifier')],
@@ -2447,38 +2448,54 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       while_statement: ($) => seq('while', field('condition', $.condition_clause), field('body', $._single_statement)),
 
       ...singleItemConditionals('if_consequence', () => sym('_single_statement')),
-      ...singleItemConditionals('if_alternative', () => sym('else_clause')),
-      if_statement: ($) =>
-        seq(
+      // A branch can open with a nested conditional, as in `#if A` `#if B` `else if (b) {}` `#endif` `#endif`.
+      ...singleItemConditionals('if_alternative', () =>
+        choice(sym('else_clause'), seq(choice(...conditionalForms('if_alternative')), optional(sym('else_clause'))))
+      ),
+      // The generator weighs a shift by the precedence of the step before it, so `prec(1)` covers the consequence or
+      // the conditional that an `else` follows: a dangling `else` then attaches to the innermost `if` ([stmt.if])
+      // without forking. A directive after either stays a conflict, since only the first token of its branch tells an
+      // alternative from a following statement.
+      if_statement: ($) => {
+        const consequence = field('consequence', choice($._single_statement, ...conditionalForms('if_consequence')));
+        return seq(
           'if',
           choice(
             seq(
               ifConditionHead($),
-              field('consequence', choice($._single_statement, ...conditionalForms('if_consequence'))),
-              optional(
-                choice(
-                  field('alternative', $.else_clause),
-                  seq(
-                    field('alternative', choice(...conditionalForms('if_alternative'))),
-                    optional(field('alternative', $.else_clause))
-                  )
-                )
+              choice(
+                consequence,
+                prec(1, seq(consequence, field('alternative', $.else_clause))),
+                seq(consequence, $._if_conditional_alternatives)
               )
             ),
             seq(
               constevalHead(),
               // Seams stay out of consteval blocks, whose only alternative is a braced `else` ([stmt.if]).
-              field('consequence', $.compound_statement),
-              optional(field('alternative', alias($._consteval_else_clause, $.else_clause)))
+              choice(
+                field('consequence', $.compound_statement),
+                prec(
+                  1,
+                  seq(
+                    field('consequence', $.compound_statement),
+                    field('alternative', alias($._consteval_else_clause, $.else_clause))
+                  )
+                )
+              )
             )
           )
-        ),
+        );
+      },
+      _if_conditional_alternatives: ($) => {
+        const conditional = field('alternative', choice(...conditionalForms('if_alternative')));
+        return choice(
+          conditional,
+          prec(1, seq(conditional, field('alternative', $.else_clause))),
+          seq(conditional, $._if_conditional_alternatives)
+        );
+      },
 
-      // The higher precedence attaches a dangling `else` to the innermost `if` ([stmt.if]), while a conditional
-      // directive after an `if` stays a conflict, since only the branch's first token tells an alternative from a
-      // following statement.
-      else_clause: ($) => seq(prec(1, 'else'), $._single_statement),
-      _consteval_else_clause: ($) => seq(prec(1, 'else'), $.compound_statement),
+      _consteval_else_clause: ($) => seq('else', $.compound_statement),
 
       // Using prec(1) instead of prec.dynamic(1) causes issues with the
       // range loop's declaration specifiers if `int` is passed in, it'll

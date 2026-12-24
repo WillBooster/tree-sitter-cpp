@@ -1,4 +1,3 @@
-examples/cutlass/include/cute/arch/mma_sm90.hpp
 examples/fluent-bit/lib/mpack-amalgamation-1.1.1/src/mpack/mpack.h
 examples/fmt/include/fmt/args.h
 examples/fmt/include/fmt/chrono.h
@@ -110,7 +109,6 @@ examples/json/tests/src/unit-wstring.cpp
 examples/json/tests/thirdparty/Fuzzer/FuzzerInterface.h
 examples/json/tests/thirdparty/Fuzzer/FuzzerTracePC.cpp
 examples/json/tests/thirdparty/doctest/doctest.h
-examples/kodi/xbmc/filesystem/FileFactory.cpp
 examples/kokkos/core/unit_test/TestMDRangePolicyConstructors.hpp
 examples/kokkos/tpls/desul/include/desul/atomics/Compare_Exchange_OpenACC.hpp
 examples/leveldb/include/leveldb/c.h
@@ -176,7 +174,6 @@ examples/qtbase/src/gui/image/qimagereader.cpp
 examples/qtbase/src/plugins/styles/modernwindows/qwindowsvistastyle.cpp
 examples/qtbase/src/widgets/kernel/qwidgetwindow.cpp
 examples/qtbase/util/accessibilityinspector/main.cpp
-examples/rocm/projects/composablekernel/example/ck_tile/03_gemm/gemm_basic.cpp
 examples/rocm/projects/composablekernel/library/include/ck/library/tensor_operation_instance/gpu/avg_pool3d_bwd.hpp
 examples/rocm/projects/miopen/test/gtest/dropout.cpp
 examples/sharplang/src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp

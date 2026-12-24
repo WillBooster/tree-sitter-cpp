@@ -849,6 +849,10 @@ void f() {
   else if (b) {
   }
 #endif
+#ifdef W
+  else if (e) {
+  }
+#endif
   else {
   }
   if (c)
@@ -857,6 +861,10 @@ void f() {
   else
     h();
 #else
+#if V
+  else if (e)
+    h();
+#endif
   else
     k();
 #endif
@@ -887,6 +895,13 @@ void f() {
               (condition_clause
                 (identifier))
               (compound_statement))))
+        (preproc_ifdef
+          (identifier)
+          (else_clause
+            (if_statement
+              (condition_clause
+                (identifier))
+              (compound_statement))))
         (else_clause
           (compound_statement)))
       (if_statement
@@ -904,6 +919,16 @@ void f() {
                 (identifier)
                 (argument_list))))
           (preproc_else
+            (preproc_if
+              (identifier)
+              (else_clause
+                (if_statement
+                  (condition_clause
+                    (identifier))
+                  (expression_statement
+                    (call_expression
+                      (identifier)
+                      (argument_list))))))
             (else_clause
               (expression_statement
                 (call_expression
