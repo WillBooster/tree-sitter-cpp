@@ -179,6 +179,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
       [sym('try_statement')],
       [sym('if_statement')],
+      [sym('pack_index_specifier'), sym('pack_index_expression')],
       [sym('_if_conditional_alternatives')],
       [sym('_single_statement'), sym('_braced_else_clause')],
       [sym('template_method'), sym('sizeof_operand_field_expression')],
@@ -1470,11 +1471,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           $.variadic_declarator,
           alias($.variadic_array_declarator, $.array_declarator),
+          alias($._unnamed_variadic_array_declarator, $.array_declarator),
           alias($.variadic_pointer_declarator, $.pointer_declarator),
           alias($.variadic_reference_declarator, $.reference_declarator)
         ),
 
       variadic_array_declarator: ($) => withDeclarator(C.grammar.rules.array_declarator, $._variadic_declarator),
+
+      // `T... []` as one token, so that it outlexes the pack-index token `... [`, and so that every rule ending before
+      // `...` need not decide on that token whether a pack index follows.
+      _unnamed_variadic_array_declarator: () =>
+        field('declarator', alias(token(/\.\.\.\s*\[\s*\]/), sym('variadic_declarator'))),
 
       variadic_pointer_declarator: ($) => withPointerDeclarator($, $._variadic_declarator),
 
@@ -2900,6 +2907,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       fold_expression: ($) => seq('(', choice($._unary_right_fold, $._unary_left_fold, $._binary_fold), ')'),
 
+      // pack-index-specifier and pack-index-expression ([dcl.type.pack.index], [expr.prim.pack.index]). One `...[`
+      // token keeps the pack name from conflicting with every other `...` that can follow a name. It admits the space
+      // real code puts in `members... [I]`.
+      pack_index_specifier: ($) =>
+        seq(
+          field('pack', alias($.identifier, sym('type_identifier'))),
+          $._pack_index_open,
+          field('index', $.expression),
+          ']'
+        ),
+      pack_index_expression: ($) =>
+        seq(field('pack', $.identifier), $._pack_index_open, field('index', $.expression), ']'),
+      _pack_index_open: () => alias(token(/\.\.\.\s*\[/), '...['),
+
       parameter_pack_expansion: ($) => packExpansion($.expression),
       _constant_pack_expansion: ($) => packExpansion($._constant_expression),
 
@@ -3116,6 +3137,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _template_destructor_name: ($) => prec(1, seq('~', $._contextual_identifier, $.template_argument_list)),
 
+      // Only after `.` or `->`: an expression starting with `~Ts...[0]` is a complement, and [expr.prim.id.qual] forbids
+      // `A::~Ts...[0]`.
+      _pack_index_destructor_name: ($) => seq('~', $.pack_index_specifier),
+
       compound_literal_expression: ($, original = missingOriginalRule()) =>
         choice(
           original,
@@ -3125,6 +3150,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               choice(
                 $._class_name,
                 alias($._dependent_class_name, $.dependent_type),
+                $.pack_index_specifier,
                 $.primitive_type,
                 alias(choice('unsigned', 'signed', 'long', 'short'), $.sized_type_specifier)
               )
@@ -3148,6 +3174,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                   $._namespace_identifier,
                   $.template_type,
                   $.decltype,
+                  $.pack_index_specifier,
                   alias($.dependent_type_identifier, sym('dependent_name'))
                 )
               )
@@ -3618,7 +3645,7 @@ function cppClassMembers($) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'identifier' | 'co_await_expression' | 'requires_expression' | 'requires_clause' | 'template_function' | 'qualified_identifier' | 'operator_name' | '_operator_template_function' | 'new_expression' | 'delete_expression' | 'lambda_expression' | 'this' | 'user_defined_literal' | 'fold_expression' | 'reflect_expression'>>} $
+ * @param {NoInfer<GrammarSymbols<'identifier' | 'co_await_expression' | 'requires_expression' | 'requires_clause' | 'template_function' | 'qualified_identifier' | 'operator_name' | '_operator_template_function' | 'new_expression' | 'delete_expression' | 'lambda_expression' | 'this' | 'user_defined_literal' | 'fold_expression' | 'pack_index_expression' | 'reflect_expression'>>} $
  * @param {Rule} original
  * @returns {Rule[]}
  */
@@ -3640,12 +3667,13 @@ function nonBinaryExpressions($, original) {
     $.this,
     $.user_defined_literal,
     $.fold_expression,
+    $.pack_index_expression,
     $.reflect_expression,
   ];
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'_field_identifier' | '_member_operator_cast' | '_template_destructor_name' | 'dependent_field_identifier' | 'destructor_name' | 'operator_cast' | 'operator_name' | 'qualified_field_identifier' | 'qualified_identifier' | 'template_method'>>} $
+ * @param {NoInfer<GrammarSymbols<'_field_identifier' | '_member_operator_cast' | '_pack_index_destructor_name' | '_template_destructor_name' | 'dependent_field_identifier' | 'destructor_name' | 'operator_cast' | 'operator_name' | 'qualified_field_identifier' | 'qualified_identifier' | 'template_method'>>} $
  * @returns {Rule}
  */
 function fieldExpressionMember($) {
@@ -3654,6 +3682,7 @@ function fieldExpressionMember($) {
     alias($.qualified_field_identifier, $.qualified_identifier),
     $.destructor_name,
     alias($._template_destructor_name, $.destructor_name),
+    alias($._pack_index_destructor_name, $.destructor_name),
     $.template_method,
     alias($.dependent_field_identifier, sym('dependent_name')),
     $.operator_name,
@@ -3762,7 +3791,7 @@ function exceptionSpecifiers() {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'struct_specifier' | 'union_specifier' | 'enum_specifier' | 'class_specifier' | 'primitive_type' | 'template_type' | 'dependent_type' | 'placeholder_type_specifier' | 'decltype' | 'typeof_specifier' | 'qualified_type_identifier' | 'qualified_identifier'>>} $
+ * @param {NoInfer<GrammarSymbols<'struct_specifier' | 'union_specifier' | 'enum_specifier' | 'class_specifier' | 'primitive_type' | 'template_type' | 'dependent_type' | 'placeholder_type_specifier' | 'decltype' | 'typeof_specifier' | 'pack_index_specifier' | 'qualified_type_identifier' | 'qualified_identifier'>>} $
  * @param {Rule} sized
  */
 function cppTypeSpecifier($, sized) {
@@ -3778,6 +3807,7 @@ function cppTypeSpecifier($, sized) {
     $.placeholder_type_specifier,
     $.decltype,
     $.typeof_specifier,
+    $.pack_index_specifier,
     prec.right(choice(alias($.qualified_type_identifier, $.qualified_identifier), C.grammar.rules._type_identifier)),
     alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))
   );
