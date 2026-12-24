@@ -179,6 +179,8 @@ char **a = new (char *[n]);
 auto b = new (int (*)[3]);
 auto c = new (std::vector<int>)();
 auto d = new (buf) (int);
+auto g = new (std::nothrow) (T);
+auto h = new (buf) (T)(x);
 auto e = new (buf) Node(1);
 auto f = new (T);
 
@@ -234,6 +236,30 @@ auto f = new (T);
           (identifier))
         (type_descriptor
           (primitive_type)))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (new_expression
+        (argument_list
+          (qualified_identifier
+            (namespace_identifier)
+            (identifier)))
+        (type_descriptor
+          (type_identifier)))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (new_expression
+        (argument_list
+          (identifier))
+        (type_descriptor
+          (type_identifier))
+        (argument_list
+          (identifier)))))
   (declaration
     (placeholder_type_specifier
       (auto))

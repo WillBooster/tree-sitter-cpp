@@ -92,6 +92,7 @@ clone vtk https://github.com/Kitware/VTK 4591af0eb4c1549b77a59de95d79f21d43834cc
 clone kodi https://github.com/xbmc/xbmc f991faa072ff2fd0d2387425bfbdb413647bbd0e /xbmc/cores/AudioEngine/Utils/AEPackIEC61937.cpp /xbmc/filesystem/FileFactory.cpp # GPL-2.0-or-later
 # Allocation of a parenthesized type-id.
 clone electric https://github.com/levush/electric a0309e536f904a6226748845966c866725ffa8f4 /src/sim/simspice.cpp # GPL-2.0
+clone aliyun-pds https://github.com/aliyun/aliyun-pds-cpp-sdk-wrapper 2029adae2c7e385d4e17389fd0a0ed8b003cd4aa /sdk/src/MetaUserTag.cc # Apache-2.0
 # C++26 pack indexing.
 clone xieite https://github.com/Eczbek/xieite 8d56b3b45c42b6669a370670ab495b62dbb86214 /include/xte/make.hpp # MIT
 clone bounded-integer https://github.com/davidstone/bounded-integer 10ec8ecf8bf5f52675e7dc1086ec947198d65eed /source/tv/get_index.cpp # BSL-1.0

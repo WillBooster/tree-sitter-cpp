@@ -2707,15 +2707,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             optional('::'),
             'new',
-            field('placement', optional($.argument_list)),
             choice(
               seq(
+                field('placement', optional($.argument_list)),
                 repeat($._new_type_qualifier),
                 field('type', $.type_specifier),
                 repeat($._new_type_qualifier),
                 field('declarator', optional($._new_declarator))
               ),
-              seq('(', field('type', $.type_descriptor), ')')
+              seq('(', field('type', $.type_descriptor), ')'),
+              // Outweighs the operands' own dynamic precedences and a call of `new (p) (T)`, so that in
+              // `new (std::nothrow) (T)` the first parentheses stay the placement.
+              prec.dynamic(10, seq(field('placement', $.argument_list), '(', field('type', $.type_descriptor), ')'))
             ),
             field('arguments', optional(choice($.argument_list, $.initializer_list)))
           )
