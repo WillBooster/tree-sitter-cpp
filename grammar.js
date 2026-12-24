@@ -2449,11 +2449,25 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       ...singleItemConditionals('if_consequence', () => sym('_single_statement')),
       // The first branch opens with an `else`, possibly inside a nested conditional (`#if A` `#if B` `else if (b) {}`
-      // `#endif` `#endif`), which tells it from a following conditional of block items; any branch may continue
-      // with block items, and a later branch may omit the `else`.
+      // `#endif` `#endif`), which tells it from a following conditional of block items, and may continue with simple
+      // statements; a later branch may omit the `else` and hold any block items. Compound statements or directives
+      // after the first branch's `else` would let error recovery in branches with unbalanced braces (`#ifdef X`
+      // `} else if (b) {`) merge the functions that follow into one.
       ...singleItemConditionals(
         'if_alternative',
-        () => seq(ifBranchAlternative(), repeat(sym('_block_item'))),
+        () =>
+          seq(
+            ifBranchAlternative(),
+            repeat(
+              choice(
+                sym('expression_statement'),
+                sym('declaration'),
+                sym('return_statement'),
+                sym('break_statement'),
+                sym('continue_statement')
+              )
+            )
+          ),
         () => seq(optional(ifBranchAlternative()), repeat(sym('_block_item')))
       ),
       // The generator weighs a shift by the precedence of the step before it, so `prec(1)` covers the consequence or

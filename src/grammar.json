@@ -47091,8 +47091,29 @@
                 {
                   "type": "REPEAT",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_block_item"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "expression_statement"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "return_statement"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "break_statement"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "continue_statement"
+                      }
+                    ]
                   }
                 }
               ]
@@ -47246,8 +47267,29 @@
                 {
                   "type": "REPEAT",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "_block_item"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "expression_statement"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "return_statement"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "break_statement"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "continue_statement"
+                      }
+                    ]
                   }
                 }
               ]
