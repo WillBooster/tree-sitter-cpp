@@ -178,6 +178,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('storage_class_specifier'), sym('friend_declaration')],
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
       [sym('try_statement')],
+      [sym('if_statement')],
+      [sym('_if_conditional_alternatives')],
+      [sym('_single_statement'), sym('_braced_else_clause')],
       [sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('template_type'), sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('_logical_or_expression'), sym('parenthesized_qualified_identifier')],
@@ -2446,27 +2449,76 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       while_statement: ($) => seq('while', field('condition', $.condition_clause), field('body', $._single_statement)),
 
       ...singleItemConditionals('if_consequence', () => sym('_single_statement')),
-      if_statement: ($) =>
-        prec.right(
-          seq(
-            'if',
-            choice(
-              seq(
-                ifConditionHead($),
-                field('consequence', choice($._single_statement, ...conditionalForms('if_consequence'))),
-                optional(field('alternative', $.else_clause))
-              ),
-              seq(
-                constevalHead(),
-                // Seams stay out of consteval blocks, whose only alternative is a braced `else` ([stmt.if]).
+      // The first branch opens with an `else`, possibly inside a nested conditional (`#if A` `#if B` `else if (b) {}`
+      // `#endif` `#endif`), which tells it from a following conditional of block items, and may continue with simple
+      // statements, or after a braced `else` with any block items; a later branch may omit the `else` and hold any
+      // block items. Compound statements or directives after any other `else` of the first branch would let error
+      // recovery in branches with unbalanced braces (`#ifdef X` `} else if (b) {`) merge the functions that follow
+      // into one.
+      ...singleItemConditionals(
+        'if_alternative',
+        () =>
+          choice(
+            seq(
+              ifBranchAlternative(),
+              repeat(
+                choice(
+                  sym('expression_statement'),
+                  sym('declaration'),
+                  sym('return_statement'),
+                  sym('break_statement'),
+                  sym('continue_statement')
+                )
+              )
+            ),
+            seq(alias(sym('_braced_else_clause'), sym('else_clause')), repeat1(sym('_block_item')))
+          ),
+        () => seq(optional(ifBranchAlternative()), repeat(sym('_block_item')))
+      ),
+      // The generator weighs a shift by the precedence of the step before it, so `prec(1)` covers the consequence or
+      // the conditional that an `else` follows: a dangling `else` then attaches to the innermost `if` ([stmt.if])
+      // without forking. A directive after either stays a conflict, since only the first token of its branch tells an
+      // alternative from a following statement.
+      if_statement: ($) => {
+        const consequence = field('consequence', choice($._single_statement, ...conditionalForms('if_consequence')));
+        return seq(
+          'if',
+          choice(
+            seq(
+              ifConditionHead($),
+              choice(
+                consequence,
+                prec(1, seq(consequence, field('alternative', $.else_clause))),
+                seq(consequence, $._if_conditional_alternatives)
+              )
+            ),
+            seq(
+              constevalHead(),
+              // Seams stay out of consteval blocks, whose only alternative is a braced `else` ([stmt.if]).
+              choice(
                 field('consequence', $.compound_statement),
-                optional(field('alternative', alias($._consteval_else_clause, $.else_clause)))
+                prec(
+                  1,
+                  seq(
+                    field('consequence', $.compound_statement),
+                    field('alternative', alias($._braced_else_clause, $.else_clause))
+                  )
+                )
               )
             )
           )
-        ),
+        );
+      },
+      _if_conditional_alternatives: ($) => {
+        const conditional = field('alternative', choice(...conditionalForms('if_alternative')));
+        return choice(
+          conditional,
+          prec(1, seq(conditional, field('alternative', $.else_clause))),
+          seq(conditional, $._if_conditional_alternatives)
+        );
+      },
 
-      _consteval_else_clause: ($) => seq('else', $.compound_statement),
+      _braced_else_clause: ($) => seq('else', $.compound_statement),
 
       // Using prec(1) instead of prec.dynamic(1) causes issues with the
       // range loop's declaration specifiers if `int` is passed in, it'll
@@ -3632,13 +3684,15 @@ function leadingCallAnnotation($) {
 /**
  * @param {string} context
  * @param {() => Rule} item
+ * @param {() => Rule} [laterItem] the content of an `#elif`, `#elifdef`, or `#else` branch
  * @returns {Record<string, () => Rule>}
  */
-function singleItemConditionals(context, item) {
+function singleItemConditionals(context, item, laterItem = item) {
   const suffix = '_in_' + context;
-  const arm = () =>
+  /** @param {() => Rule} armItem */
+  const arm = (armItem) =>
     seq(
-      item(),
+      armItem(),
       optional(
         field(
           'alternative',
@@ -3650,19 +3704,32 @@ function singleItemConditionals(context, item) {
     );
   return {
     ['preproc_if' + suffix]: () =>
-      seq(preprocessor('if'), ...preprocessorConditionFields(), arm(), preprocessor('endif')),
+      seq(preprocessor('if'), ...preprocessorConditionFields(), arm(item), preprocessor('endif')),
     ['preproc_ifdef' + suffix]: () =>
       seq(
         choice(preprocessor('ifdef'), preprocessor('ifndef')),
         field('name', sym('_preproc_ifdef_name')),
-        arm(),
+        arm(item),
         preprocessor('endif')
       ),
-    ['preproc_else' + suffix]: () => seq(preprocessor('else'), item()),
-    ['preproc_elif' + suffix]: () => seq(preprocessor('elif'), ...preprocessorConditionFields(), arm()),
+    ['preproc_else' + suffix]: () => seq(preprocessor('else'), laterItem()),
+    ['preproc_elif' + suffix]: () => seq(preprocessor('elif'), ...preprocessorConditionFields(), arm(laterItem)),
     ['preproc_elifdef' + suffix]: () =>
-      seq(choice(preprocessor('elifdef'), preprocessor('elifndef')), field('name', sym('_preproc_ifdef_name')), arm()),
+      seq(
+        choice(preprocessor('elifdef'), preprocessor('elifndef')),
+        field('name', sym('_preproc_ifdef_name')),
+        arm(laterItem)
+      ),
   };
+}
+
+function ifBranchAlternative() {
+  // `else` never begins a block item, so the branch outweighs readings of `else` as a type name, such as the
+  // `ambiguous_declarator` of `else g(h(t));`.
+  return prec.dynamic(
+    10,
+    choice(sym('else_clause'), seq(choice(...conditionalForms('if_alternative')), optional(sym('else_clause'))))
+  );
 }
 
 function preprocessorConditionFields() {

@@ -837,3 +837,220 @@ Task<S> f() {
             (number_literal))))
       (co_return_statement
         (initializer_list)))))
+
+================================================================================
+If alternatives split across preprocessor branches
+================================================================================
+
+void f() {
+  if (a) {
+  }
+#ifdef X
+  else if (b) {
+  }
+#endif
+#ifdef W
+  else if (e) {
+  }
+#endif
+  else {
+  }
+  if (c)
+    g();
+#if Y
+  else
+    h();
+#else
+#if V
+  else if (e)
+    h();
+#endif
+  else
+    k();
+#endif
+  if (d)
+    g();
+#ifdef Z
+  h();
+#endif
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (compound_statement)
+        alternative: (preproc_ifdef
+          name: (identifier)
+          (else_clause
+            (if_statement
+              condition: (condition_clause
+                value: (identifier))
+              consequence: (compound_statement))))
+        alternative: (preproc_ifdef
+          name: (identifier)
+          (else_clause
+            (if_statement
+              condition: (condition_clause
+                value: (identifier))
+              consequence: (compound_statement))))
+        alternative: (else_clause
+          (compound_statement)))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list)))
+        alternative: (preproc_if
+          condition: (identifier)
+          (else_clause
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list))))
+          alternative: (preproc_else
+            (preproc_if
+              condition: (identifier)
+              (else_clause
+                (if_statement
+                  condition: (condition_clause
+                    value: (identifier))
+                  consequence: (expression_statement
+                    (call_expression
+                      function: (identifier)
+                      arguments: (argument_list))))))
+            (else_clause
+              (expression_statement
+                (call_expression
+                  function: (identifier)
+                  arguments: (argument_list)))))))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (preproc_ifdef
+        name: (identifier)
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list)))))))
+
+================================================================================
+If alternatives followed by statements in their branches
+================================================================================
+
+void f() {
+  if (a)
+    b = c;
+#ifdef X
+  else
+    g(b);
+  h(b);
+#else
+  int d = 1;
+#endif
+  if (a)
+    g(b);
+#ifdef Y
+  else {
+    h(b);
+  }
+  if (c) {
+  }
+#endif
+  if (b)
+    g(b);
+#ifndef Z
+  else
+    g(h(b));
+#endif
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (expression_statement
+          (assignment_expression
+            left: (identifier)
+            right: (identifier)))
+        alternative: (preproc_ifdef
+          name: (identifier)
+          (else_clause
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (identifier)))))
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier))))
+          alternative: (preproc_else
+            (declaration
+              type: (primitive_type)
+              declarator: (init_declarator
+                declarator: (identifier)
+                value: (number_literal))))))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier))))
+        alternative: (preproc_ifdef
+          name: (identifier)
+          (else_clause
+            (compound_statement
+              (expression_statement
+                (call_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (identifier))))))
+          (if_statement
+            condition: (condition_clause
+              value: (identifier))
+            consequence: (compound_statement))))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier))))
+        alternative: (preproc_ifdef
+          name: (identifier)
+          (else_clause
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list
+                      (identifier))))))))))))

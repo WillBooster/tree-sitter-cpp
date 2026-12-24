@@ -1,4 +1,3 @@
-examples/cutlass/include/cute/arch/mma_sm90.hpp
 examples/fluent-bit/lib/mpack-amalgamation-1.1.1/src/mpack/mpack.h
 examples/fmt/include/fmt/args.h
 examples/fmt/include/fmt/chrono.h
@@ -110,7 +109,6 @@ examples/json/tests/src/unit-wstring.cpp
 examples/json/tests/thirdparty/Fuzzer/FuzzerInterface.h
 examples/json/tests/thirdparty/Fuzzer/FuzzerTracePC.cpp
 examples/json/tests/thirdparty/doctest/doctest.h
-examples/kodi/xbmc/filesystem/FileFactory.cpp
 examples/kokkos/core/unit_test/TestMDRangePolicyConstructors.hpp
 examples/kokkos/tpls/desul/include/desul/atomics/Compare_Exchange_OpenACC.hpp
 examples/leveldb/include/leveldb/c.h
@@ -140,8 +138,8 @@ examples/mysql/extra/boost/boost_1_92_0/boost/exception/diagnostic_information.h
 examples/mysql/extra/boost/boost_1_92_0/boost/leaf/on_error.hpp
 examples/mysql/extra/boost/boost_1_92_0/boost/log/detail/light_function.hpp
 examples/mysql/extra/boost/boost_1_92_0/boost/multiprecision/cpp_int/bitwise.hpp
-examples/mysql/extra/boost/boost_1_92_0/boost/wave/util/macro_definition.hpp
 examples/mysql/extra/icu/icu-release-77-1/source/common/ucase.cpp
+examples/mysql/sql/rpl_rli_pdb.cc
 examples/mysql/storage/ndb/src/kernel/blocks/thrman.cpp
 examples/node-packer/current/src/large_pages/node_large_page.cc
 examples/obs-studio/frontend/OBSApp.cpp
@@ -162,7 +160,6 @@ examples/obs-studio/frontend/utility/obf.h
 examples/obs-studio/frontend/utility/platform-windows.cpp
 examples/obs-studio/frontend/utility/platform.hpp
 examples/obs-studio/frontend/widgets/AudioMixer.cpp
-examples/obs-studio/frontend/widgets/OBSBasic.cpp
 examples/obs-studio/frontend/widgets/OBSBasicControls.cpp
 examples/obs-studio/frontend/widgets/OBSBasicPreview.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_Docks.cpp
@@ -171,8 +168,6 @@ examples/obs-studio/frontend/widgets/OBSBasic_Preview.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_Profiles.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneCollections.cpp
 examples/obs-studio/frontend/widgets/OBSBasic_SceneItems.cpp
-examples/obs-studio/frontend/wizards/AutoConfig.cpp
-examples/obs-studio/frontend/wizards/AutoConfigStreamPage.cpp
 examples/onetbb/test/common/doctest.h
 examples/pysubnettree/SubnetTree_wrap.cc
 examples/qtbase/qmake/main.cpp
@@ -180,7 +175,6 @@ examples/qtbase/src/gui/image/qimagereader.cpp
 examples/qtbase/src/plugins/styles/modernwindows/qwindowsvistastyle.cpp
 examples/qtbase/src/widgets/kernel/qwidgetwindow.cpp
 examples/qtbase/util/accessibilityinspector/main.cpp
-examples/rocm/projects/composablekernel/example/ck_tile/03_gemm/gemm_basic.cpp
 examples/rocm/projects/composablekernel/library/include/ck/library/tensor_operation_instance/gpu/avg_pool3d_bwd.hpp
 examples/rocm/projects/miopen/test/gtest/dropout.cpp
 examples/sharplang/src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp
