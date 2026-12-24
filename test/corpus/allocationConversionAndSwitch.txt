@@ -179,7 +179,8 @@ char **a = new (char *[n]);
 auto b = new (int (*)[3]);
 auto c = new (std::vector<int>)();
 auto d = new (buf) (int);
-auto g = new (std::nothrow) (T);
+auto g = new (Law)(f(x));
+auto i = new (Law)(l);
 auto h = new (buf) (T)(x);
 auto e = new (buf) Node(1);
 auto f = new (T);
@@ -242,12 +243,23 @@ auto f = new (T);
     (init_declarator
       (identifier)
       (new_expression
-        (argument_list
-          (qualified_identifier
-            (namespace_identifier)
-            (identifier)))
         (type_descriptor
-          (type_identifier)))))
+          (type_identifier))
+        (argument_list
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier)))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (new_expression
+        (type_descriptor
+          (type_identifier))
+        (argument_list
+          (identifier)))))
   (declaration
     (placeholder_type_specifier
       (auto))

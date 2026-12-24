@@ -2701,8 +2701,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       co_await_expression: ($) =>
         prec.left(PREC.UNARY, seq(field('operator', 'co_await'), field('argument', $._logical_or_expression))),
 
-      new_expression: ($) =>
-        prec.right(
+      new_expression: ($) => {
+        const parenthesizedType = seq('(', field('type', $.type_descriptor), ')');
+        const initializer = field('arguments', choice($.argument_list, $.initializer_list));
+        return prec.right(
           PREC.NEW,
           seq(
             optional('::'),
@@ -2713,16 +2715,21 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 repeat($._new_type_qualifier),
                 field('type', $.type_specifier),
                 repeat($._new_type_qualifier),
-                field('declarator', optional($._new_declarator))
+                field('declarator', optional($._new_declarator)),
+                optional(initializer)
               ),
-              seq('(', field('type', $.type_descriptor), ')'),
-              // Outweighs the operands' own dynamic precedences and a call of `new (p) (T)`, so that in
-              // `new (std::nothrow) (T)` the first parentheses stay the placement.
-              prec.dynamic(10, seq(field('placement', $.argument_list), '(', field('type', $.type_descriptor), ')'))
-            ),
-            field('arguments', optional(choice($.argument_list, $.initializer_list)))
+              parenthesizedType,
+              // Two parenthesized groups also read as a placement and a parenthesized type. Real code means a type and
+              // its initializer far more often (`new (Handle)(arg)`) than `new (std::nothrow) (T)`, which syntax
+              // cannot tell apart from it.
+              prec.dynamic(10, seq(parenthesizedType, initializer)),
+              seq(field('placement', $.argument_list), parenthesizedType),
+              // Outweighs a call of the two-group form, which `new (p) (T)(x)` would otherwise read as.
+              prec.dynamic(20, seq(field('placement', $.argument_list), parenthesizedType, initializer))
+            )
           )
-        ),
+        );
+      },
 
       _new_type_qualifier: ($) => alias(choice('const', 'volatile'), $.type_qualifier),
 
