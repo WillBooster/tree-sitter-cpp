@@ -2704,6 +2704,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       new_expression: ($) => {
         const parenthesizedType = seq('(', field('type', $.type_descriptor), ')');
         const initializer = field('arguments', choice($.argument_list, $.initializer_list));
+        const placement = field('placement', choice($.argument_list, alias($._nothrow_placement, $.argument_list)));
         return prec.right(
           PREC.NEW,
           seq(
@@ -2711,7 +2712,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             'new',
             choice(
               seq(
-                field('placement', optional($.argument_list)),
+                optional(placement),
                 repeat($._new_type_qualifier),
                 field('type', $.type_specifier),
                 repeat($._new_type_qualifier),
@@ -2720,16 +2721,21 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               ),
               parenthesizedType,
               // Two parenthesized groups also read as a placement and a parenthesized type. Real code means a type and
-              // its initializer far more often (`new (Handle)(arg)`) than `new (std::nothrow) (T)`, which syntax
-              // cannot tell apart from it.
+              // its initializer (`new (Handle)(arg)`), except after `std::nothrow`, which `_nothrow_placement` lexes
+              // apart.
               prec.dynamic(10, seq(parenthesizedType, initializer)),
-              seq(field('placement', $.argument_list), parenthesizedType),
+              seq(placement, parenthesizedType),
               // Outweighs a call of the two-group form, which `new (p) (T)(x)` would otherwise read as.
-              prec.dynamic(20, seq(field('placement', $.argument_list), parenthesizedType, initializer))
+              prec.dynamic(20, seq(placement, parenthesizedType, initializer))
             )
           )
         );
       },
+
+      // `nothrow` is a keyword only after `new (std::`, so every placement accepts this form.
+      _nothrow_placement: ($) => seq('(', alias($._std_nothrow, $.qualified_identifier), ')'),
+      _std_nothrow: ($) =>
+        seq(field('scope', $._namespace_identifier), '::', field('name', alias('nothrow', $.identifier))),
 
       _new_type_qualifier: ($) => alias(choice('const', 'volatile'), $.type_qualifier),
 

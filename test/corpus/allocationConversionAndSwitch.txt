@@ -182,6 +182,8 @@ auto d = new (buf) (int);
 auto g = new (Law)(f(x));
 auto i = new (Law)(l);
 auto h = new (buf) (T)(x);
+auto j = new (std::nothrow) (T);
+auto k = new (std::nothrow) T(1);
 auto e = new (buf) Node(1);
 auto f = new (T);
 
@@ -272,6 +274,31 @@ auto f = new (T);
           (type_identifier))
         (argument_list
           (identifier)))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (new_expression
+        (argument_list
+          (qualified_identifier
+            (namespace_identifier)
+            (identifier)))
+        (type_descriptor
+          (type_identifier)))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (new_expression
+        (argument_list
+          (qualified_identifier
+            (namespace_identifier)
+            (identifier)))
+        (type_identifier)
+        (argument_list
+          (number_literal)))))
   (declaration
     (placeholder_type_specifier
       (auto))
