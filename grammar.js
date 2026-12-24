@@ -3137,7 +3137,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _template_destructor_name: ($) => prec(1, seq('~', $._contextual_identifier, $.template_argument_list)),
 
-      // Only after `.`, `->` or a scope, since an expression starting with `~Ts...[0]` is a complement.
+      // Only after `.` or `->`: an expression starting with `~Ts...[0]` is a complement, and [expr.prim.id.qual] forbids
+      // `A::~Ts...[0]`.
       _pack_index_destructor_name: ($) => seq('~', $.pack_index_specifier),
 
       compound_literal_expression: ($, original = missingOriginalRule()) =>
@@ -3210,8 +3211,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               prec.dynamic(1, seq(optional('template'), contextualIdentifier($))),
               $.operator_name,
               $.destructor_name,
-              alias($._template_destructor_name, $.destructor_name),
-              alias($._pack_index_destructor_name, $.destructor_name)
+              alias($._template_destructor_name, $.destructor_name)
             )
           )
         ),

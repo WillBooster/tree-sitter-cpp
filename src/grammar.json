@@ -54611,15 +54611,6 @@
                 },
                 "named": true,
                 "value": "destructor_name"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_pack_index_destructor_name"
-                },
-                "named": true,
-                "value": "destructor_name"
               }
             ]
           }
