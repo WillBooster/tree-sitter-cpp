@@ -26602,13 +26602,27 @@
               }
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_open_linkage_specification"
-              },
-              "named": true,
-              "value": "linkage_specification"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_open_linkage_specification"
+                  },
+                  "named": true,
+                  "value": "linkage_specification"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_open_namespace_definition"
+                  },
+                  "named": true,
+                  "value": "namespace_definition"
+                }
+              ]
             }
           ]
         },
@@ -46088,6 +46102,28 @@
         }
       ]
     },
+    "_open_namespace_definition": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_namespace_head"
+        },
+        {
+          "type": "FIELD",
+          "name": "body",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "STRING",
+              "value": "{"
+            },
+            "named": true,
+            "value": "conditional_body_open"
+          }
+        }
+      ]
+    },
     "_open_linkage_specification": {
       "type": "SEQ",
       "members": [
@@ -57061,6 +57097,10 @@
     }
   ],
   "conflicts": [
+    [
+      "declaration_list",
+      "_open_namespace_definition"
+    ],
     [
       "declaration_list",
       "_open_linkage_specification"

@@ -5975,6 +5975,10 @@
         "required": true,
         "types": [
           {
+            "type": "conditional_body_open",
+            "named": true
+          },
+          {
             "type": "declaration_list",
             "named": true
           }

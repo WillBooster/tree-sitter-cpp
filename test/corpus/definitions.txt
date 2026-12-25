@@ -976,7 +976,7 @@ struct Handler {
         body: (compound_statement)))))
 
 ================================================================================
-Linkage specifications opened and closed in separate conditional groups
+Declarations between braces that separate conditional groups open and close
 ================================================================================
 
 #ifdef __cplusplus
@@ -989,6 +989,18 @@ int f(void);
 #ifdef __cplusplus
 }  // extern "C"
 #endif
+
+#ifndef HAS_CPP_17
+namespace {
+#endif
+
+constexpr int value = 1;
+
+#ifndef HAS_CPP_17
+}  // namespace
+#endif
+
+int g(void);
 
 --------------------------------------------------------------------------------
 
@@ -1011,4 +1023,25 @@ int f(void);
   (preproc_ifdef
     name: (identifier)
     (conditional_body_close)
-    (comment)))
+    (comment))
+  (preproc_ifdef
+    name: (identifier)
+    (namespace_definition
+      body: (conditional_body_open)))
+  (declaration
+    (storage_class_specifier)
+    type: (primitive_type)
+    declarator: (init_declarator
+      declarator: (identifier)
+      value: (number_literal)))
+  (preproc_ifdef
+    name: (identifier)
+    (conditional_body_close)
+    (comment))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type))))))
