@@ -2160,7 +2160,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($.abstract_qualified_pointer_declarator, $.qualified_identifier)
         ),
 
-      reference_declarator: ($) => prec.dynamic(1, prec.right(withReferenceDeclarator($, $._declarator))),
+      // Outweighs the call in the parameter of `T&& t(U());`, which is a declaration as `T&& t(x);` is ([stmt.ambig]).
+      reference_declarator: ($) => prec.dynamic(2, prec.right(withReferenceDeclarator($, $._declarator))),
       pointer_declarator: ($, original = missingOriginalRule()) =>
         prec.dynamic(1, withPointerDeclarator($, undefined, original)),
       pointer_field_declarator: ($, original = missingOriginalRule()) => withPointerDeclarator($, undefined, original),
