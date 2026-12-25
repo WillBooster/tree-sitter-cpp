@@ -360,6 +360,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._type_name_specifier, $._sized_type_name, $.sized_type_specifier],
       [$._sized_type_name, $.sized_type_specifier],
       [$._declarator, $.macro_specifier, $._leading_macro_call_expression],
+      [$.type_specifier, $._template_macro_name],
       [$.pointer_declarator, $._parameter_pointer_declarator],
       [$.pointer_declarator, $.abstract_pointer_declarator, $._parameter_pointer_declarator],
       [
@@ -1322,11 +1323,21 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               $.variadic_type_parameter_declaration,
               $.optional_type_parameter_declaration,
               $.template_template_parameter_declaration,
-              prec.dynamic(-20, alias($._leading_macro_call_expression, $.call_expression))
+              // Outweighs a parameter of the function type `ENABLE_IF(T)`, which real templates do not have.
+              prec.dynamic(20, alias($._template_macro_call, $.call_expression))
             )
           ),
           alias(sym('_template_close'), '>')
         ),
+
+      _template_macro_call: ($) =>
+        seq(
+          field('function', $._template_macro_name),
+          field('arguments', alias($._macro_argument_list, $.argument_list))
+        ),
+      // A rule of its own, because the generator would otherwise settle on the call at the `(` of `R (*F)(T)`: the
+      // associativity of `type_specifier` rules out a conflict with shifting it.
+      _template_macro_name: ($) => $.identifier,
 
       type_parameter_declaration: ($) => prec(1, seq(choice('typename', 'class'), optional($._type_identifier))),
 
@@ -1805,7 +1816,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _macro_prefixed_string: ($) =>
         prec.right(
           seq(
-            alias($._macro_attribute_call, $.call_expression),
+            $.call_expression,
             stringComponent($),
             repeat(
               choice(contextualIdentifier($), stringComponent($), alias($._macro_attribute_call, $.call_expression))
@@ -2814,13 +2825,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           '(',
           choice(
             seq(
-              repeat1(choice($.expression_statement, $.declaration, $.if_statement, $.for_statement)),
+              repeat1(
+                choice(
+                  alias($._argument_expression_statement, $.expression_statement),
+                  $.declaration,
+                  $.if_statement,
+                  $.for_statement
+                )
+              ),
               optional(choice($.expression, $._unterminated_statement))
             ),
             $._unterminated_statement
           ),
           ')'
         ),
+      // Without a comma expression, which error recovery would make of the arguments around an unreadable one.
+      _argument_expression_statement: ($) => seq($.expression, ';'),
       _unterminated_statement: ($) =>
         choice(
           alias($._unterminated_for_statement, $.for_statement),
@@ -3906,7 +3926,7 @@ function leadingMacroCallRule($, precedence, name) {
 
 /**
  * The arguments of a call, where `extra` replaces the type, declaration and lone-keyword arguments.
- * @param {NoInfer<GrammarSymbols<'expression' | 'initializer_list' | '_macro_line_list' | '_conditional_initializer' | 'parameter_pack_expansion' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
+ * @param {NoInfer<GrammarSymbols<'expression' | 'initializer_list' | '_macro_line_list' | '_conditional_initializer' | 'parameter_pack_expansion' | '_macro_prefixed_string' | 'concatenated_string' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
  * @param {Rule} [extra]
  */
 function callArguments($, extra) {
@@ -3915,6 +3935,7 @@ function callArguments($, extra) {
     $.initializer_list,
     alias($._macro_line_list, $.initializer_list),
     $.parameter_pack_expansion,
+    alias($._macro_prefixed_string, $.concatenated_string),
     $.compound_statement,
     $.operator_argument,
     prec.dynamic(PREC.MACRO_TYPE_ARGUMENT, $.primitive_type),

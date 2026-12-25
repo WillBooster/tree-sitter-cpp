@@ -1528,6 +1528,7 @@ void f() {
   emit view->model->reset(1);
   if CONSTEXPR17 (sizeof(int) == 4) g();
   TRACE(log() << "size"; print(size););
+  print(file, TEXT(failed) "%s", name);
   TRACE(for (int i = 0; i < n; i++) if (a[i]) print(i));
   try {
   }
@@ -1582,6 +1583,19 @@ void f() {
                 function: (identifier)
                 arguments: (argument_list
                   (identifier)))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (concatenated_string
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (identifier)))
+              (string_literal
+                (string_content)))
+            (identifier))))
       (expression_statement
         (call_expression
           function: (identifier)

@@ -1668,6 +1668,9 @@ class TT {
 
 void keep(auto&&... views [[maybe_unused]]);
 
+template <typename R, typename T, R (*call)(T), T (&rows)[3]>
+void each();
+
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -1743,7 +1746,34 @@ void keep(auto&&... views [[maybe_unused]]);
               (identifier)
               (attribute_declaration
                 (attribute
-                  (identifier))))))))))
+                  (identifier)))))))))
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier))
+      (type_parameter_declaration
+        (type_identifier))
+      (parameter_declaration
+        (type_identifier)
+        (function_declarator
+          (parenthesized_declarator
+            (pointer_declarator
+              (identifier)))
+          (parameter_list
+            (parameter_declaration
+              (type_identifier)))))
+      (parameter_declaration
+        (type_identifier)
+        (array_declarator
+          (parenthesized_declarator
+            (reference_declarator
+              (identifier)))
+          (number_literal))))
+    (declaration
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list)))))
 
 ================================================================================
 Enums
