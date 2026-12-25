@@ -5624,6 +5624,10 @@
             "named": true
           },
           {
+            "type": "conditional_body_open",
+            "named": true
+          },
+          {
             "type": "declaration",
             "named": true
           },
@@ -5982,6 +5986,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "conditional_body_open",
+            "named": true
+          },
           {
             "type": "declaration_list",
             "named": true
@@ -7450,6 +7458,14 @@
           "named": true
         },
         {
+          "type": "conditional_body_close",
+          "named": true
+        },
+        {
+          "type": "conditional_body_open",
+          "named": true
+        },
+        {
           "type": "consteval_block_declaration",
           "named": true
         },
@@ -7804,6 +7820,14 @@
           "named": true
         },
         {
+          "type": "conditional_body_close",
+          "named": true
+        },
+        {
+          "type": "conditional_body_open",
+          "named": true
+        },
+        {
           "type": "consteval_block_declaration",
           "named": true
         },
@@ -8127,6 +8151,14 @@
         },
         {
           "type": "concept_definition",
+          "named": true
+        },
+        {
+          "type": "conditional_body_close",
+          "named": true
+        },
+        {
+          "type": "conditional_body_open",
           "named": true
         },
         {
@@ -8562,6 +8594,14 @@
           "named": true
         },
         {
+          "type": "conditional_body_close",
+          "named": true
+        },
+        {
+          "type": "conditional_body_open",
+          "named": true
+        },
+        {
           "type": "consteval_block_declaration",
           "named": true
         },
@@ -8913,6 +8953,14 @@
         },
         {
           "type": "concept_definition",
+          "named": true
+        },
+        {
+          "type": "conditional_body_close",
+          "named": true
+        },
+        {
+          "type": "conditional_body_open",
           "named": true
         },
         {
@@ -11899,6 +11947,14 @@
   {
     "type": "concept",
     "named": false
+  },
+  {
+    "type": "conditional_body_close",
+    "named": true
+  },
+  {
+    "type": "conditional_body_open",
+    "named": true
   },
   {
     "type": "const",
