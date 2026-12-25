@@ -174,6 +174,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('type_specifier'), sym('_type_argument')],
+      [sym('typeof_specifier'), sym('_logical_or_expression')],
+      [sym('_declaration_specifiers'), sym('_type_argument')],
+      [sym('_declaration_modifiers'), sym('_non_pack_sized_type'), sym('_type_argument')],
+      [sym('_declaration_modifiers'), sym('_type_argument')],
+      [sym('type_descriptor'), sym('_type_argument')],
       [sym('_type_name_specifier'), sym('_nonempty_argument_list')],
       [$._type_name_specifier, $._macro_argument_words],
       [sym('storage_class_specifier'), sym('friend_declaration')],
@@ -3109,6 +3115,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
       // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
       argument_list: ($) => choice(seq('(', optional($._conditional_initializer), ')'), $._nonempty_argument_list),
+      // A type passed to a macro that no expression can spell: it is qualified or ends with a pointer or reference
+      // declarator.
+      _type_argument: ($) => {
+        const type = field('type', $.type_specifier);
+        const declarator = field('declarator', choice($.abstract_pointer_declarator, $.abstract_reference_declarator));
+        return choice(
+          seq(repeat1($.type_qualifier), optional(seq(type, repeat($.type_qualifier), optional(declarator)))),
+          seq(type, choice(repeat1($.type_qualifier), seq(repeat($.type_qualifier), declarator))),
+          field('type', $.sized_type_specifier)
+        );
+      },
       _nonempty_argument_list: ($) => seq('(', callArguments($), ')'),
 
       operator_argument: () =>
@@ -3637,7 +3654,14 @@ function callArguments($, extra) {
     $.compound_statement,
     $.operator_argument,
     prec.dynamic(PREC.MACRO_TYPE_ARGUMENT, $.primitive_type),
-    ...(extra ? [extra] : [])
+    extra ??
+      prec.dynamic(
+        PREC.MACRO_TYPE_ARGUMENT,
+        choice(
+          alias(sym('_type_argument'), sym('type_descriptor')),
+          alias(choice('class', 'struct', 'union', 'enum'), $.identifier)
+        )
+      )
   );
   const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
   return choice(argument, seq(anyArgument, repeat1(seq(',', choice(anyArgument, $._conditional_initializer)))));
