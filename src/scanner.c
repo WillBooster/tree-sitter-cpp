@@ -57,6 +57,7 @@ enum TokenType {
     MACRO_DECLARATION_BOUNDARY,
     ANNOTATION_CALL_NAME,
     MEMBER_MACRO_TYPE_NAME,
+    GUARDED_ARM_END,
     TOKEN_COUNT
 };
 
@@ -171,6 +172,7 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols);
 static bool scan_preproc_tokens(EmptyDirectives *state, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_cpp_hash_directive(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool error_recovery);
+static bool ends_conditional_arm(const char *word);
 static bool scan_cpp_active_directive(const CppHashContext *ctx, const CppDirectiveWord *directive);
 static bool scan_cpp_ifdef_directive(const CppHashContext *ctx, const CppDirectiveWord *directive, bool ifdef);
 static bool reject_cpp_directive(const CppHashContext *ctx);
@@ -722,7 +724,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 48, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 49, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
         valid_symbols[ANNOTATION_CLOSE] || valid_symbols[MACRO_DECLARATION_BOUNDARY]) {
@@ -1095,6 +1097,8 @@ static bool scan_cpp_hash_directive(Scanner *scanner, TSLexer *lexer, const bool
     EmptyDirectives *state = &scanner->directives;
     bool at_start = empty_directives_at_start(state, lexer);
     if (!at_start && !error_recovery) return false;
+    TSLexerCheckpoint start;
+    lexer->get_checkpoint(lexer, &start);
     CppDirectiveWord directive = {0};
     if (!scan_cpp_directive_word(lexer, &directive)) return false;
     if (!at_start || (!directive.starts_with_ucn && !empty_directives_has_keyword_end(state, directive.keyword_end))) {
@@ -1104,8 +1108,17 @@ static bool scan_cpp_hash_directive(Scanner *scanner, TSLexer *lexer, const bool
     }
     TSLexerCheckpoint end;
     lexer->get_mark_end_checkpoint(lexer, &end);
+    if (valid_symbols[GUARDED_ARM_END] && !error_recovery && ends_conditional_arm(directive.keyword)) {
+        lexer->mark_end_at(lexer, &start);
+        lexer->result_symbol = GUARDED_ARM_END;
+        return true;
+    }
     CppHashContext ctx = {scanner, lexer, valid_symbols, &end, error_recovery};
     return scan_cpp_active_directive(&ctx, &directive);
+}
+
+static bool ends_conditional_arm(const char *word) {
+    return strncmp(word, "el", 2) == 0 || strcmp(word, "endif") == 0;
 }
 
 static bool scan_cpp_active_directive(const CppHashContext *ctx, const CppDirectiveWord *directive) {

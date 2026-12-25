@@ -1054,3 +1054,223 @@ void f() {
                     function: (identifier)
                     arguments: (argument_list
                       (identifier))))))))))))
+
+================================================================================
+Blocks opened and closed in separate conditional groups
+================================================================================
+
+void f() {
+#ifdef A
+  if (a) {
+#else
+  while (b) {
+#endif
+    g();
+  }
+#ifdef A
+  try {
+#endif
+    g();
+#ifdef A
+  } catch (...) {
+    h();
+  }
+#endif
+  if (a) {
+    g();
+#ifdef A
+  } else if (b) {
+    h();
+#endif
+  } else {
+    k();
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (preproc_ifdef
+        name: (identifier)
+        (if_statement
+          condition: (condition_clause
+            value: (identifier))
+          consequence: (compound_statement))
+        alternative: (preproc_else
+          (while_statement
+            condition: (condition_clause
+              value: (identifier))
+            body: (compound_statement))))
+      (compound_statement
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (preproc_ifdef
+        name: (identifier)
+        (try_statement
+          body: (compound_statement)))
+      (compound_statement
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list)))
+        (preproc_ifdef
+          name: (identifier)
+          (catch_clause
+            parameters: (parameter_list
+              (variadic_parameter))
+            body: (compound_statement
+              (expression_statement
+                (call_expression
+                  function: (identifier)
+                  arguments: (argument_list)))))))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list)))
+          (preproc_ifdef
+            name: (identifier)
+            (guarded_block
+              condition: (condition_clause
+                value: (identifier))
+              (expression_statement
+                (call_expression
+                  function: (identifier)
+                  arguments: (argument_list))))))
+        alternative: (else_clause
+          (compound_statement
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list)))))))))
+
+================================================================================
+Statements after headers that a conditional group ends with
+================================================================================
+
+void f() {
+#ifdef A
+  if (a)
+#else
+  if (b)
+#endif
+  {
+    g();
+  }
+#ifdef A
+  if (a) {
+    g();
+  } else
+#endif
+    h();
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (preproc_ifdef
+        name: (identifier)
+        (if_statement
+          condition: (condition_clause
+            value: (identifier)))
+        alternative: (preproc_else
+          (if_statement
+            condition: (condition_clause
+              value: (identifier)))))
+      (compound_statement
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (preproc_ifdef
+        name: (identifier)
+        (if_statement
+          condition: (condition_clause
+            value: (identifier))
+          consequence: (compound_statement
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list))))
+          alternative: (else_clause)))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list))))))
+
+================================================================================
+Else clauses after an empty first branch
+================================================================================
+
+void f() {
+  if (a) {
+  }
+#if X
+  // nothing
+#else
+  else if (b) {
+    g();
+  }
+#endif
+  if (a) {
+  }
+#if X
+#else
+  g();
+#endif
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (compound_statement)
+        alternative: (preproc_if
+          condition: (identifier)
+          (comment)
+          alternative: (preproc_else
+            (else_clause
+              (if_statement
+                condition: (condition_clause
+                  value: (identifier))
+                consequence: (compound_statement
+                  (expression_statement
+                    (call_expression
+                      function: (identifier)
+                      arguments: (argument_list)))))))))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (compound_statement))
+      (preproc_if
+        condition: (identifier)
+        alternative: (preproc_else
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list))))))))
