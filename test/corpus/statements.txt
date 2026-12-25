@@ -1061,15 +1061,18 @@ Macro lines without semicolons in function bodies
 
 void handle() {
   LOCK_METHOD
-  prepare();
   Q_UNUSED(event)
   CAPTURE(x.size())
   const auto size = x.size();
   STEP(F, a, b, SET(1), 0xd76aa478, 7)
   STEP(F, b, a, SET(2), 0xe8c7b756, 12)
+  TRACE_SCOPE
   if (size) {
     CATCH_LOG()
   }
+  ALL_CASES
+  INTERNAL_CASES
+  prepare();
   CHECK(size) << "message";
   LAST(size)
 }
@@ -1083,11 +1086,7 @@ void handle() {
       declarator: (identifier)
       parameters: (parameter_list))
     body: (compound_statement
-      (declaration
-        type: (type_identifier)
-        declarator: (function_declarator
-          declarator: (identifier)
-          parameters: (parameter_list)))
+      (identifier)
       (call_expression
         function: (identifier)
         arguments: (argument_list
@@ -1135,6 +1134,7 @@ void handle() {
               (number_literal)))
           (number_literal)
           (number_literal)))
+      (identifier)
       (if_statement
         condition: (condition_clause
           value: (identifier))
@@ -1142,6 +1142,12 @@ void handle() {
           (call_expression
             function: (identifier)
             arguments: (argument_list))))
+      (identifier)
+      (identifier)
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list)))
       (expression_statement
         (binary_expression
           left: (call_expression

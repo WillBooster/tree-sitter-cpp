@@ -57,6 +57,7 @@ enum TokenType {
     MACRO_DECLARATION_BOUNDARY,
     ANNOTATION_CALL_NAME,
     MEMBER_MACRO_TYPE_NAME,
+    STANDALONE_MACRO_NAME,
     TOKEN_COUNT
 };
 
@@ -111,6 +112,13 @@ typedef struct {
     size_t length;
     bool upper, lower, ends_in_declaration_marker;
 } AsciiWord;
+
+typedef struct {
+    AsciiWord word;
+    int32_t first;
+    bool attributed;
+    bool name;
+} MacroLineFollower;
 
 typedef struct {
     Scanner *scanner;
@@ -186,6 +194,9 @@ static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newli
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
+static bool read_macro_line_follower(Scanner *scanner, TSLexer *lexer, MacroLineFollower *follower);
+static bool follower_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const MacroLineFollower *follower, bool in_block);
+static bool word_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const AsciiWord *word, int32_t first, bool in_block);
 static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool starts_line);
 static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline);
 static bool can_name_annotation_call(const AsciiWord *word);
@@ -288,7 +299,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
-    return (valid_symbols[MEMBER_MACRO_TYPE_NAME] && !any_attribute_valid(valid_symbols)) || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] ||
+    return (valid_symbols[MEMBER_MACRO_TYPE_NAME] && !any_attribute_valid(valid_symbols)) || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_NAME] ||
         (valid_symbols[DECLARATION_MARKER_NAME] && !any_attribute_valid(valid_symbols));
 }
 
@@ -471,6 +482,11 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
     if (lexer->lookahead == '(')
         return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
+    if (line_end && valid_symbols[STANDALONE_MACRO_NAME]) {
+        lexer->result_symbol = STANDALONE_MACRO_NAME;
+        MacroLineFollower follower = {0};
+        return read_macro_line_follower(scanner, lexer, &follower) && follower_begins_macro_line_item(scanner, lexer, &follower, true);
+    }
     lexer->result_symbol = DECLARATOR_MACRO_NAME;
     if (name.ends_in_declaration_marker && valid_symbols[DECLARATION_MARKER_NAME] && preproc_identifier_character(lexer->lookahead, false)) {
         lexer->result_symbol = DECLARATION_MARKER_NAME;
@@ -600,21 +616,19 @@ static bool skip_follower_attribute(Scanner *scanner, TSLexer *lexer, int32_t de
         skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL);
 }
 
-static bool word_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const AsciiWord *word, int32_t first) {
+static bool follower_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const MacroLineFollower *follower, bool in_block) {
+    return follower->first == '}' || (!follower->name && at_eof(lexer)) ||
+        (follower->name && word_begins_macro_line_item(scanner, lexer, &follower->word, follower->first, in_block));
+}
+
+static bool word_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const AsciiWord *word, int32_t first, bool in_block) {
     if (word->lower) return first != '_' && (ascii_word_is(word, "const") || !signature_suffix_word(word));
     bool newline = false;
     if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
-    if (lexer->lookahead == '(') return true;
+    if (lexer->lookahead == '(' || (newline && in_block)) return true;
     AsciiWord declarator = {0};
     return !newline && scan_ascii_word(lexer, &declarator) && declarator.lower && !signature_suffix_word(&declarator);
 }
-
-typedef struct {
-    AsciiWord word;
-    int32_t first;
-    bool attributed;
-    bool name;
-} MacroLineFollower;
 
 static bool read_macro_line_follower(Scanner *scanner, TSLexer *lexer, MacroLineFollower *follower) {
     for (;;) {
@@ -633,8 +647,7 @@ static bool read_macro_line_follower(Scanner *scanner, TSLexer *lexer, MacroLine
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     MacroLineFollower follower = {0};
     if (!read_macro_line_follower(scanner, lexer, &follower)) return false;
-    if (follower.first == '}' || (!follower.name && at_eof(lexer)) ||
-        (follower.name && word_begins_macro_line_item(scanner, lexer, &follower.word, follower.first))) {
+    if (follower_begins_macro_line_item(scanner, lexer, &follower, valid_symbols[STANDALONE_MACRO_NAME])) {
         lexer->result_symbol = STANDALONE_MACRO_CALL_NAME;
         return true;
     }
@@ -722,7 +735,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 48, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 49, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
         valid_symbols[ANNOTATION_CLOSE] || valid_symbols[MACRO_DECLARATION_BOUNDARY]) {

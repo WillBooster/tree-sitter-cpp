@@ -39,8 +39,6 @@ examples/godot/core/object/method_bind_common.h
 examples/godot/core/object/object.cpp
 examples/godot/core/object/script_language_extension.h
 examples/godot/drivers/gles3/storage/render_scene_buffers_gles3.cpp
-examples/godot/scene/main/node.cpp
-examples/godot/scene/main/scene_tree.cpp
 examples/godot/scene/main/scene_tree_fti.cpp
 examples/godot/scene/main/scene_tree_fti_tests.cpp
 examples/godot/scene/main/viewport.cpp

@@ -25620,21 +25620,13 @@
           ]
         },
         {
-          "type": "PREC_DYNAMIC",
-          "value": -1,
+          "type": "ALIAS",
           "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_macro_identifier_end"
-              }
-            ]
-          }
+            "type": "SYMBOL",
+            "name": "_standalone_macro_name"
+          },
+          "named": true,
+          "value": "identifier"
         },
         {
           "type": "ALIAS",
@@ -59329,6 +59321,10 @@
     {
       "type": "SYMBOL",
       "name": "_member_macro_type_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_standalone_macro_name"
     }
   ],
   "inline": [
