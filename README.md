@@ -80,7 +80,7 @@ recovery produces may change; such changes are released as new major versions.
 
 The npm package ships `tree-sitter-cpp.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js, Bun,
-browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` in the range `^34.1.0 || ^36.0.3 || ^38.0.0 || ^52.0.2`. The parser uses
+browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` in the range `^34.1.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || ^54.0.0`. The parser uses
 WillBooster/tree-sitter ABI `0x57420015`, which upstream Tree-sitter runtimes reject; upgrade
 the grammar and runtime together. Install both:
 
@@ -130,11 +130,11 @@ The package also ships the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-cpp) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with. This crate requires `willbooster-tree-sitter` 52.0.2 exactly; upstream Tree-sitter runtimes reject ABI
+fuzzed with. This crate requires `willbooster-tree-sitter` 54.0.0 exactly; upstream Tree-sitter runtimes reject ABI
 `0x57420015`:
 
 ```sh
-cargo add --rename tree-sitter 'willbooster-tree-sitter@=52.0.2'
+cargo add --rename tree-sitter 'willbooster-tree-sitter@=54.0.0'
 cargo add --rename tree-sitter-cpp willbooster-tree-sitter-cpp
 ```
 
@@ -273,7 +273,7 @@ and the release build regenerate the parsers before compiling them.
   that the scanner headers are published in the crate, and that the vendored scanner headers match the installed
   @willbooster/tree-sitter-c. After updating that dependency, run `script/copy-c-scanner`.
   `script/copy-c-scanner` copies every header under the package's `src/`, which are verbatim copies; their generator
-  paths refer to the C repository. `src/cppTrivia.h` is maintained here.
+  paths refer to the C repository. `src/asciiWord.h`, `src/cppTrivia.h` and `src/macroLine.h` are maintained here.
   Review the C scanner dispatch and external-token order against `src/scanner.c` when updating the dependency;
 - a check (`test/unit/runtimeVersion.test.ts`) that `@willbooster/web-tree-sitter` in `package.json` and
   `willbooster-tree-sitter` in `Cargo.lock` are the same version, since the Wasm tests run on the former and the Rust

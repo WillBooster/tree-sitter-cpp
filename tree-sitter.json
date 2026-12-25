@@ -9,6 +9,7 @@
       "file-types": ["cc", "cpp", "cxx", "hpp", "hxx", "h"],
       "injection-regex": "^(cc|cpp)$",
       "external-files": [
+        "src/asciiWord.h",
         "src/pragma.h",
         "src/identifier.h",
         "src/keywords.h",
@@ -21,7 +22,8 @@
         "src/directiveUnits.h",
         "src/directiveBuffer.h",
         "src/gnuRawString.h",
-        "src/cppTrivia.h"
+        "src/cppTrivia.h",
+        "src/macroLine.h"
       ]
     }
   ],
