@@ -186,6 +186,7 @@ static bool starts_line(const Scanner *scanner, TSLexer *lexer);
 static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
+static inline bool standalone_call_valid(const bool *valid_symbols, bool starts_line);
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool read_macro_line_follower(Scanner *scanner, TSLexer *lexer, MacroLineFollower *follower);
 static bool follower_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const MacroLineFollower *follower, bool in_block);
@@ -565,7 +566,7 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
         lexer->result_symbol = MEMBER_MACRO_TYPE_NAME;
         return true;
     }
-    if (after_newline && valid_symbols[STANDALONE_MACRO_CALL_NAME]) {
+    if (after_newline && standalone_call_valid(valid_symbols, newline)) {
         return scan_macro_line_follower(scanner, lexer, valid_symbols, newline);
     }
     if (after_newline && valid_symbols[DECLARATOR_MACRO_CALL_NAME] &&
@@ -574,6 +575,12 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
         return scan_member_macro_type_follower(scanner, lexer, valid_symbols, newline);
     }
     return valid_symbols[lexer->result_symbol] && scan_declarator_continuation(scanner, lexer, newline);
+}
+
+// `MACRO (condition)` after an `if` in a function body also ends its line.
+static inline bool standalone_call_valid(const bool *valid_symbols, bool starts_line) {
+    bool in_block = valid_symbols[STANDALONE_MACRO_NAME];
+    return valid_symbols[STANDALONE_MACRO_CALL_NAME] && (starts_line || !in_block);
 }
 
 static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool starts_line) {
