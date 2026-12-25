@@ -83,7 +83,7 @@ static const PreprocDirectiveSymbols directive_symbols = {
 #define MAX_DELIMITER_LENGTH 16
 
 /// A trivia run from which no macro line ends, for the macro-line tokens that `valid` marks (bit 0 for the call end, bit 1
-/// for the identifier end); every scan starting inside it reaches the same token with no more newlines, so it fails too.
+/// for the identifier end), or after which no conditional branch ends (bit 2); every scan starting inside it reaches the same token with no more newlines, so it fails too.
 /// It depends only on the source text, so it is kept across scanner states.
 typedef struct {
     uint32_t start, end;
@@ -1017,11 +1017,20 @@ static bool scan_cpp_hash_directive(Scanner *scanner, TSLexer *lexer, const bool
 
 // Looks past the comments after a statement header, so that they stay outside the statement.
 static bool scan_guarded_arm_end(Scanner *scanner, TSLexer *lexer, const TSLexerCheckpoint *header_end) {
+    const uint8_t valid = 1 << 2;
+    MacroLineMiss *miss = &scanner->macro_line_miss;
+    TSLexerPosition start, end;
+    lexer->get_position(lexer, &start);
+    if (miss->valid == valid && miss->start <= start.bytes && start.bytes <= miss->end) return false;
     bool newline = false;
     CppDirectiveWord directive = {0};
-    if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) || lexer->lookahead != '#' ||
-        !empty_directives_at_start(&scanner->directives, lexer) || !scan_cpp_directive_word(lexer, &directive) ||
-        !ends_conditional_arm(directive.keyword)) return false;
+    if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
+    lexer->get_position(lexer, &end);
+    if (lexer->lookahead != '#' || !empty_directives_at_start(&scanner->directives, lexer) ||
+        !scan_cpp_directive_word(lexer, &directive) || !ends_conditional_arm(directive.keyword)) {
+        *miss = (MacroLineMiss){.start = start.bytes, .end = end.bytes, .valid = valid};
+        return false;
+    }
     lexer->mark_end_at(lexer, header_end);
     lexer->result_symbol = GUARDED_ARM_END;
     return true;

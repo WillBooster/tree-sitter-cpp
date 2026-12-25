@@ -99,6 +99,8 @@ examples/qtbase/qmake/main.cpp
 examples/qtbase/src/gui/image/qimagereader.cpp
 examples/qtbase/src/plugins/styles/modernwindows/qwindowsvistastyle.cpp
 examples/qtbase/src/widgets/kernel/qwidgetwindow.cpp
+examples/qtbase/util/accessibilityinspector/main.cpp
+examples/rocm/projects/composablekernel/library/include/ck/library/tensor_operation_instance/gpu/avg_pool3d_bwd.hpp
 examples/rocm/projects/miopen/test/gtest/dropout.cpp
 examples/sharplang/src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp
 examples/stdexec/include/stdexec/__detail/__any.hpp

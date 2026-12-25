@@ -510,8 +510,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     // except as the name of a macro, as in `#define bool int` and `#if defined(int)`.
     reserved: {
       global: ($) => reservedBuiltinTypes($),
-      // A catch after a directive can otherwise start a macro-marked function outside the try.
-      marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type, 'catch'],
+      // A catch after a directive can otherwise start a macro-marked function outside the try, and an else that follows
+      // nothing would be a macro marking the block after it.
+      marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type, 'catch', 'else'],
       macro_name: () => [],
       declarator_operand: ($) => [...reservedBuiltinTypes($), $.this, ...expressionOnlyKeywords($)],
     },
@@ -601,12 +602,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _block_item: ($) =>
-        choice(
-          $._block_statement_item,
-          ...conditionalForms('block'),
-          $._shared_block,
-          // Follows a statement whose `if` stands in a conditional group, or a macro that expands to an `if`.
-          prec.dynamic(-1, $.else_clause)
+        seq(
+          choice($._block_statement_item, ...conditionalForms('block'), $._shared_block),
+          // Follows a statement whose `if` stands in a conditional group, or a macro that expands to an `if`. It cannot
+          // start a branch, where recovery that drops the `}` of `} else` would keep the closed block open.
+          optional($.else_clause)
         ),
       // Each branch of a conditional group opens a block, whose shared statements and `}` follow the group.
       _shared_block: ($) =>
@@ -616,7 +616,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           repeat($.catch_clause)
         ),
       _shared_block_tail: ($) => seq(repeat($._block_item), choice('}', ...conditionalForms('block_end'))),
-      ...singleItemConditionals('block_end', () => seq('}', repeat(sym('catch_clause')), repeat(sym('_block_item')))),
+      ...singleItemConditionals('block_end', () =>
+        seq('}', repeat(sym('catch_clause')), optional(sym('else_clause')), repeat(sym('_block_item')))
+      ),
       ...singleItemConditionals('open_block', () => sym('_open_block_items')),
       _open_block_items: ($) => seq(repeat($._block_item), $._open_statement),
       _open_statement: ($) =>
@@ -2567,7 +2569,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             ),
             seq(alias(sym('_braced_else_clause'), sym('else_clause')), repeat1(sym('_block_item')))
           ),
-        () => repeat(sym('_block_item')),
+        () => seq(optional(ifBranchAlternative()), repeat(sym('_block_item'))),
         true
       ),
       // The generator weighs a shift by the precedence of the step before it, so `prec(1)` covers the consequence or
