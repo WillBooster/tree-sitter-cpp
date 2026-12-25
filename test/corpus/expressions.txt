@@ -2256,31 +2256,36 @@ void macro_types() {
         (call_expression
           (identifier)
           (argument_list
-            (identifier)
+            (type_descriptor
+              (sized_type_specifier))
             (identifier))))
       (expression_statement
         (call_expression
           (identifier)
           (argument_list
-            (identifier)
+            (type_descriptor
+              (sized_type_specifier))
             (identifier))))
       (expression_statement
         (call_expression
           (identifier)
           (argument_list
-            (identifier)
+            (type_descriptor
+              (sized_type_specifier))
             (identifier))))
       (expression_statement
         (call_expression
           (identifier)
           (argument_list
-            (identifier)
+            (type_descriptor
+              (sized_type_specifier))
             (identifier))))
       (expression_statement
         (call_expression
           (identifier)
           (argument_list
-            (identifier)
+            (type_descriptor
+              (sized_type_specifier))
             (identifier)
             (identifier))))
       (declaration
@@ -3554,3 +3559,172 @@ void subscribe() {
                     arguments: (argument_list
                       (identifier))))))
             body: (compound_statement)))))))
+
+================================================================================
+Macro arguments that are types
+================================================================================
+
+STATIC_ASSERT_INCOMPLETE_TYPE(class, RenderingServer);
+
+TEST(xchar_test, enum) {
+  CHECK_THROWS_AS(j.at(0), json::exception&);
+  same = IS_SAME(T const&, U*);
+  EXPECT_TYPE(const char*, signed char, unsigned long);
+  EXPECT_TYPE(struct header, typename T::type);
+  EXPECT_QUALIFIER(const);
+  EXPECT_VALUE(a & b, a * b);
+}
+
+using Payload = decltype(DECLVAL(Awaiter&).await_resume());
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier))))
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier)))
+    (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (call_expression
+              function: (field_expression
+                argument: (identifier)
+                field: (field_identifier))
+              arguments: (argument_list
+                (number_literal)))
+            (type_descriptor
+              type: (qualified_identifier
+                scope: (namespace_identifier)
+                name: (type_identifier))
+              declarator: (abstract_reference_declarator)))))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (type_descriptor
+                type: (type_identifier)
+                (type_qualifier)
+                declarator: (abstract_reference_declarator))
+              (type_descriptor
+                type: (type_identifier)
+                declarator: (abstract_pointer_declarator))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (type_descriptor
+              (type_qualifier)
+              type: (primitive_type)
+              declarator: (abstract_pointer_declarator))
+            (type_descriptor
+              type: (sized_type_specifier
+                type: (primitive_type)))
+            (type_descriptor
+              type: (sized_type_specifier)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (type_descriptor
+              type: (struct_specifier
+                name: (type_identifier)))
+            (type_descriptor
+              type: (dependent_type
+                (qualified_identifier
+                  scope: (namespace_identifier)
+                  name: (type_identifier)))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (binary_expression
+              left: (identifier)
+              right: (identifier))
+            (binary_expression
+              left: (identifier)
+              right: (identifier)))))))
+  (alias_declaration
+    name: (type_identifier)
+    type: (type_descriptor
+      type: (decltype
+        (call_expression
+          function: (field_expression
+            argument: (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (type_descriptor
+                  type: (type_identifier)
+                  declarator: (abstract_reference_declarator))))
+            field: (field_identifier))
+          arguments: (argument_list))))))
+
+================================================================================
+Function-style casts to a dependent type
+================================================================================
+
+template <typename T>
+auto make() {
+  typename T::Tag (declared);
+  return dispatch(typename T::Tag(), typename T::Value(1).get());
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    parameters: (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      type: (placeholder_type_specifier
+        (auto))
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list))
+      body: (compound_statement
+        (declaration
+          type: (dependent_type
+            (qualified_identifier
+              scope: (namespace_identifier)
+              name: (type_identifier)))
+          declarator: (parenthesized_declarator
+            declarator: (identifier)))
+        (return_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (call_expression
+                function: (dependent_type
+                  (qualified_identifier
+                    scope: (namespace_identifier)
+                    name: (type_identifier)))
+                arguments: (argument_list))
+              (call_expression
+                function: (field_expression
+                  argument: (call_expression
+                    function: (dependent_type
+                      (qualified_identifier
+                        scope: (namespace_identifier)
+                        name: (type_identifier)))
+                    arguments: (argument_list
+                      (number_literal)))
+                  field: (field_identifier))
+                arguments: (argument_list)))))))))

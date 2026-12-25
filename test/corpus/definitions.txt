@@ -974,3 +974,257 @@ struct Handler {
                   scope: (namespace_identifier)
                   name: (identifier))))))
         body: (compound_statement)))))
+
+================================================================================
+Declarations between braces that separate conditional groups open and close
+================================================================================
+
+#ifdef __cplusplus
+#include <cstddef>
+extern "C" {
+#define CAST(type, value) static_cast<type>(value)
+using std::FILE;
+typedef unsigned long id;
+#else
+#define CAST(type, value) (type)(value)
+#endif
+
+int f(void);
+
+#ifdef __cplusplus
+}  // extern "C"
+#endif
+
+#ifndef HAS_CPP_17
+namespace {
+#endif
+
+constexpr int value = 1;
+
+#ifndef HAS_CPP_17
+}  // namespace
+#endif
+
+int g(void);
+
+#ifdef __cplusplus
+extern "C" {
+#if 0
+}  // for editors
+#endif
+#endif
+
+int h(void);
+
+#ifdef __cplusplus
+#if 0
+{
+#endif
+}
+#endif
+
+#ifdef __cplusplus
+namespace n {
+extern "C" {
+int inner(void);
+#endif
+
+int k(void);
+
+#ifdef __cplusplus
+}  // extern "C"
+template <class T> void convert(T);
+extern "C" {
+#endif
+
+int l(void);
+
+#ifdef __cplusplus
+}  // extern "C"
+}  // namespace n
+extern "C" {
+int complete(void);
+}
+#endif
+
+Peer::Peer()
+#if WITH_STATE
+{
+  int state;
+}
+#else
+{
+  reset();
+}
+#endif
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_ifdef
+    name: (identifier)
+    (preproc_include
+      path: (system_lib_string))
+    (linkage_specification
+      value: (string_literal
+        (string_content))
+      body: (conditional_body_open))
+    (preproc_function_def
+      name: (identifier)
+      parameters: (preproc_params
+        (identifier)
+        (identifier))
+      value: (preproc_arg))
+    (using_declaration
+      (qualified_identifier
+        scope: (namespace_identifier)
+        name: (identifier)))
+    (type_definition
+      type: (sized_type_specifier)
+      declarator: (type_identifier))
+    alternative: (preproc_else
+      (preproc_function_def
+        name: (identifier)
+        parameters: (preproc_params
+          (identifier)
+          (identifier))
+        value: (preproc_arg))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (preproc_ifdef
+    name: (identifier)
+    (conditional_body_close)
+    (comment))
+  (preproc_ifdef
+    name: (identifier)
+    (namespace_definition
+      body: (conditional_body_open)))
+  (declaration
+    (storage_class_specifier)
+    type: (primitive_type)
+    declarator: (init_declarator
+      declarator: (identifier)
+      value: (number_literal)))
+  (preproc_ifdef
+    name: (identifier)
+    (conditional_body_close)
+    (comment))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (preproc_ifdef
+    name: (identifier)
+    (linkage_specification
+      value: (string_literal
+        (string_content))
+      body: (conditional_body_open))
+    (preproc_if
+      condition: (number_literal)
+      (conditional_body_close)
+      (comment)))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (preproc_ifdef
+    name: (identifier)
+    (preproc_if
+      condition: (number_literal)
+      (conditional_body_open))
+    (conditional_body_close))
+  (preproc_ifdef
+    name: (identifier)
+    (namespace_definition
+      name: (namespace_identifier)
+      body: (conditional_body_open))
+    (linkage_specification
+      value: (string_literal
+        (string_content))
+      body: (conditional_body_open))
+    (declaration
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type))))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (preproc_ifdef
+    name: (identifier)
+    (conditional_body_close)
+    (comment)
+    (template_declaration
+      parameters: (template_parameter_list
+        (type_parameter_declaration
+          (type_identifier)))
+      (declaration
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier))))))
+    (linkage_specification
+      value: (string_literal
+        (string_content))
+      body: (conditional_body_open)))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (preproc_ifdef
+    name: (identifier)
+    (conditional_body_close)
+    (comment)
+    (conditional_body_close)
+    (comment)
+    (linkage_specification
+      value: (string_literal
+        (string_content))
+      body: (declaration_list
+        (declaration
+          type: (primitive_type)
+          declarator: (function_declarator
+            declarator: (identifier)
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (primitive_type))))))))
+  (expression_statement
+    (call_expression
+      function: (qualified_identifier
+        scope: (namespace_identifier)
+        name: (identifier))
+      arguments: (argument_list)))
+  (preproc_if
+    condition: (identifier)
+    (compound_statement
+      (declaration
+        type: (primitive_type)
+        declarator: (identifier)))
+    alternative: (preproc_else
+      (compound_statement
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list)))))))

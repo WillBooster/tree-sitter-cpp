@@ -1385,6 +1385,10 @@
             "named": true
           },
           {
+            "type": "dependent_type",
+            "named": true
+          },
+          {
             "type": "primitive_type",
             "named": true
           },
@@ -1785,6 +1789,10 @@
             "named": true
           },
           {
+            "type": "dependent_type",
+            "named": true
+          },
+          {
             "type": "primitive_type",
             "named": true
           },
@@ -1835,6 +1843,10 @@
       "types": [
         {
           "type": "attribute_declaration",
+          "named": true
+        },
+        {
+          "type": "call_expression",
           "named": true
         },
         {
@@ -2227,6 +2239,10 @@
       "types": [
         {
           "type": "alias_declaration",
+          "named": true
+        },
+        {
+          "type": "call_expression",
           "named": true
         },
         {
@@ -5120,6 +5136,10 @@
           "named": true
         },
         {
+          "type": "call_expression",
+          "named": true
+        },
+        {
           "type": "consteval_block_declaration",
           "named": true
         },
@@ -5373,6 +5393,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "call_expression",
+          "named": true
+        },
         {
           "type": "concatenated_string",
           "named": true
@@ -5707,6 +5731,10 @@
         "types": [
           {
             "type": "alias_declaration",
+            "named": true
+          },
+          {
+            "type": "conditional_body_open",
             "named": true
           },
           {
@@ -6068,6 +6096,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "conditional_body_open",
+            "named": true
+          },
           {
             "type": "declaration_list",
             "named": true
@@ -7536,6 +7568,14 @@
           "named": true
         },
         {
+          "type": "conditional_body_close",
+          "named": true
+        },
+        {
+          "type": "conditional_body_open",
+          "named": true
+        },
+        {
           "type": "consteval_block_declaration",
           "named": true
         },
@@ -7894,6 +7934,14 @@
           "named": true
         },
         {
+          "type": "conditional_body_close",
+          "named": true
+        },
+        {
+          "type": "conditional_body_open",
+          "named": true
+        },
+        {
           "type": "consteval_block_declaration",
           "named": true
         },
@@ -8221,6 +8269,14 @@
         },
         {
           "type": "concept_definition",
+          "named": true
+        },
+        {
+          "type": "conditional_body_close",
+          "named": true
+        },
+        {
+          "type": "conditional_body_open",
           "named": true
         },
         {
@@ -8660,6 +8716,14 @@
           "named": true
         },
         {
+          "type": "conditional_body_close",
+          "named": true
+        },
+        {
+          "type": "conditional_body_open",
+          "named": true
+        },
+        {
           "type": "consteval_block_declaration",
           "named": true
         },
@@ -9015,6 +9079,14 @@
         },
         {
           "type": "concept_definition",
+          "named": true
+        },
+        {
+          "type": "conditional_body_close",
+          "named": true
+        },
+        {
+          "type": "conditional_body_open",
           "named": true
         },
         {
@@ -12005,6 +12077,14 @@
   {
     "type": "concept",
     "named": false
+  },
+  {
+    "type": "conditional_body_close",
+    "named": true
+  },
+  {
+    "type": "conditional_body_open",
+    "named": true
   },
   {
     "type": "const",
