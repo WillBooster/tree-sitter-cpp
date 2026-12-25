@@ -21146,6 +21146,14 @@
                       },
                       "named": true,
                       "value": "dependent_type"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "placeholder_type_specifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "decltype"
                     }
                   ]
                 }
@@ -21967,6 +21975,14 @@
                     },
                     "named": true,
                     "value": "dependent_type"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "placeholder_type_specifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "decltype"
                   },
                   {
                     "type": "SYMBOL",
@@ -62546,6 +62562,10 @@
       {
         "type": "STRING",
         "value": "short"
+      },
+      {
+        "type": "STRING",
+        "value": "auto"
       }
     ],
     "marker": [
@@ -62583,6 +62603,10 @@
       {
         "type": "STRING",
         "value": "short"
+      },
+      {
+        "type": "STRING",
+        "value": "auto"
       },
       {
         "type": "SYMBOL",

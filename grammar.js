@@ -2775,7 +2775,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 choice(
                   $.primitive_type,
                   alias(choice('unsigned', 'signed', 'long', 'short'), $.sized_type_specifier),
-                  alias($._dependent_class_name, $.dependent_type)
+                  alias($._dependent_class_name, $.dependent_type),
+                  $.placeholder_type_specifier,
+                  $.decltype
                 )
               ),
               field('arguments', $.argument_list)
@@ -3330,6 +3332,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               choice(
                 $._class_name,
                 alias($._dependent_class_name, $.dependent_type),
+                $.placeholder_type_specifier,
+                $.decltype,
                 $.pack_index_specifier,
                 $.primitive_type,
                 alias(choice('unsigned', 'signed', 'long', 'short'), $.sized_type_specifier)
@@ -3691,7 +3695,7 @@ function contextualIdentifier($) {
 
 /** @param {NoInfer<GrammarSymbols<'_non_pack_builtin_type'>>} $ */
 function reservedBuiltinTypes($) {
-  return [$._non_pack_builtin_type, 'unsigned', 'signed', 'long', 'short'];
+  return [$._non_pack_builtin_type, 'unsigned', 'signed', 'long', 'short', 'auto'];
 }
 
 /** @param {NoInfer<GrammarSymbols<'true' | 'false'>>} $ */
@@ -3769,7 +3773,7 @@ function leadingMacroCallRule($, precedence, name) {
 }
 
 /**
- * The arguments of a call, and `extra` as a further argument form.
+ * The arguments of a call, where `extra` replaces the type, declaration and lone-keyword arguments.
  * @param {NoInfer<GrammarSymbols<'expression' | 'initializer_list' | '_macro_line_list' | '_conditional_initializer' | 'parameter_pack_expansion' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
  * @param {Rule} [extra]
  */
