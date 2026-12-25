@@ -469,19 +469,19 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     }
     AsciiWord name = {0};
     if (!might_start_declarator_macro(lexer)) return false;
+    TSLexerPosition start;
+    lexer->get_position(lexer, &start);
     if (!scan_ascii_word(lexer, &name)) return false;
     if (name.lower) return scan_lowercase_macro_call(scanner, lexer, valid_symbols, &name, newline);
     if (!name.upper) return false;
     lexer->mark_end(lexer);
-    TSLexerPosition name_end;
-    lexer->get_position(lexer, &name_end);
     bool line_end = false;
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
     if (lexer->lookahead == '(')
         return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
     if (newline && line_end && valid_symbols[STANDALONE_MACRO_NAME]) {
         lexer->result_symbol = STANDALONE_MACRO_NAME;
-        return scan_bare_macro_line_follower(scanner, lexer, name_end.column - name.length);
+        return scan_bare_macro_line_follower(scanner, lexer, start.column);
     }
     lexer->result_symbol = DECLARATOR_MACRO_NAME;
     if (name.ends_in_declaration_marker && valid_symbols[DECLARATION_MARKER_NAME] && preproc_identifier_character(lexer->lookahead, false)) {

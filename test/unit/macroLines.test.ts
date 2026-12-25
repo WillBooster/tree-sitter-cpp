@@ -194,3 +194,31 @@ function unicodeCallCaptures(parsed: Tree): [string, string, number, number][] {
     }
   }).map(({ name, node }) => [name, node.text, node.startIndex, node.endIndex]);
 }
+
+// The CLI reads UTF-8, so only a parse of a JavaScript string measures the columns in UTF-16.
+test('tells split declarations from bare macro lines by their indentation', () => {
+  const parser = new Parser().setLanguage(language);
+  const tree = parser.parse(`void f() {
+  DWORD_PTR
+    style = extended;
+  BOOL
+    first, second;
+  DWORD
+    *pointer = address;
+  UPDATE_LOCK
+  style = extended;
+}
+`)!;
+  try {
+    expect(tree.rootNode.descendantsOfType('compound_statement')[0]?.namedChildren.map((node) => node?.type)).toEqual([
+      'declaration',
+      'declaration',
+      'declaration',
+      'identifier',
+      'expression_statement',
+    ]);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
