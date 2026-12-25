@@ -3575,7 +3575,7 @@ TEST(widget_test, enum) {
   EXPECT_VALUE(a & b, a * b);
 }
 
-using Payload = decltype(DECLVAL(Awaiter&).await_resume());
+using Payload = decltype(VALUE_OF(Item&).first());
 
 --------------------------------------------------------------------------------
 
