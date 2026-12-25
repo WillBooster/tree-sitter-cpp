@@ -182,7 +182,7 @@ static bool scan_conditional_macro_at_line_end(TSLexer *lexer, bool ifdef, const
 static bool is_cpp_space(int32_t c);
 static bool scan_template_close(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool pending_close);
 static bool skip_template_splices(TSLexer *lexer, bool skip);
-static bool after_later_line_comment(const Scanner *scanner, TSLexer *lexer);
+static bool starts_line(const Scanner *scanner, TSLexer *lexer);
 static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
@@ -401,7 +401,7 @@ static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *vali
     } else if (!can_start_peeked_spaced_token(peek_after_ascii_spaces(lexer), scanner, valid_symbols)) {
         return false;
     }
-    bool newline = declarator_macro_valid(valid_symbols) && after_later_line_comment(scanner, lexer);
+    bool newline = declarator_macro_valid(valid_symbols) && starts_line(scanner, lexer);
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_cpp_space, &newline, &consumed_backslash);
     if (!consumed_backslash) return scan_unconsumed_spaced_token(scanner, lexer, valid_symbols, pending_close, newline);
@@ -432,10 +432,10 @@ static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner
         (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(&scanner->directives));
 }
 
-static bool after_later_line_comment(const Scanner *scanner, TSLexer *lexer) {
+static bool starts_line(const Scanner *scanner, TSLexer *lexer) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
-    return position.bytes == scanner->later_line_comment_end;
+    return position.column == 0 || position.bytes == scanner->later_line_comment_end;
 }
 
 /// The parser lexes a comment as a token of its own and scans again after it, so a line break before or inside the
@@ -473,7 +473,7 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
     if (lexer->lookahead == '(')
         return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
-    if (line_end && valid_symbols[STANDALONE_MACRO_NAME]) {
+    if (newline && line_end && valid_symbols[STANDALONE_MACRO_NAME]) {
         lexer->result_symbol = STANDALONE_MACRO_NAME;
         MacroLineFollower follower = {0};
         return read_macro_line_follower(scanner, lexer, &follower) && follower_begins_macro_line_item(scanner, lexer, &follower, true);
