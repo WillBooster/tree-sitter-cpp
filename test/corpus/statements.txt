@@ -1093,6 +1093,8 @@ void handle() {
     second(size, 2);
   LINKAGE
   Text load(const Text& format);
+  BEGIN_API
+  client().stop();
   CONSTEXPR_LOCAL
   bool empty = false;
   UPDATE_LOCK
@@ -1293,6 +1295,15 @@ void handle() {
               type: (type_identifier)
               declarator: (reference_declarator
                 (identifier))))))
+      (identifier)
+      (expression_statement
+        (call_expression
+          function: (field_expression
+            argument: (call_expression
+              function: (identifier)
+              arguments: (argument_list))
+            field: (field_identifier))
+          arguments: (argument_list)))
       (declaration
         (macro_specifier
           name: (identifier))

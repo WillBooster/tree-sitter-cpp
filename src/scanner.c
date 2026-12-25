@@ -464,7 +464,7 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
     if (lexer->lookahead == '(')
         return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
-    if (newline && line_end && valid_symbols[STANDALONE_MACRO_NAME] && !name.has_specifier && !name.ends_in_declaration_marker) {
+    if (newline && line_end && valid_symbols[STANDALONE_MACRO_NAME] && !name.has_specifier) {
         lexer->result_symbol = STANDALONE_MACRO_NAME;
         return scan_bare_macro_line_follower(&scanner->directives, lexer, &start);
     }
