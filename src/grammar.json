@@ -25602,22 +25602,13 @@
           "value": "expression_statement"
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_standalone_macro_line"
-              },
-              "named": true,
-              "value": "call_expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_macro_call_end"
-            }
-          ]
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_standalone_macro_line"
+          },
+          "named": true,
+          "value": "call_expression"
         },
         {
           "type": "ALIAS",

@@ -1073,6 +1073,18 @@ void handle() {
   ALL_CASES
   INTERNAL_CASES
   prepare();
+  CATCH_LOG()
+  _pipe = open();
+  POP_WARNING()
+  *stream << size;
+  TRACE(size)
+  try {
+    NEXT(size)
+    ++size;
+  } catch (...) {
+    FLUSH()
+    Log::write();
+  }
   CHECK(size) << "message";
   LAST(size)
 }
@@ -1148,6 +1160,49 @@ void handle() {
         (call_expression
           function: (identifier)
           arguments: (argument_list)))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list))
+      (expression_statement
+        (binary_expression
+          left: (pointer_expression
+            argument: (identifier))
+          right: (identifier)))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (try_statement
+        body: (compound_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          (expression_statement
+            (update_expression
+              argument: (identifier))))
+        (catch_clause
+          parameters: (parameter_list
+            (variadic_parameter))
+          body: (compound_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list))
+            (expression_statement
+              (call_expression
+                function: (qualified_identifier
+                  scope: (namespace_identifier)
+                  name: (identifier))
+                arguments: (argument_list))))))
       (expression_statement
         (binary_expression
           left: (call_expression

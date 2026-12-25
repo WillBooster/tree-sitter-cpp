@@ -9,6 +9,7 @@
       "file-types": ["cc", "cpp", "cxx", "hpp", "hxx", "h"],
       "injection-regex": "^(cc|cpp)$",
       "external-files": [
+        "src/asciiWord.h",
         "src/pragma.h",
         "src/identifier.h",
         "src/keywords.h",

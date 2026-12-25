@@ -1,6 +1,7 @@
 // code-gauge-allow-file fileNcss -- The C scanner's extras and directive dispatch index this grammar's external-token enum, so they live beside the C++ tokens.
 #include "tree_sitter/alloc.h"
 #include "tree_sitter/parser.h"
+#include "asciiWord.h"
 #include "conditionalMacro.h"
 #include "emptyDirectives.h"
 #include "cppTrivia.h"
@@ -105,14 +106,6 @@ typedef struct {
     int32_t delimiter[MAX_DELIMITER_LENGTH];
 } Scanner;
 
-/// The first characters of a scanned word, enough to compare it with the longest word it is compared with, its full
-/// length, and whether it holds upper-case and lower-case letters.
-typedef struct {
-    char start[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1];
-    size_t length;
-    bool upper, lower, ends_in_declaration_marker;
-} AsciiWord;
-
 typedef struct {
     AsciiWord word;
     int32_t first;
@@ -196,16 +189,14 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static bool read_macro_line_follower(Scanner *scanner, TSLexer *lexer, MacroLineFollower *follower);
 static bool follower_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const MacroLineFollower *follower, bool in_block);
-static bool word_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const AsciiWord *word, int32_t first, bool in_block);
+static bool word_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const AsciiWord *word, int32_t first);
+static bool punctuation_begins_statement(TSLexer *lexer);
 static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool starts_line);
 static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline);
-static bool can_name_annotation_call(const AsciiWord *word);
-static bool signature_suffix_word(const AsciiWord *word);
 static inline bool starts_declarator_macro_scan(int32_t c);
 static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia);
+static bool can_name_annotation_call(const AsciiWord *word);
 static bool might_start_declarator_macro(TSLexer *lexer);
-static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word);
-static bool ascii_word_is(const AsciiWord *word, const char *text);
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_function_clause(Scanner *scanner, TSLexer *lexer);
 static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
@@ -555,13 +546,6 @@ static bool can_name_annotation_call(const AsciiWord *word) {
         !annotation_follower_rejected(word->start) && !ascii_word_is(word, "decltype") && !ascii_word_is(word, "explicit");
 }
 
-static bool signature_suffix_word(const AsciiWord *word) {
-    return ascii_word_is(word, "const") || ascii_word_is(word, "final") ||
-        ascii_word_is(word, "noexcept") || ascii_word_is(word, "override") ||
-        ascii_word_is(word, "requires") || ascii_word_is(word, "throw") ||
-        ascii_word_is(word, "try") || ascii_word_is(word, "volatile");
-}
-
 static bool skip_macro_directive(Scanner *scanner, TSLexer *lexer) {
     TSLexerCheckpoint name_end;
     lexer->get_mark_end_checkpoint(lexer, &name_end);
@@ -617,15 +601,27 @@ static bool skip_follower_attribute(Scanner *scanner, TSLexer *lexer, int32_t de
 }
 
 static bool follower_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const MacroLineFollower *follower, bool in_block) {
-    return follower->first == '}' || (!follower->name && at_eof(lexer)) ||
-        (follower->name && word_begins_macro_line_item(scanner, lexer, &follower->word, follower->first, in_block));
+    if (follower->first == '}' || (!follower->name && at_eof(lexer))) return true;
+    if (!follower->name) return in_block && punctuation_begins_statement(lexer);
+    return in_block ? !continues_macro_call(&follower->word)
+                    : word_begins_macro_line_item(scanner, lexer, &follower->word, follower->first);
 }
 
-static bool word_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const AsciiWord *word, int32_t first, bool in_block) {
-    if (word->lower) return first != '_' && (ascii_word_is(word, "const") || !signature_suffix_word(word));
+// Leaves out `(`, `&` and `-`, which continue a call split over lines, but takes `*`: the product of a macro call is
+// never a statement of its own.
+static bool punctuation_begins_statement(TSLexer *lexer) {
+    int32_t c = lexer->lookahead;
+    if (c == '*') return true;
+    if (c != '+' && c != '-') return false;
+    advance(lexer);
+    return lexer->lookahead == c;
+}
+
+static bool word_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const AsciiWord *word, int32_t first) {
+    if (word->lower) return first != '_' && !signature_suffix_word(word);
     bool newline = false;
     if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
-    if (lexer->lookahead == '(' || (newline && in_block)) return true;
+    if (lexer->lookahead == '(') return true;
     AsciiWord declarator = {0};
     return !newline && scan_ascii_word(lexer, &declarator) && declarator.lower && !signature_suffix_word(&declarator);
 }
@@ -658,41 +654,6 @@ static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const boo
 /// A macro name's first character, or the start of a comment that may put the name on a later line.
 static inline bool starts_declarator_macro_scan(int32_t c) {
     return (c >= 'A' && c <= 'Z') || c == '_' || c == '/';
-}
-
-static bool last_component_is_declaration_marker(const char *component, size_t length, bool previous) {
-    if (!length) return previous;
-    static const char *const names[] = {"API", "ABI", "CALLBACK", "WINAPI", "STDMETHODCALLTYPE", "EXPORT", "EXPORTS", "IMPORT", "PUBLIC", "INVOKABLE", "FORCEINLINE"};
-    for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i)
-        if (strlen(names[i]) == length && !memcmp(component, names[i], length)) return true;
-    return false;
-}
-
-// A Unicode identifier continuation makes the ASCII prefix ineligible as a standalone marker.
-static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word) {
-    char component[sizeof("STDMETHODCALLTYPE")] = {0};
-    size_t component_length = 0;
-    for (;;) {
-        int32_t c = lexer->lookahead;
-        bool upper = c >= 'A' && c <= 'Z';
-        bool lower = c >= 'a' && c <= 'z';
-        bool word_end = !upper && !lower && c != '_' && !(c >= '0' && c <= '9');
-        if (word_end || c == '_') {
-            word->ends_in_declaration_marker = last_component_is_declaration_marker(component, component_length, word->ends_in_declaration_marker);
-            if (word_end) return !preproc_identifier_character(c, true);
-            component_length = 0;
-        }
-        else if (component_length < sizeof(component)) component[component_length++] = (char)c;
-        if (word->length < sizeof(word->start) - 1) word->start[word->length] = (char)c;
-        word->length++;
-        word->upper |= upper;
-        word->lower |= lower;
-        advance(lexer);
-    }
-}
-
-static bool ascii_word_is(const AsciiWord *word, const char *text) {
-    return word->length == strlen(text) && strcmp(word->start, text) == 0;
 }
 
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline) {
