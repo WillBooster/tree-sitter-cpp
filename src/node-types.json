@@ -978,6 +978,10 @@
           "named": true
         },
         {
+          "type": "argument_list",
+          "named": true
+        },
+        {
           "type": "binary_expression",
           "named": true
         },
@@ -998,7 +1002,15 @@
           "named": true
         },
         {
+          "type": "declaration",
+          "named": true
+        },
+        {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "expression_statement",
           "named": true
         },
         {
@@ -1010,7 +1022,15 @@
           "named": true
         },
         {
+          "type": "for_statement",
+          "named": true
+        },
+        {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "if_statement",
           "named": true
         },
         {
@@ -1134,11 +1154,19 @@
           "named": true
         },
         {
+          "type": "type_qualifier",
+          "named": true
+        },
+        {
           "type": "typeid_expression",
           "named": true
         },
         {
           "type": "unary_expression",
+          "named": true
+        },
+        {
+          "type": "variadic_parameter",
           "named": true
         }
       ]
@@ -3990,6 +4018,10 @@
           "named": true
         },
         {
+          "type": "attribute_declaration",
+          "named": true
+        },
+        {
           "type": "call_expression",
           "named": true
         },
@@ -5175,6 +5207,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "macro_specifier",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -5696,6 +5738,10 @@
         },
         {
           "type": "storage_class_specifier",
+          "named": true
+        },
+        {
+          "type": "string_literal",
           "named": true
         },
         {
@@ -9724,15 +9770,23 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "call_expression",
+          "named": true
+        },
         {
           "type": "comma_expression",
           "named": true
         },
         {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "macro_specifier",
           "named": true
         }
       ]
@@ -10398,6 +10452,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "call_expression",
+          "named": true
+        },
         {
           "type": "optional_parameter_declaration",
           "named": true

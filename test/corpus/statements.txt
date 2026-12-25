@@ -1279,3 +1279,127 @@ void handle() {
         function: (identifier)
         arguments: (argument_list
           (identifier))))))
+
+================================================================================
+Macros around statements
+================================================================================
+
+void f() {
+  emit view->model->reset(1);
+  if CONSTEXPR17 (sizeof(int) == 4) g();
+  TRACE(log() << "size"; print(size););
+  try {
+  }
+  CATCH(...) {}
+  if (count -1 != size) g();
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (expression_statement
+        (macro_specifier)
+        (call_expression
+          function: (field_expression
+            argument: (field_expression
+              argument: (identifier)
+              field: (field_identifier))
+            field: (field_identifier))
+          arguments: (argument_list
+            (number_literal))))
+      (if_statement
+        (macro_specifier)
+        condition: (condition_clause
+          value: (binary_expression
+            left: (sizeof_expression
+              type: (type_descriptor
+                type: (primitive_type)))
+            right: (number_literal)))
+        consequence: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (expression_statement
+              (binary_expression
+                left: (call_expression
+                  function: (identifier)
+                  arguments: (argument_list))
+                right: (string_literal
+                  (string_content))))
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (identifier)))))))
+      (try_statement
+        body: (compound_statement))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (variadic_parameter)))
+        (compound_statement))
+      (if_statement
+        condition: (condition_clause
+          value: (binary_expression
+            left: (binary_expression
+              left: (identifier)
+              right: (number_literal))
+            right: (identifier)))
+        consequence: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list)))))))
+
+================================================================================
+Diagnostic macros on their own lines
+================================================================================
+
+#if HAS_ATTRIBUTE(vendor::pure)
+PUSH_DIAGNOSTICS
+PRAGMA(vendor diagnostic ignored "-Wunused")
+IGNORE_WARNING(4127)
+#endif
+
+int following;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_if
+    condition: (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (qualified_identifier
+          scope: (namespace_identifier)
+          name: (identifier))))
+    (expression_statement
+      (identifier))
+    (expression_statement
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (macro_argument_tokens
+            (identifier)
+            (identifier)
+            (identifier)
+            (string_literal
+              (string_content))))))
+    (expression_statement
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (number_literal)))))
+  (declaration
+    type: (primitive_type)
+    declarator: (identifier)))
