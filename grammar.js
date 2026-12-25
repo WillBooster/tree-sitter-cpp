@@ -171,6 +171,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_macro_declaration_boundary'),
       sym('_annotation_call_name'),
       sym('_member_macro_type_name'),
+      sym('_block_macro_call_name'),
     ],
 
     conflicts: ($, original) => [
@@ -617,6 +618,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.static_assert_declaration,
           $.consteval_block_declaration,
           alias($._macro_block_statement, $.expression_statement),
+          alias($._block_macro_line, $.call_expression),
           alias($._annotated_declaration, $.declaration)
         ),
 
@@ -1379,11 +1381,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         );
       },
 
-      _standalone_macro_line: ($) =>
-        seq(
-          field('function', alias(sym('_standalone_macro_call_name'), $.identifier)),
-          field('arguments', alias($._macro_argument_list, $.argument_list))
-        ),
+      // The scanner cannot tell a sole all-caps call on its own line in a braced argument from a macro line of a block.
+      _macro_line_list: ($) => prec(1, seq('{', alias($._block_macro_line, $.call_expression), '}')),
+
+      _standalone_macro_line: ($) => macroLine($, '_standalone_macro_call_name'),
+      _block_macro_line: ($) => macroLine($, '_block_macro_call_name'),
 
       // Prefer an ordinary expression when a macro operand also parses as a type or a lone keyword.
       _macro_argument_list: ($) =>
@@ -2451,6 +2453,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _top_level_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
 
       case_statement: (_, original = missingOriginalRule()) => cppCaseValues(original),
+      _case_statement_item: ($, original = missingOriginalRule()) =>
+        choice(original, prec.dynamic(1, alias($._block_macro_line, $.call_expression))),
       _single_case_statement: (_, original = missingOriginalRule()) => cppCaseValues(original),
 
       _unlabeled_non_case_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
@@ -3648,13 +3652,14 @@ function leadingMacroCallRule($, precedence, name) {
 
 /**
  * The arguments of a call, and `extra` as a further argument form.
- * @param {NoInfer<GrammarSymbols<'expression' | 'initializer_list' | '_conditional_initializer' | 'parameter_pack_expansion' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
+ * @param {NoInfer<GrammarSymbols<'expression' | 'initializer_list' | '_macro_line_list' | '_conditional_initializer' | 'parameter_pack_expansion' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
  * @param {Rule} [extra]
  */
 function callArguments($, extra) {
   const argument = choice(
     $.expression,
     $.initializer_list,
+    alias($._macro_line_list, $.initializer_list),
     $.parameter_pack_expansion,
     $.compound_statement,
     $.operator_argument,
@@ -4225,6 +4230,18 @@ function isOldStyleFunctionDefinition(rule) {
     rule.type === 'ALIAS' &&
     rule.content.type === 'SYMBOL' &&
     rule.content.name.includes('_old_style_function_definition')
+  );
+}
+
+/**
+ * A macro call alone on its line, whose name the scanner tokenizes as `name`.
+ * @param {NoInfer<GrammarSymbols<'identifier' | 'argument_list' | '_macro_argument_list'>>} $
+ * @param {string} name
+ */
+function macroLine($, name) {
+  return seq(
+    field('function', alias(sym(name), $.identifier)),
+    field('arguments', alias($._macro_argument_list, $.argument_list))
   );
 }
 

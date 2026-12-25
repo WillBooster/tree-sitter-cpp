@@ -1054,3 +1054,228 @@ void f() {
                     function: (identifier)
                     arguments: (argument_list
                       (identifier))))))))))))
+
+================================================================================
+Macro lines without semicolons in function bodies
+================================================================================
+
+void handle() {
+  Q_UNUSED(event)
+  CAPTURE(x.size())
+  const auto size = x.size();
+  STEP(F, a, b, SET(1), 0xd76aa478, 7)
+  STEP(F, b, a, SET(2), 0xe8c7b756, 12)
+  if (size) {
+    CATCH_LOG()
+  }
+  CHECK(size)
+  ::abort();
+  store({
+    WIDE(size)
+  });
+  CATCH_LOG()
+  _pipe = open();
+  POP_WARNING()
+  *stream << size;
+  TRACE(size)
+  try {
+    NEXT(size)
+    ++size;
+  } catch (...) {
+    FLUSH()
+    Log::write();
+    throw;
+  }
+  CHECK(size)
+  (*stream).flush();
+  switch (size) {
+    case 1:
+      TRACE(size)
+      prepare();
+      break;
+    case 2:
+    case 3:
+      LAST(size)
+    default:
+      FLUSH()
+  }
+  CHECK(size) << "message";
+  LAST(size)
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (call_expression
+            function: (field_expression
+              argument: (identifier)
+              field: (field_identifier))
+            arguments: (argument_list))))
+      (declaration
+        (type_qualifier)
+        type: (placeholder_type_specifier
+          (auto))
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (call_expression
+            function: (field_expression
+              argument: (identifier)
+              field: (field_identifier))
+            arguments: (argument_list))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)
+          (identifier)
+          (identifier)
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (number_literal)))
+          (number_literal)
+          (number_literal)))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)
+          (identifier)
+          (identifier)
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (number_literal)))
+          (number_literal)
+          (number_literal)))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (compound_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (expression_statement
+        (call_expression
+          function: (qualified_identifier
+            name: (identifier))
+          arguments: (argument_list)))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (initializer_list
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (identifier)))))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list))
+      (expression_statement
+        (binary_expression
+          left: (pointer_expression
+            argument: (identifier))
+          right: (identifier)))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (try_statement
+        body: (compound_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          (expression_statement
+            (update_expression
+              argument: (identifier))))
+        (catch_clause
+          parameters: (parameter_list
+            (variadic_parameter))
+          body: (compound_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list))
+            (expression_statement
+              (call_expression
+                function: (qualified_identifier
+                  scope: (namespace_identifier)
+                  name: (identifier))
+                arguments: (argument_list)))
+            (throw_statement))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (expression_statement
+        (call_expression
+          function: (field_expression
+            argument: (parenthesized_expression
+              (pointer_expression
+                argument: (identifier)))
+            field: (field_identifier))
+          arguments: (argument_list)))
+      (switch_statement
+        condition: (condition_clause
+          value: (identifier))
+        body: (compound_statement
+          (case_statement
+            value: (number_literal)
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)))
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list)))
+            (break_statement))
+          (case_statement
+            value: (number_literal))
+          (case_statement
+            value: (number_literal)
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier))))
+          (case_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list)))))
+      (expression_statement
+        (binary_expression
+          left: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          right: (string_literal
+            (string_content))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier))))))

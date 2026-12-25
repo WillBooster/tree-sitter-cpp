@@ -110,7 +110,8 @@ clone openmw https://github.com/OpenMW/openmw 14494349d01be8e809ef58c27fb570a9a6
 # A browser with inline bodies selected by build flags.
 clone firefox https://github.com/mozilla-firefox/firefox ac8fd43fe1a87308d30ba1faab5f6a2c3cb33f68 /layout/generic/nsImageFrame.h /dom/quota/ActorsChild.h /dom/indexedDB/IDBCursor.h /dom/indexedDB/IDBRequest.h # MPL-2.0
 # A large codebase.
-clone kokkos https://github.com/kokkos/kokkos 9ad5cb72d246f9ead4b67414aec12fdc011109c5 /tpls/desul/include/desul/atomics/Compare_Exchange_OpenACC.hpp /core/unit_test/TestMDRangePolicyConstructors.hpp # BSD-3-Clause and Apache-2.0 WITH LLVM-exception
+clone kokkos https://github.com/kokkos/kokkos 9ad5cb72d246f9ead4b67414aec12fdc011109c5 /tpls/desul/include/desul/atomics/Compare_Exchange_OpenACC.hpp /core/unit_test/TestMDRangePolicyConstructors.hpp /core/src/Kokkos_Graph.hpp # BSD-3-Clause and Apache-2.0 WITH LLVM-exception
+clone microsoft-ui-xaml https://github.com/microsoft/microsoft-ui-xaml 576ef506b058e72b25f5018d663f2454131703b1 /dxaml/xcp/dxaml/lib/AutomationElementIdentifiers.h # MIT
 clone dragonfly https://github.com/DragonFlyBSD/DragonFlyBSD e8d31c9757951a5c4f922dd05f9d49d467d0b4eb /gnu/usr.bin/gmp/gmp.h # LGPL-3.0-or-later or GPL-2.0-or-later
 clone libyuv https://github.com/lemenkov/libyuv df421b2dbd71fc5705182bcb066590ee47f5f9be /include/libyuv/scale.h # BSD-3-Clause
 clone flecs https://github.com/SanderMertens/flecs 0651681766b5bc5b5d93b262d95ae2b69ee9459c /include/flecs/addons/meta.h # MIT
