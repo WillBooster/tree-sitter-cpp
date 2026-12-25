@@ -2713,7 +2713,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 choice(
                   $.primitive_type,
                   alias(choice('unsigned', 'signed', 'long', 'short'), $.sized_type_specifier),
-                  alias($._dependent_class_name, $.dependent_type)
+                  alias($._dependent_class_name, $.dependent_type),
+                  $.placeholder_type_specifier,
+                  $.decltype
                 )
               ),
               field('arguments', $.argument_list)
@@ -3268,6 +3270,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               choice(
                 $._class_name,
                 alias($._dependent_class_name, $.dependent_type),
+                $.placeholder_type_specifier,
+                $.decltype,
                 $.pack_index_specifier,
                 $.primitive_type,
                 alias(choice('unsigned', 'signed', 'long', 'short'), $.sized_type_specifier)
@@ -3629,7 +3633,7 @@ function contextualIdentifier($) {
 
 /** @param {NoInfer<GrammarSymbols<'_non_pack_builtin_type'>>} $ */
 function reservedBuiltinTypes($) {
-  return [$._non_pack_builtin_type, 'unsigned', 'signed', 'long', 'short'];
+  return [$._non_pack_builtin_type, 'unsigned', 'signed', 'long', 'short', 'auto'];
 }
 
 /** @param {NoInfer<GrammarSymbols<'true' | 'false'>>} $ */
