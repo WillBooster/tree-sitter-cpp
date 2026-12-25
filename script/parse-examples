@@ -58,7 +58,7 @@ clone arrayfire https://github.com/arrayfire/arrayfire b11d7007980bee208f8e1c89d
 # A Qt application. Its Objective-C++ headers are left out.
 clone obs-studio https://github.com/obsproject/obs-studio d6101e1a8a38447f10eddc434c30f347ea827452 /frontend '!/frontend/utility/OBSSparkle.hpp' '!/frontend/utility/OBSUpdateDelegate.h' # GPL-2.0
 # A game engine application with its own reflection macros.
-clone godot https://github.com/godotengine/godot 5ba7e0ac415f3c73859c42241a0c4c174f7d29a1 /core/object /scene/main /drivers/gles3/storage/render_scene_buffers_gles3.cpp /thirdparty/tinyexr/tinyexr.h # MIT and BSD-3-Clause
+clone godot https://github.com/godotengine/godot 5ba7e0ac415f3c73859c42241a0c4c174f7d29a1 /core/object /scene/main /drivers/gles3/storage/render_scene_buffers_gles3.cpp /thirdparty/tinyexr/tinyexr.h /thirdparty/pcre2/src/pcre2_jit_char_inc.h # MIT and BSD-3-Clause
 # A Windows application in MSVC style with C++/WinRT.
 clone terminal https://github.com/microsoft/terminal 69aede5a3f336606336cb0bbee758559a2680221 /src/cascadia/TerminalApp # MIT
 # C++20 coroutines.

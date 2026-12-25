@@ -42,6 +42,7 @@ examples/godot/drivers/gles3/storage/render_scene_buffers_gles3.cpp
 examples/godot/scene/main/scene_tree_fti.cpp
 examples/godot/scene/main/scene_tree_fti_tests.cpp
 examples/godot/scene/main/viewport.cpp
+examples/godot/thirdparty/pcre2/src/pcre2_jit_char_inc.h
 examples/godot/thirdparty/tinyexr/tinyexr.h
 examples/jdk17u/src/hotspot/share/services/virtualMemoryTracker.cpp
 examples/json/include/nlohmann/detail/conversions/from_json.hpp

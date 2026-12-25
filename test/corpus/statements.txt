@@ -1106,8 +1106,12 @@ void handle() {
       prepare();
       TRACE_SCOPE
       break;
-    default:
+    case 2:
+    case 3:
       LAST(size)
+      FALLTHROUGH
+    default:
+      TRACE_SCOPE
   }
   CHECK(size) << "message";
   LAST(size)
@@ -1289,10 +1293,16 @@ void handle() {
             (identifier)
             (break_statement))
           (case_statement
+            value: (number_literal))
+          (case_statement
+            value: (number_literal)
             (call_expression
               function: (identifier)
               arguments: (argument_list
-                (identifier))))))
+                (identifier)))
+            (identifier))
+          (case_statement
+            (identifier))))
       (expression_statement
         (binary_expression
           left: (call_expression

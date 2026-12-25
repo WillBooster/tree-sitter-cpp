@@ -2431,7 +2431,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _top_level_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
 
       case_statement: (_, original = missingOriginalRule()) => cppCaseValues(original),
-      _case_statement_item: (_, original = missingOriginalRule()) => choice(original, ...macroLines()),
+      _case_statement_item: (_, original = missingOriginalRule()) =>
+        choice(original, prec.dynamic(1, choice(...macroLines()))),
       _single_case_statement: (_, original = missingOriginalRule()) => cppCaseValues(original),
 
       _unlabeled_non_case_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
