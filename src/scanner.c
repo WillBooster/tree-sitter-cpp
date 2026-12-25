@@ -601,7 +601,7 @@ static bool skip_follower_attribute(Scanner *scanner, TSLexer *lexer, int32_t de
 }
 
 static bool word_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const AsciiWord *word, int32_t first) {
-    if (word->lower) return first != '_' && !signature_suffix_word(word);
+    if (word->lower) return first != '_' && (ascii_word_is(word, "const") || !signature_suffix_word(word));
     bool newline = false;
     if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
     if (lexer->lookahead == '(') return true;

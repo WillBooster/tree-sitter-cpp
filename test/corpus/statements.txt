@@ -1054,3 +1054,103 @@ void f() {
                     function: (identifier)
                     arguments: (argument_list
                       (identifier))))))))))))
+
+================================================================================
+Macro lines without semicolons in function bodies
+================================================================================
+
+void handle() {
+  LOCK_METHOD
+  prepare();
+  Q_UNUSED(event)
+  CAPTURE(x.size())
+  const auto size = x.size();
+  STEP(F, a, b, SET(1), 0xd76aa478, 7)
+  STEP(F, b, a, SET(2), 0xe8c7b756, 12)
+  if (size) {
+    CATCH_LOG()
+  }
+  CHECK(size) << "message";
+  LAST(size)
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (declaration
+        type: (type_identifier)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list)))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (call_expression
+            function: (field_expression
+              argument: (identifier)
+              field: (field_identifier))
+            arguments: (argument_list))))
+      (declaration
+        (type_qualifier)
+        type: (placeholder_type_specifier
+          (auto))
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (call_expression
+            function: (field_expression
+              argument: (identifier)
+              field: (field_identifier))
+            arguments: (argument_list))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)
+          (identifier)
+          (identifier)
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (number_literal)))
+          (number_literal)
+          (number_literal)))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)
+          (identifier)
+          (identifier)
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (number_literal)))
+          (number_literal)
+          (number_literal)))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (compound_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (expression_statement
+        (binary_expression
+          left: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (identifier)))
+          right: (string_literal
+            (string_content))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier))))))

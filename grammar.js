@@ -612,6 +612,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.static_assert_declaration,
           $.consteval_block_declaration,
           alias($._macro_block_statement, $.expression_statement),
+          seq(alias($._standalone_macro_line, $.call_expression), sym('_macro_call_end')),
+          prec.dynamic(-1, seq($.identifier, sym('_macro_identifier_end'))),
           alias($._annotated_declaration, $.declaration)
         ),
 
