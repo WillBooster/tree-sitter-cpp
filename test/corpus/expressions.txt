@@ -3821,3 +3821,58 @@ void f() {
           arguments: (argument_list
             (identifier)
             (identifier)))))))
+
+================================================================================
+Casts to deduced and decltype types
+================================================================================
+
+int f() {
+  push(auto(item));
+  push(auto(item), auto{other}, auto(*next));
+  return decltype(item)(other);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (call_expression
+              function: (placeholder_type_specifier
+                (auto))
+              arguments: (argument_list
+                (identifier))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (call_expression
+              function: (placeholder_type_specifier
+                (auto))
+              arguments: (argument_list
+                (identifier)))
+            (compound_literal_expression
+              type: (placeholder_type_specifier
+                (auto))
+              value: (initializer_list
+                (identifier)))
+            (call_expression
+              function: (placeholder_type_specifier
+                (auto))
+              arguments: (argument_list
+                (pointer_expression
+                  argument: (identifier)))))))
+      (return_statement
+        (call_expression
+          function: (decltype
+            (identifier))
+          arguments: (argument_list
+            (identifier)))))))

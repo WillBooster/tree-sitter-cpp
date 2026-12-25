@@ -1421,7 +1421,15 @@
             "named": true
           },
           {
+            "type": "decltype",
+            "named": true
+          },
+          {
             "type": "dependent_type",
+            "named": true
+          },
+          {
+            "type": "placeholder_type_specifier",
             "named": true
           },
           {
@@ -1830,7 +1838,15 @@
             "named": true
           },
           {
+            "type": "decltype",
+            "named": true
+          },
+          {
             "type": "dependent_type",
+            "named": true
+          },
+          {
+            "type": "placeholder_type_specifier",
             "named": true
           },
           {
@@ -2206,11 +2222,19 @@
         "required": true,
         "types": [
           {
+            "type": "decltype",
+            "named": true
+          },
+          {
             "type": "dependent_type",
             "named": true
           },
           {
             "type": "pack_index_specifier",
+            "named": true
+          },
+          {
+            "type": "placeholder_type_specifier",
             "named": true
           },
           {
