@@ -2901,7 +2901,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       lambda_capture_initializer: ($) =>
-        seq(optional('&'), optional('...'), field('left', $._contextual_identifier), '=', field('right', $.expression)),
+        seq(
+          optional('&'),
+          optional('...'),
+          choice(
+            seq(
+              field('left', $._contextual_identifier),
+              choice(
+                seq('=', field('right', choice($.expression, $.initializer_list))),
+                field('right', $.initializer_list)
+              )
+            ),
+            seq(field('left', $.identifier), field('right', $.argument_list))
+          )
+        ),
 
       _lambda_capture: ($) =>
         choice(seq(optional('*'), $.this), $._lambda_capture_identifier, $.lambda_capture_initializer),
