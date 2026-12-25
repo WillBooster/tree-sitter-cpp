@@ -1310,7 +1310,7 @@ void f() {
   } else if (c) {
     h();
   }
-  k();
+  KEYWORD(else);
 }
 
 --------------------------------------------------------------------------------
@@ -1385,7 +1385,8 @@ void f() {
       (expression_statement
         (call_expression
           function: (identifier)
-          arguments: (argument_list))))))
+          arguments: (argument_list
+            (identifier)))))))
 
 ================================================================================
 Statements after headers that a conditional group ends with

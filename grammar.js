@@ -3688,7 +3688,7 @@ function contextualIdentifier($) {
 
 /** @param {NoInfer<GrammarSymbols<'_non_pack_builtin_type'>>} $ */
 function reservedBuiltinTypes($) {
-  return [$._non_pack_builtin_type, 'unsigned', 'signed', 'long', 'short', 'auto', 'else'];
+  return [$._non_pack_builtin_type, 'unsigned', 'signed', 'long', 'short', 'auto'];
 }
 
 /** @param {NoInfer<GrammarSymbols<'true' | 'false'>>} $ */
@@ -3956,7 +3956,12 @@ function singleItemConditionals(context, item, laterItem = item, emptyFirstArm =
 }
 
 function ifBranchAlternative() {
-  return choice(sym('else_clause'), seq(choice(...conditionalForms('if_alternative')), optional(sym('else_clause'))));
+  // `else` never begins a branch of block items, so the branch outweighs readings of `else` as a type name, such as the
+  // `ambiguous_declarator` of `else g(h(t));`.
+  return prec.dynamic(
+    10,
+    choice(sym('else_clause'), seq(choice(...conditionalForms('if_alternative')), optional(sym('else_clause'))))
+  );
 }
 
 function preprocessorConditionFields() {
