@@ -693,20 +693,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...preprocIf('_in_attributes', () => sym('_conditional_attribute'), -1),
       _catch_with_directives: ($) => seq(repeat($._standalone_preproc_directive), $.catch_clause),
       // `#ifdef __cplusplus` guards open and close the braces of `extern "C"` or a namespace in separate conditionals.
-      _namespace_conditional_item: ($) =>
+      _namespace_conditional_item: ($) => conditionalScopeItems('', choice($._top_level_item, $._unmatched_brace)),
+      _unmatched_brace: ($) =>
         choice(
-          conditionalScopeItems('', $._top_level_item),
-          seq(
-            repeat($._top_level_item),
-            choice(
-              alias($._open_linkage_specification, $.linkage_specification),
-              alias($._open_namespace_definition, $.namespace_definition)
-            ),
-            repeat($._top_level_item)
-          ),
+          alias($._open_linkage_specification, $.linkage_specification),
+          alias($._open_namespace_definition, $.namespace_definition),
           // SWIG balances the braces for editors with `#if 0`.
           alias('{', sym('conditional_body_open')),
-          seq(repeat($._top_level_item), alias('}', sym('conditional_body_close')), repeat($._top_level_item))
+          alias('}', sym('conditional_body_close'))
         ),
       _block_conditional_item: ($) => conditionalScopeItems('_in_block', $._block_item),
       _field_conditional_item: ($) =>
@@ -2403,9 +2397,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _open_namespace_definition: ($) =>
-        seq($._namespace_head, field('body', alias('{', sym('conditional_body_open')))),
+        prec.dynamic(-1, seq($._namespace_head, field('body', alias('{', sym('conditional_body_open'))))),
       _open_linkage_specification: ($) =>
-        seq('extern', field('value', $.string_literal), field('body', alias('{', sym('conditional_body_open')))),
+        prec.dynamic(
+          -1,
+          seq('extern', field('value', $.string_literal), field('body', alias('{', sym('conditional_body_open'))))
+        ),
 
       linkage_specification: ($) =>
         seq(

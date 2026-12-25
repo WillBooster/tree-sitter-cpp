@@ -1023,6 +1023,30 @@ int h(void);
 }
 #endif
 
+#ifdef __cplusplus
+namespace n {
+extern "C" {
+int inner(void);
+#endif
+
+int k(void);
+
+#ifdef __cplusplus
+}  // extern "C"
+template <class T> void convert(T);
+extern "C" {
+#endif
+
+int l(void);
+
+#ifdef __cplusplus
+}  // extern "C"
+}  // namespace n
+extern "C" {
+int complete(void);
+}
+#endif
+
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -1108,4 +1132,70 @@ int h(void);
     (preproc_if
       condition: (number_literal)
       (conditional_body_open))
-    (conditional_body_close)))
+    (conditional_body_close))
+  (preproc_ifdef
+    name: (identifier)
+    (namespace_definition
+      name: (namespace_identifier)
+      body: (conditional_body_open))
+    (linkage_specification
+      value: (string_literal
+        (string_content))
+      body: (conditional_body_open))
+    (declaration
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (primitive_type))))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (preproc_ifdef
+    name: (identifier)
+    (conditional_body_close)
+    (comment)
+    (template_declaration
+      parameters: (template_parameter_list
+        (type_parameter_declaration
+          (type_identifier)))
+      (declaration
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier))))))
+    (linkage_specification
+      value: (string_literal
+        (string_content))
+      body: (conditional_body_open)))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (preproc_ifdef
+    name: (identifier)
+    (conditional_body_close)
+    (comment)
+    (conditional_body_close)
+    (comment)
+    (linkage_specification
+      value: (string_literal
+        (string_content))
+      body: (declaration_list
+        (declaration
+          type: (primitive_type)
+          declarator: (function_declarator
+            declarator: (identifier)
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (primitive_type)))))))))
