@@ -1301,15 +1301,16 @@ void f() {
     h();
   }
 #endif
-  if (a) {
-    g();
 #ifdef A
-  } else if (b) {
-    h();
+  if (a) {
+#else
+  if (b) {
 #endif
-  } else {
-    k();
+    g();
+  } else if (c) {
+    h();
   }
+  k();
 }
 
 --------------------------------------------------------------------------------
@@ -1356,29 +1357,35 @@ void f() {
                 (call_expression
                   function: (identifier)
                   arguments: (argument_list)))))))
-      (if_statement
-        condition: (condition_clause
-          value: (identifier))
-        consequence: (compound_statement
-          (expression_statement
-            (call_expression
-              function: (identifier)
-              arguments: (argument_list)))
-          (preproc_ifdef
-            name: (identifier)
-            (guarded_block
-              condition: (condition_clause
-                value: (identifier))
-              (expression_statement
-                (call_expression
-                  function: (identifier)
-                  arguments: (argument_list))))))
-        alternative: (else_clause
-          (compound_statement
+      (preproc_ifdef
+        name: (identifier)
+        (if_statement
+          condition: (condition_clause
+            value: (identifier))
+          consequence: (compound_statement))
+        alternative: (preproc_else
+          (if_statement
+            condition: (condition_clause
+              value: (identifier))
+            consequence: (compound_statement))))
+      (compound_statement
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (else_clause
+        (if_statement
+          condition: (condition_clause
+            value: (identifier))
+          consequence: (compound_statement
             (expression_statement
               (call_expression
                 function: (identifier)
-                arguments: (argument_list)))))))))
+                arguments: (argument_list))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list))))))
 
 ================================================================================
 Statements after headers that a conditional group ends with
@@ -1386,13 +1393,15 @@ Statements after headers that a conditional group ends with
 
 void f() {
 #ifdef A
-  if (a)
+  if (a) // comment
 #else
   if (b)
 #endif
   {
     g();
   }
+  else
+    h();
 #ifdef A
   if (a) {
     g();
@@ -1415,11 +1424,17 @@ void f() {
         (if_statement
           condition: (condition_clause
             value: (identifier)))
+        (comment)
         alternative: (preproc_else
           (if_statement
             condition: (condition_clause
               value: (identifier)))))
       (compound_statement
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (else_clause
         (expression_statement
           (call_expression
             function: (identifier)

@@ -600,14 +600,23 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._annotated_function_definition, $.function_definition)
         ),
 
-      _block_item: ($) => choice($._block_statement_item, ...conditionalForms('block'), $._shared_block),
+      _block_item: ($) =>
+        choice(
+          $._block_statement_item,
+          ...conditionalForms('block'),
+          $._shared_block,
+          // Follows a statement whose `if` stands in a conditional group, or a macro that expands to an `if`.
+          prec.dynamic(-1, $.else_clause)
+        ),
       // Each branch of a conditional group opens a block, whose shared statements and `}` follow the group.
       _shared_block: ($) =>
-        seq(choice(...conditionalForms('open_block')), alias($._shared_block_tail, $.compound_statement)),
+        seq(
+          choice(...conditionalForms('open_block')),
+          alias($._shared_block_tail, $.compound_statement),
+          repeat($.catch_clause)
+        ),
       _shared_block_tail: ($) => seq(repeat($._block_item), choice('}', ...conditionalForms('block_end'))),
-      ...singleItemConditionals('block_end', () =>
-        seq('}', choice(repeat1(sym('catch_clause')), optional(sym('else_clause'))), repeat(sym('_block_item')))
-      ),
+      ...singleItemConditionals('block_end', () => seq('}', repeat(sym('catch_clause')), repeat(sym('_block_item')))),
       ...singleItemConditionals('open_block', () => sym('_open_block_items')),
       _open_block_items: ($) => seq(repeat($._block_item), $._open_statement),
       _open_statement: ($) =>
@@ -766,29 +775,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._open_namespace_definition, $.namespace_definition),
           alias('}', sym('conditional_body_close'))
         ),
-      _block_conditional_item: ($) =>
-        choice(conditionalScopeItems('_in_block', $._block_item), seq(repeat($._block_item), $.guarded_block)),
-      // A guarded `} else if (b) {` or `} {` closes the block before the group and opens one that the group leaves
-      // unclosed, so the statements after it are apart from that block.
-      guarded_block: ($) =>
-        prec.right(
-          seq('}', optional(seq('else', optional(seq('if', ifConditionHead($))))), '{', repeat($._block_item))
-        ),
+      _block_conditional_item: ($) => conditionalScopeItems('_in_block', $._block_item),
       _field_conditional_item: ($) =>
         conditionalScopeItems('_in_field_declaration_list', $._field_declaration_list_item),
       ...preprocIf('', () => sym('_namespace_conditional_item'), 0, false),
       ...blockConditionals,
-      preproc_elif_in_block: ($) =>
-        choice(
-          blockConditionals.preproc_elif_in_block?.($) ?? missingOriginalRule(),
-          seq(
-            preprocessor('elif'),
-            ...preprocessorConditionFields(),
-            alias($._conditional_if_header, $.if_statement),
-            field('alternative', alias(sym('preproc_else_in_block'), sym('preproc_else')))
-          )
-        ),
-      _conditional_if_header: ($) => seq('if', ifConditionHead($)),
       ...preprocIf('_in_field_declaration_list', () => sym('_field_conditional_item'), 0, false),
 
       placeholder_type_specifier: ($) =>
@@ -2552,7 +2543,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       while_statement: ($) => seq('while', field('condition', $.condition_clause), field('body', $._single_statement)),
 
       ...singleItemConditionals('if_consequence', () => sym('_single_statement')),
-      // The first branch opens with an `else`, possibly inside a nested conditional (`#if A` `#if B` `else if (b) {}`
+      // The first branch that is not empty opens with an `else`, possibly inside a nested conditional (`#if A` `#if B` `else if (b) {}`
       // `#endif` `#endif`), which tells it from a following conditional of block items, and may continue with simple
       // statements, or after a braced `else` with any block items; a later branch may omit the `else` and hold any
       // block items. Compound statements or directives after any other `else` of the first branch would let error
@@ -2576,7 +2567,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             ),
             seq(alias(sym('_braced_else_clause'), sym('else_clause')), repeat1(sym('_block_item')))
           ),
-        () => seq(optional(ifBranchAlternative()), repeat(sym('_block_item'))),
+        () => repeat(sym('_block_item')),
         true
       ),
       // The generator weighs a shift by the precedence of the step before it, so `prec(1)` covers the consequence or
@@ -3695,7 +3686,7 @@ function contextualIdentifier($) {
 
 /** @param {NoInfer<GrammarSymbols<'_non_pack_builtin_type'>>} $ */
 function reservedBuiltinTypes($) {
-  return [$._non_pack_builtin_type, 'unsigned', 'signed', 'long', 'short', 'auto'];
+  return [$._non_pack_builtin_type, 'unsigned', 'signed', 'long', 'short', 'auto', 'else'];
 }
 
 /** @param {NoInfer<GrammarSymbols<'true' | 'false'>>} $ */
@@ -3963,12 +3954,7 @@ function singleItemConditionals(context, item, laterItem = item, emptyFirstArm =
 }
 
 function ifBranchAlternative() {
-  // `else` never begins a block item, so the branch outweighs readings of `else` as a type name, such as the
-  // `ambiguous_declarator` of `else g(h(t));`.
-  return prec.dynamic(
-    10,
-    choice(sym('else_clause'), seq(choice(...conditionalForms('if_alternative')), optional(sym('else_clause'))))
-  );
+  return choice(sym('else_clause'), seq(choice(...conditionalForms('if_alternative')), optional(sym('else_clause'))));
 }
 
 function preprocessorConditionFields() {
