@@ -115,6 +115,7 @@ clone microsoft-ui-xaml https://github.com/microsoft/microsoft-ui-xaml 576ef506b
 clone dragonfly https://github.com/DragonFlyBSD/DragonFlyBSD e8d31c9757951a5c4f922dd05f9d49d467d0b4eb /gnu/usr.bin/gmp/gmp.h # LGPL-3.0-or-later or GPL-2.0-or-later
 clone libyuv https://github.com/lemenkov/libyuv df421b2dbd71fc5705182bcb066590ee47f5f9be /include/libyuv/scale.h # BSD-3-Clause
 clone flecs https://github.com/SanderMertens/flecs 0651681766b5bc5b5d93b262d95ae2b69ee9459c /include/flecs/addons/meta.h # MIT
+clone opencv https://github.com/opencv/opencv 3b97711e5f3006badbf7a6bd03fc7fc9f192571b /modules/imgcodecs/test/test_tiff.cpp # Apache-2.0
 clone onetbb https://github.com/uxlfoundation/oneTBB 13dc34667c6ab1ea12911bf65d32756652275ff9 /test/common/doctest.h # MIT with Apache-2.0 modifications
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 

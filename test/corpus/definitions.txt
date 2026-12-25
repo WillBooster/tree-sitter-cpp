@@ -1047,6 +1047,17 @@ int complete(void);
 }
 #endif
 
+Peer::Peer()
+#if WITH_STATE
+{
+  int state;
+}
+#else
+{
+  reset();
+}
+#endif
+
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -1198,4 +1209,22 @@ int complete(void);
             declarator: (identifier)
             parameters: (parameter_list
               (parameter_declaration
-                type: (primitive_type)))))))))
+                type: (primitive_type))))))))
+  (expression_statement
+    (call_expression
+      function: (qualified_identifier
+        scope: (namespace_identifier)
+        name: (identifier))
+      arguments: (argument_list)))
+  (preproc_if
+    condition: (identifier)
+    (compound_statement
+      (declaration
+        type: (primitive_type)
+        declarator: (identifier)))
+    alternative: (preproc_else
+      (compound_statement
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list)))))))

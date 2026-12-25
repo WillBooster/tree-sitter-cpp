@@ -695,13 +695,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...preprocIf('_in_attributes', () => sym('_conditional_attribute'), -1),
       _catch_with_directives: ($) => seq(repeat($._standalone_preproc_directive), $.catch_clause),
       // `#ifdef __cplusplus` guards open and close the braces of `extern "C"` or a namespace in separate conditionals.
-      _namespace_conditional_item: ($) => conditionalScopeItems('', choice($._top_level_item, $._unmatched_brace)),
+      _namespace_conditional_item: ($) =>
+        choice(
+          conditionalScopeItems('', choice($._top_level_item, $._unmatched_brace)),
+          // SWIG balances the braces for editors with `#if 0`. Further items after the brace would split complete blocks.
+          alias('{', sym('conditional_body_open'))
+        ),
       _unmatched_brace: ($) =>
         choice(
           alias($._open_linkage_specification, $.linkage_specification),
           alias($._open_namespace_definition, $.namespace_definition),
-          // SWIG balances the braces for editors with `#if 0`.
-          alias('{', sym('conditional_body_open')),
           alias('}', sym('conditional_body_close'))
         ),
       _block_conditional_item: ($) => conditionalScopeItems('_in_block', $._block_item),

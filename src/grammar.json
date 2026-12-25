@@ -26558,30 +26558,63 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "REPEAT1",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_top_level_item"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_unmatched_brace"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "REPEAT1",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_top_level_item"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_unmatched_brace"
+                  }
+                ]
               }
-            ]
-          }
-        },
-        {
-          "type": "PREC_DYNAMIC",
-          "value": -2,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
+            },
+            {
+              "type": "PREC_DYNAMIC",
+              "value": -2,
+              "content": {
                 "type": "SEQ",
                 "members": [
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "preproc_if"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "preproc_ifdef"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_standalone_preproc_directive"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "catch_clause"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "catch_clause"
+                      }
+                    ]
+                  },
                   {
                     "type": "REPEAT",
                     "content": {
@@ -26589,47 +26622,28 @@
                       "members": [
                         {
                           "type": "SYMBOL",
-                          "name": "preproc_if"
+                          "name": "_top_level_item"
                         },
                         {
                           "type": "SYMBOL",
-                          "name": "preproc_ifdef"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_standalone_preproc_directive"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "catch_clause"
+                          "name": "_unmatched_brace"
                         }
                       ]
                     }
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "catch_clause"
                   }
                 ]
-              },
-              {
-                "type": "REPEAT",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_top_level_item"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_unmatched_brace"
-                    }
-                  ]
-                }
               }
-            ]
-          }
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "{"
+          },
+          "named": true,
+          "value": "conditional_body_open"
         }
       ]
     },
@@ -26653,15 +26667,6 @@
           },
           "named": true,
           "value": "namespace_definition"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "STRING",
-            "value": "{"
-          },
-          "named": true,
-          "value": "conditional_body_open"
         },
         {
           "type": "ALIAS",
