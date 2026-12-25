@@ -26627,37 +26627,8 @@
             {
               "type": "REPEAT",
               "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "preproc_include"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "preproc_def"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "preproc_function_def"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "preproc_call"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "preproc_if"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "preproc_ifdef"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "using_declaration"
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_top_level_item"
               }
             }
           ]
