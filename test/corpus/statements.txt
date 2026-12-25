@@ -1070,6 +1070,10 @@ void handle() {
   if (size) {
     CATCH_LOG()
   }
+  LIMITS_TYPE
+  limits = {};
+  LIMITS_TYPE
+  table[2] = {}, other;
   ALL_CASES
   INTERNAL_CASES
   prepare();
@@ -1154,6 +1158,19 @@ void handle() {
           (call_expression
             function: (identifier)
             arguments: (argument_list))))
+      (declaration
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (initializer_list)))
+      (declaration
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (array_declarator
+            declarator: (identifier)
+            size: (number_literal))
+          value: (initializer_list))
+        declarator: (identifier))
       (identifier)
       (identifier)
       (expression_statement
