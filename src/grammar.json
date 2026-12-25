@@ -52179,13 +52179,40 @@
                           "type": "PREC_DYNAMIC",
                           "value": -40,
                           "content": {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_type_argument"
-                            },
-                            "named": true,
-                            "value": "type_descriptor"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_type_argument"
+                                },
+                                "named": true,
+                                "value": "type_descriptor"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_declared_argument"
+                                },
+                                "named": true,
+                                "value": "parameter_declaration"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_initialized_argument"
+                                },
+                                "named": true,
+                                "value": "optional_parameter_declaration"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "parameter_list"
+                              }
+                            ]
                           }
                         },
                         {
@@ -52216,6 +52243,10 @@
                               {
                                 "type": "STRING",
                                 "value": "volatile"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "auto"
                               }
                             ]
                           },
@@ -52274,13 +52305,40 @@
                                   "type": "PREC_DYNAMIC",
                                   "value": -40,
                                   "content": {
-                                    "type": "ALIAS",
-                                    "content": {
-                                      "type": "SYMBOL",
-                                      "name": "_type_argument"
-                                    },
-                                    "named": true,
-                                    "value": "type_descriptor"
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "SYMBOL",
+                                          "name": "_type_argument"
+                                        },
+                                        "named": true,
+                                        "value": "type_descriptor"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "SYMBOL",
+                                          "name": "_declared_argument"
+                                        },
+                                        "named": true,
+                                        "value": "parameter_declaration"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "SYMBOL",
+                                          "name": "_initialized_argument"
+                                        },
+                                        "named": true,
+                                        "value": "optional_parameter_declaration"
+                                      },
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "parameter_list"
+                                      }
+                                    ]
                                   }
                                 },
                                 {
@@ -52311,6 +52369,10 @@
                                       {
                                         "type": "STRING",
                                         "value": "volatile"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": "auto"
                                       }
                                     ]
                                   },
@@ -52389,13 +52451,40 @@
                                             "type": "PREC_DYNAMIC",
                                             "value": -40,
                                             "content": {
-                                              "type": "ALIAS",
-                                              "content": {
-                                                "type": "SYMBOL",
-                                                "name": "_type_argument"
-                                              },
-                                              "named": true,
-                                              "value": "type_descriptor"
+                                              "type": "CHOICE",
+                                              "members": [
+                                                {
+                                                  "type": "ALIAS",
+                                                  "content": {
+                                                    "type": "SYMBOL",
+                                                    "name": "_type_argument"
+                                                  },
+                                                  "named": true,
+                                                  "value": "type_descriptor"
+                                                },
+                                                {
+                                                  "type": "ALIAS",
+                                                  "content": {
+                                                    "type": "SYMBOL",
+                                                    "name": "_declared_argument"
+                                                  },
+                                                  "named": true,
+                                                  "value": "parameter_declaration"
+                                                },
+                                                {
+                                                  "type": "ALIAS",
+                                                  "content": {
+                                                    "type": "SYMBOL",
+                                                    "name": "_initialized_argument"
+                                                  },
+                                                  "named": true,
+                                                  "value": "optional_parameter_declaration"
+                                                },
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "parameter_list"
+                                                }
+                                              ]
                                             }
                                           },
                                           {
@@ -52426,6 +52515,10 @@
                                                 {
                                                   "type": "STRING",
                                                   "value": "volatile"
+                                                },
+                                                {
+                                                  "type": "STRING",
+                                                  "value": "auto"
                                                 }
                                               ]
                                             },
@@ -57075,6 +57168,87 @@
         }
       ]
     },
+    "_declared_argument": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_new_type_qualifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "type_specifier"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_new_type_qualifier"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "pointer_declarator"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "reference_declarator"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "array_declarator"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "function_declarator"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "structured_binding_declarator"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_initialized_argument": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_declared_argument"
+        },
+        {
+          "type": "STRING",
+          "value": "="
+        },
+        {
+          "type": "FIELD",
+          "name": "default_value",
+          "content": {
+            "type": "SYMBOL",
+            "name": "expression"
+          }
+        }
+      ]
+    },
     "_nonempty_argument_list": {
       "type": "SEQ",
       "members": [
@@ -57129,13 +57303,40 @@
                   "type": "PREC_DYNAMIC",
                   "value": -40,
                   "content": {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_type_argument"
-                    },
-                    "named": true,
-                    "value": "type_descriptor"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_type_argument"
+                        },
+                        "named": true,
+                        "value": "type_descriptor"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_declared_argument"
+                        },
+                        "named": true,
+                        "value": "parameter_declaration"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_initialized_argument"
+                        },
+                        "named": true,
+                        "value": "optional_parameter_declaration"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "parameter_list"
+                      }
+                    ]
                   }
                 },
                 {
@@ -57166,6 +57367,10 @@
                       {
                         "type": "STRING",
                         "value": "volatile"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "auto"
                       }
                     ]
                   },
@@ -57224,13 +57429,40 @@
                           "type": "PREC_DYNAMIC",
                           "value": -40,
                           "content": {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_type_argument"
-                            },
-                            "named": true,
-                            "value": "type_descriptor"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_type_argument"
+                                },
+                                "named": true,
+                                "value": "type_descriptor"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_declared_argument"
+                                },
+                                "named": true,
+                                "value": "parameter_declaration"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "SYMBOL",
+                                  "name": "_initialized_argument"
+                                },
+                                "named": true,
+                                "value": "optional_parameter_declaration"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "parameter_list"
+                              }
+                            ]
                           }
                         },
                         {
@@ -57261,6 +57493,10 @@
                               {
                                 "type": "STRING",
                                 "value": "volatile"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "auto"
                               }
                             ]
                           },
@@ -57339,13 +57575,40 @@
                                     "type": "PREC_DYNAMIC",
                                     "value": -40,
                                     "content": {
-                                      "type": "ALIAS",
-                                      "content": {
-                                        "type": "SYMBOL",
-                                        "name": "_type_argument"
-                                      },
-                                      "named": true,
-                                      "value": "type_descriptor"
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "ALIAS",
+                                          "content": {
+                                            "type": "SYMBOL",
+                                            "name": "_type_argument"
+                                          },
+                                          "named": true,
+                                          "value": "type_descriptor"
+                                        },
+                                        {
+                                          "type": "ALIAS",
+                                          "content": {
+                                            "type": "SYMBOL",
+                                            "name": "_declared_argument"
+                                          },
+                                          "named": true,
+                                          "value": "parameter_declaration"
+                                        },
+                                        {
+                                          "type": "ALIAS",
+                                          "content": {
+                                            "type": "SYMBOL",
+                                            "name": "_initialized_argument"
+                                          },
+                                          "named": true,
+                                          "value": "optional_parameter_declaration"
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "parameter_list"
+                                        }
+                                      ]
                                     }
                                   },
                                   {
@@ -57376,6 +57639,10 @@
                                         {
                                           "type": "STRING",
                                           "value": "volatile"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": "auto"
                                         }
                                       ]
                                     },
@@ -59791,6 +60058,52 @@
   ],
   "conflicts": [
     [
+      "auto",
+      "_nonempty_argument_list"
+    ],
+    [
+      "macro_specifier",
+      "_declared_argument"
+    ],
+    [
+      "_declaration_specifiers",
+      "_declared_argument"
+    ],
+    [
+      "_declaration_specifiers",
+      "_type_argument",
+      "_declared_argument"
+    ],
+    [
+      "_bare_post_type_markers",
+      "type_specifier",
+      "_type_name_specifier"
+    ],
+    [
+      "_declaration_modifiers",
+      "type_descriptor",
+      "_non_pack_sized_type"
+    ],
+    [
+      "_sized_type_name",
+      "sized_type_specifier",
+      "call_expression",
+      "_non_pack_sized_type"
+    ],
+    [
+      "_sized_type_name",
+      "sized_type_specifier",
+      "_non_pack_sized_type"
+    ],
+    [
+      "storage_class_specifier",
+      "_compound_literal_storage_class_specifier"
+    ],
+    [
+      "variadic_parameter",
+      "_unary_left_fold"
+    ],
+    [
       "type_specifier",
       "typeof_specifier",
       "_class_name"
@@ -59827,14 +60140,6 @@
     ],
     [
       "type_specifier",
-      "_type_argument"
-    ],
-    [
-      "typeof_specifier",
-      "_logical_or_expression"
-    ],
-    [
-      "_declaration_specifiers",
       "_type_argument"
     ],
     [
