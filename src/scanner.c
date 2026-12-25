@@ -491,7 +491,7 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
 }
 
 static bool can_name_declarator(const MacroLineFollower *follower) {
-    return follower->name && !function_macro_keyword(follower->word.start) && !ascii_word_is(&follower->word, "try");
+    return follower->name && !function_macro_keyword(follower->word.start) && !annotation_follower_rejected(follower->word.start);
 }
 
 // After a name on the line below a bare macro-like name: whether they are a declaration split after its type, as in

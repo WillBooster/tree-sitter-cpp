@@ -1088,6 +1088,8 @@ void handle() {
   } catch (...) {
     FLUSH()
     Log::write();
+    UNLOCK_METHOD
+    throw;
   }
   CHECK(size) << "message";
   LAST(size)
@@ -1219,7 +1221,9 @@ void handle() {
                 function: (qualified_identifier
                   scope: (namespace_identifier)
                   name: (identifier))
-                arguments: (argument_list))))))
+                arguments: (argument_list)))
+            (identifier)
+            (throw_statement))))
       (expression_statement
         (binary_expression
           left: (call_expression
