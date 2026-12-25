@@ -110,7 +110,8 @@ clone openmw https://github.com/OpenMW/openmw 14494349d01be8e809ef58c27fb570a9a6
 # A browser with inline bodies selected by build flags.
 clone firefox https://github.com/mozilla-firefox/firefox ac8fd43fe1a87308d30ba1faab5f6a2c3cb33f68 /layout/generic/nsImageFrame.h /dom/quota/ActorsChild.h /dom/indexedDB/IDBCursor.h /dom/indexedDB/IDBRequest.h # MPL-2.0
 # A large codebase.
-clone kokkos https://github.com/kokkos/kokkos 9ad5cb72d246f9ead4b67414aec12fdc011109c5 /tpls/desul/include/desul/atomics/Compare_Exchange_OpenACC.hpp /core/unit_test/TestMDRangePolicyConstructors.hpp # BSD-3-Clause and Apache-2.0 WITH LLVM-exception
+clone kokkos https://github.com/kokkos/kokkos 9ad5cb72d246f9ead4b67414aec12fdc011109c5 /tpls/desul/include/desul/atomics/Compare_Exchange_OpenACC.hpp /core/unit_test/TestMDRangePolicyConstructors.hpp /core/src/Kokkos_Graph.hpp # BSD-3-Clause and Apache-2.0 WITH LLVM-exception
+clone microsoft-ui-xaml https://github.com/microsoft/microsoft-ui-xaml 576ef506b058e72b25f5018d663f2454131703b1 /dxaml/xcp/dxaml/lib/AutomationElementIdentifiers.h # MIT
 clone onetbb https://github.com/uxlfoundation/oneTBB 13dc34667c6ab1ea12911bf65d32756652275ff9 /test/common/doctest.h # MIT with Apache-2.0 modifications
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 
