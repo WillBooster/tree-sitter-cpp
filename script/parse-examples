@@ -111,7 +111,8 @@ clone openmw https://github.com/OpenMW/openmw 14494349d01be8e809ef58c27fb570a9a6
 clone firefox https://github.com/mozilla-firefox/firefox ac8fd43fe1a87308d30ba1faab5f6a2c3cb33f68 /layout/generic/nsImageFrame.h /dom/quota/ActorsChild.h /dom/indexedDB/IDBCursor.h /dom/indexedDB/IDBRequest.h # MPL-2.0
 # A large codebase.
 clone kokkos https://github.com/kokkos/kokkos 9ad5cb72d246f9ead4b67414aec12fdc011109c5 /tpls/desul/include/desul/atomics/Compare_Exchange_OpenACC.hpp /core/unit_test/TestMDRangePolicyConstructors.hpp /core/src/Kokkos_Graph.hpp # BSD-3-Clause and Apache-2.0 WITH LLVM-exception
-clone specialk https://github.com/SpecialKO/SpecialK 4f17888d71f834d939dd9c819a1450ca7b7c3e1a /src/render/present_mon/Privilege.cpp /src/input/raw_input.cpp /src/widgets/widget.cpp # MIT and GPL-3.0-or-later
+clone specialk https://github.com/SpecialKO/SpecialK 4f17888d71f834d939dd9c819a1450ca7b7c3e1a /src/render/present_mon/Privilege.cpp /src/input/raw_input.cpp /src/widgets/widget.cpp /src/plugins/watch_dogs.cpp # MIT and GPL-3.0-or-later
+clone mpc-hc https://github.com/clsid2/mpc-hc e20220f4a7d0fbb7874ee4cbfdb581ac9a27a178 /src/mpc-hc/PlayerSeekBar.cpp # GPL-3.0-or-later
 clone onetbb https://github.com/uxlfoundation/oneTBB 13dc34667c6ab1ea12911bf65d32756652275ff9 /test/common/doctest.h # MIT with Apache-2.0 modifications
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 

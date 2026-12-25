@@ -1085,6 +1085,14 @@ void handle() {
   store({
     WIDE(size)
   });
+  COLOR
+  light = shade(1),
+  dark = shade(2);
+  CONTAINER
+    first(size, 1),
+    second(size, 2);
+  LINKAGE
+  Text load(const Text& format);
   CONSTEXPR_LOCAL
   bool empty = false;
   UPDATE_LOCK
@@ -1247,6 +1255,44 @@ void handle() {
                 function: (identifier)
                 arguments: (argument_list
                   (identifier)))))))
+      (declaration
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (number_literal))))
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (number_literal)))))
+      (declaration
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (argument_list
+            (identifier)
+            (number_literal)))
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (argument_list
+            (identifier)
+            (number_literal))))
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        type: (type_identifier)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              (type_qualifier)
+              type: (type_identifier)
+              declarator: (reference_declarator
+                (identifier))))))
       (declaration
         (macro_specifier
           name: (identifier))
