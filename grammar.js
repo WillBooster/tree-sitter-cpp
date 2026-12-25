@@ -613,8 +613,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.static_assert_declaration,
           $.consteval_block_declaration,
           alias($._macro_block_statement, $.expression_statement),
-          alias($._standalone_macro_line, $.call_expression),
-          alias(sym('_standalone_macro_name'), $.identifier),
+          ...macroLines(),
           alias($._annotated_declaration, $.declaration)
         ),
 
@@ -2432,6 +2431,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _top_level_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
 
       case_statement: (_, original = missingOriginalRule()) => cppCaseValues(original),
+      _case_statement_item: (_, original = missingOriginalRule()) => choice(original, ...macroLines()),
       _single_case_statement: (_, original = missingOriginalRule()) => cppCaseValues(original),
 
       _unlabeled_non_case_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
@@ -4207,6 +4207,13 @@ function isOldStyleFunctionDefinition(rule) {
     rule.content.type === 'SYMBOL' &&
     rule.content.name.includes('_old_style_function_definition')
   );
+}
+
+function macroLines() {
+  return [
+    alias(sym('_standalone_macro_line'), sym('call_expression')),
+    alias(sym('_standalone_macro_name'), sym('identifier')),
+  ];
 }
 
 /**

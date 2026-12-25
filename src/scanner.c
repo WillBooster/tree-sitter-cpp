@@ -656,8 +656,10 @@ static bool follower_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, co
 static bool punctuation_begins_statement(TSLexer *lexer) {
     int32_t c = lexer->lookahead;
     if (c == '*') return true;
-    if (c != '+' && c != '-') return false;
+    if (c != '+' && c != '-' && c != '(') return false;
     advance(lexer);
+    // `CHECK(p)` / `(*p).run();`, unlike a call split before its arguments.
+    if (c == '(') return lexer->lookahead == '*';
     return lexer->lookahead == c;
 }
 

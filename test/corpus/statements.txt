@@ -1095,6 +1095,17 @@ void handle() {
     UNLOCK_METHOD
     throw;
   }
+  CHECK(size)
+  (*stream).flush();
+  switch (size) {
+    case 1:
+      TRACE(size)
+      prepare();
+      TRACE_SCOPE
+      break;
+    default:
+      LAST(size)
+  }
   CHECK(size) << "message";
   LAST(size)
 }
@@ -1238,6 +1249,39 @@ void handle() {
                 arguments: (argument_list)))
             (identifier)
             (throw_statement))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (expression_statement
+        (call_expression
+          function: (field_expression
+            argument: (parenthesized_expression
+              (pointer_expression
+                argument: (identifier)))
+            field: (field_identifier))
+          arguments: (argument_list)))
+      (switch_statement
+        condition: (condition_clause
+          value: (identifier))
+        body: (compound_statement
+          (case_statement
+            value: (number_literal)
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier)))
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list)))
+            (identifier)
+            (break_statement))
+          (case_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list
+                (identifier))))))
       (expression_statement
         (binary_expression
           left: (call_expression
