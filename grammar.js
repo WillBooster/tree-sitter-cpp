@@ -704,10 +704,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             ),
             // Any item here would parse the body of every complete `extern "C" { … }` in a conditional twice.
             repeat(
-              choice($.preproc_include, $.preproc_def, $.preproc_function_def, $.preproc_call, $.using_declaration)
+              choice(
+                $.preproc_include,
+                $.preproc_def,
+                $.preproc_function_def,
+                $.preproc_call,
+                $.preproc_if,
+                $.preproc_ifdef,
+                $.using_declaration
+              )
             )
           ),
-          seq(alias('}', sym('conditional_body_close')), repeat($._top_level_item))
+          // SWIG balances the braces for editors with `#if 0`.
+          alias('{', sym('conditional_body_open')),
+          seq(repeat($._top_level_item), alias('}', sym('conditional_body_close')), repeat($._top_level_item))
         ),
       _block_conditional_item: ($) => conditionalScopeItems('_in_block', $._block_item),
       _field_conditional_item: ($) =>

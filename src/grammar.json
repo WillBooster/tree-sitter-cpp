@@ -26647,6 +26647,14 @@
                   },
                   {
                     "type": "SYMBOL",
+                    "name": "preproc_if"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "preproc_ifdef"
+                  },
+                  {
+                    "type": "SYMBOL",
                     "name": "using_declaration"
                   }
                 ]
@@ -26655,8 +26663,24 @@
           ]
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "{"
+          },
+          "named": true,
+          "value": "conditional_body_open"
+        },
+        {
           "type": "SEQ",
           "members": [
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_top_level_item"
+              }
+            },
             {
               "type": "ALIAS",
               "content": {

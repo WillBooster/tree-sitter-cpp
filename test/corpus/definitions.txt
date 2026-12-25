@@ -1006,6 +1006,22 @@ constexpr int value = 1;
 
 int g(void);
 
+#ifdef __cplusplus
+extern "C" {
+#if 0
+}  // for editors
+#endif
+#endif
+
+int h(void);
+
+#ifdef __cplusplus
+#if 0
+{
+#endif
+}
+#endif
+
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -1065,4 +1081,27 @@ int g(void);
       declarator: (identifier)
       parameters: (parameter_list
         (parameter_declaration
-          type: (primitive_type))))))
+          type: (primitive_type)))))
+  (preproc_ifdef
+    name: (identifier)
+    (linkage_specification
+      value: (string_literal
+        (string_content))
+      body: (conditional_body_open))
+    (preproc_if
+      condition: (number_literal)
+      (conditional_body_close)
+      (comment)))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (preproc_ifdef
+    name: (identifier)
+    (preproc_if
+      condition: (number_literal)
+      (conditional_body_open))
+    (conditional_body_close)))
