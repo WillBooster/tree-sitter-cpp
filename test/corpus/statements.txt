@@ -1524,6 +1524,7 @@ void f() {
   emit view->model->reset(1);
   if CONSTEXPR17 (sizeof(int) == 4) g();
   TRACE(log() << "size"; print(size););
+  TRACE(for (int i = 0; i < n; i++) if (a[i]) print(i));
   try {
   }
   CATCH(...) {}
@@ -1577,6 +1578,31 @@ void f() {
                 function: (identifier)
                 arguments: (argument_list
                   (identifier)))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (for_statement
+              initializer: (declaration
+                type: (primitive_type)
+                declarator: (init_declarator
+                  declarator: (identifier)
+                  value: (number_literal)))
+              condition: (binary_expression
+                left: (identifier)
+                right: (identifier))
+              update: (update_expression
+                argument: (identifier))
+              body: (if_statement
+                condition: (condition_clause
+                  value: (subscript_expression
+                    argument: (identifier)
+                    indices: (subscript_argument_list
+                      (identifier))))
+                consequence: (call_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (identifier))))))))
       (try_statement
         body: (compound_statement))
       (expression_statement

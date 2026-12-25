@@ -1022,6 +1022,10 @@
           "named": true
         },
         {
+          "type": "for_range_loop",
+          "named": true
+        },
+        {
           "type": "for_statement",
           "named": true
         },
@@ -4474,6 +4478,10 @@
         "required": true,
         "types": [
           {
+            "type": "expression",
+            "named": true
+          },
+          {
             "type": "statement",
             "named": true
           }
@@ -4567,6 +4575,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "expression",
+            "named": true
+          },
           {
             "type": "statement",
             "named": true
@@ -5225,6 +5237,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "expression",
+            "named": true
+          },
           {
             "type": "preproc_if",
             "named": true
