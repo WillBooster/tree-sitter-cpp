@@ -1054,7 +1054,15 @@
           "named": true
         },
         {
+          "type": "optional_parameter_declaration",
+          "named": true
+        },
+        {
           "type": "parameter_declaration",
+          "named": true
+        },
+        {
+          "type": "parameter_list",
           "named": true
         },
         {
@@ -1513,6 +1521,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "auto",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "base_class_clause",
@@ -6430,23 +6443,11 @@
         "required": true,
         "types": [
           {
-            "type": "_logical_or_expression",
-            "named": true
-          },
-          {
-            "type": "assignment_expression",
-            "named": true
-          },
-          {
-            "type": "conditional_expression",
+            "type": "expression",
             "named": true
           },
           {
             "type": "initializer_list",
-            "named": true
-          },
-          {
-            "type": "throw_expression",
             "named": true
           }
         ]
@@ -11901,7 +11902,7 @@
   },
   {
     "type": "auto",
-    "named": true
+    "named": false
   },
   {
     "type": "bitand",

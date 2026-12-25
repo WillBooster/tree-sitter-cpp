@@ -175,6 +175,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('auto'), sym('_nonempty_argument_list')],
+      [sym('macro_specifier'), sym('_declared_argument')],
+      [sym('_declaration_specifiers'), sym('_declared_argument')],
+      [sym('_declaration_specifiers'), sym('_type_argument'), sym('_declared_argument')],
+      [sym('_bare_post_type_markers'), sym('type_specifier'), sym('_type_name_specifier')],
+      [sym('_declaration_modifiers'), sym('type_descriptor'), sym('_non_pack_sized_type')],
+      [sym('_sized_type_name'), sym('sized_type_specifier'), sym('call_expression'), sym('_non_pack_sized_type')],
+      [sym('_sized_type_name'), sym('sized_type_specifier'), sym('_non_pack_sized_type')],
+      [sym('storage_class_specifier'), sym('_compound_literal_storage_class_specifier')],
+      [sym('variadic_parameter'), sym('_unary_left_fold')],
       [sym('type_specifier'), sym('typeof_specifier'), sym('_class_name')],
       [sym('type_specifier'), sym('_class_name')],
       [sym('_type_name_specifier'), sym('_type_argument')],
@@ -184,8 +194,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_sized_type_name'), sym('call_expression')],
       [sym('sized_type_specifier'), sym('call_expression')],
       [sym('type_specifier'), sym('_type_argument')],
-      [sym('typeof_specifier'), sym('_logical_or_expression')],
-      [sym('_declaration_specifiers'), sym('_type_argument')],
       [sym('declaration_list'), sym('_body_before_namespace_branch'), sym('_open_namespace_definition')],
       [sym('declaration_list'), sym('_open_namespace_definition')],
       [sym('declaration_list'), sym('_open_linkage_specification')],
@@ -3164,6 +3172,25 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         );
       },
+      // A variable that a macro declares, as in `ASSIGN_OR_RETURN(auto *item, find(key))`.
+      _declared_argument: ($) =>
+        seq(
+          repeat($._new_type_qualifier),
+          field('type', $.type_specifier),
+          repeat($._new_type_qualifier),
+          field(
+            'declarator',
+            choice(
+              $.identifier,
+              $.pointer_declarator,
+              $.reference_declarator,
+              $.array_declarator,
+              $.function_declarator,
+              $.structured_binding_declarator
+            )
+          )
+        ),
+      _initialized_argument: ($) => seq($._declared_argument, '=', field('default_value', $.expression)),
       _nonempty_argument_list: ($) => seq('(', callArguments($), ')'),
 
       operator_argument: () =>
@@ -3696,8 +3723,16 @@ function callArguments($, extra) {
     ...(extra
       ? [extra]
       : [
-          prec.dynamic(PREC.MACRO_TYPE_ARGUMENT, alias(sym('_type_argument'), sym('type_descriptor'))),
-          alias(choice('class', 'struct', 'union', 'enum', 'const', 'volatile'), $.identifier),
+          prec.dynamic(
+            PREC.MACRO_TYPE_ARGUMENT,
+            choice(
+              alias(sym('_type_argument'), sym('type_descriptor')),
+              alias(sym('_declared_argument'), sym('parameter_declaration')),
+              alias(sym('_initialized_argument'), sym('optional_parameter_declaration')),
+              sym('parameter_list')
+            )
+          ),
+          alias(choice('class', 'struct', 'union', 'enum', 'const', 'volatile', 'auto'), $.identifier),
         ])
   );
   const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
