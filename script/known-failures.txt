@@ -222,7 +222,6 @@ examples/terminal/src/cascadia/TerminalApp/SuggestionsControl.h
 examples/terminal/src/cascadia/TerminalApp/Tab.cpp
 examples/terminal/src/cascadia/TerminalApp/Tab.h
 examples/terminal/src/cascadia/TerminalApp/TabHeaderControl.h
-examples/terminal/src/cascadia/TerminalApp/TabManagement.cpp
 examples/terminal/src/cascadia/TerminalApp/TabRowControl.h
 examples/terminal/src/cascadia/TerminalApp/TaskbarState.h
 examples/terminal/src/cascadia/TerminalApp/TerminalPage.cpp

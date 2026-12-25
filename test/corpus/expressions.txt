@@ -3459,3 +3459,98 @@ template<class... T> void arrays(T... []);
             type: (type_identifier)
             declarator: (array_declarator
               declarator: (variadic_declarator))))))))
+
+================================================================================
+Init-captures without an equals sign
+================================================================================
+
+void subscribe() {
+  button.Clicked([weakThis{ get_weak() }](auto&&) { close(); });
+  auto a = [&view{ target }, count] { };
+  auto b = [self(shared_from_this()), sizes = {1, 2}] { };
+  auto c = [...values(std::move(args))] { };
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (field_expression
+            argument: (identifier)
+            field: (field_identifier))
+          arguments: (argument_list
+            (lambda_expression
+              captures: (lambda_capture_specifier
+                (lambda_capture_initializer
+                  left: (identifier)
+                  right: (initializer_list
+                    (call_expression
+                      function: (identifier)
+                      arguments: (argument_list)))))
+              declarator: (lambda_declarator
+                parameters: (parameter_list
+                  (parameter_declaration
+                    type: (placeholder_type_specifier
+                      (auto))
+                    declarator: (abstract_reference_declarator))))
+              body: (compound_statement
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list))))))))
+      (declaration
+        type: (placeholder_type_specifier
+          (auto))
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (lambda_expression
+            captures: (lambda_capture_specifier
+              (lambda_capture_initializer
+                left: (identifier)
+                right: (initializer_list
+                  (identifier)))
+              (identifier))
+            body: (compound_statement))))
+      (declaration
+        type: (placeholder_type_specifier
+          (auto))
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (lambda_expression
+            captures: (lambda_capture_specifier
+              (lambda_capture_initializer
+                left: (identifier)
+                right: (argument_list
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list))))
+              (lambda_capture_initializer
+                left: (identifier)
+                right: (initializer_list
+                  (number_literal)
+                  (number_literal))))
+            body: (compound_statement))))
+      (declaration
+        type: (placeholder_type_specifier
+          (auto))
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (lambda_expression
+            captures: (lambda_capture_specifier
+              (lambda_capture_initializer
+                left: (identifier)
+                right: (argument_list
+                  (call_expression
+                    function: (qualified_identifier
+                      scope: (namespace_identifier)
+                      name: (identifier))
+                    arguments: (argument_list
+                      (identifier))))))
+            body: (compound_statement)))))))
