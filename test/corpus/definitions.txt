@@ -982,6 +982,10 @@ Declarations between braces that separate conditional groups open and close
 #ifdef __cplusplus
 #include <cstddef>
 extern "C" {
+#define CAST(type, value) static_cast<type>(value)
+using std::FILE;
+#else
+#define CAST(type, value) (type)(value)
 #endif
 
 int f(void);
@@ -1012,7 +1016,24 @@ int g(void);
     (linkage_specification
       value: (string_literal
         (string_content))
-      body: (conditional_body_open)))
+      body: (conditional_body_open))
+    (preproc_function_def
+      name: (identifier)
+      parameters: (preproc_params
+        (identifier)
+        (identifier))
+      value: (preproc_arg))
+    (using_declaration
+      (qualified_identifier
+        scope: (namespace_identifier)
+        name: (identifier)))
+    alternative: (preproc_else
+      (preproc_function_def
+        name: (identifier)
+        parameters: (preproc_params
+          (identifier)
+          (identifier))
+        value: (preproc_arg))))
   (declaration
     type: (primitive_type)
     declarator: (function_declarator

@@ -174,6 +174,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('declaration_list'), sym('_body_before_namespace_branch'), sym('_open_namespace_definition')],
       [sym('declaration_list'), sym('_open_namespace_definition')],
       [sym('declaration_list'), sym('_open_linkage_specification')],
       [sym('preproc_if'), sym('_namespace_if_prefix')],
@@ -700,6 +701,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             choice(
               alias($._open_linkage_specification, $.linkage_specification),
               alias($._open_namespace_definition, $.namespace_definition)
+            ),
+            // Any item here would parse the body of every complete `extern "C" { … }` in a conditional twice.
+            repeat(
+              choice($.preproc_include, $.preproc_def, $.preproc_function_def, $.preproc_call, $.using_declaration)
             )
           ),
           seq(alias('}', sym('conditional_body_close')), repeat($._top_level_item))

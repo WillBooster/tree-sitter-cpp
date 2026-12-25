@@ -26623,6 +26623,34 @@
                   "value": "namespace_definition"
                 }
               ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "preproc_include"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "preproc_def"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "preproc_function_def"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "preproc_call"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "using_declaration"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -57097,6 +57125,11 @@
     }
   ],
   "conflicts": [
+    [
+      "declaration_list",
+      "_body_before_namespace_branch",
+      "_open_namespace_definition"
+    ],
     [
       "declaration_list",
       "_open_namespace_definition"
