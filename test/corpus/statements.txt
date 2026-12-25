@@ -1074,6 +1074,10 @@ void handle() {
   limits = {};
   LIMITS_TYPE
   table[2] = {}, other;
+  LIMITS_TYPE
+    limit = size;
+  UPDATE_LOCK
+  limit = size;
   ALL_CASES
   INTERNAL_CASES
   prepare();
@@ -1173,6 +1177,16 @@ void handle() {
             size: (number_literal))
           value: (initializer_list))
         declarator: (identifier))
+      (declaration
+        type: (type_identifier)
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (identifier)))
+      (identifier)
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (identifier)))
       (identifier)
       (identifier)
       (expression_statement

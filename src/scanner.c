@@ -194,7 +194,8 @@ static bool word_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const 
 static bool punctuation_begins_statement(TSLexer *lexer);
 static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool starts_line);
 static bool can_name_declarator(const MacroLineFollower *follower);
-static bool declarator_ends(Scanner *scanner, TSLexer *lexer);
+static bool declarator_ends(Scanner *scanner, TSLexer *lexer, bool indented);
+static bool scan_bare_macro_line_follower(Scanner *scanner, TSLexer *lexer, uint32_t name_column);
 static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline);
 static inline bool starts_declarator_macro_scan(int32_t c);
 static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia);
@@ -472,15 +473,15 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     if (name.lower) return scan_lowercase_macro_call(scanner, lexer, valid_symbols, &name, newline);
     if (!name.upper) return false;
     lexer->mark_end(lexer);
+    TSLexerPosition name_end;
+    lexer->get_position(lexer, &name_end);
     bool line_end = false;
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
     if (lexer->lookahead == '(')
         return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
     if (newline && line_end && valid_symbols[STANDALONE_MACRO_NAME]) {
         lexer->result_symbol = STANDALONE_MACRO_NAME;
-        MacroLineFollower follower = {0};
-        return read_macro_line_follower(scanner, lexer, &follower) && follower_begins_macro_line_item(scanner, lexer, &follower, true) &&
-            !(can_name_declarator(&follower) && declarator_ends(scanner, lexer));
+        return scan_bare_macro_line_follower(scanner, lexer, name_end.column - name.length);
     }
     lexer->result_symbol = DECLARATOR_MACRO_NAME;
     if (name.ends_in_declaration_marker && valid_symbols[DECLARATION_MARKER_NAME] && preproc_identifier_character(lexer->lookahead, false)) {
@@ -490,13 +491,24 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     return valid_symbols[DECLARATOR_MACRO_NAME] && scan_declarator_continuation(scanner, lexer, newline);
 }
 
+static bool scan_bare_macro_line_follower(Scanner *scanner, TSLexer *lexer, uint32_t name_column) {
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    bool indented = position.column > name_column;
+    if (indented && lexer->lookahead == '*') return false;
+    MacroLineFollower follower = {0};
+    return read_macro_line_follower(scanner, lexer, &follower) && follower_begins_macro_line_item(scanner, lexer, &follower, true) &&
+        !(can_name_declarator(&follower) && declarator_ends(scanner, lexer, indented));
+}
+
 static bool can_name_declarator(const MacroLineFollower *follower) {
     return follower->name && !function_macro_keyword(follower->word.start) && !annotation_follower_rejected(follower->word.start);
 }
 
 // After a name on the line below a bare macro-like name: whether they are a declaration split after its type, as in
-// `D3D12_RESOURCE_REQUIREMENTS` / `requirements = {};`, rather than a macro and a statement.
-static bool declarator_ends(Scanner *scanner, TSLexer *lexer) {
+// `D3D12_RESOURCE_REQUIREMENTS` / `requirements = {};`, rather than a macro and a statement. Only the indentation tells
+// `DWORD` / `  style = value;` from `LOCK` / `style = value;`.
+static bool declarator_ends(Scanner *scanner, TSLexer *lexer, bool indented) {
     const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
     bool newline = false;
     if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
@@ -505,8 +517,10 @@ static bool declarator_ends(Scanner *scanner, TSLexer *lexer) {
             !skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
     }
     if (lexer->lookahead == ';' || lexer->lookahead == '{') return true;
+    if (indented && lexer->lookahead == ',') return true;
     if (lexer->lookahead != '=') return false;
     advance(lexer);
+    if (indented) return lexer->lookahead != '=';
     return skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && lexer->lookahead == '{';
 }
 
