@@ -1367,6 +1367,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         );
       },
 
+      // The scanner cannot tell a sole all-caps call on its own line in a braced argument from a macro line of a block.
+      _macro_line_list: () => prec(1, seq('{', choice(...macroLines()), '}')),
+
       _standalone_macro_line: ($) =>
         seq(
           field('function', alias(sym('_standalone_macro_call_name'), $.identifier)),
@@ -3630,13 +3633,14 @@ function leadingMacroCallRule($, precedence, name) {
 
 /**
  * The arguments of a call, and `extra` as a further argument form.
- * @param {NoInfer<GrammarSymbols<'expression' | 'initializer_list' | '_conditional_initializer' | 'parameter_pack_expansion' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
+ * @param {NoInfer<GrammarSymbols<'expression' | 'initializer_list' | '_macro_line_list' | '_conditional_initializer' | 'parameter_pack_expansion' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
  * @param {Rule} [extra]
  */
 function callArguments($, extra) {
   const argument = choice(
     $.expression,
     $.initializer_list,
+    alias($._macro_line_list, $.initializer_list),
     $.parameter_pack_expansion,
     $.compound_statement,
     $.operator_argument,

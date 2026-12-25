@@ -35839,6 +35839,46 @@
         }
       ]
     },
+    "_macro_line_list": {
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "{"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_standalone_macro_line"
+                },
+                "named": true,
+                "value": "call_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_standalone_macro_name"
+                },
+                "named": true,
+                "value": "identifier"
+              }
+            ]
+          },
+          {
+            "type": "STRING",
+            "value": "}"
+          }
+        ]
+      }
+    },
     "_standalone_macro_line": {
       "type": "SEQ",
       "members": [
@@ -35893,6 +35933,15 @@
                     {
                       "type": "SYMBOL",
                       "name": "initializer_list"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_macro_line_list"
+                      },
+                      "named": true,
+                      "value": "initializer_list"
                     },
                     {
                       "type": "SYMBOL",
@@ -35980,6 +36029,15 @@
                             {
                               "type": "SYMBOL",
                               "name": "initializer_list"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_macro_line_list"
+                              },
+                              "named": true,
+                              "value": "initializer_list"
                             },
                             {
                               "type": "SYMBOL",
@@ -36087,6 +36145,15 @@
                                       {
                                         "type": "SYMBOL",
                                         "name": "initializer_list"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "SYMBOL",
+                                          "name": "_macro_line_list"
+                                        },
+                                        "named": true,
+                                        "value": "initializer_list"
                                       },
                                       {
                                         "type": "SYMBOL",
@@ -49857,6 +49924,15 @@
                           "name": "initializer_list"
                         },
                         {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_macro_line_list"
+                          },
+                          "named": true,
+                          "value": "initializer_list"
+                        },
+                        {
                           "type": "SYMBOL",
                           "name": "parameter_pack_expansion"
                         },
@@ -49894,6 +49970,15 @@
                                 {
                                   "type": "SYMBOL",
                                   "name": "initializer_list"
+                                },
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "_macro_line_list"
+                                  },
+                                  "named": true,
+                                  "value": "initializer_list"
                                 },
                                 {
                                   "type": "SYMBOL",
@@ -49953,6 +50038,15 @@
                                           {
                                             "type": "SYMBOL",
                                             "name": "initializer_list"
+                                          },
+                                          {
+                                            "type": "ALIAS",
+                                            "content": {
+                                              "type": "SYMBOL",
+                                              "name": "_macro_line_list"
+                                            },
+                                            "named": true,
+                                            "value": "initializer_list"
                                           },
                                           {
                                             "type": "SYMBOL",
@@ -54479,6 +54573,15 @@
                   "name": "initializer_list"
                 },
                 {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_macro_line_list"
+                  },
+                  "named": true,
+                  "value": "initializer_list"
+                },
+                {
                   "type": "SYMBOL",
                   "name": "parameter_pack_expansion"
                 },
@@ -54516,6 +54619,15 @@
                         {
                           "type": "SYMBOL",
                           "name": "initializer_list"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_macro_line_list"
+                          },
+                          "named": true,
+                          "value": "initializer_list"
                         },
                         {
                           "type": "SYMBOL",
@@ -54575,6 +54687,15 @@
                                   {
                                     "type": "SYMBOL",
                                     "name": "initializer_list"
+                                  },
+                                  {
+                                    "type": "ALIAS",
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "_macro_line_list"
+                                    },
+                                    "named": true,
+                                    "value": "initializer_list"
                                   },
                                   {
                                     "type": "SYMBOL",

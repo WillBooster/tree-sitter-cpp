@@ -170,6 +170,7 @@ examples/rocm/projects/composablekernel/library/include/ck/library/tensor_operat
 examples/rocm/projects/miopen/test/gtest/dropout.cpp
 examples/sharplang/src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp
 examples/sortedmap/sortedmap/_sortedmap.cpp
+examples/specialk/src/widgets/widget.cpp
 examples/stdexec/include/stdexec/__detail/__any.hpp
 examples/stdexec/include/stdexec/__detail/__as_awaitable.hpp
 examples/stdexec/include/stdexec/__detail/__bulk.hpp

@@ -5,6 +5,7 @@
 #include "conditionalMacro.h"
 #include "emptyDirectives.h"
 #include "cppTrivia.h"
+#include "macroLine.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -107,13 +108,6 @@ typedef struct {
 } Scanner;
 
 typedef struct {
-    AsciiWord word;
-    int32_t first;
-    bool attributed;
-    bool name;
-} MacroLineFollower;
-
-typedef struct {
     Scanner *scanner;
     TSLexer *lexer;
     const bool *valid_symbols;
@@ -187,14 +181,7 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static inline bool standalone_call_valid(const bool *valid_symbols, bool starts_line);
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
-static bool read_macro_line_follower(Scanner *scanner, TSLexer *lexer, MacroLineFollower *follower);
-static bool follower_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const MacroLineFollower *follower, bool in_block);
-static bool word_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const AsciiWord *word, int32_t first);
-static bool punctuation_begins_statement(TSLexer *lexer);
 static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool starts_line);
-static bool can_name_declarator(const MacroLineFollower *follower);
-static bool declarator_ends(Scanner *scanner, TSLexer *lexer, bool indented);
-static bool scan_bare_macro_line_follower(Scanner *scanner, TSLexer *lexer, const TSLexerPosition *name);
 static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline);
 static inline bool starts_declarator_macro_scan(int32_t c);
 static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia);
@@ -479,7 +466,7 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
         return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
     if (newline && line_end && valid_symbols[STANDALONE_MACRO_NAME] && !name.has_specifier) {
         lexer->result_symbol = STANDALONE_MACRO_NAME;
-        return scan_bare_macro_line_follower(scanner, lexer, &start);
+        return scan_bare_macro_line_follower(&scanner->directives, lexer, &start);
     }
     lexer->result_symbol = DECLARATOR_MACRO_NAME;
     if (name.ends_in_declaration_marker && valid_symbols[DECLARATION_MARKER_NAME] && preproc_identifier_character(lexer->lookahead, false)) {
@@ -487,41 +474,6 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
         return !line_end && followed_by_marked_declarator(scanner, lexer);
     }
     return valid_symbols[DECLARATOR_MACRO_NAME] && scan_declarator_continuation(scanner, lexer, newline);
-}
-
-static bool scan_bare_macro_line_follower(Scanner *scanner, TSLexer *lexer, const TSLexerPosition *name) {
-    TSLexerPosition position;
-    lexer->get_position(lexer, &position);
-    // No declaration is split over more than a line break, while a statement often follows a macro after an empty line.
-    bool next_line = position.row == name->row + 1;
-    bool indented = position.column > name->column;
-    if (next_line && indented && lexer->lookahead == '*') return false;
-    MacroLineFollower follower = {0};
-    return read_macro_line_follower(scanner, lexer, &follower) && follower_begins_macro_line_item(scanner, lexer, &follower, true) &&
-        !(next_line && can_name_declarator(&follower) && declarator_ends(scanner, lexer, indented));
-}
-
-static bool can_name_declarator(const MacroLineFollower *follower) {
-    return follower->name && !function_macro_keyword(follower->word.start) && !annotation_follower_rejected(follower->word.start);
-}
-
-// After a name on the line below a bare macro-like name: whether they are a declaration split after its type, as in
-// `D3D12_RESOURCE_REQUIREMENTS` / `requirements = {};`, rather than a macro and a statement. Only the indentation tells
-// `DWORD` / `  style = value;` from `LOCK` / `style = value;`.
-static bool declarator_ends(Scanner *scanner, TSLexer *lexer, bool indented) {
-    const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
-    bool newline = false;
-    if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
-    while (lexer->lookahead == '[') {
-        if (!function_macro_modifier_balanced(lexer, '[', ']', &trivia) ||
-            !skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
-    }
-    if (lexer->lookahead == ';' || lexer->lookahead == '{') return true;
-    if (indented && lexer->lookahead == ',') return true;
-    if (lexer->lookahead != '=') return false;
-    advance(lexer);
-    if (indented) return lexer->lookahead != '=';
-    return skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && lexer->lookahead == '{';
 }
 
 static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline) {
@@ -577,15 +529,6 @@ static bool might_start_declarator_macro(TSLexer *lexer) {
     return next >= 0x80 || next == '(' || next == '/' || next == '\\' || next == '#';
 }
 
-static bool skip_macro_directive(Scanner *scanner, TSLexer *lexer) {
-    TSLexerCheckpoint name_end;
-    lexer->get_mark_end_checkpoint(lexer, &name_end);
-    bool consumed = scan_preproc_arg(lexer, false, PREPROC_ARGUMENT_PRAGMA);
-    lexer->mark_end_at(lexer, &name_end);
-    bool newline = false;
-    return consumed && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL);
-}
-
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
     if (!balanced_macro_call(lexer, &trivia)) return false;
@@ -629,60 +572,10 @@ static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, co
     return valid_symbols[lexer->result_symbol] && ((!name.lower && name.upper) || signature_suffix_word(&name));
 }
 
-static bool skip_follower_attribute(Scanner *scanner, TSLexer *lexer, int32_t delimiter) {
-    const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
-    bool newline = false;
-    return skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && lexer->lookahead == delimiter &&
-        function_macro_modifier_balanced(lexer, delimiter, delimiter == '[' ? ']' : ')', &trivia) &&
-        skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL);
-}
-
-static bool follower_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const MacroLineFollower *follower, bool in_block) {
-    if (follower->first == '}' || (!follower->name && at_eof(lexer))) return true;
-    if (!follower->name) return in_block && punctuation_begins_statement(lexer);
-    return in_block ? !continues_macro_call(&follower->word)
-                    : word_begins_macro_line_item(scanner, lexer, &follower->word, follower->first);
-}
-
-// Leaves out `(`, `&` and `-`, which continue a call split over lines, but takes `*`: the product of a macro call is
-// never a statement of its own.
-static bool punctuation_begins_statement(TSLexer *lexer) {
-    int32_t c = lexer->lookahead;
-    if (c == '*') return true;
-    if (c != '+' && c != '-' && c != ':' && c != '(') return false;
-    advance(lexer);
-    // `CHECK(p)` / `(*p).run();`, unlike a call split before its arguments.
-    if (c == '(') return lexer->lookahead == '*';
-    return lexer->lookahead == c;
-}
-
-static bool word_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, const AsciiWord *word, int32_t first) {
-    if (word->lower) return first != '_' && !signature_suffix_word(word);
-    bool newline = false;
-    if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
-    if (lexer->lookahead == '(') return true;
-    AsciiWord declarator = {0};
-    return !newline && scan_ascii_word(lexer, &declarator) && declarator.lower && !signature_suffix_word(&declarator);
-}
-
-static bool read_macro_line_follower(Scanner *scanner, TSLexer *lexer, MacroLineFollower *follower) {
-    for (;;) {
-        while (lexer->lookahead == '#')
-            if (!skip_macro_directive(scanner, lexer)) return false;
-        follower->first = lexer->lookahead;
-        follower->word = (AsciiWord){0};
-        follower->name = preproc_word(follower->first, false) && scan_ascii_word(lexer, &follower->word);
-        bool bracket = follower->first == '[';
-        if (!bracket && !ascii_word_is(&follower->word, "__attribute__") && !ascii_word_is(&follower->word, "__declspec")) return true;
-        if (!skip_follower_attribute(scanner, lexer, bracket ? '[' : '(')) return false;
-        follower->attributed = true;
-    }
-}
-
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     MacroLineFollower follower = {0};
-    if (!read_macro_line_follower(scanner, lexer, &follower)) return false;
-    if (follower_begins_macro_line_item(scanner, lexer, &follower, valid_symbols[STANDALONE_MACRO_NAME])) {
+    if (!read_macro_line_follower(&scanner->directives, lexer, &follower)) return false;
+    if (follower_begins_macro_line_item(&scanner->directives, lexer, &follower, valid_symbols[STANDALONE_MACRO_NAME])) {
         lexer->result_symbol = STANDALONE_MACRO_CALL_NAME;
         return true;
     }

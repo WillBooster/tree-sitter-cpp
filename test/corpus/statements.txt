@@ -1080,6 +1080,11 @@ void handle() {
   ::finish(size);
   CHECK(size)
   ::abort();
+  LRESULT
+  dispatch(HWND window, int code);
+  store({
+    WIDE(size)
+  });
   CONSTEXPR_LOCAL
   bool empty = false;
   UPDATE_LOCK
@@ -1222,6 +1227,26 @@ void handle() {
           function: (qualified_identifier
             name: (identifier))
           arguments: (argument_list)))
+      (declaration
+        type: (type_identifier)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier)
+              declarator: (identifier))
+            (parameter_declaration
+              type: (primitive_type)
+              declarator: (identifier)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (initializer_list
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (identifier)))))))
       (declaration
         (macro_specifier
           name: (identifier))
