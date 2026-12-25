@@ -3564,10 +3564,10 @@ void subscribe() {
 Macro arguments that are types
 ================================================================================
 
-STATIC_ASSERT_INCOMPLETE_TYPE(class, RenderingServer);
+REQUIRE_FORWARD_DECLARED(class, Widget);
 
-TEST(xchar_test, enum) {
-  CHECK_THROWS_AS(j.at(0), json::exception&);
+TEST(widget_test, enum) {
+  EXPECT_THROWN(items.at(0), storage::error&);
   same = IS_SAME(T const&, U*);
   EXPECT_TYPE(const char*, signed char, unsigned long);
   EXPECT_TYPE(struct header, typename T::type);
