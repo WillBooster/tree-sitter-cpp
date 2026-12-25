@@ -147,7 +147,6 @@ static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, const bool *
 static bool scan_annotation_name_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool annotation_scope_follows(TSLexer *lexer);
 static bool scan_annotation_follower_word(TSLexer *lexer, char *word, size_t capacity);
-static bool annotation_follower_rejected(const char *word);
 static bool scan_macro_declaration_boundary(Scanner *scanner, TSLexer *lexer);
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, uint32_t *end);
@@ -195,11 +194,10 @@ static bool punctuation_begins_statement(TSLexer *lexer);
 static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool starts_line);
 static bool can_name_declarator(const MacroLineFollower *follower);
 static bool declarator_ends(Scanner *scanner, TSLexer *lexer, bool indented);
-static bool scan_bare_macro_line_follower(Scanner *scanner, TSLexer *lexer, uint32_t name_column);
+static bool scan_bare_macro_line_follower(Scanner *scanner, TSLexer *lexer, const TSLexerPosition *name);
 static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline);
 static inline bool starts_declarator_macro_scan(int32_t c);
 static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia);
-static bool can_name_annotation_call(const AsciiWord *word);
 static bool might_start_declarator_macro(TSLexer *lexer);
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_function_clause(Scanner *scanner, TSLexer *lexer);
@@ -481,7 +479,7 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
         return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
     if (newline && line_end && valid_symbols[STANDALONE_MACRO_NAME]) {
         lexer->result_symbol = STANDALONE_MACRO_NAME;
-        return scan_bare_macro_line_follower(scanner, lexer, start.column);
+        return scan_bare_macro_line_follower(scanner, lexer, &start);
     }
     lexer->result_symbol = DECLARATOR_MACRO_NAME;
     if (name.ends_in_declaration_marker && valid_symbols[DECLARATION_MARKER_NAME] && preproc_identifier_character(lexer->lookahead, false)) {
@@ -491,14 +489,16 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     return valid_symbols[DECLARATOR_MACRO_NAME] && scan_declarator_continuation(scanner, lexer, newline);
 }
 
-static bool scan_bare_macro_line_follower(Scanner *scanner, TSLexer *lexer, uint32_t name_column) {
+static bool scan_bare_macro_line_follower(Scanner *scanner, TSLexer *lexer, const TSLexerPosition *name) {
     TSLexerPosition position;
     lexer->get_position(lexer, &position);
-    bool indented = position.column > name_column;
-    if (indented && lexer->lookahead == '*') return false;
+    // No declaration is split over more than a line break, while a statement often follows a macro after an empty line.
+    bool next_line = position.row == name->row + 1;
+    bool indented = position.column > name->column;
+    if (next_line && indented && lexer->lookahead == '*') return false;
     MacroLineFollower follower = {0};
     return read_macro_line_follower(scanner, lexer, &follower) && follower_begins_macro_line_item(scanner, lexer, &follower, true) &&
-        !(can_name_declarator(&follower) && declarator_ends(scanner, lexer, indented));
+        !(next_line && can_name_declarator(&follower) && declarator_ends(scanner, lexer, indented));
 }
 
 static bool can_name_declarator(const MacroLineFollower *follower) {
@@ -575,13 +575,6 @@ static bool might_start_declarator_macro(TSLexer *lexer) {
     if (i == count) return true;
     unsigned char next = units[i];
     return next >= 0x80 || next == '(' || next == '/' || next == '\\' || next == '#';
-}
-
-static bool can_name_annotation_call(const AsciiWord *word) {
-    if (!word->lower || (word->start[0] >= 'A' && word->start[0] <= 'Z')) return false;
-    if (word->length >= sizeof(word->start)) return true;
-    return !signature_suffix_word(word) && !function_macro_keyword(word->start) &&
-        !annotation_follower_rejected(word->start) && !ascii_word_is(word, "decltype") && !ascii_word_is(word, "explicit");
 }
 
 static bool skip_macro_directive(Scanner *scanner, TSLexer *lexer) {
@@ -884,19 +877,6 @@ static bool scan_annotation_follower_word(TSLexer *lexer, char *word, size_t cap
     }
     word[length] = 0;
     return true;
-}
-
-static bool annotation_follower_rejected(const char *word) {
-    static const char *const keywords[] = {
-        "_Alignof", "_Pragma", "_Static_assert", "__alignof", "__alignof__", "__asm", "__asm__", "__pragma",
-        "_alignof", "alignof", "and", "and_eq", "asm", "bitand", "bitor", "break", "case", "catch",
-        "co_await", "co_return", "co_yield", "compl", "concept", "const_cast", "continue", "default",
-        "delete", "do", "dynamic_cast", "else", "export", "false", "for", "goto", "if", "namespace", "new",
-        "noexcept", "not", "not_eq", "nullptr", "operator", "or", "or_eq", "private", "protected", "public",
-        "reinterpret_cast", "requires", "return", "sizeof", "static_assert", "static_cast", "switch",
-        "template", "this", "throw", "true", "try", "typedef", "typeid", "using", "while", "xor", "xor_eq",
-    };
-    return function_macro_word_in(word, keywords, sizeof(keywords) / sizeof(*keywords));
 }
 
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {

@@ -94,7 +94,7 @@ clone kodi https://github.com/xbmc/xbmc f991faa072ff2fd0d2387425bfbdb413647bbd0e
 clone electric https://github.com/levush/electric a0309e536f904a6226748845966c866725ffa8f4 /src/sim/simspice.cpp # GPL-2.0
 clone occt https://github.com/Open-Cascade-SAS/OCCT bac8398664193b20ae1c9d19f9fa7807b725ce0f /src/ModelingAlgorithms/TKBool/BRepFill/BRepFill_Pipe.cxx # LGPL-2.1
 clone aliyun-pds https://github.com/aliyun/aliyun-pds-cpp-sdk-wrapper 2029adae2c7e385d4e17389fd0a0ed8b003cd4aa /sdk/src/MetaUserTag.cc # Apache-2.0
-clone jdk17u https://github.com/openjdk/jdk17u fc0500fdcd9a31d4c7292a2fc98a5e68ade21e4a /src/hotspot/share/services/virtualMemoryTracker.cpp # GPL-2.0
+clone jdk17u https://github.com/openjdk/jdk17u fc0500fdcd9a31d4c7292a2fc98a5e68ade21e4a /src/hotspot/share/services/virtualMemoryTracker.cpp /src/hotspot/share/services/diagnosticArgument.cpp # GPL-2.0
 # C++26 pack indexing.
 clone xieite https://github.com/Eczbek/xieite 8d56b3b45c42b6669a370670ab495b62dbb86214 /include/xte/make.hpp # MIT
 clone bounded-integer https://github.com/davidstone/bounded-integer 10ec8ecf8bf5f52675e7dc1086ec947198d65eed /source/tv/get_index.cpp # BSL-1.0

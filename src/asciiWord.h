@@ -16,6 +16,7 @@ typedef struct {
 
 static bool ascii_word_is(const AsciiWord *word, const char *text);
 static bool signature_suffix_word(const AsciiWord *word);
+static bool annotation_follower_rejected(const char *word);
 static bool last_component_is_declaration_marker(const char *component, size_t length, bool previous);
 
 static bool signature_suffix_word(const AsciiWord *word) {
@@ -63,6 +64,26 @@ static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word) {
         word->lower |= lower;
         lexer->advance(lexer, false);
     }
+}
+
+static bool can_name_annotation_call(const AsciiWord *word) {
+    if (!word->lower || (word->start[0] >= 'A' && word->start[0] <= 'Z')) return false;
+    if (word->length >= sizeof(word->start)) return true;
+    return !signature_suffix_word(word) && !function_macro_keyword(word->start) &&
+        !annotation_follower_rejected(word->start) && !ascii_word_is(word, "decltype") && !ascii_word_is(word, "explicit");
+}
+
+static bool annotation_follower_rejected(const char *word) {
+    static const char *const keywords[] = {
+        "_Alignof", "_Pragma", "_Static_assert", "__alignof", "__alignof__", "__asm", "__asm__", "__pragma",
+        "_alignof", "alignof", "and", "and_eq", "asm", "bitand", "bitor", "break", "case", "catch",
+        "co_await", "co_return", "co_yield", "compl", "concept", "const_cast", "continue", "default",
+        "delete", "do", "dynamic_cast", "else", "export", "false", "for", "goto", "if", "namespace", "new",
+        "noexcept", "not", "not_eq", "nullptr", "operator", "or", "or_eq", "private", "protected", "public",
+        "reinterpret_cast", "requires", "return", "sizeof", "static_assert", "static_cast", "switch",
+        "template", "this", "throw", "true", "try", "typedef", "typeid", "using", "while", "xor", "xor_eq",
+    };
+    return function_macro_word_in(word, keywords, sizeof(keywords) / sizeof(*keywords));
 }
 
 #endif
