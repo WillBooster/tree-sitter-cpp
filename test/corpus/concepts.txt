@@ -463,6 +463,10 @@ requires(T a, size_t n) {
     { delete new T };  // compound
     { delete new T[n] }; // compound
 };
+
+template <typename T>
+concept Sized = requires { requires bool(T::size); };
+
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -505,18 +509,17 @@ requires(T a, size_t n) {
               (primitive_type)
               (identifier)))
           (requirement_seq
-            (simple_requirement
-              (requires_clause
-                (template_type
-                  (type_identifier)
-                  (template_argument_list
-                    (type_descriptor
-                      (type_identifier)
-                      (abstract_pointer_declarator))
-                    (type_descriptor
-                      (decltype
-                        (pointer_expression
-                          (identifier))))))))
+            (nested_requirement
+              (template_function
+                (identifier)
+                (template_argument_list
+                  (type_descriptor
+                    (type_identifier)
+                    (abstract_pointer_declarator))
+                  (type_descriptor
+                    (decltype
+                      (pointer_expression
+                        (identifier)))))))
             (comment)
             (compound_requirement
               (call_expression
@@ -526,33 +529,31 @@ requires(T a, size_t n) {
                     (identifier)))
                 (argument_list)))
             (comment)
-            (simple_requirement
-              (requires_clause
-                (template_type
-                  (type_identifier)
-                  (template_argument_list
-                    (type_descriptor
-                      (type_identifier)
-                      (abstract_pointer_declarator))
-                    (type_descriptor
-                      (decltype
-                        (new_expression
-                          (type_identifier))))))))
+            (nested_requirement
+              (template_function
+                (identifier)
+                (template_argument_list
+                  (type_descriptor
+                    (type_identifier)
+                    (abstract_pointer_declarator))
+                  (type_descriptor
+                    (decltype
+                      (new_expression
+                        (type_identifier)))))))
             (comment)
-            (simple_requirement
-              (requires_clause
-                (template_type
-                  (type_identifier)
-                  (template_argument_list
-                    (type_descriptor
-                      (type_identifier)
-                      (abstract_pointer_declarator))
-                    (type_descriptor
-                      (decltype
-                        (new_expression
-                          (type_identifier)
-                          (new_declarator
-                            (identifier)))))))))
+            (nested_requirement
+              (template_function
+                (identifier)
+                (template_argument_list
+                  (type_descriptor
+                    (type_identifier)
+                    (abstract_pointer_declarator))
+                  (type_descriptor
+                    (decltype
+                      (new_expression
+                        (type_identifier)
+                        (new_declarator
+                          (identifier))))))))
             (comment)
             (compound_requirement
               (delete_expression
@@ -565,7 +566,22 @@ requires(T a, size_t n) {
                   (type_identifier)
                   (new_declarator
                     (identifier)))))
-            (comment)))))))
+            (comment))))))
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (concept_definition
+      (identifier)
+      (requires_expression
+        (requirement_seq
+          (nested_requirement
+            (call_expression
+              (primitive_type)
+              (argument_list
+                (qualified_identifier
+                  (namespace_identifier)
+                  (identifier))))))))))
 
 ================================================================================
 Constraints

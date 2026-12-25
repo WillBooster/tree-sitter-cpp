@@ -254,10 +254,6 @@
         "named": true
       },
       {
-        "type": "requires_clause",
-        "named": true
-      },
-      {
         "type": "requires_expression",
         "named": true
       },
@@ -3878,10 +3874,6 @@
           "named": true
         },
         {
-          "type": "requires_clause",
-          "named": true
-        },
-        {
           "type": "requires_expression",
           "named": true
         },
@@ -6161,6 +6153,22 @@
     }
   },
   {
+    "type": "nested_requirement",
+    "named": true,
+    "fields": {
+      "constraint": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_logical_or_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "new_declarator",
     "named": true,
     "fields": {
@@ -6902,6 +6910,10 @@
         "types": [
           {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "initializer_list",
             "named": true
           },
           {
@@ -9613,6 +9625,10 @@
           "named": true
         },
         {
+          "type": "nested_requirement",
+          "named": true
+        },
+        {
           "type": "simple_requirement",
           "named": true
         },
@@ -11369,9 +11385,13 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "attribute_declaration",
+          "named": true
+        },
         {
           "type": "identifier",
           "named": true

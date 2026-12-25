@@ -19118,10 +19118,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "requires_clause"
-        },
-        {
-          "type": "SYMBOL",
           "name": "template_function"
         },
         {
@@ -38296,8 +38292,20 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_contextual_identifier"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_contextual_identifier"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "attribute_declaration"
+                  }
+                }
+              ]
             },
             {
               "type": "BLANK"
@@ -38357,6 +38365,13 @@
         {
           "type": "SYMBOL",
           "name": "_contextual_identifier"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute_declaration"
+          }
         }
       ]
     },
@@ -53520,6 +53535,27 @@
         }
       ]
     },
+    "nested_requirement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "requires"
+        },
+        {
+          "type": "FIELD",
+          "name": "constraint",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_logical_or_expression"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    },
     "_requirement": {
       "type": "CHOICE",
       "members": [
@@ -53539,6 +53575,10 @@
         {
           "type": "SYMBOL",
           "name": "compound_requirement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "nested_requirement"
         }
       ]
     },
@@ -57214,8 +57254,17 @@
             "type": "FIELD",
             "name": "pattern",
             "content": {
-              "type": "SYMBOL",
-              "name": "expression"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "initializer_list"
+                }
+              ]
             }
           },
           {
@@ -59048,10 +59097,6 @@
         {
           "type": "SYMBOL",
           "name": "requires_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "requires_clause"
         },
         {
           "type": "SYMBOL",

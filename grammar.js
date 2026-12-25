@@ -1593,7 +1593,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      variadic_declarator: ($) => seq('...', optional($._contextual_identifier)),
+      variadic_declarator: ($) => seq('...', optional(seq($._contextual_identifier, repeat($.attribute_declaration)))),
 
       // `_variadic_declarator` whose pack is named, as in `T&&... args`.
       _annotatable_variadic_declarator: ($) =>
@@ -1604,7 +1604,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._annotatable_variadic_reference_declarator, $.reference_declarator)
         ),
 
-      _named_variadic_declarator: ($) => seq('...', $._contextual_identifier),
+      _named_variadic_declarator: ($) => seq('...', $._contextual_identifier, repeat($.attribute_declaration)),
 
       _annotatable_variadic_array_declarator: ($) =>
         withDeclarator(C.grammar.rules.array_declarator, $._annotatable_variadic_declarator),
@@ -3004,8 +3004,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       compound_requirement: ($) =>
         seq('{', $.expression, '}', optional('noexcept'), optional($.trailing_return_type), ';'),
 
+      nested_requirement: ($) => seq('requires', field('constraint', $._logical_or_expression), ';'),
+
       _requirement: ($) =>
-        choice(alias($.expression_statement, sym('simple_requirement')), $.type_requirement, $.compound_requirement),
+        choice(
+          alias($.expression_statement, sym('simple_requirement')),
+          $.type_requirement,
+          $.compound_requirement,
+          $.nested_requirement
+        ),
 
       requirement_seq: ($) => seq('{', repeat($._requirement), '}'),
 
@@ -3187,7 +3194,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(field('pack', $.identifier), $._pack_index_open, field('index', $.expression), ']'),
       _pack_index_open: () => alias(token(/\.\.\.\s*\[/), '...['),
 
-      parameter_pack_expansion: ($) => packExpansion($.expression),
+      parameter_pack_expansion: ($) => packExpansion(choice($.expression, $.initializer_list)),
       _constant_pack_expansion: ($) => packExpansion($._constant_expression),
 
       type_parameter_pack_expansion: ($) => seq(field('pattern', $.type_descriptor), '...'),
@@ -3968,7 +3975,7 @@ function cppClassMembers($) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'identifier' | 'co_await_expression' | 'requires_expression' | 'requires_clause' | 'template_function' | 'qualified_identifier' | 'operator_name' | '_operator_template_function' | 'new_expression' | 'delete_expression' | 'lambda_expression' | 'this' | 'user_defined_literal' | 'fold_expression' | 'pack_index_expression' | 'reflect_expression'>>} $
+ * @param {NoInfer<GrammarSymbols<'identifier' | 'co_await_expression' | 'requires_expression' | 'template_function' | 'qualified_identifier' | 'operator_name' | '_operator_template_function' | 'new_expression' | 'delete_expression' | 'lambda_expression' | 'this' | 'user_defined_literal' | 'fold_expression' | 'pack_index_expression' | 'reflect_expression'>>} $
  * @param {Rule} original
  * @returns {Rule[]}
  */
@@ -3978,7 +3985,6 @@ function nonBinaryExpressions($, original) {
     alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
     $.co_await_expression,
     $.requires_expression,
-    $.requires_clause,
     $.template_function,
     $.qualified_identifier,
     $.operator_name,

@@ -6,7 +6,6 @@ examples/fmt/test/gtest/gmock/gmock.h
 examples/fmt/test/gtest/gtest/gtest.h
 examples/fmt/test/ostream-test.cc
 examples/folly/folly/coro/Result.h
-examples/folly/folly/coro/safe/BindCaptures.h
 examples/folly/folly/coro/safe/detail/AsyncClosure.h
 examples/gcc/libstdc++-v3/libsupc++/eh_personality.cc
 examples/godot/core/object/class_db.cpp
@@ -33,7 +32,6 @@ examples/json/tests/thirdparty/Fuzzer/FuzzerTracePC.cpp
 examples/json/tests/thirdparty/doctest/doctest.h
 examples/kokkos/core/src/Kokkos_Graph.hpp
 examples/kokkos/tpls/desul/include/desul/atomics/Compare_Exchange_OpenACC.hpp
-examples/libycxx/include/ycxx/core/exec_basic.hpp
 examples/llvm/llvm/include/llvm/ADT/ArrayRef.h
 examples/llvm/llvm/include/llvm/ADT/iterator_range.h
 examples/llvm/llvm/lib/Support/ErrorHandling.cpp
