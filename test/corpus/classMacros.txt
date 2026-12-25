@@ -860,3 +860,31 @@ int WINAPI launch(void *handle, int n) { return n; }
     (compound_statement
       (return_statement
         (identifier)))))
+
+================================================================================
+Macro method directly below a preprocessor directive
+================================================================================
+
+class Peer {
+#if WITH_CLOSE
+  METHOD(Close()) override;
+#endif
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (class_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (preproc_if
+        condition: (identifier)
+        (declaration
+          declarator: (function_declarator
+            declarator: (identifier)
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (type_identifier)
+                declarator: (abstract_function_declarator
+                  parameters: (parameter_list))))
+            (virtual_specifier)))))))

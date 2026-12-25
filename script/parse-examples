@@ -114,6 +114,7 @@ clone kokkos https://github.com/kokkos/kokkos 9ad5cb72d246f9ead4b67414aec12fdc01
 clone specialk https://github.com/SpecialKO/SpecialK 4f17888d71f834d939dd9c819a1450ca7b7c3e1a /src/render/present_mon/Privilege.cpp /src/input/raw_input.cpp /src/widgets/widget.cpp /src/plugins/watch_dogs.cpp # MIT and GPL-3.0-or-later
 clone mpc-hc https://github.com/clsid2/mpc-hc e20220f4a7d0fbb7874ee4cbfdb581ac9a27a178 /src/mpc-hc/PlayerSeekBar.cpp # GPL-3.0-or-later
 clone apple-security https://github.com/apple-oss-distributions/Security db15acbe6a7f257a859ad9a3bb86097bfe0679d9 /OSX/libsecurity_cssm/lib/cssm.cpp # APSL-2.0
+clone microsoft-ui-xaml https://github.com/microsoft/microsoft-ui-xaml 576ef506b058e72b25f5018d663f2454131703b1 /dxaml/xcp/dxaml/lib/AutomationElementIdentifiers.h # MIT
 clone onetbb https://github.com/uxlfoundation/oneTBB 13dc34667c6ab1ea12911bf65d32756652275ff9 /test/common/doctest.h # MIT with Apache-2.0 modifications
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 
