@@ -3711,7 +3711,7 @@ function leadingMacroCallRule($, precedence, name) {
 }
 
 /**
- * The arguments of a call, and `extra` as a further argument form.
+ * The arguments of a call, where `extra` replaces the type, declaration and lone-keyword arguments.
  * @param {NoInfer<GrammarSymbols<'expression' | 'initializer_list' | '_macro_line_list' | '_conditional_initializer' | 'parameter_pack_expansion' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
  * @param {Rule} [extra]
  */
