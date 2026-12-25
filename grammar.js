@@ -174,6 +174,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('declaration_list'), sym('_open_linkage_specification')],
+      [sym('preproc_if'), sym('_namespace_if_prefix')],
+      [sym('preproc_ifdef'), sym('_namespace_ifdef_prefix')],
       [sym('_type_name_specifier'), sym('_nonempty_argument_list')],
       [$._type_name_specifier, $._macro_argument_words],
       [sym('storage_class_specifier'), sym('friend_declaration')],
@@ -687,7 +690,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec(-1, choice($.attribute_specifier, $.attribute_declaration, $._conditional_attributes)),
       ...preprocIf('_in_attributes', () => sym('_conditional_attribute'), -1),
       _catch_with_directives: ($) => seq(repeat($._standalone_preproc_directive), $.catch_clause),
-      _namespace_conditional_item: ($) => conditionalScopeItems('', $._top_level_item),
+      // `#ifdef __cplusplus` guards open and close the braces of `extern "C"` in separate conditionals.
+      _namespace_conditional_item: ($) =>
+        choice(
+          conditionalScopeItems('', $._top_level_item),
+          seq(repeat($._top_level_item), alias($._open_linkage_specification, $.linkage_specification)),
+          seq(alias('}', sym('conditional_body_close')), repeat($._top_level_item))
+        ),
       _block_conditional_item: ($) => conditionalScopeItems('_in_block', $._block_item),
       _field_conditional_item: ($) =>
         conditionalScopeItems('_in_field_declaration_list', $._field_declaration_list_item),
@@ -2381,6 +2390,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ),
           ';'
         ),
+
+      _open_linkage_specification: ($) =>
+        seq('extern', field('value', $.string_literal), field('body', alias('{', sym('conditional_body_open')))),
 
       linkage_specification: ($) =>
         seq(

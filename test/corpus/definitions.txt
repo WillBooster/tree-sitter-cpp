@@ -974,3 +974,41 @@ struct Handler {
                   scope: (namespace_identifier)
                   name: (identifier))))))
         body: (compound_statement)))))
+
+================================================================================
+Linkage specifications opened and closed in separate conditional groups
+================================================================================
+
+#ifdef __cplusplus
+#include <cstddef>
+extern "C" {
+#endif
+
+int f(void);
+
+#ifdef __cplusplus
+}  // extern "C"
+#endif
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_ifdef
+    name: (identifier)
+    (preproc_include
+      path: (system_lib_string))
+    (linkage_specification
+      value: (string_literal
+        (string_content))
+      body: (conditional_body_open)))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)))))
+  (preproc_ifdef
+    name: (identifier)
+    (conditional_body_close)
+    (comment)))
