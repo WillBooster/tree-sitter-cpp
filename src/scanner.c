@@ -59,7 +59,7 @@ enum TokenType {
     MACRO_DECLARATION_BOUNDARY,
     ANNOTATION_CALL_NAME,
     MEMBER_MACRO_TYPE_NAME,
-    STANDALONE_MACRO_NAME,
+    BLOCK_MACRO_CALL_NAME,
     TOKEN_COUNT
 };
 
@@ -279,7 +279,7 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
-    return (valid_symbols[MEMBER_MACRO_TYPE_NAME] && !any_attribute_valid(valid_symbols)) || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_NAME] ||
+    return (valid_symbols[MEMBER_MACRO_TYPE_NAME] && !any_attribute_valid(valid_symbols)) || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] || valid_symbols[BLOCK_MACRO_CALL_NAME] ||
         (valid_symbols[DECLARATION_MARKER_NAME] && !any_attribute_valid(valid_symbols));
 }
 
@@ -390,7 +390,7 @@ static bool scan_spaced_token(Scanner *scanner, TSLexer *lexer, const bool *vali
     } else if (!can_start_peeked_spaced_token(peek_after_ascii_spaces(lexer), scanner, valid_symbols)) {
         return false;
     }
-    bool newline = declarator_macro_valid(valid_symbols) && starts_line(scanner, lexer, valid_symbols[STANDALONE_MACRO_NAME]);
+    bool newline = declarator_macro_valid(valid_symbols) && starts_line(scanner, lexer, valid_symbols[BLOCK_MACRO_CALL_NAME]);
     bool consumed_backslash = false;
     skip_leading_spaces_and_splices(lexer, is_cpp_space, &newline, &consumed_backslash);
     if (!consumed_backslash) return scan_unconsumed_spaced_token(scanner, lexer, valid_symbols, pending_close, newline);
@@ -456,8 +456,6 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     }
     AsciiWord name = {0};
     if (!might_start_declarator_macro(lexer)) return false;
-    TSLexerPosition start;
-    lexer->get_position(lexer, &start);
     if (!scan_ascii_word(lexer, &name)) return false;
     if (name.lower) return scan_lowercase_macro_call(scanner, lexer, valid_symbols, &name, newline);
     if (!name.upper) return false;
@@ -466,10 +464,6 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
     if (lexer->lookahead == '(')
         return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
-    if (newline && line_end && valid_symbols[STANDALONE_MACRO_NAME] && !name.has_specifier) {
-        lexer->result_symbol = STANDALONE_MACRO_NAME;
-        return scan_bare_macro_line_follower(&scanner->directives, lexer, &start);
-    }
     lexer->result_symbol = DECLARATOR_MACRO_NAME;
     if (name.ends_in_declaration_marker && valid_symbols[DECLARATION_MARKER_NAME] && preproc_identifier_character(lexer->lookahead, false)) {
         lexer->result_symbol = DECLARATION_MARKER_NAME;
@@ -537,7 +531,7 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
     bool after_newline = false;
     if (!skip_cpp_trivia(lexer, &after_newline, &scanner->directives, NULL)) return false;
     lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
-    if (newline && valid_symbols[MEMBER_MACRO_TYPE_NAME] && (lexer->lookahead == '=' || (lexer->lookahead == ':' && !valid_symbols[STANDALONE_MACRO_NAME]) || (lexer->lookahead == '{' && !valid_symbols[TRAILING_OBJECT_DECLARATION_START]))) {
+    if (newline && valid_symbols[MEMBER_MACRO_TYPE_NAME] && (lexer->lookahead == '=' || (lexer->lookahead == ':' && !valid_symbols[BLOCK_MACRO_CALL_NAME]) || (lexer->lookahead == '{' && !valid_symbols[TRAILING_OBJECT_DECLARATION_START]))) {
         lexer->result_symbol = MEMBER_MACRO_TYPE_NAME;
         return true;
     }
@@ -554,8 +548,7 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
 
 // `MACRO (condition)` after an `if` in a function body also ends its line.
 static inline bool standalone_call_valid(const bool *valid_symbols, bool starts_line) {
-    bool in_block = valid_symbols[STANDALONE_MACRO_NAME];
-    return valid_symbols[STANDALONE_MACRO_CALL_NAME] && (starts_line || !in_block);
+    return valid_symbols[BLOCK_MACRO_CALL_NAME] ? starts_line : valid_symbols[STANDALONE_MACRO_CALL_NAME];
 }
 
 static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool starts_line) {
@@ -577,8 +570,9 @@ static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, co
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
     MacroLineFollower follower = {0};
     if (!read_macro_line_follower(&scanner->directives, lexer, &follower)) return false;
-    if (follower_begins_macro_line_item(&scanner->directives, lexer, &follower, valid_symbols[STANDALONE_MACRO_NAME])) {
-        lexer->result_symbol = STANDALONE_MACRO_CALL_NAME;
+    bool in_block = valid_symbols[BLOCK_MACRO_CALL_NAME];
+    if (follower_begins_macro_line_item(&scanner->directives, lexer, &follower, in_block)) {
+        lexer->result_symbol = in_block ? BLOCK_MACRO_CALL_NAME : STANDALONE_MACRO_CALL_NAME;
         return true;
     }
     if (follower.attributed || (follower.name && (follower.first == '_' || !follower.word.lower))) return false;

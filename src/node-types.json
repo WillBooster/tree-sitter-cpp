@@ -1846,10 +1846,6 @@
           "named": true
         },
         {
-          "type": "identifier",
-          "named": true
-        },
-        {
           "type": "preproc_if",
           "named": true
         },
@@ -2247,10 +2243,6 @@
         },
         {
           "type": "declaration",
-          "named": true
-        },
-        {
-          "type": "identifier",
           "named": true
         },
         {
@@ -5301,10 +5293,6 @@
         },
         {
           "type": "expression",
-          "named": true
-        },
-        {
-          "type": "identifier",
           "named": true
         },
         {

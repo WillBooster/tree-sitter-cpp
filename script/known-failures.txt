@@ -39,10 +39,11 @@ examples/godot/core/object/method_bind_common.h
 examples/godot/core/object/object.cpp
 examples/godot/core/object/script_language_extension.h
 examples/godot/drivers/gles3/storage/render_scene_buffers_gles3.cpp
+examples/godot/scene/main/node.cpp
+examples/godot/scene/main/scene_tree.cpp
 examples/godot/scene/main/scene_tree_fti.cpp
 examples/godot/scene/main/scene_tree_fti_tests.cpp
 examples/godot/scene/main/viewport.cpp
-examples/godot/thirdparty/pcre2/src/pcre2_jit_char_inc.h
 examples/godot/thirdparty/tinyexr/tinyexr.h
 examples/jdk17u/src/hotspot/share/services/virtualMemoryTracker.cpp
 examples/json/include/nlohmann/detail/conversions/from_json.hpp
@@ -170,7 +171,6 @@ examples/rocm/projects/composablekernel/library/include/ck/library/tensor_operat
 examples/rocm/projects/miopen/test/gtest/dropout.cpp
 examples/sharplang/src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp
 examples/sortedmap/sortedmap/_sortedmap.cpp
-examples/specialk/src/widgets/widget.cpp
 examples/stdexec/include/stdexec/__detail/__any.hpp
 examples/stdexec/include/stdexec/__detail/__as_awaitable.hpp
 examples/stdexec/include/stdexec/__detail/__bulk.hpp
@@ -205,6 +205,7 @@ examples/terminal/src/cascadia/TerminalApp/CommandPalette.h
 examples/terminal/src/cascadia/TerminalApp/FilteredCommand.h
 examples/terminal/src/cascadia/TerminalApp/Remoting.h
 examples/terminal/src/cascadia/TerminalApp/SettingsLoadEventArgs.h
+examples/terminal/src/cascadia/TerminalApp/ShortcutActionDispatch.cpp
 examples/terminal/src/cascadia/TerminalApp/SuggestionsControl.h
 examples/terminal/src/cascadia/TerminalApp/Tab.h
 examples/terminal/src/cascadia/TerminalApp/TabHeaderControl.h
