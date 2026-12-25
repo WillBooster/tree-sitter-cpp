@@ -38,7 +38,7 @@ static bool ascii_word_is(const AsciiWord *word, const char *text) {
 }
 
 static bool component_is_declaration_marker(const char *component, size_t length) {
-    static const char *const names[] = {"API", "ABI", "CALLBACK", "WINAPI", "STDMETHODCALLTYPE", "EXPORT", "EXPORTS", "IMPORT", "NTAPI", "PUBLIC", "INVOKABLE", "FORCEINLINE"};
+    static const char *const names[] = {"API", "ABI", "CALLBACK", "WINAPI", "STDMETHODCALLTYPE", "EXPORT", "EXPORTS", "IMPORT", "PUBLIC", "INVOKABLE", "FORCEINLINE"};
     return component_in(component, length, names, sizeof(names) / sizeof(*names));
 }
 
