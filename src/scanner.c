@@ -592,7 +592,7 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
     bool after_newline = false;
     if (!skip_cpp_trivia(lexer, &after_newline, &scanner->directives, NULL)) return false;
     lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
-    if (newline && valid_symbols[MEMBER_MACRO_TYPE_NAME] && (lexer->lookahead == '=' || lexer->lookahead == ':' || (lexer->lookahead == '{' && !valid_symbols[TRAILING_OBJECT_DECLARATION_START]))) {
+    if (newline && valid_symbols[MEMBER_MACRO_TYPE_NAME] && (lexer->lookahead == '=' || (lexer->lookahead == ':' && !valid_symbols[STANDALONE_MACRO_NAME]) || (lexer->lookahead == '{' && !valid_symbols[TRAILING_OBJECT_DECLARATION_START]))) {
         lexer->result_symbol = MEMBER_MACRO_TYPE_NAME;
         return true;
     }
@@ -649,7 +649,7 @@ static bool follower_begins_macro_line_item(Scanner *scanner, TSLexer *lexer, co
 static bool punctuation_begins_statement(TSLexer *lexer) {
     int32_t c = lexer->lookahead;
     if (c == '*') return true;
-    if (c != '+' && c != '-' && c != '(') return false;
+    if (c != '+' && c != '-' && c != ':' && c != '(') return false;
     advance(lexer);
     // `CHECK(p)` / `(*p).run();`, unlike a call split before its arguments.
     if (c == '(') return lexer->lookahead == '*';

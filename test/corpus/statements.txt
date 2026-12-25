@@ -1076,6 +1076,10 @@ void handle() {
   table[2] = {}, other;
   LIMITS_TYPE
     limit = size;
+  SAVE_STATE
+  ::finish(size);
+  CHECK(size)
+  ::abort();
   CONSTEXPR_LOCAL
   bool empty = false;
   UPDATE_LOCK
@@ -1202,6 +1206,22 @@ void handle() {
         declarator: (init_declarator
           declarator: (identifier)
           value: (identifier)))
+      (identifier)
+      (expression_statement
+        (call_expression
+          function: (qualified_identifier
+            name: (identifier))
+          arguments: (argument_list
+            (identifier))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (expression_statement
+        (call_expression
+          function: (qualified_identifier
+            name: (identifier))
+          arguments: (argument_list)))
       (declaration
         (macro_specifier
           name: (identifier))
