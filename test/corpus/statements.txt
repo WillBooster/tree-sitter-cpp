@@ -1300,6 +1300,7 @@ void f() {
   } catch (...) {
     h();
   }
+  int done;
 #endif
 #ifdef A
   if (a) {
@@ -1346,17 +1347,20 @@ void f() {
         (expression_statement
           (call_expression
             function: (identifier)
-            arguments: (argument_list)))
-        (preproc_ifdef
-          name: (identifier)
-          (catch_clause
-            parameters: (parameter_list
-              (variadic_parameter))
-            body: (compound_statement
-              (expression_statement
-                (call_expression
-                  function: (identifier)
-                  arguments: (argument_list)))))))
+            arguments: (argument_list))))
+      (preproc_ifdef
+        name: (identifier)
+        (catch_clause
+          parameters: (parameter_list
+            (variadic_parameter))
+          body: (compound_statement
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list)))))
+        (declaration
+          type: (primitive_type)
+          declarator: (identifier)))
       (preproc_ifdef
         name: (identifier)
         (if_statement

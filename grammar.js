@@ -608,14 +608,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           // start a branch, where recovery that drops the `}` of `} else` would keep the closed block open.
           optional($.else_clause)
         ),
-      // Each branch of a conditional group opens a block, whose shared statements and `}` follow the group.
+      // Each branch of a conditional group opens a block, whose shared statements and `}` follow the group. A group that
+      // closes the block stands outside it, as do the statements after the `}` in its branches.
       _shared_block: ($) =>
         seq(
           choice(...conditionalForms('open_block')),
-          alias($._shared_block_tail, $.compound_statement),
-          repeat($.catch_clause)
+          choice(
+            seq(alias($._shared_block_tail, $.compound_statement), repeat($.catch_clause)),
+            seq(
+              optional(alias($._shared_block_items, $.compound_statement)),
+              choice(...conditionalForms('block_end')),
+              repeat($.catch_clause)
+            )
+          )
         ),
-      _shared_block_tail: ($) => seq(repeat($._block_item), choice('}', ...conditionalForms('block_end'))),
+      _shared_block_tail: ($) => seq(optional($._shared_block_items), '}'),
+      _shared_block_items: ($) => repeat1($._block_item),
       ...singleItemConditionals('block_end', () =>
         seq('}', repeat(sym('catch_clause')), optional(sym('else_clause')), repeat(sym('_block_item')))
       ),
