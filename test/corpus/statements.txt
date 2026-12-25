@@ -1076,6 +1076,8 @@ void handle() {
   table[2] = {}, other;
   LIMITS_TYPE
     limit = size;
+  CONSTEXPR_LOCAL
+  bool empty = false;
   UPDATE_LOCK
   limit = size;
   PRAGMA_DIAG_POP
@@ -1200,6 +1202,13 @@ void handle() {
         declarator: (init_declarator
           declarator: (identifier)
           value: (identifier)))
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        type: (primitive_type)
+        declarator: (init_declarator
+          declarator: (identifier)
+          value: (false)))
       (identifier)
       (expression_statement
         (assignment_expression

@@ -7,17 +7,19 @@
 #include <string.h>
 
 /// The first characters of a scanned word, enough to compare it with the longest word it is compared with, its full
-/// length, and whether it holds upper-case and lower-case letters.
+/// length, whether it holds upper-case and lower-case letters, and what its components between underscores say.
 typedef struct {
     char start[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1];
     size_t length;
-    bool upper, lower, ends_in_declaration_marker;
+    bool upper, lower, ends_in_declaration_marker, has_specifier;
 } AsciiWord;
 
 static bool ascii_word_is(const AsciiWord *word, const char *text);
 static bool signature_suffix_word(const AsciiWord *word);
 static bool annotation_follower_rejected(const char *word);
-static bool last_component_is_declaration_marker(const char *component, size_t length, bool previous);
+static bool component_is_declaration_marker(const char *component, size_t length);
+static bool component_is_specifier(const char *component, size_t length);
+static bool component_in(const char *component, size_t length, const char *const *names, size_t count);
 
 static bool signature_suffix_word(const AsciiWord *word) {
     return ascii_word_is(word, "const") || ascii_word_is(word, "final") ||
@@ -35,10 +37,18 @@ static bool ascii_word_is(const AsciiWord *word, const char *text) {
     return word->length == strlen(text) && strcmp(word->start, text) == 0;
 }
 
-static bool last_component_is_declaration_marker(const char *component, size_t length, bool previous) {
-    if (!length) return previous;
+static bool component_is_declaration_marker(const char *component, size_t length) {
     static const char *const names[] = {"API", "ABI", "CALLBACK", "WINAPI", "STDMETHODCALLTYPE", "EXPORT", "EXPORTS", "IMPORT", "PUBLIC", "INVOKABLE", "FORCEINLINE"};
-    for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i)
+    return component_in(component, length, names, sizeof(names) / sizeof(*names));
+}
+
+static bool component_is_specifier(const char *component, size_t length) {
+    static const char *const names[] = {"CONSTEXPR", "CONSTINIT", "INLINE", "NOINLINE", "STATIC", "UNUSED"};
+    return component_in(component, length, names, sizeof(names) / sizeof(*names));
+}
+
+static bool component_in(const char *component, size_t length, const char *const *names, size_t count) {
+    for (size_t i = 0; i < count; ++i)
         if (strlen(names[i]) == length && !memcmp(component, names[i], length)) return true;
     return false;
 }
@@ -53,7 +63,8 @@ static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word) {
         bool lower = c >= 'a' && c <= 'z';
         bool word_end = !upper && !lower && c != '_' && !(c >= '0' && c <= '9');
         if (word_end || c == '_') {
-            word->ends_in_declaration_marker = last_component_is_declaration_marker(component, component_length, word->ends_in_declaration_marker);
+            if (component_length) word->ends_in_declaration_marker = component_is_declaration_marker(component, component_length);
+            word->has_specifier |= component_is_specifier(component, component_length);
             if (word_end) return !preproc_identifier_character(c, true);
             component_length = 0;
         }
