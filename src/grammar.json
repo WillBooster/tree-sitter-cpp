@@ -43451,12 +43451,29 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "type_qualifier"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "ref_qualifier"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "type_qualifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "ref_qualifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "gnu_asm_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "attribute_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "attribute_declaration"
+                }
+              ]
             },
             {
               "type": "SYMBOL",
@@ -43465,18 +43482,6 @@
             {
               "type": "SYMBOL",
               "name": "throw_specifier"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "gnu_asm_expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "attribute_specifier"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "attribute_declaration"
             }
           ]
         }
@@ -43494,6 +43499,69 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "_excepted_function_annotation"
+        },
+        {
+          "type": "PREC_DYNAMIC",
+          "value": -50,
+          "content": {
+            "type": "PREC_RIGHT",
+            "value": 1,
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_excepted_function_annotation"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "type_qualifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "ref_qualifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "gnu_asm_expression"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_specifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_declaration"
+                    }
+                  ]
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_function_suffixes"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "_excepted_function_annotation": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "_function_annotation"
         },
         {
@@ -43507,8 +43575,17 @@
                 "name": "_function_annotation"
               },
               {
-                "type": "SYMBOL",
-                "name": "_function_suffixes"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "noexcept"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "throw_specifier"
+                  }
+                ]
               }
             ]
           }
@@ -52585,8 +52662,25 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "SYMBOL",
-                  "name": "ref_qualifier"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "ref_qualifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "gnu_asm_expression"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_specifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_declaration"
+                    }
+                  ]
                 },
                 {
                   "type": "SYMBOL",
@@ -52595,18 +52689,6 @@
                 {
                   "type": "SYMBOL",
                   "name": "throw_specifier"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "gnu_asm_expression"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "attribute_specifier"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "attribute_declaration"
                 }
               ]
             },

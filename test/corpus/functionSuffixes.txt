@@ -419,3 +419,75 @@ auto next = [] CHECKED mutable { return 1; };
         (compound_statement
           (return_statement
             (number_literal)))))))
+
+================================================================================
+Macro lines before members with upper-case return types
+================================================================================
+
+struct Range {
+  DEVICE() T low() const;
+  DEVICE() T& high();
+  DEVICE() T const& span() const { return size; }
+  DEVICE() T &GET() const;
+  void close() CHECKED(lock)
+    noexcept;
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (call_expression
+        (identifier)
+        (argument_list))
+      (field_declaration
+        (type_identifier)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (type_qualifier)))
+      (call_expression
+        (identifier)
+        (argument_list))
+      (field_declaration
+        (type_identifier)
+        (reference_declarator
+          (function_declarator
+            (field_identifier)
+            (parameter_list))))
+      (call_expression
+        (identifier)
+        (argument_list))
+      (function_definition
+        (type_identifier)
+        (type_qualifier)
+        (reference_declarator
+          (function_declarator
+            (field_identifier)
+            (parameter_list)
+            (type_qualifier)))
+        (compound_statement
+          (return_statement
+            (identifier))))
+      (call_expression
+        (identifier)
+        (argument_list))
+      (field_declaration
+        (type_identifier)
+        (reference_declarator
+          (function_declarator
+            (field_identifier)
+            (parameter_list)
+            (type_qualifier))))
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier)))
+          (noexcept))))))

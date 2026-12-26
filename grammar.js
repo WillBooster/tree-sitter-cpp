@@ -2339,7 +2339,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // A rule of its own because the generator mishandles this choice directly inside a repetition; see
       // WillBooster/tree-sitter#556.
       _annotated_function_suffixes: ($) =>
-        choice($._function_annotation, prec(1, seq($._function_annotation, $._function_suffixes))),
+        choice(
+          $._excepted_function_annotation,
+          // `MACRO() T name() const;` is a macro line and a member, not a function `MACRO` with the suffixes `T name()`.
+          prec.dynamic(
+            -50,
+            prec.right(1, seq($._excepted_function_annotation, functionQualifier($), optional($._function_suffixes)))
+          )
+        ),
+      // An exception specifier alone is no sign of a separate member.
+      _excepted_function_annotation: ($) =>
+        choice($._function_annotation, prec(1, seq($._function_annotation, choice(...exceptionSpecifiers())))),
 
       // A parameter that starts with an expression keyword, which lexes as a type name where no keyword is expected, so
       // `Foo* p(nullptr);` would otherwise read as a function taking a parameter of that type; as a parameter the keyword
@@ -4194,10 +4204,14 @@ function declarationHead() {
 
 /** @param {NoInfer<GrammarSymbols<'type_qualifier' | 'ref_qualifier' | 'gnu_asm_expression' | 'attribute_specifier' | 'attribute_declaration'>>} $ */
 function functionSuffix($) {
+  return choice(functionQualifier($), ...exceptionSpecifiers());
+}
+
+/** @param {Parameters<typeof functionSuffix>[0]} $ */
+function functionQualifier($) {
   return choice(
     $.type_qualifier,
     $.ref_qualifier,
-    ...exceptionSpecifiers(),
     $.gnu_asm_expression,
     $.attribute_specifier,
     $.attribute_declaration
