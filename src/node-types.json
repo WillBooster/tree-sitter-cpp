@@ -5678,6 +5678,14 @@
           "named": true
         },
         {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
+          "type": "gnu_asm_expression",
+          "named": true
+        },
+        {
           "type": "lambda_specifier",
           "named": true
         },
@@ -5695,6 +5703,10 @@
         },
         {
           "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "ref_qualifier",
           "named": true
         },
         {

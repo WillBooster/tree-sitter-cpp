@@ -1,0 +1,312 @@
+================================================================================
+Specifiers after a parameter list in any order
+================================================================================
+
+int *load(int id) __attribute__((cold)) [[nodiscard]] __attribute__((pure));
+template <class T> T &pick(T &value) GUARDED(lock) noexcept(false) GUARDED(other) -> T & requires Small<T>;
+extern "C" int probe(void) asm("probe_v2") __attribute__((leaf)) CHECKED { return 0; }
+struct Queue {
+  int size() __attribute__((pure)) const & noexcept [[gnu::hot]] -> int;
+  explicit Queue(int n) __attribute__((cold)) : n(n) {}
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (pointer_declarator
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type)
+            (identifier)))
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        (attribute_declaration
+          (attribute
+            (identifier)))
+        (attribute_specifier
+          (argument_list
+            (identifier))))))
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (declaration
+      (type_identifier)
+      (reference_declarator
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (type_identifier)
+              (reference_declarator
+                (identifier))))
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier)))
+          (noexcept
+            (false))
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier)))
+          (trailing_return_type
+            (type_descriptor
+              (type_identifier)
+              (abstract_reference_declarator)))
+          (requires_clause
+            (template_type
+              (type_identifier)
+              (template_argument_list
+                (type_descriptor
+                  (type_identifier)))))))))
+  (linkage_specification
+    (string_literal
+      (string_content))
+    (function_definition
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type)))
+        (gnu_asm_expression
+          (string_literal
+            (string_content)))
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        (macro_specifier
+          (identifier)))
+      (compound_statement
+        (return_statement
+          (number_literal)))))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (attribute_specifier
+            (argument_list
+              (identifier)))
+          (type_qualifier)
+          (ref_qualifier)
+          (noexcept)
+          (attribute_declaration
+            (attribute
+              (identifier)
+              (identifier)))
+          (trailing_return_type
+            (type_descriptor
+              (primitive_type)))))
+      (function_definition
+        (explicit_function_specifier)
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier)))
+          (attribute_specifier
+            (argument_list
+              (identifier))))
+        (field_initializer_list
+          (field_initializer
+            (field_identifier)
+            (argument_list
+              (identifier))))
+        (compound_statement)))))
+
+================================================================================
+Macros after a member function's specifiers
+================================================================================
+
+struct Cache {
+  void drop() const QUIET LOCKED REQUIRES(lock) = delete;
+  int find(int key) const volatile throw() REQUIRES(lock) -> int = delete;
+  virtual int count() const & QUIET REQUIRES(lock) [[nodiscard]] = 0;
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (type_qualifier)
+          (macro_specifier
+            (identifier))
+          (macro_specifier
+            (identifier))
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier))))
+        (delete_method_clause))
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier)))
+          (type_qualifier)
+          (type_qualifier)
+          (throw_specifier)
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier)))
+          (trailing_return_type
+            (type_descriptor
+              (primitive_type))))
+        (delete_method_clause))
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (type_qualifier)
+          (ref_qualifier)
+          (macro_specifier
+            (identifier))
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier)))
+          (attribute_declaration
+            (attribute
+              (identifier))))
+        (number_literal)))))
+
+================================================================================
+Conditional specifiers before a trailing return type
+================================================================================
+
+struct Reader {
+  auto next(int step) const
+#if CHECKED
+  noexcept
+#endif
+  -> int { return step; }
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (function_definition
+        (placeholder_type_specifier
+          (auto))
+        (function_declarator
+          (field_identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier)))
+          (type_qualifier)
+          (preproc_if
+            (identifier)
+            (noexcept))
+          (trailing_return_type
+            (type_descriptor
+              (primitive_type))))
+        (compound_statement
+          (return_statement
+            (identifier)))))))
+
+================================================================================
+Lambda specifiers in any order
+================================================================================
+
+auto a = [] __attribute__((cold)) (int x) { return x; };
+auto b = [n](int x) mutable QUIET noexcept __attribute__((cold)) [[gnu::hot]] -> int { return x + n; };
+auto c = [] noexcept(true) [[gnu::hot]] mutable { return 1; };
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier)
+        (lambda_declarator
+          (attribute_specifier
+            (argument_list
+              (identifier)))
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier))))
+        (compound_statement
+          (return_statement
+            (identifier))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier
+          (identifier))
+        (lambda_declarator
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier)))
+          (lambda_specifier)
+          (macro_specifier
+            (identifier))
+          (noexcept)
+          (attribute_specifier
+            (argument_list
+              (identifier)))
+          (attribute_declaration
+            (attribute
+              (identifier)
+              (identifier)))
+          (trailing_return_type
+            (type_descriptor
+              (primitive_type))))
+        (compound_statement
+          (return_statement
+            (binary_expression
+              (identifier)
+              (identifier)))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier)
+        (lambda_declarator
+          (noexcept
+            (true))
+          (attribute_declaration
+            (attribute
+              (identifier)
+              (identifier)))
+          (lambda_specifier))
+        (compound_statement
+          (return_statement
+            (number_literal)))))))
