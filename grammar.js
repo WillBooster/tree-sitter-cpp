@@ -2294,6 +2294,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _function_suffixes: ($) => prec.right(repeat1(functionSuffix($))),
 
       _function_annotations: ($) => repeat1($._annotated_function_suffixes),
+      // A rule of its own because the generator mishandles this choice directly inside a repetition; see
+      // WillBooster/tree-sitter#556.
       _annotated_function_suffixes: ($) =>
         choice($._function_annotation, prec(1, seq($._function_annotation, $._function_suffixes))),
 
