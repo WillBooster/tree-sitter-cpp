@@ -20,5 +20,6 @@ trap 'exit 143' TERM
 
 script/tree-sitter generate
 if [[ ${1:-} == --build-wasm ]]; then
-  script/tree-sitter build --wasm --optimization z
+  # Without a parse profile, `-O2` keeps the speed of a profiled parser for a few tens of KB of scanner code.
+  script/tree-sitter build --wasm --optimization 2
 fi
