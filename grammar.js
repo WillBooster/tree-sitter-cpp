@@ -2359,10 +2359,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _function_suffixes: ($) => prec.right(repeat1(functionSuffix($))),
 
       _function_annotations: ($) => repeat1($._annotated_function_suffixes),
-      // A rule of its own because the generator mishandles this choice directly inside a repetition; see
-      // WillBooster/tree-sitter#556.
-      _annotated_function_suffixes: ($) =>
-        choice($._function_annotation, prec(1, seq($._function_annotation, $._function_suffixes))),
+
+      // Inlining this sequence in repeat1 grows the Wasm. Shift suffixes so attributes stay on the function.
+      _annotated_function_suffixes: ($) => prec.right(seq($._function_annotation, optional($._function_suffixes))),
 
       // A parameter that starts with an expression keyword, which lexes as a type name where no keyword is expected, so
       // `Foo* p(nullptr);` would otherwise read as a function taking a parameter of that type; as a parameter the keyword
