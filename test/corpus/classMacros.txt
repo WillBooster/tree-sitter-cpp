@@ -944,3 +944,126 @@ class Peer {
                 declarator: (abstract_function_declarator
                   parameters: (parameter_list))))
             (virtual_specifier)))))))
+
+================================================================================
+A trailing attribute macro after default arguments
+================================================================================
+
+class Queue {
+  void push(int item = 0, bool front = false) NEEDS_LOCK(!guard);
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (class_specifier
+    (type_identifier)
+    (field_declaration_list
+      (ambiguous_macro_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list
+            (optional_parameter_declaration
+              (primitive_type)
+              (identifier)
+              (number_literal))
+            (optional_parameter_declaration
+              (primitive_type)
+              (identifier)
+              (false))))
+        (call_expression
+          (identifier)
+          (argument_list
+            (unary_expression
+              (identifier))))))))
+
+================================================================================
+Directives between the enumerators of a class
+================================================================================
+
+struct Table {
+  enum order {
+    FIRST,
+#define ENTRY(name) name,
+#include "entries.def"
+#undef ENTRY
+    LAST
+  };
+#include "members.def"
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (enum_specifier
+          (type_identifier)
+          (enumerator_list
+            (enumerator
+              (identifier))
+            (preproc_function_def
+              (identifier)
+              (preproc_params
+                (identifier))
+              (preproc_arg))
+            (preproc_include
+              (string_literal
+                (string_content)))
+            (preproc_call
+              (preproc_directive)
+              (preproc_arg))
+            (enumerator
+              (identifier)))))
+      (preproc_include
+        (string_literal
+          (string_content))))))
+
+================================================================================
+A calling convention macro after the return type of a guarded method
+================================================================================
+
+namespace {
+#if WINDOWS
+#ifdef LEGACY
+#endif
+class Worker {
+  static DWORD WINAPI run(void *context) { return 0; }
+};
+#if DEBUG
+#endif
+#endif
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (namespace_definition
+    (declaration_list
+      (preproc_if
+        (identifier)
+        (preproc_ifdef
+          (identifier))
+        (class_specifier
+          (type_identifier)
+          (field_declaration_list
+            (function_definition
+              (storage_class_specifier)
+              (type_identifier)
+              (macro_specifier
+                (identifier))
+              (function_declarator
+                (field_identifier)
+                (parameter_list
+                  (parameter_declaration
+                    (primitive_type)
+                    (pointer_declarator
+                      (identifier)))))
+              (compound_statement
+                (return_statement
+                  (number_literal))))))
+        (preproc_if
+          (identifier))))))

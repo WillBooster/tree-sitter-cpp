@@ -249,20 +249,17 @@ not the ones this package ships with. Its first run downloads that CLI from the 
 with `cargo` (whose build runs the CMake that `mise.toml` pins) when the download fails or the release has no binary
 that runs here. Run other CLI commands through it as well (e.g. `script/tree-sitter parse file.cpp`).
 
-`bun run generate` records a fresh generation profile from the applicable `test/corpus` cases and Git-tracked
-C++ files in `examples/`, whose origins and licenses `examples/README.md` records, then generates compact parser tables. The parser also embeds metadata from `tree-sitter.json`. After changing a grammar, the pinned `@willbooster/tree-sitter-c` dependency,
-`tree-sitter.json`, a corpus case, or a tracked example,
-regenerate and commit `src/`. Stage added or removed examples with `git add -A examples` before generation so the profile uses the intended file list.
-Profiles in `.tmp/generation-profiles/` are temporary and must not be committed. `bun run build-wasm`, `bun run build/ci`,
-and the release build regenerate the parsers before compiling them.
+`bun run generate` generates `src/` from `grammar.js` and embeds the metadata of `tree-sitter.json`. After changing one of
+them or the pinned `@willbooster/tree-sitter-c` dependency, regenerate and commit `src/`. `bun run build-wasm`,
+`bun run build/ci`, and the release build regenerate the parser before compiling it.
 
 `bun run test` runs:
 
 - the corpus in `test/corpus`, with the native build and with the Wasm build (the first run downloads the WASI SDK);
-- a check that the real-world C++ files in `examples/`, the checked-in ones and those of the cloned repositories,
-  fail to parse exactly as listed in `script/known-failures.txt`. The first run clones the repositories. The example
-  repositories are pinned to commits in `script/parse-examples`. After a grammar change or a moved pin alters that
-  list, `script/parse-examples` rewrites it; review its diff before committing;
+- a check that the real-world C++ files of the repositories cloned into `examples/` fail to parse exactly as listed in
+  `script/known-failures.txt`. The first run clones the repositories. The example repositories are pinned to commits in
+  `script/parse-examples`. After a grammar change or a moved pin alters that list, `script/parse-examples` rewrites it;
+  review its diff before committing;
 - a performance check (`test/unit/performance.test.ts`) that recovering from an error on each line takes linear
   time, since consumers parse files while they are being edited. It loads the Wasm build through
   @willbooster/web-tree-sitter, which `bun run build/ci` rebuilds after regenerating the parser;
