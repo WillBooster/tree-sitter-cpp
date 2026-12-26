@@ -176,6 +176,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_field_declarator'), sym('attributed_field_declarator'), sym('macro_specifier')],
+      [sym('_parameter_pointer_declarator'), sym('_pointer_macros')],
+      [sym('_field_declarator'), sym('attributed_field_declarator'), sym('macro_specifier'), sym('_method_body_name')],
+      [sym('_type_declarator'), sym('attributed_type_declarator'), sym('macro_specifier')],
+      [sym('_function_suffix_return_type')],
+      [sym('_function_suffix_from_late_attributes')],
+      [sym('_function_suffix_from_exceptions')],
+      [sym('_function_suffix_from_attributes')],
+      [sym('_function_suffix_from_ref_qualifier')],
+      [sym('_pointer_macros')],
       [sym('auto'), sym('_nonempty_argument_list')],
       [sym('macro_specifier'), sym('_declared_argument')],
       [sym('_declaration_specifiers'), sym('_declared_argument')],
@@ -2214,15 +2224,24 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         return seq($._function_declarator_core, annotations, optional(seq($._function_postfix, annotations)));
       },
 
+      _pointer_qualifiers: ($) => repeat1(pointerQualifier($)),
+      _pointer_macros: ($) => {
+        const macro = choice($.macro_specifier, $._conditional_macro_specifier);
+        return seq(macro, repeat(choice(pointerQualifier($), macro)));
+      },
+
       _function_declarator_core: ($) =>
-        seq(
-          field('parameters', $.parameter_list),
-          optional(seq($._function_attributes_start, repeat(alias($._function_annotation, $.macro_specifier)))),
-          optional($.ref_qualifier),
-          optional($._function_exception_specification),
-          optional(seq($._function_attributes_end, repeat(alias($._function_annotation, $.macro_specifier)))),
-          optional(seq($.trailing_return_type, repeat(alias($._function_annotation, $.macro_specifier))))
-        ),
+        seq(field('parameters', $.parameter_list), optional(sym('_function_suffix_from_attributes'))),
+      // Each suffix ends with the next one, so that a parser state does not depend on which of them came before.
+      _function_suffix_from_attributes: ($) =>
+        optionalBefore(annotated($, $._function_attributes_start), sym('_function_suffix_from_ref_qualifier')),
+      _function_suffix_from_ref_qualifier: ($) =>
+        optionalBefore($.ref_qualifier, sym('_function_suffix_from_exceptions')),
+      _function_suffix_from_exceptions: ($) =>
+        optionalBefore($._function_exception_specification, sym('_function_suffix_from_late_attributes')),
+      _function_suffix_from_late_attributes: ($) =>
+        optionalBefore(annotated($, $._function_attributes_end), sym('_function_suffix_return_type')),
+      _function_suffix_return_type: ($) => annotated($, $.trailing_return_type),
 
       // A parameter that starts with an expression keyword, which lexes as a type name where no keyword is expected, so
       // `Foo* p(nullptr);` would otherwise read as a function taking a parameter of that type; as a parameter the keyword
@@ -4148,12 +4167,12 @@ function pointerToMember($, self, pointer) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'ms_call_modifier'>>} $
+ * @param {NoInfer<GrammarSymbols<'_pointer_qualifiers' | '_pointer_macros'>>} $
  * @param {Rule | undefined} declarator
  * @param {Rule} [original]
  */
 function withPointerDeclarator($, declarator, original = prec.dynamic(1, C.grammar.rules.pointer_declarator)) {
-  return withDeclarator(original, declarator, $.ms_call_modifier);
+  return sharePointerQualifiers($, declarator ? withDeclarator(original, declarator) : original);
 }
 
 /**
@@ -4171,7 +4190,7 @@ function objectInitializer($) {
 }
 
 /**
- * @typedef {GrammarSymbols<'_contextual_identifier' | 'qualified_identifier' | 'template_function' | 'operator_name' | 'destructor_name' | '_field_identifier' | 'template_method' | 'ms_call_modifier' | 'parenthesized_declarator' | 'function_declarator' | 'pointer_declarator' | 'reference_declarator' | '_function_declarator_seq' | 'structured_binding_declarator' | 'array_declarator' | 'attributed_declarator' | 'attribute_declaration' | '_scope_resolution' | '_declaration_specifiers' | '_object_annotation_call' | 'expression' | 'call_expression' | 'initializer_list'>} BodyDeclaratorSymbols
+ * @typedef {GrammarSymbols<'_contextual_identifier' | 'qualified_identifier' | 'template_function' | 'operator_name' | 'destructor_name' | '_field_identifier' | 'template_method' | '_pointer_macros' | '_pointer_qualifiers' | 'ms_call_modifier' | 'parenthesized_declarator' | 'function_declarator' | 'pointer_declarator' | 'reference_declarator' | '_function_declarator_seq' | 'structured_binding_declarator' | 'array_declarator' | 'attributed_declarator' | 'attribute_declaration' | '_scope_resolution' | '_declaration_specifiers' | '_object_annotation_call' | 'expression' | 'call_expression' | 'initializer_list'>} BodyDeclaratorSymbols
  */
 
 /**
@@ -4276,11 +4295,10 @@ function bodyDeclarators(kind, name) {
 /**
  * @param {Rule} rule
  * @param {Rule | undefined} declarator
- * @param {Rule} [pointerModifier]
  * @returns {Rule}
  */
-function withDeclarator(rule, declarator, pointerModifier) {
-  const result = replaceRuleField(rule, 'declarator', declarator, pointerModifier);
+function withDeclarator(rule, declarator) {
+  const result = replaceRuleField(rule, 'declarator', declarator);
   if (JSON.stringify(result) === JSON.stringify(rule)) throw new Error('The rule has no declarator field to replace.');
   return result;
 }
@@ -4298,29 +4316,28 @@ function parenthesizedDeclarator($, declarator) {
  * @param {Rule} rule
  * @param {string} name
  * @param {Rule | undefined} replacement
- * @param {Rule} [pointerModifier]
  * @returns {Rule}
  */
-function replaceRuleField(rule, name, replacement, pointerModifier) {
+function replaceRuleField(rule, name, replacement) {
   switch (rule.type) {
     case 'FIELD': {
       return rule.name === name ? field(name, replacement ?? rule.content) : rule;
     }
     case 'SEQ': {
-      const members = rule.members.map((member) => replaceRuleField(member, name, replacement, pointerModifier));
-      return { ...rule, members: pointerModifier ? interleavePointerModifier(members, pointerModifier) : members };
+      const members = rule.members.map((member) => replaceRuleField(member, name, replacement));
+      return { ...rule, members };
     }
     case 'CHOICE': {
       return {
         ...rule,
-        members: rule.members.map((member) => replaceRuleField(member, name, replacement, pointerModifier)),
+        members: rule.members.map((member) => replaceRuleField(member, name, replacement)),
       };
     }
     case 'PREC':
     case 'PREC_DYNAMIC':
     case 'PREC_LEFT':
     case 'PREC_RIGHT': {
-      return { ...rule, content: replaceRuleField(rule.content, name, replacement, pointerModifier) };
+      return { ...rule, content: replaceRuleField(rule.content, name, replacement) };
     }
     default: {
       return rule;
@@ -4329,29 +4346,56 @@ function replaceRuleField(rule, name, replacement, pointerModifier) {
 }
 
 /**
- * @param {Rule[]} members
- * @param {Rule} modifier
+ * @param {Rule} rule
+ * @param {Rule} rest
  */
-function interleavePointerModifier(members, modifier) {
-  const index = members.findIndex(
-    (member) =>
-      member.type === 'REPEAT' && member.content.type === 'SYMBOL' && member.content.name === 'ms_pointer_modifier'
-  );
-  if (index === -1) return members;
-  const pointerModifiers = members[index];
-  const qualifiers = members[index + 1];
-  if (pointerModifiers?.type !== 'REPEAT' || qualifiers?.type !== 'REPEAT') {
-    throw new Error('The pointer modifier and qualifier groups must be adjacent repeats.');
+function optionalBefore(rule, rest) {
+  return choice(seq(rule, optional(rest)), rest);
+}
+
+/**
+ * @param {NoInfer<GrammarSymbols<'_function_annotation' | 'macro_specifier'>>} $
+ * @param {Rule} suffix
+ */
+function annotated($, suffix) {
+  return seq(suffix, repeat(alias($._function_annotation, $.macro_specifier)));
+}
+
+/**
+ * Lets all pointer declarators share the states of the qualifiers between `*` and the declarator.
+ * @param {NoInfer<GrammarSymbols<'_pointer_qualifiers' | '_pointer_macros'>>} $
+ * @param {Rule} rule
+ * @returns {Rule}
+ */
+function sharePointerQualifiers($, rule) {
+  if (rule.type === 'SEQ') {
+    const start = rule.members.findIndex((member) => member.type === 'STRING' && member.value === '*') + 1;
+    const qualifiers = rule.members.slice(start, -1);
+    if (!start || !qualifiers.every((member) => member.type === 'REPEAT')) throw new Error('Expected a pointer.');
+    const takesMacros = JSON.stringify(qualifiers).includes('"macro_specifier"');
+    return {
+      ...rule,
+      members: [
+        ...rule.members.slice(0, start),
+        optional($._pointer_qualifiers),
+        ...(takesMacros ? [optional($._pointer_macros)] : []),
+        ...rule.members.slice(-1),
+      ],
+    };
   }
-  if (qualifiers.content.type !== 'CHOICE') throw new Error('Expected a choice of pointer qualifiers.');
-  // Give the first convention ordinary precedence so the following declarator can start with a macro or '('.
-  // Repeated conventions can use the inherited qualifier precedence after that.
-  const qualifiersBeforeConvention = qualifiers.content.members.filter(
-    (rule) => !(rule.type === 'PREC' && rule.content.type === 'SYMBOL' && rule.content.name === 'ms_call_modifier')
+  if (!('content' in rule)) throw new Error('Expected a pointer declarator.');
+  return /** @type {Rule} */ ({ ...rule, content: sharePointerQualifiers($, rule.content) });
+}
+
+/** @param {NoInfer<GrammarSymbols<'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier' | 'ms_call_modifier'>>} $ */
+function pointerQualifier($) {
+  return choice(
+    $.attribute_declaration,
+    $.ms_pointer_modifier,
+    $.type_qualifier,
+    $.attribute_specifier,
+    prec(-1, $.ms_call_modifier)
   );
-  const before = repeat(choice(pointerModifiers.content, ...qualifiersBeforeConvention));
-  const after = repeat(choice(pointerModifiers.content, qualifiers.content));
-  return [...members.slice(0, index), seq(before, optional(seq(modifier, after))), ...members.slice(index + 2)];
 }
 
 /** @param {Rule} rule */
