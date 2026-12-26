@@ -50,6 +50,15 @@ test.each(['x', String.raw`\u00e9`])(
   }
 );
 
+test.each([
+  ['statement expressions', 'A(({\n', '}));\n'],
+  ['lambdas', 'a([&] {\n', '});\n'],
+  ['blocks', 'A(x, {\n', '});\n'],
+])('parses macro calls nested in %s in linear time', { timeout: 60_000 }, (_, open, close) => {
+  const input = (count: number): string => `void f() {\n${open.repeat(count)}g();\n${close.repeat(count)}}\n`;
+  expectLinearParseTime(input(1000), input(10_000), false);
+});
+
 test('parses conditional initializer branches in linear time', { timeout: 60_000 }, () => {
   const block = '{ int value =\n#if FEATURE\n1\n#else\n2\n#endif\n; }\n';
   const input = (count: number): string => `void conditional() {\n${block.repeat(count)}}`;
