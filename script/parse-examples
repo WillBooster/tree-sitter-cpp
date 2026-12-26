@@ -119,6 +119,8 @@ clone opencv https://github.com/opencv/opencv 3b97711e5f3006badbf7a6bd03fc7fc9f1
 clone scummvm https://github.com/scummvm/scummvm 4f25fc2db5438bac84dd204c78c0b784c8419e56 /engines/bladerunner/script/scene/hc01.cpp /engines/bladerunner/script/scene/kp07.cpp # GPL-3.0-or-later
 clone onetbb https://github.com/uxlfoundation/oneTBB 13dc34667c6ab1ea12911bf65d32756652275ff9 /test/common/doctest.h # MIT with Apache-2.0 modifications
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
+clone superstring https://github.com/atom/superstring 6732087fac04cd68d14e93d4f83f246879200ab5 /src/core/marker-index.h # MIT
+clone tree-sitter https://github.com/tree-sitter/tree-sitter 8a15da90fb0852149ad24a7895810436416f4f27 /src/compiler/rule.cc # MIT
 
 files=$(mktemp)
 output=$(mktemp)

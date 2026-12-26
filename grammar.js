@@ -175,13 +175,50 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_guarded_arm_end'),
     ],
 
+    // Directives and `#ifdef` markers are recognized by their own text, and attributes by what follows them.
+    mergeableExternals: (_, original) => [
+      ...original,
+      sym('_preproc_include'),
+      sym('_preproc_define'),
+      sym('_conditional_marker_ifdef'),
+      sym('_conditional_marker_ifndef'),
+      sym('_leading_conditional_marker_ifdef'),
+      sym('_leading_conditional_marker_ifndef'),
+      sym('_function_attribute_start'),
+      sym('_post_type_function_attribute_start'),
+      sym('_post_type_function_attribute_suffix'),
+      sym('_braced_function_attribute_start'),
+    ],
+
     conflicts: ($, original) => [
+      [sym('_method_body_split_pointer'), sym('_pointer_head')],
+      [sym('_pointer_head'), sym('_abstract_pointer_head')],
+      [sym('_function_body_split_pointer'), sym('_pointer_head')],
+      [sym('_pointer_head')],
+      [sym('_parameter_pointer_macros'), sym('_pointer_macros')],
+      [sym('_parameter_pointer_macros')],
+      [sym('_method_body_split_reference'), sym('_reference_head')],
+      [sym('_pointer_to_member_head')],
+      [sym('_pointer_to_member_head'), sym('qualified_identifier'), sym('qualified_operator_cast_identifier')],
+      [sym('_pointer_to_member_head'), sym('qualified_type_identifier')],
+      [sym('_function_body_split_reference'), sym('_reference_head')],
+      [sym('_pointer_to_member_head'), sym('qualified_identifier')],
+      [sym('argument_initialized_reference_declarator'), sym('_reference_head')],
+      [sym('argument_initialized_rvalue_reference_declarator'), sym('_reference_head')],
+      [sym('_pointer_to_member_head'), sym('qualified_identifier'), sym('qualified_type_identifier')],
+      [
+        sym('_pointer_to_member_head'),
+        sym('qualified_identifier'),
+        sym('qualified_type_identifier'),
+        sym('qualified_operator_cast_identifier'),
+      ],
+      [sym('_reference_head')],
+      [sym('_abstract_pointer_head')],
       [sym('_parameter_declaration_specifiers'), sym('type_descriptor')],
       [sym('_abstract_declarator'), sym('_type_argument')],
       [sym('_declaration_specifiers'), sym('type_descriptor')],
       [sym('type_specifier'), sym('_sized_type_descriptor')],
       [sym('_field_declarator'), sym('attributed_field_declarator'), sym('macro_specifier')],
-      [sym('_parameter_pointer_declarator'), sym('_pointer_macros')],
       [sym('_field_declarator'), sym('attributed_field_declarator'), sym('macro_specifier'), sym('_method_body_name')],
       [sym('_type_declarator'), sym('attributed_type_declarator'), sym('macro_specifier')],
       [sym('_function_suffix_return_type')],
@@ -277,10 +314,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, sym('_function_body_name')],
       [$._declarator, $.macro_specifier, sym('_function_body_name')],
       [$._field_declarator, sym('_method_body_name')],
-      [$.argument_initialized_pointer_declarator],
       [$.macro_specifier, sym('_function_body_name')],
       [$._field_declarator, $.macro_specifier, sym('_method_body_name')],
-      [sym('_function_body_pointer')],
       [$._function_exception_specification],
       [$._declarator, $.attributed_declarator, sym('_function_body_name')],
       [$._declarator, sym('_function_body_name'), $.ambiguous_declarator],
@@ -288,11 +323,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, sym('_function_body_name'), $._argument_initialized_name],
       [$._declarator, $.macro_specifier, sym('_function_body_name'), $._argument_initialized_name],
       [$._field_declarator, $.attributed_field_declarator, sym('_method_body_name')],
-      [sym('_function_body_object_pointer')],
-      [sym('_function_body_object_member_pointer')],
-      [sym('_method_body_object_pointer')],
-      [sym('_method_body_object_member_pointer')],
-      [sym('_method_body_pointer')],
       [$._macro_attribute_call, $._logical_or_expression],
       [$.type_specifier, $._macro_attribute_call, $._logical_or_expression],
       [$.concatenated_string, $._macro_attribute_call],
@@ -306,7 +336,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_method_body_unattributed_object'), sym('_method_body_attributed_name')],
       [$._method_declarator_seq],
       [$._function_exception_specification, $._function_annotation],
-      [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier, $.macro_type_specifier],
       [$.macro_specifier, sym('_method_body_name')],
       [$._declaration_specifiers, $._macro_typed_method_signature, $._constructor_specifiers],
       [$._declarator, $.type_specifier, $.macro_specifier, $._enclosing_class_name, $._logical_or_expression],
@@ -319,7 +348,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, $._qualified_constructor_declarator, $._logical_or_expression],
       [$._class_declaration_item],
       [$._ambiguous_macro_suffix],
-      [$.argument_list, $._object_annotation_call],
       [$._member_macro_call, $._enclosing_class_name],
       [$.macro_specifier, $._calling_convention_marker],
       [$._declarator, $.ambiguous_declarator],
@@ -342,30 +370,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._type_name_specifier, $._sized_type_name, $.sized_type_specifier],
       [$._sized_type_name, $.sized_type_specifier],
       [$._declarator, $.macro_specifier, $._leading_macro_call_expression],
-      [$.pointer_declarator, $._parameter_pointer_declarator],
-      [$.pointer_declarator, $.abstract_pointer_declarator, $._parameter_pointer_declarator],
-      [
-        $.pointer_declarator,
-        $._parameter_pointer_declarator,
-        $._annotatable_variadic_pointer_declarator,
-        $.variadic_pointer_declarator,
-      ],
-      [
-        $.pointer_declarator,
-        $.abstract_pointer_declarator,
-        $._parameter_pointer_declarator,
-        $._annotatable_variadic_pointer_declarator,
-        $.variadic_pointer_declarator,
-      ],
       [$.macro_specifier, $._parameter_declarator],
-      [$._annotatable_variadic_pointer_declarator],
       [$.variadic_declarator, $._named_variadic_declarator],
-      [
-        $.pointer_declarator,
-        $.abstract_pointer_declarator,
-        $._annotatable_variadic_pointer_declarator,
-        $.variadic_pointer_declarator,
-      ],
       [$.declaration, $._statement_declaration],
       [$._sized_type_identifier, $._enum_base_clause],
       [$._dependent_class_name, $.type_requirement],
@@ -396,8 +402,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, $.attributed_declarator, $._type_name_specifier, $._logical_or_expression],
       [$._declarator, $._type_name_specifier, $._logical_or_expression],
       [$._declarator, $._type_name_specifier, $._logical_or_expression, $.va_arg_expression],
-      [$._declarator, $.attributed_declarator, $._logical_or_expression, $.macro_specifier],
-      [$._declarator, $._logical_or_expression, $.macro_specifier],
       [$._conditional_function_specifiers, $._declaration_specifiers],
       [$._declaration_modifiers, $._statement_empty_declaration],
       [$._declaration_modifiers, $._empty_declaration, $._statement_empty_declaration],
@@ -433,7 +437,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.type_specifier, $.optional_type_parameter_declaration],
       [$.type_specifier, $.typeof_specifier, $._logical_or_expression],
       [$._declarator, $.type_specifier, $.typeof_specifier],
-      [$._declarator, $._logical_or_expression, $.va_arg_expression],
       [$.storage_class_specifier, $._logical_or_expression],
       [$._declarator, $.type_specifier, $._logical_or_expression, $.va_arg_expression],
       [$._declaration_modifiers, $.friend_declaration],
@@ -453,11 +456,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.structured_binding_declarator, $._lambda_capture_identifier],
       [$.type_specifier, $.call_expression],
       [$._function_declarator_core],
-      [$.variadic_pointer_declarator],
-      [$.qualified_pointer_declarator],
-      [$.abstract_qualified_pointer_declarator],
-      [$.qualified_pointer_type_declarator],
-      [$.qualified_pointer_field_declarator],
       [$.null, $.expression_keyword_parameter],
       [$._logical_or_expression, $.expression_keyword_parameter],
       [$.expression_keyword_parameter, $.operator_argument],
@@ -469,7 +467,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.field_expression, $.template_method],
       [$.qualified_field_identifier, $.template_method, $.template_type],
       [$.destructor_name, $._template_destructor_name],
-      [$._declarator, $.type_specifier, $._logical_or_expression, $.va_arg_expression, $.macro_type_specifier],
       [
         $._annotation_type_specifier,
         $._declarator,
@@ -477,7 +474,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         $.type_specifier,
         $._logical_or_expression,
       ],
-      [$._declarator, $.type_specifier, $._logical_or_expression, $.macro_specifier, $.macro_type_specifier],
       [
         $._annotation_type_specifier,
         $._declarator,
@@ -1431,39 +1427,23 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.structured_binding_declarator
         ),
 
-      _parameter_pointer_declarator: ($) => {
-        const modifier = choice(
-          $.ms_pointer_modifier,
-          $.type_qualifier,
-          $.attribute_specifier,
-          prec(-1, $.ms_call_modifier),
-          $._conditional_macro_specifier
-        );
-        return prec.dynamic(
+      _parameter_pointer_declarator: ($) =>
+        prec.dynamic(
           1,
           prec.right(
-            seq(
-              optional($.ms_based_modifier),
-              optional(prec.dynamic(2, $.ms_call_modifier)),
-              '*',
-              repeat($.attribute_declaration),
-              repeat(modifier),
-              choice(
-                field('declarator', $._parameter_declarator),
-                seq(
-                  // A bare pointer annotation competes with arithmetic such as `i*j*mask` in a direct initializer.
-                  choice(
-                    prec.dynamic(-2, $.macro_specifier),
-                    alias($._leading_macro_call_expression, $.call_expression)
-                  ),
-                  repeat(choice(modifier, $.macro_specifier)),
-                  field('declarator', $._parameter_declarator)
-                )
-              )
-            )
+            seq($._pointer_head, optional($._parameter_pointer_macros), field('declarator', $._parameter_declarator))
           )
-        );
-      },
+        ),
+      _parameter_pointer_macros: ($) =>
+        seq(
+          choice(
+            // A bare pointer annotation competes with arithmetic such as `i*j*mask` in a direct initializer.
+            prec.dynamic(-2, $.macro_specifier),
+            alias($._leading_macro_call_expression, $.call_expression),
+            $._conditional_macro_specifier
+          ),
+          repeat(choice(pointerQualifier($), $.macro_specifier, $._conditional_macro_specifier))
+        ),
 
       // The scanner cannot tell a sole all-caps call on its own line in a braced argument from a macro line of a block.
       _macro_line_list: ($) => prec(1, seq('{', alias($._block_macro_line, $.call_expression), '}')),
@@ -1564,7 +1544,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _annotatable_variadic_array_declarator: ($) =>
         withDeclarator(C.grammar.rules.array_declarator, $._annotatable_variadic_declarator),
 
-      _annotatable_variadic_pointer_declarator: ($) => withPointerDeclarator($, $._annotatable_variadic_declarator),
+      _annotatable_variadic_pointer_declarator: ($) => pointerDeclarator($, $._annotatable_variadic_declarator, 2),
 
       _annotatable_variadic_reference_declarator: ($) => withReferenceDeclarator($, $._annotatable_variadic_declarator),
 
@@ -1584,7 +1564,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _unnamed_variadic_array_declarator: () =>
         field('declarator', alias(token(/\.\.\.\s*\[\s*\]/), sym('variadic_declarator'))),
 
-      variadic_pointer_declarator: ($) => withPointerDeclarator($, $._variadic_declarator),
+      // `T*...` is a pack, not an unnamed pointer before the `...` of a C variadic function.
+      variadic_pointer_declarator: ($) => pointerDeclarator($, $._variadic_declarator, 2),
 
       variadic_reference_declarator: ($) => withReferenceDeclarator($, $._variadic_declarator),
 
@@ -1695,7 +1676,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       argument_initialized_pointer_declarator: ($) =>
-        withPointerDeclarator(
+        pointerDeclarator(
           $,
           choice(
             $._argument_initialized_name,
@@ -1855,6 +1836,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           original,
           ...cppClassMembers($),
+          $.preproc_include,
           alias(sym('_method_ambiguous_object_declaration'), $.ambiguous_macro_declaration),
           alias($._ambiguous_member_declaration, $.ambiguous_macro_declaration),
           alias($._macro_typed_method_declaration, $.field_declaration),
@@ -2184,12 +2166,29 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // Outweighs the call in the parameter of `T&& t(U());`, which is a declaration as `T&& t(x);` is ([stmt.ambig]).
       reference_declarator: ($) => prec.dynamic(2, prec.right(withReferenceDeclarator($, $._declarator))),
-      pointer_declarator: ($, original = missingOriginalRule()) =>
-        prec.dynamic(1, withPointerDeclarator($, undefined, original)),
-      pointer_field_declarator: ($, original = missingOriginalRule()) => withPointerDeclarator($, undefined, original),
-      pointer_type_declarator: ($, original = missingOriginalRule()) => withPointerDeclarator($, undefined, original),
-      abstract_pointer_declarator: ($, original = missingOriginalRule()) =>
-        withPointerDeclarator($, undefined, original),
+      // Every pointer declarator starts with the same hidden rule, so that its parser states exist once.
+      _pointer_head: ($) =>
+        seq(
+          optional($.ms_based_modifier),
+          optional(prec.dynamic(2, $.ms_call_modifier)),
+          '*',
+          optional($._pointer_qualifiers)
+        ),
+      _abstract_pointer_head: ($) =>
+        seq(optional(prec.dynamic(2, $.ms_call_modifier)), '*', optional($._pointer_qualifiers)),
+      _pointer_to_member_head: ($) => seq(optional(prec.dynamic(2, $.ms_call_modifier)), $._scope_resolution),
+      _reference_head: ($) => seq(choice(...REFERENCE_OPERATORS), optional($.ms_call_modifier)),
+      pointer_declarator: ($) => pointerDeclarator($, $._declarator),
+      pointer_field_declarator: ($) => pointerDeclarator($, $._field_declarator),
+      pointer_type_declarator: ($) => pointerDeclarator($, $._type_declarator),
+      _old_style_pointer_declarator: ($) => pointerDeclarator($, alias($._old_style_declarator, $._declarator)),
+      _trailing_macro_pointer_declarator: ($) => pointerDeclarator($, $._trailing_macro_object_declarator),
+      _initialized_pointer_declarator: ($) => pointerDeclarator($, alias($._initialized_declarator, $._declarator)),
+      abstract_pointer_declarator: ($) =>
+        prec.dynamic(
+          1,
+          prec.right(seq($._abstract_pointer_head, field('declarator', optional($._abstract_declarator))))
+        ),
 
       qualified_pointer_declarator: ($) => pointerToMember($, $.qualified_pointer_declarator, $.pointer_declarator),
       qualified_pointer_field_declarator: ($) =>
@@ -4165,34 +4164,33 @@ function declarationItem($) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'_scope_resolution' | 'qualified_identifier' | 'ms_call_modifier'>>} $
+ * @param {NoInfer<GrammarSymbols<'_pointer_to_member_head' | 'qualified_identifier'>>} $
  * @param {RuleOrLiteral} self
  * @param {RuleOrLiteral} pointer
  */
 function pointerToMember($, self, pointer) {
-  return seq(
-    optional(prec.dynamic(2, $.ms_call_modifier)),
-    $._scope_resolution,
-    field('name', choice(alias(self, $.qualified_identifier), pointer))
+  return seq($._pointer_to_member_head, field('name', choice(alias(self, $.qualified_identifier), pointer)));
+}
+
+/**
+ * @param {NoInfer<GrammarSymbols<'_pointer_head' | '_pointer_macros'>>} $
+ * @param {Rule} declarator
+ * @param {number} [weight]
+ */
+function pointerDeclarator($, declarator, weight = 1) {
+  return prec.dynamic(
+    weight,
+    prec.right(seq($._pointer_head, optional($._pointer_macros), field('declarator', declarator)))
   );
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'_pointer_qualifiers' | '_pointer_macros'>>} $
- * @param {Rule | undefined} declarator
- * @param {Rule} [original]
- */
-function withPointerDeclarator($, declarator, original = prec.dynamic(1, C.grammar.rules.pointer_declarator)) {
-  return sharePointerQualifiers($, declarator ? withDeclarator(original, declarator) : original);
-}
-
-/**
- * @param {NoInfer<GrammarSymbols<'ms_call_modifier'>>} $
+ * @param {NoInfer<GrammarSymbols<'_reference_head' | 'ms_call_modifier'>>} $
  * @param {Rule} declarator
  * @param {Rule | string} [operator]
  */
-function withReferenceDeclarator($, declarator, operator = choice(...REFERENCE_OPERATORS)) {
-  return seq(operator, optional($.ms_call_modifier), declarator);
+function withReferenceDeclarator($, declarator, operator) {
+  return seq(operator ? seq(operator, optional($.ms_call_modifier)) : $._reference_head, declarator);
 }
 
 /** @param {GrammarSymbols<'expression' | 'initializer_list'>} $ */
@@ -4201,7 +4199,7 @@ function objectInitializer($) {
 }
 
 /**
- * @typedef {GrammarSymbols<'_contextual_identifier' | 'qualified_identifier' | 'template_function' | 'operator_name' | 'destructor_name' | '_field_identifier' | 'template_method' | '_pointer_macros' | '_pointer_qualifiers' | 'ms_call_modifier' | 'parenthesized_declarator' | 'function_declarator' | 'pointer_declarator' | 'reference_declarator' | '_function_declarator_seq' | 'structured_binding_declarator' | 'array_declarator' | 'attributed_declarator' | 'attribute_declaration' | '_scope_resolution' | '_declaration_specifiers' | '_object_annotation_call' | 'expression' | 'call_expression' | 'initializer_list'>} BodyDeclaratorSymbols
+ * @typedef {GrammarSymbols<'_contextual_identifier' | 'qualified_identifier' | 'template_function' | 'operator_name' | 'destructor_name' | '_field_identifier' | 'template_method' | '_pointer_head' | '_pointer_macros' | '_pointer_to_member_head' | '_reference_head' | 'ms_call_modifier' | 'parenthesized_declarator' | 'function_declarator' | 'pointer_declarator' | 'reference_declarator' | '_function_declarator_seq' | 'structured_binding_declarator' | 'array_declarator' | 'attributed_declarator' | 'attribute_declaration' | '_scope_resolution' | '_declaration_specifiers' | '_object_annotation_call' | 'expression' | 'call_expression' | 'initializer_list'>} BodyDeclaratorSymbols
  */
 
 /**
@@ -4259,7 +4257,7 @@ function bodyDeclarators(kind, name) {
         alias(rule('object_callback'), $.function_declarator),
         alias(rule('object_member_pointer'), $.qualified_identifier)
       ),
-    [prefix + 'object_pointer']: ($) => withPointerDeclarator($, sym(`_${kind}_object_declarator`)),
+    [prefix + 'object_pointer']: ($) => pointerDeclarator($, sym(`_${kind}_object_declarator`)),
     [prefix + 'object_reference']: ($) => prec.right(withReferenceDeclarator($, sym(`_${kind}_object_declarator`))),
     [prefix + 'object_array']: () =>
       withDeclarator(C.grammar.rules.array_declarator, sym(`_${kind}_object_declarator`)),
@@ -4297,7 +4295,7 @@ function bodyDeclarators(kind, name) {
     [prefix + 'attributed_name']: ($) => seq(rule('name'), repeat1($.attribute_declaration)),
     [prefix + 'array']: ($) =>
       withDeclarator(C.grammar.rules.array_declarator, alias(rule('group'), $.parenthesized_declarator)),
-    [prefix + 'pointer']: ($) => withPointerDeclarator($, rule('declarator')),
+    [prefix + 'pointer']: ($) => pointerDeclarator($, rule('declarator')),
     [prefix + 'reference']: ($) => prec.dynamic(1, prec.right(withReferenceDeclarator($, rule('declarator')))),
     [prefix + 'group']: ($) => parenthesizedDeclarator($, rule('declarator')),
   };
@@ -4407,32 +4405,6 @@ function replaceSymbols(rule, replacements) {
  */
 function uniqueByContent(values) {
   return [...new Map(values.map((value) => [JSON.stringify(value), value])).values()];
-}
-
-/**
- * Lets all pointer declarators share the states of the qualifiers between `*` and the declarator.
- * @param {NoInfer<GrammarSymbols<'_pointer_qualifiers' | '_pointer_macros'>>} $
- * @param {Rule} rule
- * @returns {Rule}
- */
-function sharePointerQualifiers($, rule) {
-  if (rule.type === 'SEQ') {
-    const start = rule.members.findIndex((member) => member.type === 'STRING' && member.value === '*') + 1;
-    const qualifiers = rule.members.slice(start, -1);
-    if (!start || !qualifiers.every((member) => member.type === 'REPEAT')) throw new Error('Expected a pointer.');
-    const takesMacros = JSON.stringify(qualifiers).includes('"macro_specifier"');
-    return {
-      ...rule,
-      members: [
-        ...rule.members.slice(0, start),
-        optional($._pointer_qualifiers),
-        ...(takesMacros ? [optional($._pointer_macros)] : []),
-        ...rule.members.slice(-1),
-      ],
-    };
-  }
-  if (!('content' in rule)) throw new Error('Expected a pointer declarator.');
-  return /** @type {Rule} */ ({ ...rule, content: sharePointerQualifiers($, rule.content) });
 }
 
 /** @param {NoInfer<GrammarSymbols<'attribute_declaration' | 'ms_pointer_modifier' | 'type_qualifier' | 'attribute_specifier' | 'ms_call_modifier'>>} $ */
