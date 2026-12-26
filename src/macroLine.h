@@ -83,8 +83,9 @@ static bool word_begins_macro_line_item(EmptyDirectives *directives, TSLexer *le
 /// Whether what follows a macro name alone on its line is no declaration, whose type or specifier the macro could be, as in
 /// `LOCAL_CONSTEXPR` before `bool found = true;`.
 static bool statement_follows_macro_name(EmptyDirectives *directives, TSLexer *lexer) {
-    static const char *const statement_words[] = {"break", "case", "co_await", "co_return", "co_yield", "continue", "default",
-        "delete", "do", "for", "goto", "if", "return", "switch", "throw", "try", "while"};
+    static const char *const statement_words[] = {"break", "case", "co_await", "co_return", "co_yield",
+        "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "for", "goto", "if", "reinterpret_cast", "return",
+        "static_cast", "switch", "throw", "try", "using", "while"};
     static const char *const type_words[] = {"__typeof__", "alignas", "decltype", "typeof"};
     MacroLineFollower follower = {0};
     if (!read_macro_line_follower(directives, lexer, &follower) || follower.attributed) return false;
@@ -108,7 +109,12 @@ static bool operand_begins_expression(EmptyDirectives *directives, TSLexer *lexe
         lexer->advance(lexer, false);
         if (!skip_cpp_trivia(lexer, &newline, directives, NULL) || !scan_ascii_word(lexer, &word)) return false;
     }
-    switch (lexer->lookahead) {
+    int32_t c = lexer->lookahead;
+    if (c == '<' || c == '&' || c == '*') {
+        lexer->advance(lexer, false);
+        return lexer->lookahead == '=' || (c == '<' && lexer->lookahead == '<');
+    }
+    switch (c) {
         case '(': case '[': case '=': case '.': case '-': case '+': case '/': case '%': case '|': case '^': return true;
         default: return false;
     }

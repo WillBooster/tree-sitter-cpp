@@ -128,6 +128,7 @@ clone onetbb https://github.com/uxlfoundation/oneTBB 13dc34667c6ab1ea12911bf65d3
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 clone superstring https://github.com/atom/superstring 6732087fac04cd68d14e93d4f83f246879200ab5 /src/core/marker-index.h # MIT
 clone tree-sitter https://github.com/tree-sitter/tree-sitter 8a15da90fb0852149ad24a7895810436416f4f27 /src/compiler/rule.cc # MIT
+clone godot-text https://github.com/godotengine/godot 5ba7e0ac415f3c73859c42241a0c4c174f7d29a1 /scene/resources/text_paragraph.cpp # MIT
 clone arrow https://github.com/apache/arrow d636e11ec504f03fd25cafaae11fbb883b9956ac /cpp/examples /cpp/src/arrow/dataset # Apache-2.0
 clone cccl https://github.com/NVIDIA/cccl c84e972e8d26758ef9917739a9d4ed78f5ac197d /libcudacxx/include/cuda/std/__iterator/permutable.h /libcudacxx/include/cuda/std/__tuple_dir/tuple_like.h # Apache-2.0 WITH LLVM-exception
 

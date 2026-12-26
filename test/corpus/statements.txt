@@ -1782,6 +1782,10 @@ void Node::update(int mode) {
   TRACE_LINE
 #endif
   std::sort(items);
+  LOCK_GUARD
+  const_cast<Node *>(this)->refresh();
+  LOG_STATE
+  stream << mode;
   DONE
 }
 
@@ -1844,6 +1848,24 @@ void Node::update(int mode) {
             (identifier))
           (argument_list
             (identifier))))
+      (expression_statement
+        (identifier))
+      (expression_statement
+        (call_expression
+          (field_expression
+            (named_cast_expression
+              (type_descriptor
+                (type_identifier)
+                (abstract_pointer_declarator))
+              (this))
+            (field_identifier))
+          (argument_list)))
+      (expression_statement
+        (identifier))
+      (expression_statement
+        (binary_expression
+          (identifier)
+          (identifier)))
       (expression_statement
         (identifier)))))
 
