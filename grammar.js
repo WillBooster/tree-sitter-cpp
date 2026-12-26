@@ -2245,9 +2245,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       pointer_declarator: ($) => pointerDeclarator($, $._declarator),
       pointer_field_declarator: ($) => pointerDeclarator($, $._field_declarator),
       pointer_type_declarator: ($) => pointerDeclarator($, $._type_declarator),
-      _old_style_pointer_declarator: ($) => pointerDeclarator($, alias($._old_style_declarator, $._declarator)),
       _trailing_macro_pointer_declarator: ($) => pointerDeclarator($, $._trailing_macro_object_declarator),
-      _initialized_pointer_declarator: ($) => pointerDeclarator($, alias($._initialized_declarator, $._declarator)),
       abstract_pointer_declarator: ($) =>
         prec.dynamic(
           1,
