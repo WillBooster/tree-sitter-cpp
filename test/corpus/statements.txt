@@ -1526,12 +1526,14 @@ Macros around statements
 
 void f() {
   emit view->model->reset(1);
+  if (count) emit changed(1);
   if CONSTEXPR17 (sizeof(int) == 4) g();
   TRACE(log() << "size"; print(size););
   print(file, TEXT(failed) "%s", name);
   print("a" WIDTH(1) WIDTH(2) "d");
   TRACE(for (int i = 0; i < n; i++) if (a[i]) print(i));
   TRACE(for (int x : a) { print(x); } while (n) n--; if (!n) return;);
+  TRACE("name", if (n) print(n); else print(1));
   try {
   }
   CATCH(...) {}
@@ -1557,6 +1559,15 @@ void f() {
             field: (field_identifier))
           arguments: (argument_list
             (number_literal))))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (expression_statement
+          (macro_specifier)
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (number_literal)))))
       (if_statement
         (macro_specifier)
         condition: (condition_clause
@@ -1665,6 +1676,25 @@ void f() {
                 value: (unary_expression
                   argument: (identifier)))
               consequence: (return_statement)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (string_literal
+              (string_content))
+            (if_statement
+              condition: (condition_clause
+                value: (identifier))
+              consequence: (expression_statement
+                (call_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (identifier))))
+              alternative: (else_clause
+                (call_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (number_literal))))))))
       (try_statement
         body: (compound_statement))
       (expression_statement

@@ -2805,7 +2805,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           original,
           prec.dynamic(
             -20,
-            seq(alias($.identifier, $.macro_specifier), alias(sym('_marked_member_call'), $.call_expression), ';')
+            seq(
+              alias($.identifier, $.macro_specifier),
+              alias(choice(sym('_marked_member_call'), sym('_marked_name_call')), $.call_expression),
+              ';'
+            )
           ),
           prec.dynamic(-50, seq(alias(sym('_statement_macro_call'), $.call_expression), ';'))
         ),
@@ -2815,6 +2819,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _statement_argument_list: ($) =>
         seq(
           '(',
+          optional(seq($.expression, ',')),
           choice(
             seq(
               repeat1(
@@ -2855,10 +2860,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _unterminated_for_range_loop: ($) =>
         seq('for', '(', $._for_range_loop_body, ')', field('body', $._unterminated_body)),
       _unterminated_if_statement: ($) =>
-        seq('if', field('condition', $.condition_clause), field('consequence', $._unterminated_body)),
+        seq(
+          'if',
+          field('condition', $.condition_clause),
+          choice(
+            field('consequence', $._unterminated_body),
+            seq(
+              field('consequence', $._single_statement),
+              field('alternative', alias($._unterminated_else_clause, $.else_clause))
+            )
+          )
+        ),
+      _unterminated_else_clause: ($) => seq('else', $._unterminated_body),
       // The object is a name so that `count -1` stays a subtraction instead of a marked `-1`.
       _marked_member_call: ($) =>
         seq(field('function', alias(sym('_marked_member'), $.field_expression)), field('arguments', $.argument_list)),
+      _marked_name_call: ($) => seq(field('function', $.identifier), field('arguments', $.argument_list)),
       _marked_member: ($) =>
         seq(
           field(
