@@ -1519,3 +1519,241 @@ void f() {
             (call_expression
               function: (identifier)
               arguments: (argument_list))))))))
+
+================================================================================
+Macros around statements
+================================================================================
+
+void f() {
+  emit view->model->reset(1);
+  if (count) emit changed(1);
+  if CONSTEXPR17 (sizeof(int) == 4) g();
+  TRACE(log() << "size"; print(size););
+  print(file, TEXT(failed) "%s", name);
+  print("a" WIDTH(1) WIDTH(2) "d");
+  TRACE(for (int i = 0; i < n; i++) if (a[i]) print(i));
+  TRACE(for (int x : a) { print(x); } while (n) n--; if (!n) return;);
+  TRACE("name", if (n) print(n); else print(1));
+  try {
+  }
+  CATCH(...) {}
+  if (count -1 != size) g();
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (expression_statement
+        (macro_specifier)
+        (call_expression
+          function: (field_expression
+            argument: (field_expression
+              argument: (identifier)
+              field: (field_identifier))
+            field: (field_identifier))
+          arguments: (argument_list
+            (number_literal))))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (expression_statement
+          (macro_specifier)
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list
+              (number_literal)))))
+      (if_statement
+        (macro_specifier)
+        condition: (condition_clause
+          value: (binary_expression
+            left: (sizeof_expression
+              type: (type_descriptor
+                type: (primitive_type)))
+            right: (number_literal)))
+        consequence: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (expression_statement
+              (binary_expression
+                left: (call_expression
+                  function: (identifier)
+                  arguments: (argument_list))
+                right: (string_literal
+                  (string_content))))
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (identifier)))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (concatenated_string
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (identifier)))
+              (string_literal
+                (string_content)))
+            (identifier))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (concatenated_string
+              (string_literal
+                (string_content))
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (number_literal)))
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (number_literal)))
+              (string_literal
+                (string_content))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (for_statement
+              initializer: (declaration
+                type: (primitive_type)
+                declarator: (init_declarator
+                  declarator: (identifier)
+                  value: (number_literal)))
+              condition: (binary_expression
+                left: (identifier)
+                right: (identifier))
+              update: (update_expression
+                argument: (identifier))
+              body: (if_statement
+                condition: (condition_clause
+                  value: (subscript_expression
+                    argument: (identifier)
+                    indices: (subscript_argument_list
+                      (identifier))))
+                consequence: (call_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (identifier))))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (for_range_loop
+              type: (primitive_type)
+              declarator: (identifier)
+              right: (identifier)
+              body: (compound_statement
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list
+                      (identifier))))))
+            (while_statement
+              condition: (condition_clause
+                value: (identifier))
+              body: (expression_statement
+                (update_expression
+                  argument: (identifier))))
+            (if_statement
+              condition: (condition_clause
+                value: (unary_expression
+                  argument: (identifier)))
+              consequence: (return_statement)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (string_literal
+              (string_content))
+            (if_statement
+              condition: (condition_clause
+                value: (identifier))
+              consequence: (expression_statement
+                (call_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (identifier))))
+              alternative: (else_clause
+                (call_expression
+                  function: (identifier)
+                  arguments: (argument_list
+                    (number_literal))))))))
+      (try_statement
+        body: (compound_statement))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (variadic_parameter)))
+        (compound_statement))
+      (if_statement
+        condition: (condition_clause
+          value: (binary_expression
+            left: (binary_expression
+              left: (identifier)
+              right: (number_literal))
+            right: (identifier)))
+        consequence: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list)))))))
+
+================================================================================
+Diagnostic macros on their own lines
+================================================================================
+
+#if HAS_ATTRIBUTE(vendor::pure)
+PUSH_DIAGNOSTICS
+PRAGMA(vendor diagnostic ignored "-Wunused")
+IGNORE_WARNING(4127)
+#endif
+
+int following;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_if
+    condition: (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (qualified_identifier
+          scope: (namespace_identifier)
+          name: (identifier))))
+    (expression_statement
+      (identifier))
+    (expression_statement
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (macro_argument_tokens
+            (identifier)
+            (identifier)
+            (identifier)
+            (string_literal
+              (string_content))))))
+    (expression_statement
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (number_literal)))))
+  (declaration
+    type: (primitive_type)
+    declarator: (identifier)))

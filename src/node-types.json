@@ -254,10 +254,6 @@
         "named": true
       },
       {
-        "type": "requires_clause",
-        "named": true
-      },
-      {
         "type": "requires_expression",
         "named": true
       },
@@ -978,7 +974,15 @@
           "named": true
         },
         {
+          "type": "argument_list",
+          "named": true
+        },
+        {
           "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "break_statement",
           "named": true
         },
         {
@@ -998,7 +1002,27 @@
           "named": true
         },
         {
+          "type": "concatenated_string",
+          "named": true
+        },
+        {
+          "type": "continue_statement",
+          "named": true
+        },
+        {
+          "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "do_statement",
+          "named": true
+        },
+        {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "expression_statement",
           "named": true
         },
         {
@@ -1010,7 +1034,23 @@
           "named": true
         },
         {
+          "type": "for_range_loop",
+          "named": true
+        },
+        {
+          "type": "for_statement",
+          "named": true
+        },
+        {
+          "type": "goto_statement",
+          "named": true
+        },
+        {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "if_statement",
           "named": true
         },
         {
@@ -1102,6 +1142,14 @@
           "named": true
         },
         {
+          "type": "requires_clause",
+          "named": true
+        },
+        {
+          "type": "return_statement",
+          "named": true
+        },
+        {
           "type": "sizeof_expression",
           "named": true
         },
@@ -1111,6 +1159,10 @@
         },
         {
           "type": "subscript_expression",
+          "named": true
+        },
+        {
+          "type": "switch_statement",
           "named": true
         },
         {
@@ -1130,7 +1182,15 @@
           "named": true
         },
         {
+          "type": "try_statement",
+          "named": true
+        },
+        {
           "type": "type_descriptor",
+          "named": true
+        },
+        {
+          "type": "type_qualifier",
           "named": true
         },
         {
@@ -1139,6 +1199,14 @@
         },
         {
           "type": "unary_expression",
+          "named": true
+        },
+        {
+          "type": "variadic_parameter",
+          "named": true
+        },
+        {
+          "type": "while_statement",
           "named": true
         }
       ]
@@ -3335,6 +3403,10 @@
       "required": false,
       "types": [
         {
+          "type": "expression",
+          "named": true
+        },
+        {
           "type": "statement",
           "named": true
         }
@@ -3846,10 +3918,6 @@
           "named": true
         },
         {
-          "type": "requires_clause",
-          "named": true
-        },
-        {
           "type": "requires_expression",
           "named": true
         },
@@ -3952,6 +4020,10 @@
         "required": true,
         "types": [
           {
+            "type": "call_expression",
+            "named": true
+          },
+          {
             "type": "macro_type_specifier",
             "named": true
           },
@@ -4019,6 +4091,10 @@
         },
         {
           "type": "ambiguous_macro_declaration",
+          "named": true
+        },
+        {
+          "type": "attribute_declaration",
           "named": true
         },
         {
@@ -4442,6 +4518,10 @@
         "required": true,
         "types": [
           {
+            "type": "expression",
+            "named": true
+          },
+          {
             "type": "statement",
             "named": true
           }
@@ -4535,6 +4615,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "expression",
+            "named": true
+          },
           {
             "type": "statement",
             "named": true
@@ -5194,6 +5278,10 @@
         "required": false,
         "types": [
           {
+            "type": "expression",
+            "named": true
+          },
+          {
             "type": "preproc_if",
             "named": true
           },
@@ -5207,6 +5295,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "macro_specifier",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -5731,6 +5829,10 @@
           "named": true
         },
         {
+          "type": "string_literal",
+          "named": true
+        },
+        {
           "type": "true",
           "named": true
         },
@@ -6096,6 +6198,22 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "nested_requirement",
+    "named": true,
+    "fields": {
+      "constraint": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_logical_or_expression",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -6840,6 +6958,10 @@
         "types": [
           {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "initializer_list",
             "named": true
           },
           {
@@ -9551,6 +9673,10 @@
           "named": true
         },
         {
+          "type": "nested_requirement",
+          "named": true
+        },
+        {
           "type": "simple_requirement",
           "named": true
         },
@@ -9757,7 +9883,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "comma_expression",
@@ -10430,6 +10556,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "call_expression",
+          "named": true
+        },
         {
           "type": "optional_parameter_declaration",
           "named": true
@@ -11295,9 +11425,13 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "attribute_declaration",
+          "named": true
+        },
         {
           "type": "identifier",
           "named": true

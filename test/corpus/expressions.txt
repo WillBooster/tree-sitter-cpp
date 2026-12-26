@@ -1103,6 +1103,9 @@ void wrap(Args&&... args) {
 
 void f(T...) {}
 
+template <typename... Ts>
+auto wrap(Ts&&... values) { return Rows{{first}, {move(values), 1}...}; }
+
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -1309,7 +1312,36 @@ void f(T...) {}
         (variadic_parameter_declaration
           type: (type_identifier)
           declarator: (variadic_declarator))))
-    body: (compound_statement)))
+    body: (compound_statement))
+  (template_declaration
+    parameters: (template_parameter_list
+      (variadic_type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      type: (placeholder_type_specifier
+        (auto))
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (variadic_parameter_declaration
+            type: (type_identifier)
+            declarator: (reference_declarator
+              (variadic_declarator
+                (identifier))))))
+      body: (compound_statement
+        (return_statement
+          (compound_literal_expression
+            type: (type_identifier)
+            value: (initializer_list
+              (initializer_list
+                (identifier))
+              (parameter_pack_expansion
+                pattern: (initializer_list
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list
+                      (identifier)))
+                  (number_literal))))))))))
 
 ================================================================================
 Concatenated string literals

@@ -1666,6 +1666,11 @@ class TT {
   void func4() {}
 };
 
+void keep(auto&&... views [[maybe_unused]]);
+
+template <typename R, typename T, R (*call)(T), T (&rows)[3]>
+void each();
+
 --------------------------------------------------------------------------------
 
 (translation_unit
@@ -1727,7 +1732,48 @@ class TT {
             (function_declarator
               (identifier)
               (parameter_list))
-            (compound_statement)))))))
+            (compound_statement))))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (variadic_parameter_declaration
+          (placeholder_type_specifier
+            (auto))
+          (reference_declarator
+            (variadic_declarator
+              (identifier)
+              (attribute_declaration
+                (attribute
+                  (identifier)))))))))
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier))
+      (type_parameter_declaration
+        (type_identifier))
+      (parameter_declaration
+        (type_identifier)
+        (function_declarator
+          (parenthesized_declarator
+            (pointer_declarator
+              (identifier)))
+          (parameter_list
+            (parameter_declaration
+              (type_identifier)))))
+      (parameter_declaration
+        (type_identifier)
+        (array_declarator
+          (parenthesized_declarator
+            (reference_declarator
+              (identifier)))
+          (number_literal))))
+    (declaration
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list)))))
 
 ================================================================================
 Enums
@@ -4247,3 +4293,107 @@ struct Annotated {
         (compound_statement
           (preproc_ifdef
             (identifier)))))))
+
+================================================================================
+Macro calls in a class
+================================================================================
+
+class Panel {
+  PROPERTY(bool, Visible, change.raise, false);
+  MOCK_METHOD(int, size, (), (const, override));
+  ALIGNED(16) Buffer data_;
+  [[nodiscard]] INLINE(always) constexpr int width() const { return 1; }
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (class_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (type_descriptor
+            type: (primitive_type))
+          (identifier)
+          (field_expression
+            argument: (identifier)
+            field: (field_identifier))
+          (false)))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (type_descriptor
+            type: (primitive_type))
+          (identifier)
+          (parameter_list)
+          (argument_list
+            (type_qualifier)
+            (identifier))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (number_literal)))
+      (field_declaration
+        type: (type_identifier)
+        declarator: (field_identifier))
+      (attribute_declaration
+        (attribute
+          name: (identifier)))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (identifier)))
+      (function_definition
+        (storage_class_specifier)
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (field_identifier)
+          parameters: (parameter_list)
+          (type_qualifier))
+        body: (compound_statement
+          (return_statement
+            (number_literal)))))))
+
+================================================================================
+Macros around templates
+================================================================================
+
+template <typename T, ENABLE_IF(sizeof(T) == 2)>
+void store(T value);
+
+EXPORT template <typename T>
+class Holder {};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    parameters: (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (binary_expression
+            left: (sizeof_expression
+              value: (parenthesized_expression
+                (identifier)))
+            right: (number_literal)))))
+    (declaration
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list
+          (parameter_declaration
+            type: (type_identifier)
+            declarator: (identifier))))))
+  (macro_specifier)
+  (template_declaration
+    parameters: (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (class_specifier
+      name: (type_identifier)
+      body: (field_declaration_list))))
