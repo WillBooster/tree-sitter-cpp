@@ -85,7 +85,7 @@ static bool word_begins_macro_line_item(EmptyDirectives *directives, TSLexer *le
 static bool statement_follows_macro_name(EmptyDirectives *directives, TSLexer *lexer) {
     static const char *const statement_words[] = {"break", "case", "co_await", "co_return", "co_yield", "continue", "default",
         "delete", "do", "for", "goto", "if", "return", "switch", "throw", "try", "while"};
-    static const char *const type_words[] = {"__attribute__", "__declspec", "__typeof__", "alignas", "decltype", "typeof"};
+    static const char *const type_words[] = {"__typeof__", "alignas", "decltype", "typeof"};
     MacroLineFollower follower = {0};
     if (!read_macro_line_follower(directives, lexer, &follower) || follower.attributed) return false;
     if (!follower.name) return follower.first == '}' || at_eof(lexer) || (follower.first != '*' && punctuation_begins_statement(lexer));
