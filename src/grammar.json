@@ -35792,6 +35792,19 @@
                         },
                         {
                           "type": "PREC_DYNAMIC",
+                          "value": -4,
+                          "content": {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_property"
+                            },
+                            "named": true,
+                            "value": "parameter_declaration"
+                          }
+                        },
+                        {
+                          "type": "PREC_DYNAMIC",
                           "value": -3,
                           "content": {
                             "type": "ALIAS",
@@ -35921,6 +35934,19 @@
                                   },
                                   "named": true,
                                   "value": "macro_argument_tokens"
+                                },
+                                {
+                                  "type": "PREC_DYNAMIC",
+                                  "value": -4,
+                                  "content": {
+                                    "type": "ALIAS",
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "_property"
+                                    },
+                                    "named": true,
+                                    "value": "parameter_declaration"
+                                  }
                                 },
                                 {
                                   "type": "PREC_DYNAMIC",
@@ -36073,6 +36099,19 @@
                                             },
                                             "named": true,
                                             "value": "macro_argument_tokens"
+                                          },
+                                          {
+                                            "type": "PREC_DYNAMIC",
+                                            "value": -4,
+                                            "content": {
+                                              "type": "ALIAS",
+                                              "content": {
+                                                "type": "SYMBOL",
+                                                "name": "_property"
+                                              },
+                                              "named": true,
+                                              "value": "parameter_declaration"
+                                            }
                                           },
                                           {
                                             "type": "PREC_DYNAMIC",

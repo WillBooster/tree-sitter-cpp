@@ -1846,3 +1846,58 @@ void Node::update(int mode) {
             (identifier))))
       (expression_statement
         (identifier)))))
+
+================================================================================
+Macro lines whose first argument declares a variable
+================================================================================
+
+Status load(Reader& reader) {
+  ASSIGN_OR_RETURN(auto rows, reader.rows())
+  ASSIGN_OR_RETURN(List<int> sizes, sizesOf(rows))
+  return store(sizes);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (type_identifier)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (reference_declarator
+            (identifier)))))
+    (compound_statement
+      (call_expression
+        (identifier)
+        (argument_list
+          (parameter_declaration
+            (placeholder_type_specifier
+              (auto))
+            (identifier))
+          (call_expression
+            (field_expression
+              (identifier)
+              (field_identifier))
+            (argument_list))))
+      (call_expression
+        (identifier)
+        (argument_list
+          (parameter_declaration
+            (template_type
+              (type_identifier)
+              (template_argument_list
+                (type_descriptor
+                  (primitive_type))))
+            (identifier))
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier)))))
+      (return_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)))))))

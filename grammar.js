@@ -1509,6 +1509,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               choice(
                 alias($._macro_argument_words, sym('macro_argument_tokens')),
                 alias($._macro_property_words, sym('macro_argument_tokens')),
+                prec.dynamic(-4, alias($._property, $.parameter_declaration)),
                 prec.dynamic(-3, alias($._macro_argument_keyword, sym('macro_argument_tokens'))),
                 prec.dynamic(-2, choice($.type_descriptor, $.parameter_list)),
                 alias($._macro_qualifier_list, $.argument_list),
