@@ -3183,7 +3183,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _lambda_macro_name: ($) => field('name', $.identifier),
       _lambda_execution_space: ($) => field('name', alias(sym('_execution_space_name'), $.identifier)),
       // `MACRO(x) {` is a macro call or a macro and the lambda's parameters. Names and calls alone are arguments, as in
-      // `[&] REQUIRES(mutex) {}`; whatever else can declare parameters does, as in `[=] __device__(T &x) {}`.
+      // `[&] REQUIRES(mutex) {}`; whatever else can declare parameters does, as in `[=] HOST_DEVICE (T &x) {}`.
       _lambda_macro_call: ($) =>
         choice(
           prec.dynamic(10, seq($._lambda_macro_name, field('arguments', alias($._name_arguments, $.argument_list)))),
