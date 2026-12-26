@@ -1918,12 +1918,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _macro_typed_field_declaration: ($) =>
         seq(
           field('type', alias($._leading_macro_call_expression, $.call_expression)),
-          commaSep1(
-            seq(
-              field('declarator', $._field_declarator),
-              optional(seq('=', field('default_value', $._initializer_value)))
-            )
-          ),
+          commaSep1($._field_declaration_item),
+          optional($.attribute_specifier),
           ';'
         ),
 
@@ -1958,32 +1954,28 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       bitfield_clause: ($) => seq(':', $._constant_expression),
 
       field_declaration: ($) =>
-        seq(
-          $._declaration_specifiers,
-          commaSep(
-            choice(
-              $.bitfield_clause,
-              seq(
-                field('declarator', $._field_declarator),
-                field('default_value', alias($._nonempty_braced_initializer, $.initializer_list))
-              ),
-              prec.dynamic(
-                3,
-                seq(
-                  field('declarator', sym('_method_object_declarator')),
-                  optional($.bitfield_clause),
-                  field('default_value', $.initializer_list)
-                )
-              ),
-              seq(
-                field('declarator', $._field_declarator),
-                optional($.bitfield_clause),
-                optional(seq('=', field('default_value', $._initializer_value)))
-              )
+        seq($._declaration_specifiers, commaSep($._field_declaration_item), optional($.attribute_specifier), ';'),
+
+      _field_declaration_item: ($) =>
+        choice(
+          $.bitfield_clause,
+          seq(
+            field('declarator', $._field_declarator),
+            field('default_value', alias($._nonempty_braced_initializer, $.initializer_list))
+          ),
+          prec.dynamic(
+            3,
+            seq(
+              field('declarator', sym('_method_object_declarator')),
+              optional($.bitfield_clause),
+              field('default_value', $.initializer_list)
             )
           ),
-          optional($.attribute_specifier),
-          ';'
+          seq(
+            field('declarator', $._field_declarator),
+            optional($.bitfield_clause),
+            optional(seq('=', field('default_value', $._initializer_value)))
+          )
         ),
 
       ...singleItemConditionals('method_specifier', () => sym('storage_class_specifier')),

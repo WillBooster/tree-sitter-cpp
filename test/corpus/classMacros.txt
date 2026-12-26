@@ -231,6 +231,7 @@ struct Gate {
   DECLARE_X(const Value &)
   DECLARE_Y(b);
   ARRAY(Item *) items, *last;
+  ENUM(Kind) kind : 8, state{0};
   LRESULT CALLBACK handle(HWND window);
   DEPRECATED("old") explicit operator bool() const;
   DEPRECATED("old") typedef Item Entry;
@@ -305,6 +306,17 @@ void finish();
         declarator: (field_identifier)
         declarator: (pointer_declarator
           declarator: (field_identifier)))
+      (field_declaration
+        type: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)))
+        declarator: (field_identifier)
+        (bitfield_clause
+          (number_literal))
+        declarator: (field_identifier)
+        default_value: (initializer_list
+          (number_literal)))
       (field_declaration
         type: (type_identifier)
         (macro_specifier
