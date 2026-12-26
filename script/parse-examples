@@ -24,6 +24,8 @@ clone() {
   fi
   git -C "$dir" remote remove origin 2> /dev/null || true
   git -C "$dir" remote add origin "$url"
+  # Lets sparse-checkout fetch files that a line below adds to an existing clone.
+  git -C "$dir" config remote.origin.promisor true
   if (($#)); then
     git -C "$dir" sparse-checkout set --no-cone "$@"
   else
@@ -58,7 +60,7 @@ clone arrayfire https://github.com/arrayfire/arrayfire b11d7007980bee208f8e1c89d
 # A Qt application. Its Objective-C++ headers are left out.
 clone obs-studio https://github.com/obsproject/obs-studio d6101e1a8a38447f10eddc434c30f347ea827452 /frontend '!/frontend/utility/OBSSparkle.hpp' '!/frontend/utility/OBSUpdateDelegate.h' # GPL-2.0
 # A game engine application with its own reflection macros.
-clone godot https://github.com/godotengine/godot 5ba7e0ac415f3c73859c42241a0c4c174f7d29a1 /core/object /scene/main /drivers/gles3/storage/render_scene_buffers_gles3.cpp /thirdparty/tinyexr/tinyexr.h # MIT and BSD-3-Clause
+clone godot https://github.com/godotengine/godot 5ba7e0ac415f3c73859c42241a0c4c174f7d29a1 /core/object /scene/main /scene/resources/text_paragraph.cpp /drivers/gles3/storage/render_scene_buffers_gles3.cpp /thirdparty/tinyexr/tinyexr.h # MIT and BSD-3-Clause
 # A Windows application in MSVC style with C++/WinRT.
 clone terminal https://github.com/microsoft/terminal 69aede5a3f336606336cb0bbee758559a2680221 /src/cascadia/TerminalApp # MIT
 # C++20 coroutines.
@@ -95,7 +97,7 @@ clone vtk https://github.com/Kitware/VTK 4591af0eb4c1549b77a59de95d79f21d43834cc
 clone kodi https://github.com/xbmc/xbmc f991faa072ff2fd0d2387425bfbdb413647bbd0e /xbmc/cores/AudioEngine/Utils/AEPackIEC61937.cpp /xbmc/filesystem/FileFactory.cpp # GPL-2.0-or-later
 # Allocation of a parenthesized type-id.
 clone electric https://github.com/levush/electric a0309e536f904a6226748845966c866725ffa8f4 /src/sim/simspice.cpp # GPL-2.0
-clone occt https://github.com/Open-Cascade-SAS/OCCT bac8398664193b20ae1c9d19f9fa7807b725ce0f /src/ModelingAlgorithms/TKBool/BRepFill/BRepFill_Pipe.cxx # LGPL-2.1
+clone occt https://github.com/Open-Cascade-SAS/OCCT bac8398664193b20ae1c9d19f9fa7807b725ce0f /src/ModelingAlgorithms/TKBool/BRepFill/BRepFill_Pipe.cxx /src/ModelingData/TKBRep/BRepTools/BRepTools_Debug.cxx # LGPL-2.1
 clone aliyun-pds https://github.com/aliyun/aliyun-pds-cpp-sdk-wrapper 2029adae2c7e385d4e17389fd0a0ed8b003cd4aa /sdk/src/MetaUserTag.cc # Apache-2.0
 clone jdk17u https://github.com/openjdk/jdk17u fc0500fdcd9a31d4c7292a2fc98a5e68ade21e4a /src/hotspot/share/services/virtualMemoryTracker.cpp # GPL-2.0
 # C++26 pack indexing.
@@ -128,6 +130,10 @@ clone onetbb https://github.com/uxlfoundation/oneTBB 13dc34667c6ab1ea12911bf65d3
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 clone superstring https://github.com/atom/superstring 6732087fac04cd68d14e93d4f83f246879200ab5 /src/core/marker-index.h # MIT
 clone tree-sitter https://github.com/tree-sitter/tree-sitter 8a15da90fb0852149ad24a7895810436416f4f27 /src/compiler/rule.cc # MIT
+clone libtorch https://github.com/pytorch/pytorch 2e55776e34908ec5bf46aab85e63980afbff6da2 /torch/csrc/xpu/Module.cpp /torch/csrc/xpu/Event.cpp # BSD-3-Clause
+clone qtdeclarative https://github.com/qt/qtdeclarative 813ad5f45f0a48cb9d2bc659fb5a25a1ca18ccc5 /src/quick/items/qquickscreen_p.h /src/quick/items/qquicktextdocument.h # LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+clone chromium https://github.com/chromium/chromium e4b81d5c1c04488673bb4217c49c993da8694d40 /media/gpu/windows/d3d12_video_encoder_wrapper.cc /media/gpu/windows/d3d12_video_encode_av1_delegate.cc # BSD-3-Clause
+clone arrow https://github.com/apache/arrow d636e11ec504f03fd25cafaae11fbb883b9956ac /cpp/examples /cpp/src/arrow/dataset # Apache-2.0
 clone cccl https://github.com/NVIDIA/cccl c84e972e8d26758ef9917739a9d4ed78f5ac197d /libcudacxx/include/cuda/std/__iterator/permutable.h /libcudacxx/include/cuda/std/__tuple_dir/tuple_like.h # Apache-2.0 WITH LLVM-exception
 
 files=$(mktemp)

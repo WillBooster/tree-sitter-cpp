@@ -61,6 +61,7 @@ enum TokenType {
     MEMBER_MACRO_TYPE_NAME,
     BLOCK_MACRO_CALL_NAME,
     GUARDED_ARM_END,
+    BLOCK_MACRO_NAME,
     TOKEN_COUNT
 };
 
@@ -484,7 +485,10 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
         lexer->result_symbol = DECLARATION_MARKER_NAME;
         return !line_end && followed_by_marked_declarator(scanner, lexer);
     }
-    return valid_symbols[DECLARATOR_MACRO_NAME] && scan_declarator_continuation(scanner, lexer, newline);
+    if (valid_symbols[DECLARATOR_MACRO_NAME]) return scan_declarator_continuation(scanner, lexer, newline);
+    lexer->result_symbol = BLOCK_MACRO_NAME;
+    // A single letter is a template parameter, as in `T` above `copy(value);`.
+    return valid_symbols[BLOCK_MACRO_NAME] && newline && line_end && name.length > 1 && statement_follows_macro_name(&scanner->directives, lexer);
 }
 
 static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline) {
@@ -662,7 +666,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 50, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 51, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
         valid_symbols[ANNOTATION_CLOSE] || valid_symbols[MACRO_DECLARATION_BOUNDARY] ||

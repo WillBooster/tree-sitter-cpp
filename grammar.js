@@ -173,6 +173,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_member_macro_type_name'),
       sym('_block_macro_call_name'),
       sym('_guarded_arm_end'),
+      sym('_block_macro_name'),
     ],
 
     // The scanner picks other tokens, such as the start of a function attribute, by what the state accepts, so states
@@ -180,6 +181,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     mergeableExternals: (_, original) => [...original, sym('_preproc_include'), sym('_preproc_define')],
 
     conflicts: ($, original) => [
+      [sym('call_expression'), sym('_macro_argument_words')],
+      [sym('concatenated_string'), sym('_property_attribute')],
+      [sym('_property_attribute'), sym('_logical_or_expression')],
       [sym('_method_body_split_pointer'), sym('_pointer_head')],
       [sym('_pointer_head'), sym('_abstract_pointer_head')],
       [sym('_function_body_split_pointer'), sym('_pointer_head')],
@@ -700,6 +704,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.consteval_block_declaration,
           alias($._macro_block_statement, $.expression_statement),
           alias($._block_macro_line, $.call_expression),
+          alias($._block_macro_name_line, $.expression_statement),
           alias($._annotated_declaration, $.declaration)
         ),
 
@@ -1479,10 +1484,21 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       // The scanner cannot tell a sole all-caps call on its own line in a braced argument from a macro line of a block.
-      _macro_line_list: ($) => prec(1, seq('{', alias($._block_macro_line, $.call_expression), '}')),
+      _macro_line_list: ($) =>
+        prec(
+          1,
+          seq(
+            '{',
+            choice(alias($._block_macro_line, $.call_expression), alias(sym('_block_macro_name'), $.identifier)),
+            '}'
+          )
+        ),
 
       _standalone_macro_line: ($) => macroLine($, '_standalone_macro_call_name'),
       _block_macro_line: ($) => macroLine($, '_block_macro_call_name'),
+      // A macro without arguments alone on its line, as in `THREAD_GUARD` before `return value;`.
+      // Outweighed by the class body of `struct API Kind { FOREIGN(Widget) ELEMENT };`, whose macro calls cost 40.
+      _block_macro_name_line: ($) => prec.dynamic(-50, alias(sym('_block_macro_name'), $.identifier)),
 
       // Prefer an ordinary expression when a macro operand also parses as a type or a lone keyword.
       _macro_argument_list: ($) =>
@@ -1493,6 +1509,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               $,
               choice(
                 alias($._macro_argument_words, sym('macro_argument_tokens')),
+                alias($._macro_property_words, sym('macro_argument_tokens')),
+                prec.dynamic(-4, alias($._property, $.parameter_declaration)),
                 prec.dynamic(-3, alias($._macro_argument_keyword, sym('macro_argument_tokens'))),
                 prec.dynamic(-2, choice($.type_descriptor, $.parameter_list)),
                 alias($._macro_qualifier_list, $.argument_list),
@@ -1516,11 +1534,35 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _macro_argument_keyword: ($) =>
         choice($.type_qualifier, $.storage_class_specifier, 'class', 'struct', 'enum', 'union', 'alignas'),
 
+      // The operand of `Q_PROPERTY(QList<int> sizes READ sizes)`, whose type is more than a word.
+      _macro_property_words: ($) =>
+        prec.dynamic(
+          -1,
+          prec.right(seq(alias($._property, $.parameter_declaration), $.identifier, repeat($._property_attribute)))
+        ),
+      _property_attribute: ($) => choice($.identifier, $.call_expression, $.number_literal, $.true, $.false),
+      _property: ($) =>
+        seq(
+          repeat($._new_type_qualifier),
+          field('type', $.type_specifier),
+          repeat($._new_type_qualifier),
+          field('declarator', $._property_declarator)
+        ),
+      // Without macros after `*`, since a list of words could end after each of them.
+      _property_declarator: ($) =>
+        choice(
+          $.identifier,
+          alias($._property_pointer, $.pointer_declarator),
+          alias($._property_reference, $.reference_declarator)
+        ),
+      _property_pointer: ($) => seq($._abstract_pointer_head, field('declarator', $._property_declarator)),
+      _property_reference: ($) => seq($._reference_head, $._property_declarator),
       _macro_argument_words: ($) =>
         prec.right(
           seq(
             choice($.identifier, $.primitive_type),
-            repeat1(choice($.identifier, $.primitive_type, $.true, $.false)),
+            choice($.identifier, $.primitive_type, $.true, $.false),
+            repeat(choice($._property_attribute, $.primitive_type)),
             optional($.string_literal)
           )
         ),
@@ -2610,7 +2652,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       case_statement: (_, original = missingOriginalRule()) => cppCaseValues(original),
       _case_statement_item: ($, original = missingOriginalRule()) =>
-        choice(original, prec.dynamic(1, alias($._block_macro_line, $.call_expression))),
+        choice(
+          original,
+          prec.dynamic(1, alias($._block_macro_line, $.call_expression)),
+          alias($._block_macro_name_line, $.expression_statement)
+        ),
       _single_case_statement: (_, original = missingOriginalRule()) => cppCaseValues(original),
 
       _unlabeled_non_case_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),

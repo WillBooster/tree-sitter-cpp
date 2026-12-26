@@ -14,6 +14,10 @@ typedef struct {
     bool upper, lower, ends_in_declaration_marker;
 } AsciiWord;
 
+/// Whether `word` is one of the sorted array `words`.
+#define ASCII_WORD_IN(word, words) \
+    ((word)->length < sizeof((word)->start) && function_macro_word_in((word)->start, words, sizeof(words) / sizeof(*(words))))
+
 static bool ascii_word_is(const AsciiWord *word, const char *text);
 static bool signature_suffix_word(const AsciiWord *word);
 static bool annotation_follower_rejected(const char *word);
@@ -28,7 +32,7 @@ static bool signature_suffix_word(const AsciiWord *word) {
 
 static bool continues_macro_call(const AsciiWord *word) {
     static const char *const words[] = {"and", "and_eq", "bitand", "bitor", "final", "noexcept", "not_eq", "or", "or_eq", "override", "requires", "xor", "xor_eq"};
-    return word->length < sizeof(word->start) && function_macro_word_in(word->start, words, sizeof(words) / sizeof(*words));
+    return ASCII_WORD_IN(word, words);
 }
 
 static bool ascii_word_is(const AsciiWord *word, const char *text) {
