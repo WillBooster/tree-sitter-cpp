@@ -4518,7 +4518,9 @@ function annotated($, suffix) {
 function mergeRules(grammar, replacements) {
   for (const name of Object.keys(replacements)) delete grammar.rules[name];
   for (const [name, rule] of Object.entries(grammar.rules)) grammar.rules[name] = replaceSymbols(rule, replacements);
-  const conflicts = grammar.conflicts.map((names) => [...new Set(names.map((name) => replacements[name] ?? name))]);
+  const conflicts = grammar.conflicts.map((names) =>
+    [...new Set(names.map((name) => replacements[name] ?? name))].toSorted()
+  );
   grammar.conflicts = uniqueByContent(conflicts);
   grammar.supertypes = grammar.supertypes.filter((name) => !(name in replacements));
 }
