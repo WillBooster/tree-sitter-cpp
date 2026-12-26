@@ -176,11 +176,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
-      [sym('template_type'), sym('template_method')],
-      [sym('_field_declarator'), sym('attributed_field_declarator'), sym('type_specifier'), sym('macro_specifier')],
-      [sym('_field_declarator'), sym('type_specifier'), sym('typeof_specifier')],
-      [sym('_field_declarator'), sym('attributed_field_declarator'), sym('type_specifier')],
-      [sym('_field_declarator'), sym('type_specifier')],
+      [sym('_field_declaration_list_item'), sym('_macro_typed_field_declaration')],
       [sym('type_specifier'), sym('_statement_macro_call'), sym('_logical_or_expression')],
       [sym('_statement_macro_call'), sym('_logical_or_expression')],
       [sym('type_specifier'), sym('_catch_all_macro'), sym('_statement_macro_call'), sym('_logical_or_expression')],
@@ -1803,12 +1799,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(original, $.parameter_pack_expansion, alias($._macro_prefixed_string, $.concatenated_string)),
 
       _macro_prefixed_string: ($) =>
-        prec.right(
-          seq(
-            $.call_expression,
-            stringComponent($),
-            repeat(
-              choice(contextualIdentifier($), stringComponent($), alias($._macro_attribute_call, $.call_expression))
+        // Below the flat concatenation of `"a" B(1) C(2) "d"`, whose strings would otherwise name the last call.
+        prec.dynamic(
+          -10,
+          prec.right(
+            seq(
+              $.call_expression,
+              stringComponent($),
+              repeat(
+                choice(contextualIdentifier($), stringComponent($), alias($._macro_attribute_call, $.call_expression))
+              )
             )
           )
         ),
@@ -1908,11 +1908,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           prec.dynamic(-12, seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end'))),
           prec.dynamic(
             -40,
-            seq(
-              repeat($.attribute_declaration),
-              alias($._leading_macro_call_expression, $.call_expression),
-              choice(';', $.field_declaration, alias($.inline_method_definition, $.function_definition))
-            )
+            seq(repeat($.attribute_declaration), alias($._leading_macro_call_expression, $.call_expression))
           ),
           // Outweighs the call beside a declaration of the type `items` without a declarator.
           prec.dynamic(-30, alias($._macro_typed_field_declaration, $.field_declaration))

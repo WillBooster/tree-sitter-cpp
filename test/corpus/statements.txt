@@ -1529,6 +1529,7 @@ void f() {
   if CONSTEXPR17 (sizeof(int) == 4) g();
   TRACE(log() << "size"; print(size););
   print(file, TEXT(failed) "%s", name);
+  print("a" WIDTH(1) WIDTH(2) "d");
   TRACE(for (int i = 0; i < n; i++) if (a[i]) print(i));
   try {
   }
@@ -1596,6 +1597,23 @@ void f() {
               (string_literal
                 (string_content)))
             (identifier))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (concatenated_string
+              (string_literal
+                (string_content))
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (number_literal)))
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list
+                  (number_literal)))
+              (string_literal
+                (string_content))))))
       (expression_statement
         (call_expression
           function: (identifier)

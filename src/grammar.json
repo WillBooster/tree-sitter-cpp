@@ -16159,28 +16159,6 @@
                 },
                 "named": true,
                 "value": "call_expression"
-              },
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": ";"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "field_declaration"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "inline_method_definition"
-                    },
-                    "named": true,
-                    "value": "function_definition"
-                  }
-                ]
               }
             ]
           }
@@ -40267,120 +40245,124 @@
       }
     },
     "_macro_prefixed_string": {
-      "type": "PREC_RIGHT",
-      "value": 0,
+      "type": "PREC_DYNAMIC",
+      "value": -10,
       "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "call_expression"
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "string_literal"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "raw_string_literal"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_suffixed_string"
-                },
-                "named": true,
-                "value": "user_defined_literal"
-              }
-            ]
-          },
-          {
-            "type": "REPEAT",
-            "content": {
+        "type": "PREC_RIGHT",
+        "value": 0,
+        "content": {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "call_expression"
+            },
+            {
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "identifier"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "STRING",
-                            "value": "va_arg"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "__builtin_va_arg"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "typeof"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "typeof_unqual"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "__typeof_unqual"
-                          },
-                          {
-                            "type": "STRING",
-                            "value": "__typeof_unqual__"
-                          }
-                        ]
-                      },
-                      "named": true,
-                      "value": "identifier"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "string_literal"
                 },
                 {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "string_literal"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "raw_string_literal"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_suffixed_string"
-                      },
-                      "named": true,
-                      "value": "user_defined_literal"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "raw_string_literal"
                 },
                 {
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_macro_attribute_call"
+                    "name": "_suffixed_string"
                   },
                   "named": true,
-                  "value": "call_expression"
+                  "value": "user_defined_literal"
                 }
               ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "identifier"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "va_arg"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "__builtin_va_arg"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "typeof"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "typeof_unqual"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "__typeof_unqual"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "__typeof_unqual__"
+                            }
+                          ]
+                        },
+                        "named": true,
+                        "value": "identifier"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "string_literal"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "raw_string_literal"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_suffixed_string"
+                        },
+                        "named": true,
+                        "value": "user_defined_literal"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_macro_attribute_call"
+                    },
+                    "named": true,
+                    "value": "call_expression"
+                  }
+                ]
+              }
             }
-          }
-        ]
+          ]
+        }
       }
     },
     "_constructor_initializers": {
@@ -60972,28 +60954,8 @@
   ],
   "conflicts": [
     [
-      "template_type",
-      "template_method"
-    ],
-    [
-      "_field_declarator",
-      "attributed_field_declarator",
-      "type_specifier",
-      "macro_specifier"
-    ],
-    [
-      "_field_declarator",
-      "type_specifier",
-      "typeof_specifier"
-    ],
-    [
-      "_field_declarator",
-      "attributed_field_declarator",
-      "type_specifier"
-    ],
-    [
-      "_field_declarator",
-      "type_specifier"
+      "_field_declaration_list_item",
+      "_macro_typed_field_declaration"
     ],
     [
       "type_specifier",

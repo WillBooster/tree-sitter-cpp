@@ -231,6 +231,9 @@ struct Gate {
   DECLARE_X(const Value &)
   DECLARE_Y(b);
   ARRAY(Item *) items, *last;
+  LRESULT CALLBACK handle(HWND window);
+  DEPRECATED("old") explicit operator bool() const;
+  DEPRECATED("old") typedef Item Entry;
   Gate()
     REQUIRES(mu) {}
   virtual void check() REQUIRES(mu)
@@ -302,6 +305,36 @@ void finish();
         declarator: (field_identifier)
         declarator: (pointer_declarator
           declarator: (field_identifier)))
+      (field_declaration
+        type: (type_identifier)
+        (macro_specifier
+          name: (identifier))
+        declarator: (function_declarator
+          declarator: (field_identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier)
+              declarator: (identifier)))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (string_literal
+            (string_content))))
+      (declaration
+        (explicit_function_specifier)
+        declarator: (operator_cast
+          type: (primitive_type)
+          declarator: (abstract_function_declarator
+            parameters: (parameter_list)
+            (type_qualifier))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (string_literal
+            (string_content))))
+      (type_definition
+        type: (type_identifier)
+        declarator: (type_identifier))
       (function_definition
         declarator: (function_declarator
           declarator: (identifier)
