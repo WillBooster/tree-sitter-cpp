@@ -181,6 +181,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     mergeableExternals: (_, original) => [...original, sym('_preproc_include'), sym('_preproc_define')],
 
     conflicts: ($, original) => [
+      [sym('concatenated_string'), sym('_macro_property_words')],
+      [sym('_macro_property_words'), sym('_logical_or_expression')],
       [sym('_method_body_split_pointer'), sym('_pointer_head')],
       [sym('_pointer_head'), sym('_abstract_pointer_head')],
       [sym('_function_body_split_pointer'), sym('_pointer_head')],
@@ -1504,6 +1506,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               $,
               choice(
                 alias($._macro_argument_words, sym('macro_argument_tokens')),
+                alias($._macro_property_words, sym('macro_argument_tokens')),
                 prec.dynamic(-3, alias($._macro_argument_keyword, sym('macro_argument_tokens'))),
                 prec.dynamic(-2, choice($.type_descriptor, $.parameter_list)),
                 alias($._macro_qualifier_list, $.argument_list),
@@ -1527,6 +1530,18 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _macro_argument_keyword: ($) =>
         choice($.type_qualifier, $.storage_class_specifier, 'class', 'struct', 'enum', 'union', 'alignas'),
 
+      // The operand of `Q_PROPERTY(QList<int> sizes READ sizes)`, whose type is more than a word.
+      _macro_property_words: ($) =>
+        prec.dynamic(
+          -1,
+          prec.right(
+            seq(
+              alias($._declared_argument, $.parameter_declaration),
+              $.identifier,
+              repeat(choice($.identifier, $.call_expression, $.number_literal, $.true, $.false))
+            )
+          )
+        ),
       _macro_argument_words: ($) =>
         prec.right(
           seq(

@@ -35778,6 +35778,15 @@
                           "value": "macro_argument_tokens"
                         },
                         {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_macro_property_words"
+                          },
+                          "named": true,
+                          "value": "macro_argument_tokens"
+                        },
+                        {
                           "type": "PREC_DYNAMIC",
                           "value": -3,
                           "content": {
@@ -35896,6 +35905,15 @@
                                   "content": {
                                     "type": "SYMBOL",
                                     "name": "_macro_argument_words"
+                                  },
+                                  "named": true,
+                                  "value": "macro_argument_tokens"
+                                },
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "_macro_property_words"
                                   },
                                   "named": true,
                                   "value": "macro_argument_tokens"
@@ -36039,6 +36057,15 @@
                                             "content": {
                                               "type": "SYMBOL",
                                               "name": "_macro_argument_words"
+                                            },
+                                            "named": true,
+                                            "value": "macro_argument_tokens"
+                                          },
+                                          {
+                                            "type": "ALIAS",
+                                            "content": {
+                                              "type": "SYMBOL",
+                                              "name": "_macro_property_words"
                                             },
                                             "named": true,
                                             "value": "macro_argument_tokens"
@@ -36274,6 +36301,60 @@
           "value": "alignas"
         }
       ]
+    },
+    "_macro_property_words": {
+      "type": "PREC_DYNAMIC",
+      "value": -1,
+      "content": {
+        "type": "PREC_RIGHT",
+        "value": 0,
+        "content": {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_declared_argument"
+              },
+              "named": true,
+              "value": "parameter_declaration"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "identifier"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "identifier"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "call_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "number_literal"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "true"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "false"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
     },
     "_macro_argument_words": {
       "type": "PREC_RIGHT",
@@ -59158,6 +59239,14 @@
     }
   ],
   "conflicts": [
+    [
+      "concatenated_string",
+      "_macro_property_words"
+    ],
+    [
+      "_macro_property_words",
+      "_logical_or_expression"
+    ],
     [
       "_method_body_split_pointer",
       "_pointer_head"
