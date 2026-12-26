@@ -17,6 +17,9 @@ static bool skip_macro_directive(EmptyDirectives *directives, TSLexer *lexer);
 static bool skip_follower_attribute(EmptyDirectives *directives, TSLexer *lexer, int32_t delimiter);
 static bool follower_begins_macro_line_item(EmptyDirectives *directives, TSLexer *lexer, const MacroLineFollower *follower, bool in_block);
 static bool punctuation_begins_statement(TSLexer *lexer);
+static bool statement_follows_macro_name(EmptyDirectives *directives, TSLexer *lexer);
+static bool operand_begins_expression(EmptyDirectives *directives, TSLexer *lexer);
+static bool initializes_declarator(EmptyDirectives *directives, TSLexer *lexer);
 static bool word_begins_macro_line_item(EmptyDirectives *directives, TSLexer *lexer, const AsciiWord *word, int32_t first);
 
 static bool read_macro_line_follower(EmptyDirectives *directives, TSLexer *lexer, MacroLineFollower *follower) {
@@ -76,6 +79,72 @@ static bool word_begins_macro_line_item(EmptyDirectives *directives, TSLexer *le
     if (lexer->lookahead == '(') return true;
     AsciiWord declarator = {0};
     return !newline && scan_ascii_word(lexer, &declarator) && declarator.lower && !signature_suffix_word(&declarator);
+}
+
+/// Whether what follows a macro name alone on its line is no declaration, whose type or specifier the macro could be, as in
+/// `LOCAL_CONSTEXPR` before `bool found = true;`.
+static bool statement_follows_macro_name(EmptyDirectives *directives, TSLexer *lexer) {
+    static const char *const statement_words[] = {"break", "case", "co_await", "co_return", "co_yield",
+        "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "for", "goto", "if", "reinterpret_cast", "return",
+        "static_cast", "switch", "throw", "try", "using", "while"};
+    static const char *const type_words[] = {"__typeof__", "alignas", "decltype", "typeof"};
+    // A specifier cannot reach into a conditional group.
+    if (lexer->lookahead == '#') return true;
+    MacroLineFollower follower = {0};
+    if (!read_macro_line_follower(directives, lexer, &follower) || follower.attributed) return false;
+    if (!follower.name) return follower.first == '}' || at_eof(lexer) || (follower.first != '*' && punctuation_begins_statement(lexer));
+    if (ASCII_WORD_IN(&follower.word, statement_words)) return true;
+    if (ASCII_WORD_IN(&follower.word, type_words)) return false;
+    if (follower.word.lower || !follower.word.upper) return operand_begins_expression(directives, lexer);
+    bool newline = false;
+    return skip_cpp_trivia(lexer, &newline, directives, NULL) && (newline || operand_begins_expression(directives, lexer));
+}
+
+/// Looks past the rest of a qualified name for an operator that no declaration has after its type.
+static bool operand_begins_expression(EmptyDirectives *directives, TSLexer *lexer) {
+    bool qualified = false;
+    for (;;) {
+        bool newline = false;
+        AsciiWord word = {0};
+        if (!skip_cpp_trivia(lexer, &newline, directives, NULL)) return false;
+        if (lexer->lookahead != ':') break;
+        lexer->advance(lexer, false);
+        if (lexer->lookahead != ':') return false;
+        lexer->advance(lexer, false);
+        if (!skip_cpp_trivia(lexer, &newline, directives, NULL) || !scan_ascii_word(lexer, &word)) return false;
+        qualified = true;
+    }
+    int32_t c = lexer->lookahead;
+    if (!qualified && (c == '=' || c == '[')) return !initializes_declarator(directives, lexer);
+    if (c == '<' || c == '&' || c == '*') {
+        lexer->advance(lexer, false);
+        return lexer->lookahead == '=' || (c == '<' && lexer->lookahead == '<');
+    }
+    switch (c) {
+        case '(': case '[': case '=': case '.': case '-': case '+': case '%': case '|': case '^': return true;
+        default: return false;
+    }
+}
+
+/// Whether the rest of `limits[2] = {};` or `limits = {};` shows that a type stands on the line above, as clang-format breaks
+/// a long one. Reads subscripts only to the end of the line, so that repeated unclosed ones take linear time.
+static bool initializes_declarator(EmptyDirectives *directives, TSLexer *lexer) {
+    bool newline = false;
+    bool array = lexer->lookahead == '[';
+    while (lexer->lookahead == '[') {
+        unsigned depth = 0;
+        do {
+            if (at_eof(lexer) || lexer->lookahead == '\n' || lexer->lookahead == '\r') return false;
+            if (lexer->lookahead == '[') depth++;
+            if (lexer->lookahead == ']') depth--;
+            lexer->advance(lexer, false);
+        } while (depth);
+        if (!skip_cpp_trivia(lexer, &newline, directives, NULL)) return false;
+    }
+    if (array && lexer->lookahead == ';') return true;
+    if (lexer->lookahead != '=') return false;
+    lexer->advance(lexer, false);
+    return skip_cpp_trivia(lexer, &newline, directives, NULL) && lexer->lookahead == '{';
 }
 
 #endif
