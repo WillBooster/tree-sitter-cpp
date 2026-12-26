@@ -176,21 +176,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
-      [sym('comma_expression'), sym('_nonempty_argument_list')],
-      [
-        sym('type_specifier'),
-        sym('_macro_attribute_call'),
-        sym('_catch_all_macro'),
-        sym('_statement_macro_call'),
-        sym('_logical_or_expression'),
-      ],
+      [sym('template_type'), sym('template_method')],
+      [sym('_field_declarator'), sym('attributed_field_declarator'), sym('type_specifier'), sym('macro_specifier')],
+      [sym('_field_declarator'), sym('type_specifier'), sym('typeof_specifier')],
+      [sym('_field_declarator'), sym('attributed_field_declarator'), sym('type_specifier')],
+      [sym('_field_declarator'), sym('type_specifier')],
       [sym('type_specifier'), sym('_statement_macro_call'), sym('_logical_or_expression')],
       [sym('_statement_macro_call'), sym('_logical_or_expression')],
       [sym('type_specifier'), sym('_catch_all_macro'), sym('_statement_macro_call'), sym('_logical_or_expression')],
       [sym('_member_macro_call'), sym('_catch_all_macro'), sym('_enclosing_class_name')],
       [sym('_top_level_item'), sym('type_specifier'), sym('macro_specifier')],
       [sym('_macro_qualifier_list'), sym('expression_keyword_parameter')],
-      [sym('type_specifier'), sym('_macro_attribute_call'), sym('_catch_all_macro'), sym('_logical_or_expression')],
       [sym('_declaration_modifiers'), sym('_field_declaration_list_item'), sym('using_declaration')],
       [
         sym('_declaration_modifiers'),
@@ -198,7 +194,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         sym('friend_declaration'),
         sym('using_declaration'),
       ],
-      [sym('type_specifier'), sym('_catch_all_macro'), sym('_logical_or_expression')],
       [
         sym('_declarator'),
         sym('type_specifier'),
@@ -311,8 +306,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_method_body_object_pointer')],
       [sym('_method_body_object_member_pointer')],
       [sym('_method_body_pointer')],
-      [$._macro_attribute_call, $._logical_or_expression],
-      [$.type_specifier, $._macro_attribute_call, $._logical_or_expression],
       [$.concatenated_string, $._macro_attribute_call],
       [sym('_function_object_declarator'), sym('_function_body_object_attributed')],
       [sym('_method_object_declarator'), sym('_method_body_object_attributed')],
@@ -327,7 +320,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier, $.macro_type_specifier],
       [$.macro_specifier, sym('_method_body_name')],
       [$._declaration_specifiers, $._macro_typed_method_signature, $._constructor_specifiers],
-      [$._declarator, $.type_specifier, $.macro_specifier, $._enclosing_class_name, $._logical_or_expression],
       [$._declarator, $.macro_specifier, $._enclosing_class_name],
       [$._method_macro_return_type, $._enclosing_class_name],
       [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier, $._enclosing_class_name],
@@ -338,7 +330,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._class_declaration_item],
       [$._ambiguous_macro_suffix],
       [$.argument_list, $._object_annotation_call],
-      [$._member_macro_call, $._enclosing_class_name],
       [$.macro_specifier, $._calling_convention_marker],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
@@ -387,7 +378,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ],
       [$.declaration, $._statement_declaration],
       [$._sized_type_identifier, $._enum_base_clause],
-      [$._dependent_class_name, $.type_requirement],
       [$._non_pack_unnamed_parameter, $._non_pack_sized_type],
       [$._statement_declaration_modifiers, $._declaration_specifiers],
       [$._initialized_declarator, $.condition_declaration],
@@ -456,7 +446,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.storage_class_specifier, $._logical_or_expression],
       [$._declarator, $.type_specifier, $._logical_or_expression, $.va_arg_expression],
       [$._declaration_modifiers, $.friend_declaration],
-      [$._declaration_modifiers, $.friend_declaration, $.using_declaration],
       [$._declaration_modifiers, $.attributed_statement, $.case_statement, $.using_declaration],
 
       [$.template_function, $.template_type],
@@ -1924,7 +1913,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               alias($._leading_macro_call_expression, $.call_expression),
               choice(';', $.field_declaration, alias($.inline_method_definition, $.function_definition))
             )
-          )
+          ),
+          // Outweighs the call beside a declaration of the type `items` without a declarator.
+          prec.dynamic(-30, alias($._macro_typed_field_declaration, $.field_declaration))
+        ),
+
+      // The macro expands to the type, as in `ARRAY(Item *) items;`.
+      _macro_typed_field_declaration: ($) =>
+        seq(
+          field('type', alias($._leading_macro_call_expression, $.call_expression)),
+          commaSep1(
+            seq(
+              field('declarator', $._field_declarator),
+              optional(seq('=', field('default_value', $._initializer_value)))
+            )
+          ),
+          ';'
         ),
 
       _method_macro_return_type: ($) =>
@@ -3019,20 +3023,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('field', fieldExpressionMember($))
         ),
 
-      type_requirement: ($) => seq('typename', $._class_name),
+      type_requirement: ($) => seq('typename', $._class_name, ';'),
 
       compound_requirement: ($) =>
         seq('{', $.expression, '}', optional('noexcept'), optional($.trailing_return_type), ';'),
 
+      simple_requirement: ($) => seq(choice($.expression, $.comma_expression), ';'),
+
       nested_requirement: ($) => seq('requires', field('constraint', $._logical_or_expression), ';'),
 
       _requirement: ($) =>
-        choice(
-          alias($.expression_statement, sym('simple_requirement')),
-          $.type_requirement,
-          $.compound_requirement,
-          $.nested_requirement
-        ),
+        choice($.simple_requirement, $.type_requirement, $.compound_requirement, $.nested_requirement),
 
       requirement_seq: ($) => seq('{', repeat($._requirement), '}'),
 

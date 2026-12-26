@@ -3980,6 +3980,10 @@
         "required": true,
         "types": [
           {
+            "type": "call_expression",
+            "named": true
+          },
+          {
             "type": "macro_type_specifier",
             "named": true
           },
@@ -9838,23 +9842,15 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": true,
-      "required": false,
+      "multiple": false,
+      "required": true,
       "types": [
-        {
-          "type": "call_expression",
-          "named": true
-        },
         {
           "type": "comma_expression",
           "named": true
         },
         {
           "type": "expression",
-          "named": true
-        },
-        {
-          "type": "macro_specifier",
           "named": true
         }
       ]
