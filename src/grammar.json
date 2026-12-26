@@ -60967,10 +60967,6 @@
       "preproc_ifdef_in_block"
     ],
     [
-      "typeof_specifier",
-      "type_specifier"
-    ],
-    [
       "type_specifier",
       "template_type"
     ],
