@@ -246,28 +246,24 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('macro_specifier'), sym('_declared_argument')],
       [sym('_declaration_specifiers'), sym('_declared_argument')],
       [sym('_declaration_specifiers'), sym('_type_argument'), sym('_declared_argument')],
-      [sym('_bare_post_type_markers'), sym('type_specifier'), sym('_type_name_specifier')],
+      [sym('_bare_post_type_markers'), sym('type_specifier')],
       [sym('_declaration_modifiers'), sym('type_descriptor'), sym('_non_pack_sized_type')],
-      [sym('_sized_type_name'), sym('sized_type_specifier'), sym('call_expression'), sym('_non_pack_sized_type')],
-      [sym('_sized_type_name'), sym('sized_type_specifier'), sym('_non_pack_sized_type')],
+      [sym('sized_type_specifier'), sym('call_expression'), sym('_non_pack_sized_type')],
+      [sym('sized_type_specifier'), sym('_non_pack_sized_type')],
       [sym('storage_class_specifier'), sym('_compound_literal_storage_class_specifier')],
       [sym('variadic_parameter'), sym('_unary_left_fold')],
       [sym('type_specifier'), sym('typeof_specifier'), sym('_class_name')],
       [sym('type_specifier'), sym('_class_name')],
-      [sym('_type_name_specifier'), sym('_type_argument')],
-      [sym('_sized_type_name'), sym('sized_type_specifier'), sym('call_expression')],
-      [sym('sized_type_specifier'), sym('call_expression'), sym('_non_pack_sized_type')],
-      [sym('type_qualifier'), sym('_new_type_qualifier')],
-      [sym('_sized_type_name'), sym('call_expression')],
-      [sym('sized_type_specifier'), sym('call_expression')],
       [sym('type_specifier'), sym('_type_argument')],
+      [sym('sized_type_specifier'), sym('call_expression')],
+      [sym('type_qualifier'), sym('_new_type_qualifier')],
       [sym('declaration_list'), sym('_body_before_namespace_branch'), sym('_open_namespace_definition')],
       [sym('declaration_list'), sym('_open_namespace_definition')],
       [sym('declaration_list'), sym('_open_linkage_specification')],
       [sym('preproc_if'), sym('_namespace_if_prefix')],
       [sym('preproc_ifdef'), sym('_namespace_ifdef_prefix')],
-      [sym('_type_name_specifier'), sym('_nonempty_argument_list')],
-      [$._type_name_specifier, $._macro_argument_words],
+      [sym('type_specifier'), sym('_nonempty_argument_list')],
+      [sym('type_specifier'), sym('_macro_argument_words')],
       [sym('storage_class_specifier'), sym('friend_declaration')],
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
       [sym('try_statement')],
@@ -278,8 +274,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('template_type'), sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('_logical_or_expression'), sym('parenthesized_qualified_identifier')],
-      [sym('_type_name_specifier'), sym('_macro_argument_list')],
-      [sym('type_specifier'), sym('_nonempty_argument_list')],
+      [sym('type_specifier'), sym('_macro_argument_list')],
       [$._declarator, $.init_declarator],
       [$.expression, $._constant_expression],
       [$._field_conditional_item],
@@ -373,13 +368,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.type_specifier, $._logical_or_expression, $._ambiguous_name],
       [$._logical_or_expression, $._ambiguous_name],
       [sym('_logical_or_expression'), sym('_keyword_led_expression')],
-      [sym('_type_name_specifier'), sym('qualified_type_descriptor')],
+      [sym('type_specifier'), sym('qualified_type_descriptor')],
       [sym('_for_statement_body'), sym('init_statement')],
-      [sym('type_specifier'), sym('_type_name_specifier'), sym('call_expression')],
+      [sym('type_specifier'), sym('call_expression')],
       [sym('_declaration_modifiers'), sym('using_declaration')],
       [sym('_declaration_specifiers'), sym('_constructor_specifiers')],
-      [$._type_name_specifier, $._sized_type_name, $.sized_type_specifier],
-      [$._sized_type_name, $.sized_type_specifier],
+      [sym('type_specifier'), sym('sized_type_specifier')],
+      [sym('sized_type_specifier')],
       [$._declarator, $.macro_specifier, $._leading_macro_call_expression],
       [$.type_specifier, $._template_macro_name],
       [$.macro_specifier, $._parameter_declarator],
@@ -401,18 +396,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._type_definition_head, $._declaration_modifiers, $._field_declaration_list_item],
       [$._declaration_specifiers, $._statement_empty_declaration],
       [$._declaration_modifiers, $.attributed_statement, $.case_statement],
-      [$._type_name_specifier, $.typeof_specifier],
+      [sym('type_specifier'), sym('typeof_specifier')],
       [$._conditional_function_specifiers],
-      [$._type_name_specifier, $.typeof_specifier, $._logical_or_expression],
-      [$._type_name_specifier, $._logical_or_expression, $.va_arg_expression],
+      [sym('type_specifier'), sym('typeof_specifier'), sym('_logical_or_expression')],
+      [sym('type_specifier'), sym('_logical_or_expression'), sym('va_arg_expression')],
       [$._macro_declaration_specifiers],
       [$._type_definition_head, $._declaration_modifiers, $._statement_empty_declaration],
       [$._declaration_modifiers, $._statement_declaration_modifiers],
-      [$._type_name_specifier, $.call_expression],
-      [$._declarator, $._type_name_specifier, $.typeof_specifier, $._logical_or_expression],
-      [$._declarator, $.attributed_declarator, $._type_name_specifier, $._logical_or_expression],
-      [$._declarator, $._type_name_specifier, $._logical_or_expression],
-      [$._declarator, $._type_name_specifier, $._logical_or_expression, $.va_arg_expression],
+      [sym('_declarator'), sym('type_specifier'), sym('typeof_specifier'), sym('_logical_or_expression')],
+      [sym('_declarator'), sym('attributed_declarator'), sym('type_specifier'), sym('_logical_or_expression')],
+      [sym('_declarator'), sym('type_specifier'), sym('_logical_or_expression')],
+      [sym('_declarator'), sym('type_specifier'), sym('_logical_or_expression'), sym('va_arg_expression')],
       [$._conditional_function_specifiers, $._declaration_specifiers],
       [$._declaration_modifiers, $._statement_empty_declaration],
       [$._declaration_modifiers, $._empty_declaration, $._statement_empty_declaration],
@@ -430,7 +424,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, $.attributed_declarator, $._logical_or_expression],
       ...inheritedCppConflicts(original),
       [$.parameter_declaration, $.variadic_parameter_declaration],
-      [$.sized_type_specifier, $._non_pack_sized_type],
       [$.primitive_type, $._non_pack_unnamed_parameter],
       [$.primitive_type, $._non_pack_sized_type],
       [$._class_declaration, $._instantiated_class_name],
@@ -441,15 +434,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('preproc_ifdef_in_initializer_list'), sym('preproc_ifdef_in_block')],
       [$.comma_expression, $._initializer_element],
       [$._block_item, $._initializer_directive],
-      [$.type_specifier, $._logical_or_expression, $.va_arg_expression],
-      [$._declarator, $.type_specifier, $.typeof_specifier, $._logical_or_expression],
-      [$.typeof_specifier, $.type_specifier],
       [$.type_specifier, $.template_type],
       [$.type_specifier, $.optional_type_parameter_declaration],
-      [$.type_specifier, $.typeof_specifier, $._logical_or_expression],
       [$._declarator, $.type_specifier, $.typeof_specifier],
       [$.storage_class_specifier, $._logical_or_expression],
-      [$._declarator, $.type_specifier, $._logical_or_expression, $.va_arg_expression],
       [$._declaration_modifiers, $.friend_declaration],
       [$._declaration_modifiers, $.attributed_statement, $.case_statement, $.using_declaration],
 
@@ -464,7 +452,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._logical_or_expression, $._lambda_capture_identifier],
       [$._logical_or_expression, $._lambda_capture],
       [$.structured_binding_declarator, $._lambda_capture_identifier],
-      [$.type_specifier, $.call_expression],
       [$._function_declarator_core],
       [$.null, $.expression_keyword_parameter],
       [$._logical_or_expression, $.expression_keyword_parameter],
@@ -513,8 +500,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         $._statement_empty_declaration,
         $._type_definition_head,
       ],
-      [$.type_specifier, $._type_name_specifier, $._logical_or_expression, $.va_arg_expression],
-      [$.type_specifier, $._type_name_specifier, $.typeof_specifier, $._logical_or_expression],
     ],
 
     inline: ($, original) => [...original, $._namespace_identifier, $._contextual_identifier, $._block_statement_item],
@@ -842,9 +827,25 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       decltype_auto: ($) => seq('decltype', '(', $.auto, ')'),
       decltype: ($) => seq('decltype', '(', choice($.expression, $.comma_expression), ')'),
 
-      type_specifier: ($) => cppTypeSpecifier($, $.sized_type_specifier),
-
-      _type_name_specifier: ($) => cppTypeSpecifier($, alias($._sized_type_name, $.sized_type_specifier)),
+      type_specifier: ($) =>
+        choice(
+          $.struct_specifier,
+          $.union_specifier,
+          $.enum_specifier,
+          $.class_specifier,
+          $.sized_type_specifier,
+          $.primitive_type,
+          $.template_type,
+          $.dependent_type,
+          $.placeholder_type_specifier,
+          $.decltype,
+          $.typeof_specifier,
+          $.pack_index_specifier,
+          prec.right(
+            choice(alias($.qualified_type_identifier, $.qualified_identifier), C.grammar.rules._type_identifier)
+          ),
+          alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))
+        ),
 
       typeof_specifier: (_, original = missingOriginalRule()) => prec.dynamic(-1, original),
 
@@ -1154,7 +1155,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 alias($.qualified_type_identifier, $.qualified_identifier),
                 $._type_identifier,
                 $.primitive_type,
-                alias($._sized_type_name, $.sized_type_specifier)
+                $.sized_type_specifier
               )
             )
           )
@@ -4220,29 +4221,6 @@ function declarationHead() {
 
 function exceptionSpecifiers() {
   return [sym('noexcept'), sym('throw_specifier')];
-}
-
-/**
- * @param {NoInfer<GrammarSymbols<'struct_specifier' | 'union_specifier' | 'enum_specifier' | 'class_specifier' | 'primitive_type' | 'template_type' | 'dependent_type' | 'placeholder_type_specifier' | 'decltype' | 'typeof_specifier' | 'pack_index_specifier' | 'qualified_type_identifier' | 'qualified_identifier'>>} $
- * @param {Rule} sized
- */
-function cppTypeSpecifier($, sized) {
-  return choice(
-    $.struct_specifier,
-    $.union_specifier,
-    $.enum_specifier,
-    $.class_specifier,
-    sized,
-    $.primitive_type,
-    $.template_type,
-    $.dependent_type,
-    $.placeholder_type_specifier,
-    $.decltype,
-    $.typeof_specifier,
-    $.pack_index_specifier,
-    prec.right(choice(alias($.qualified_type_identifier, $.qualified_identifier), C.grammar.rules._type_identifier)),
-    alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), sym('type_identifier'))
-  );
 }
 
 /** @param {NoInfer<GrammarSymbols<'expression' | 'comma_expression' | 'condition_declaration' | 'declaration'>>} $ */

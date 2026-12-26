@@ -18,10 +18,19 @@ trap 'exit 130' INT
 trap 'exit 131' QUIT
 trap 'exit 143' TERM
 
-# A failed generation leaves some files of the new grammar behind, so it writes elsewhere.
+# Neither a failed generation nor a failed copy may leave files of two grammars in src/, so renames publish them together.
 generated=$PWD/.tmp/generated
+next=$PWD/.tmp/next-src
+previous=$PWD/.tmp/previous-src
 script/tree-sitter generate --output "$generated"
-cp -R "$generated/." src/
+rm -rf "$next" "$previous"
+cp -Rp src "$next"
+cp -Rf "$generated/." "$next/"
+(
+  trap '' HUP INT QUIT TERM
+  mv src "$previous"
+  mv "$next" src || { mv "$previous" src && exit 1; }
+)
 if [[ ${1:-} == --build-wasm ]]; then
   script/tree-sitter build --wasm --optimization z
 fi
