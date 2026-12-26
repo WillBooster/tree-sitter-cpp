@@ -1757,3 +1757,92 @@ int following;
   (declaration
     type: (primitive_type)
     declarator: (identifier)))
+
+================================================================================
+Macros alone on their lines in a function body
+================================================================================
+
+void Node::update(int mode) {
+  THREAD_GUARD
+  if (mode) {
+    LOG_ENTRY
+    LOG_CALLER
+    count = 0;
+  }
+  switch (mode) {
+    case 1:
+      FALLTHROUGH_OK
+    case 2:
+      LOCAL_CONSTEXPR
+      bool found = true;
+      return;
+  }
+  POP_WARNINGS
+#if TRACE
+  TRACE_LINE
+#endif
+  std::sort(items);
+  DONE
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier))
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (expression_statement
+        (identifier))
+      (if_statement
+        (condition_clause
+          (identifier))
+        (compound_statement
+          (expression_statement
+            (identifier))
+          (expression_statement
+            (identifier))
+          (expression_statement
+            (assignment_expression
+              (identifier)
+              (number_literal)))))
+      (switch_statement
+        (condition_clause
+          (identifier))
+        (compound_statement
+          (case_statement
+            (number_literal)
+            (expression_statement
+              (identifier)))
+          (case_statement
+            (number_literal)
+            (declaration
+              (macro_specifier
+                (identifier))
+              (primitive_type)
+              (init_declarator
+                (identifier)
+                (true)))
+            (return_statement))))
+      (expression_statement
+        (identifier))
+      (preproc_if
+        (identifier)
+        (expression_statement
+          (identifier)))
+      (expression_statement
+        (call_expression
+          (qualified_identifier
+            (namespace_identifier)
+            (identifier))
+          (argument_list
+            (identifier))))
+      (expression_statement
+        (identifier)))))

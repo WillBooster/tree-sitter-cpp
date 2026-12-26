@@ -16871,6 +16871,15 @@
             "named": true,
             "value": "call_expression"
           }
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_block_macro_name_line"
+          },
+          "named": true,
+          "value": "expression_statement"
         }
       ]
     },
@@ -25826,6 +25835,15 @@
           },
           "named": true,
           "value": "call_expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_block_macro_name_line"
+          },
+          "named": true,
+          "value": "expression_statement"
         },
         {
           "type": "ALIAS",
@@ -35585,13 +35603,27 @@
             "value": "{"
           },
           {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_block_macro_line"
-            },
-            "named": true,
-            "value": "call_expression"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_block_macro_line"
+                },
+                "named": true,
+                "value": "call_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_block_macro_name"
+                },
+                "named": true,
+                "value": "identifier"
+              }
+            ]
           },
           {
             "type": "STRING",
@@ -35661,6 +35693,15 @@
           }
         }
       ]
+    },
+    "_block_macro_name_line": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_block_macro_name"
+      },
+      "named": true,
+      "value": "identifier"
     },
     "_macro_argument_list": {
       "type": "SEQ",
@@ -61351,6 +61392,10 @@
     {
       "type": "SYMBOL",
       "name": "_guarded_arm_end"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_block_macro_name"
     }
   ],
   "inline": [

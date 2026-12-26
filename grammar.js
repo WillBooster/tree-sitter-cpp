@@ -173,6 +173,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_member_macro_type_name'),
       sym('_block_macro_call_name'),
       sym('_guarded_arm_end'),
+      sym('_block_macro_name'),
     ],
 
     // The scanner picks other tokens, such as the start of a function attribute, by what the state accepts, so states
@@ -715,6 +716,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.consteval_block_declaration,
           alias($._macro_block_statement, $.expression_statement),
           alias($._block_macro_line, $.call_expression),
+          alias($._block_macro_name_line, $.expression_statement),
           alias($._annotated_declaration, $.declaration)
         ),
 
@@ -1478,10 +1480,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       // The scanner cannot tell a sole all-caps call on its own line in a braced argument from a macro line of a block.
-      _macro_line_list: ($) => prec(1, seq('{', alias($._block_macro_line, $.call_expression), '}')),
+      _macro_line_list: ($) =>
+        prec(
+          1,
+          seq(
+            '{',
+            choice(alias($._block_macro_line, $.call_expression), alias(sym('_block_macro_name'), $.identifier)),
+            '}'
+          )
+        ),
 
       _standalone_macro_line: ($) => macroLine($, '_standalone_macro_call_name'),
       _block_macro_line: ($) => macroLine($, '_block_macro_call_name'),
+      // A macro without arguments alone on its line, as in `THREAD_GUARD` before `return value;`.
+      _block_macro_name_line: ($) => alias(sym('_block_macro_name'), $.identifier),
 
       // Prefer an ordinary expression when a macro operand also parses as a type or a lone keyword.
       _macro_argument_list: ($) =>
@@ -2609,7 +2621,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       case_statement: (_, original = missingOriginalRule()) => cppCaseValues(original),
       _case_statement_item: ($, original = missingOriginalRule()) =>
-        choice(original, prec.dynamic(1, alias($._block_macro_line, $.call_expression))),
+        choice(
+          original,
+          prec.dynamic(1, alias($._block_macro_line, $.call_expression)),
+          alias($._block_macro_name_line, $.expression_statement)
+        ),
       _single_case_statement: (_, original = missingOriginalRule()) => cppCaseValues(original),
 
       _unlabeled_non_case_statement: ($, original = missingOriginalRule()) => withCppStatements($, original),
