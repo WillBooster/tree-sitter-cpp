@@ -43607,30 +43607,29 @@
       }
     },
     "_annotated_function_suffixes": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_function_annotation"
-        },
-        {
-          "type": "PREC",
-          "value": 1,
-          "content": {
-            "type": "SEQ",
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_function_annotation"
+          },
+          {
+            "type": "CHOICE",
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_function_annotation"
+                "name": "_function_suffixes"
               },
               {
-                "type": "SYMBOL",
-                "name": "_function_suffixes"
+                "type": "BLANK"
               }
             ]
           }
-        }
-      ]
+        ]
+      }
     },
     "expression_keyword_parameter": {
       "type": "PREC_DYNAMIC",
