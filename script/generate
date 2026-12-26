@@ -18,7 +18,10 @@ trap 'exit 130' INT
 trap 'exit 131' QUIT
 trap 'exit 143' TERM
 
-script/tree-sitter generate
+# A failed generation leaves some files of the new grammar behind, so it writes elsewhere.
+generated=$PWD/.tmp/generated
+script/tree-sitter generate --output "$generated"
+cp -R "$generated/." src/
 if [[ ${1:-} == --build-wasm ]]; then
   script/tree-sitter build --wasm --optimization z
 fi
