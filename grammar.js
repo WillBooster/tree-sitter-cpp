@@ -2230,7 +2230,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // Outweighs the call in the parameter of `T&& t(U());`, which is a declaration as `T&& t(x);` is ([stmt.ambig]).
       reference_declarator: ($) => prec.dynamic(2, prec.right(withReferenceDeclarator($, $._declarator))),
-      // Every pointer declarator starts with the same hidden rule, so that its parser states exist once.
+      // Rules of their own, because each declarator that spelled out its head would have its own copy of the parser states.
       _pointer_head: ($) =>
         seq(
           optional($.ms_based_modifier),
