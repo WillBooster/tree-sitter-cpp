@@ -1496,7 +1496,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _standalone_macro_line: ($) => macroLine($, '_standalone_macro_call_name'),
       _block_macro_line: ($) => macroLine($, '_block_macro_call_name'),
       // A macro without arguments alone on its line, as in `THREAD_GUARD` before `return value;`.
-      _block_macro_name_line: ($) => alias(sym('_block_macro_name'), $.identifier),
+      // Outweighed by the class body of `struct API Kind { FOREIGN(Widget) ELEMENT };`, whose macro calls cost 40.
+      _block_macro_name_line: ($) => prec.dynamic(-50, alias(sym('_block_macro_name'), $.identifier)),
 
       // Prefer an ordinary expression when a macro operand also parses as a type or a lone keyword.
       _macro_argument_list: ($) =>
@@ -1537,12 +1538,28 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           -1,
           prec.right(
             seq(
-              alias($._declared_argument, $.parameter_declaration),
+              alias($._property, $.parameter_declaration),
               $.identifier,
               repeat(choice($.identifier, $.call_expression, $.number_literal, $.true, $.false))
             )
           )
         ),
+      _property: ($) =>
+        seq(
+          repeat($._new_type_qualifier),
+          field('type', $.type_specifier),
+          repeat($._new_type_qualifier),
+          field('declarator', $._property_declarator)
+        ),
+      // Without macros after `*`, since a list of words could end after each of them.
+      _property_declarator: ($) =>
+        choice(
+          $.identifier,
+          alias($._property_pointer, $.pointer_declarator),
+          alias($._property_reference, $.reference_declarator)
+        ),
+      _property_pointer: ($) => seq($._abstract_pointer_head, field('declarator', $._property_declarator)),
+      _property_reference: ($) => seq($._reference_head, $._property_declarator),
       _macro_argument_words: ($) =>
         prec.right(
           seq(
