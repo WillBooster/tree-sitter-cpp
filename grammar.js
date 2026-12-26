@@ -181,6 +181,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     mergeableExternals: (_, original) => [...original, sym('_preproc_include'), sym('_preproc_define')],
 
     conflicts: ($, original) => [
+      [sym('_untyped_function_declarator')],
       [sym('_untyped_function_declarator'), sym('_function_parameters')],
       [sym('_function_declarator_seq')],
       [sym('_function_parameters')],
@@ -2177,7 +2178,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ';'
         ),
 
-      // Takes no macros after the parameters, since `MACRO() T name() const;` is a macro line and a member, not a function
+      // Takes no macros directly after the parameters, since `MACRO() T name() const;` is a macro line and a member, not a function
       // `MACRO`. The rules that use it also take a `function_declarator`, which has them, below every other reading.
       _untyped_function_declarator: ($) =>
         prec.dynamic(
@@ -2187,7 +2188,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             field('parameters', $.parameter_list),
             optional($._function_suffixes),
             optional($.trailing_return_type),
-            optional($._function_postfix)
+            optional(seq($._function_postfix, optional($._function_annotations)))
           )
         ),
 

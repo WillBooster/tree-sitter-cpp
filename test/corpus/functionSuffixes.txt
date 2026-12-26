@@ -500,6 +500,7 @@ class handle {
   HOSTd() handle();
   HOSTd() handle(int id) : id_(id) {}
   HOSTd() handle(const handle &) = default;
+  ~handle() override LOCKED(mu) {}
 };
 Detached() NO_THROW : id_(1) {}
 
@@ -543,7 +544,18 @@ Detached() NO_THROW : id_(1) {}
               (type_qualifier)
               (type_identifier)
               (abstract_reference_declarator))))
-        (default_method_clause))))
+        (default_method_clause))
+      (function_definition
+        (function_declarator
+          (destructor_name
+            (identifier))
+          (parameter_list)
+          (virtual_specifier)
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (identifier))))
+        (compound_statement))))
   (function_definition
     (function_declarator
       (identifier)

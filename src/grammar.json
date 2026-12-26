@@ -42236,8 +42236,25 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "_function_postfix"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_function_postfix"
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_function_annotations"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "type": "BLANK"
@@ -59384,6 +59401,9 @@
     }
   ],
   "conflicts": [
+    [
+      "_untyped_function_declarator"
+    ],
     [
       "_function_parameters",
       "_untyped_function_declarator"
