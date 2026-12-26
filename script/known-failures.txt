@@ -7,6 +7,7 @@ examples/fmt/test/gtest/gtest/gtest.h
 examples/fmt/test/ostream-test.cc
 examples/folly/folly/coro/Result.h
 examples/folly/folly/coro/safe/detail/AsyncClosure.h
+examples/gcc-new/libstdc++-v3/libsupc++/new
 examples/gcc/libstdc++-v3/libsupc++/eh_personality.cc
 examples/godot/core/object/class_db.cpp
 examples/godot/core/object/method_bind_common.h

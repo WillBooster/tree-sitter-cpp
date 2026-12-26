@@ -193,6 +193,7 @@ static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool shallow_macro_arguments(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool might_start_declarator_macro(TSLexer *lexer);
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline);
+static bool scan_macro_follower_word(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_function_clause(Scanner *scanner, TSLexer *lexer);
 static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
@@ -602,7 +603,7 @@ static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, co
         lexer->result_symbol = MEMBER_MACRO_TYPE_NAME;
         return true;
     }
-    return valid_symbols[lexer->result_symbol] && ((!name.lower && name.upper) || signature_suffix_word(&name));
+    return valid_symbols[lexer->result_symbol] && ((!name.lower && name.upper) || macro_follower_word(&name));
 }
 
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
@@ -625,7 +626,7 @@ static inline bool starts_declarator_macro_scan(int32_t c) {
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline) {
     int32_t c = lexer->lookahead;
     if (c == '{') return !newline || lexer->result_symbol != CONSTRUCTOR_MACRO_CALL_NAME;
-    if (c == ';' || c == '[') return true;
+    if (c == ';' || c == '[' || (c == '&' && !newline)) return true;
     if (c == ':' || c == '-') {
         advance(lexer);
         return c == '-' ? lexer->lookahead == '>' : lexer->lookahead != c;
@@ -634,10 +635,14 @@ static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool 
         advance(lexer);
         return scan_function_clause(scanner, lexer);
     }
+    return scan_macro_follower_word(scanner, lexer, newline);
+}
+
+static bool scan_macro_follower_word(Scanner *scanner, TSLexer *lexer, bool newline) {
     AsciiWord word = {0};
     if (!scan_ascii_word(lexer, &word)) return false;
     if (newline && lexer->result_symbol == DECLARATOR_MACRO_NAME) return ascii_word_is(&word, "override") || ascii_word_is(&word, "final");
-    if ((word.upper && !word.lower) || signature_suffix_word(&word)) return true;
+    if ((word.upper && !word.lower) || macro_follower_word(&word)) return true;
     return can_name_annotation_call(&word) && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) &&
         lexer->lookahead == '(';
 }

@@ -73,6 +73,7 @@ clone sortedmap https://github.com/llllllllll/sortedmap e60d56baa3a6380c36d74f57
 clone gcc https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/eh_personality.cc # GPL-3.0-or-later WITH GCC-exception-3.1
 clone llvm-debug-statements https://github.com/llvm/llvm-project 751af27684094d3c5a88b8b335296d515c2d9297 /llvm/include/llvm/Analysis/BlockFrequencyInfoImpl.h /llvm/lib/CodeGen/GlobalISel/LoadStoreOpt.cpp /llvm/lib/MC/MCParser/AsmParser.cpp /llvm/lib/Target/AArch64/AArch64RedundantCopyElimination.cpp /llvm/lib/Target/Hexagon/HexagonGlobalSchedulerV2.cpp /llvm/lib/Transforms/Utils/SCCPSolver.cpp # Apache-2.0 WITH LLVM-exception
 clone qtbase-emit https://github.com/qt/qtbase 466c39658ace54a0b1787e4fc78406cb72212efa /src/gui/kernel/qaction.cpp # LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+clone gcc-new https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/new # GPL-3.0-or-later WITH GCC-exception-3.1
 clone gcc-mem-stats https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /gcc/mem-stats.h # GPL-3.0-or-later
 # A C library header that is also compiled as C++.
 clone fluent-bit https://github.com/fluent/fluent-bit 11b1abf9ce8eb925d648fd9f78ab688f18750592 /lib/mpack-amalgamation-1.1.1/src/mpack/mpack.h # MIT
@@ -135,7 +136,7 @@ output=$(mktemp)
 failures=$(mktemp)
 trap 'rm -f "$files" "$output" "$failures"' EXIT
 
-find examples -type f \( -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.hh' -o -name '*.hpp' -o -name '*.h' \) -print | LC_ALL=C sort > "$files"
+find examples -type f \( -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.hh' -o -name '*.hpp' -o -name '*.h' -o -path 'examples/gcc-new/*/new' \) -print | LC_ALL=C sort > "$files"
 
 # The CLI exits non-zero whenever a file fails, so the output decides success. `--time` makes it print
 # a line for each file, including files that exceed `--timeout`, which bounds a runaway parse. The slowest example

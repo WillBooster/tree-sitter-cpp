@@ -15,9 +15,16 @@ typedef struct {
 } AsciiWord;
 
 static bool ascii_word_is(const AsciiWord *word, const char *text);
+static bool macro_follower_word(const AsciiWord *word);
 static bool signature_suffix_word(const AsciiWord *word);
 static bool annotation_follower_rejected(const char *word);
 static bool last_component_is_declaration_marker(const char *component, size_t length, bool previous);
+
+static bool macro_follower_word(const AsciiWord *word) {
+    static const char *const words[] = {"__asm", "__asm__", "__attribute", "__attribute__", "asm", "mutable"};
+    return signature_suffix_word(word) ||
+        (word->length < sizeof(word->start) && function_macro_word_in(word->start, words, sizeof(words) / sizeof(*words)));
+}
 
 static bool signature_suffix_word(const AsciiWord *word) {
     return ascii_word_is(word, "const") || ascii_word_is(word, "final") ||

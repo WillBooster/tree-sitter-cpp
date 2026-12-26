@@ -310,3 +310,91 @@ auto c = [] noexcept(true) [[gnu::hot]] mutable { return 1; };
         (compound_statement
           (return_statement
             (number_literal)))))))
+
+================================================================================
+Macros before attributes, asm labels, reference qualifiers and mutable
+================================================================================
+
+void release(void *block) TXN_SAFE NO_THROW
+  __attribute__((visible));
+int probe(int id) CHECKED(id) asm("probe_v2");
+struct View {
+  int size() const CHECKED & noexcept;
+  int take() CHECKED(1) && { return 1; }
+};
+auto next = [] CHECKED mutable { return 1; };
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier))))
+      (macro_specifier
+        (identifier))
+      (macro_specifier
+        (identifier))
+      (attribute_specifier
+        (argument_list
+          (identifier)))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier)))
+      (macro_specifier
+        (identifier)
+        (argument_list
+          (identifier)))
+      (gnu_asm_expression
+        (string_literal
+          (string_content)))))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (type_qualifier)
+          (macro_specifier
+            (identifier))
+          (ref_qualifier)
+          (noexcept)))
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (number_literal)))
+          (ref_qualifier))
+        (compound_statement
+          (return_statement
+            (number_literal))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier)
+        (lambda_declarator
+          (macro_specifier
+            (identifier))
+          (lambda_specifier))
+        (compound_statement
+          (return_statement
+            (number_literal)))))))
