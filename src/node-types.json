@@ -982,6 +982,10 @@
           "named": true
         },
         {
+          "type": "break_statement",
+          "named": true
+        },
+        {
           "type": "call_expression",
           "named": true
         },
@@ -1002,7 +1006,15 @@
           "named": true
         },
         {
+          "type": "continue_statement",
+          "named": true
+        },
+        {
           "type": "declaration",
+          "named": true
+        },
+        {
+          "type": "do_statement",
           "named": true
         },
         {
@@ -1027,6 +1039,10 @@
         },
         {
           "type": "for_statement",
+          "named": true
+        },
+        {
+          "type": "goto_statement",
           "named": true
         },
         {
@@ -1126,6 +1142,10 @@
           "named": true
         },
         {
+          "type": "return_statement",
+          "named": true
+        },
+        {
           "type": "sizeof_expression",
           "named": true
         },
@@ -1135,6 +1155,10 @@
         },
         {
           "type": "subscript_expression",
+          "named": true
+        },
+        {
+          "type": "switch_statement",
           "named": true
         },
         {
@@ -1151,6 +1175,10 @@
         },
         {
           "type": "true",
+          "named": true
+        },
+        {
+          "type": "try_statement",
           "named": true
         },
         {
@@ -1171,6 +1199,10 @@
         },
         {
           "type": "variadic_parameter",
+          "named": true
+        },
+        {
+          "type": "while_statement",
           "named": true
         }
       ]

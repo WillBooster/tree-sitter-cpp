@@ -71,6 +71,7 @@ clone pyslo https://github.com/malcolmhumphreys/PySlo 23bcf1c8c7f81920d49ad1bfc3
 clone sortedmap https://github.com/llllllllll/sortedmap e60d56baa3a6380c36d74f57240e86efa736ed14 /sortedmap/_sortedmap.cpp # LGPL-2.1
 # A compiler runtime library with target-specific declarations.
 clone gcc https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/eh_personality.cc # GPL-3.0-or-later WITH GCC-exception-3.1
+clone llvm-debug-loops https://github.com/llvm/llvm-project 751af27684094d3c5a88b8b335296d515c2d9297 /llvm/lib/CodeGen/GlobalISel/LoadStoreOpt.cpp /llvm/lib/Target/Hexagon/HexagonGlobalSchedulerV2.cpp # Apache-2.0 WITH LLVM-exception
 clone gcc-mem-stats https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /gcc/mem-stats.h # GPL-3.0-or-later
 # A C library header that is also compiled as C++.
 clone fluent-bit https://github.com/fluent/fluent-bit 11b1abf9ce8eb925d648fd9f78ab688f18750592 /lib/mpack-amalgamation-1.1.1/src/mpack/mpack.h # MIT

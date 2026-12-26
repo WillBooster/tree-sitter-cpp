@@ -2822,7 +2822,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                   alias($._argument_expression_statement, $.expression_statement),
                   $.declaration,
                   $.if_statement,
-                  $.for_statement
+                  $.for_statement,
+                  $.for_range_loop,
+                  $.while_statement,
+                  $.do_statement,
+                  $.switch_statement,
+                  $.return_statement,
+                  $.break_statement,
+                  $.continue_statement,
+                  $.goto_statement,
+                  $.try_statement,
+                  $.compound_statement
                 )
               ),
               optional(choice($.expression, $._unterminated_statement))

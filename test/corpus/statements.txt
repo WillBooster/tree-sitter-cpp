@@ -1531,6 +1531,7 @@ void f() {
   print(file, TEXT(failed) "%s", name);
   print("a" WIDTH(1) WIDTH(2) "d");
   TRACE(for (int i = 0; i < n; i++) if (a[i]) print(i));
+  TRACE(for (int x : a) { print(x); } while (n) n--; if (!n) return;);
   try {
   }
   CATCH(...) {}
@@ -1639,6 +1640,31 @@ void f() {
                   function: (identifier)
                   arguments: (argument_list
                     (identifier))))))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (for_range_loop
+              type: (primitive_type)
+              declarator: (identifier)
+              right: (identifier)
+              body: (compound_statement
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (argument_list
+                      (identifier))))))
+            (while_statement
+              condition: (condition_clause
+                value: (identifier))
+              body: (expression_statement
+                (update_expression
+                  argument: (identifier))))
+            (if_statement
+              condition: (condition_clause
+                value: (unary_expression
+                  argument: (identifier)))
+              consequence: (return_statement)))))
       (try_statement
         body: (compound_statement))
       (expression_statement
