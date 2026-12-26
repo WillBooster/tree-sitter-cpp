@@ -175,20 +175,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_guarded_arm_end'),
     ],
 
-    // Directives and `#ifdef` markers are recognized by their own text, and attributes by what follows them.
-    mergeableExternals: (_, original) => [
-      ...original,
-      sym('_preproc_include'),
-      sym('_preproc_define'),
-      sym('_conditional_marker_ifdef'),
-      sym('_conditional_marker_ifndef'),
-      sym('_leading_conditional_marker_ifdef'),
-      sym('_leading_conditional_marker_ifndef'),
-      sym('_function_attribute_start'),
-      sym('_post_type_function_attribute_start'),
-      sym('_post_type_function_attribute_suffix'),
-      sym('_braced_function_attribute_start'),
-    ],
+    // The scanner picks other tokens, such as the start of a function attribute, by what the state accepts, so states
+    // that differ in them must stay apart.
+    mergeableExternals: (_, original) => [...original, sym('_preproc_include'), sym('_preproc_define')],
 
     conflicts: ($, original) => [
       [sym('_method_body_split_pointer'), sym('_pointer_head')],

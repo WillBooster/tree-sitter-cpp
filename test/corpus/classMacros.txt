@@ -888,3 +888,36 @@ class Peer {
                 declarator: (abstract_function_declarator
                   parameters: (parameter_list))))
             (virtual_specifier)))))))
+
+================================================================================
+A trailing attribute macro after default arguments
+================================================================================
+
+class Queue {
+  void push(int item = 0, bool front = false) NEEDS_LOCK(!guard);
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (class_specifier
+    (type_identifier)
+    (field_declaration_list
+      (ambiguous_macro_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list
+            (optional_parameter_declaration
+              (primitive_type)
+              (identifier)
+              (number_literal))
+            (optional_parameter_declaration
+              (primitive_type)
+              (identifier)
+              (false))))
+        (call_expression
+          (identifier)
+          (argument_list
+            (unary_expression
+              (identifier))))))))

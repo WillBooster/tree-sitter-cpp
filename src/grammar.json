@@ -60272,15 +60272,7 @@
     "_preproc_pragma",
     "preproc_directive",
     "_preproc_include",
-    "_preproc_define",
-    "_conditional_marker_ifdef",
-    "_conditional_marker_ifndef",
-    "_leading_conditional_marker_ifdef",
-    "_leading_conditional_marker_ifndef",
-    "_function_attribute_start",
-    "_post_type_function_attribute_start",
-    "_post_type_function_attribute_suffix",
-    "_braced_function_attribute_start"
+    "_preproc_define"
   ],
   "reserved": {
     "global": [
