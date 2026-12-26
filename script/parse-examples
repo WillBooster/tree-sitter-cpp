@@ -80,6 +80,7 @@ clone aliceo2-gpu https://github.com/AliceO2Group/AliceO2 6d5fac0a964667a84bde8a
 clone clickhouse https://github.com/ClickHouse/ClickHouse 9186d8009b1f21aa76816629938585610560edd8 /src/Backups/BackupCoordinationStageSync.cpp /src/Common/AsynchronousMetrics.cpp /src/Storages/MergeTree/MergeTreeBackgroundExecutor.cpp # Apache-2.0
 # CUDA lambdas with execution space annotations.
 clone cugraph https://github.com/rapidsai/cugraph d8df1030ad2d2034a880e27ee40f088ed0933bd2 /cpp/src/components/strongly_connected_components_impl.cuh # Apache-2.0 AND BSD-3-Clause
+clone cugraph-cycles https://github.com/rapidsai/cugraph d8df1030ad2d2034a880e27ee40f088ed0933bd2 /cpp/src/components/simple_cycles_impl.cuh # Apache-2.0
 clone gcc-new https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/new # GPL-3.0-or-later WITH GCC-exception-3.1
 clone gcc-mem-stats https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /gcc/mem-stats.h # GPL-3.0-or-later
 # A C library header that is also compiled as C++.

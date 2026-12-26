@@ -62,6 +62,7 @@ enum TokenType {
     BLOCK_MACRO_CALL_NAME,
     GUARDED_ARM_END,
     BLOCK_MACRO_NAME,
+    EXECUTION_SPACE_NAME,
     TOKEN_COUNT
 };
 
@@ -299,7 +300,7 @@ static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner
     return any_attribute_valid(valid_symbols) ||
         (declarator_macro_valid(valid_symbols) && ((c - 'A') < 26u || c == '_' || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[MEMBER_MACRO_TYPE_NAME])) ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)c)) ||
-        (c == '_' && valid_symbols[PRAGMA_OPERATOR] && scanner->directives.pragmas);
+        (c == '_' && (valid_symbols[EXECUTION_SPACE_NAME] || (valid_symbols[PRAGMA_OPERATOR] && scanner->directives.pragmas)));
 }
 
 static SCANNER_NOINLINE bool scan_token_spaced_fast(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
@@ -419,6 +420,10 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
     if ((valid_symbols[TEMPLATE_CLOSE] || valid_symbols[SPLIT_TEMPLATE_CLOSE]) && lexer->lookahead == '>') {
         return scan_template_close(scanner, lexer, valid_symbols, pending_close);
     }
+    if (valid_symbols[EXECUTION_SPACE_NAME] && lexer->lookahead == '_') {
+        AsciiWord name = {0};
+        return scan_ascii_word(lexer, &name) && scan_lowercase_macro_call(scanner, lexer, valid_symbols, &name, newline);
+    }
     if (declarator_macro_valid(valid_symbols) && (starts_declarator_macro_scan(lexer->lookahead) ||
         ((valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[MEMBER_MACRO_TYPE_NAME]) && lexer->lookahead >= 'a' && lexer->lookahead <= 'z'))) {
         return scan_declarator_macro_name(scanner, lexer, valid_symbols, newline);
@@ -435,7 +440,7 @@ static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner
     return any_attribute_valid(valid_symbols) ||
         (declarator_macro_valid(valid_symbols) && ((peeked >= 'A' && peeked <= 'Z') || peeked == '_' || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[MEMBER_MACRO_TYPE_NAME])) ||
         (valid_symbols[TRAILING_OBJECT_DECLARATION_START] && peek_object_starter((uint16_t)peeked)) ||
-        (peeked == '_' && valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(&scanner->directives));
+        (peeked == '_' && (valid_symbols[EXECUTION_SPACE_NAME] || (valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(&scanner->directives))));
 }
 
 // A directive token takes its line break, so the next scan starts at the first column. A class member below a directive
@@ -497,6 +502,12 @@ static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bo
         lexer->result_symbol = PRAGMA_OPERATOR;
         return valid_symbols[PRAGMA_OPERATOR] &&
             scan_pragma_suffix_end_with(lexer, true, &(PragmaTrivia){empty_directives_skip, &scanner->directives});
+    }
+    // CUDA's execution spaces take no arguments, so the parentheses in `[] __device__(vertex_t) {}` are parameters.
+    if (valid_symbols[EXECUTION_SPACE_NAME] && (ascii_word_is(name, "__device__") || ascii_word_is(name, "__host__"))) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = EXECUTION_SPACE_NAME;
+        return true;
     }
     if (!valid_symbols[ANNOTATION_CALL_NAME] && !valid_symbols[MEMBER_MACRO_TYPE_NAME]) return false;
     if (!can_name_annotation_call(name)) return false;
@@ -673,11 +684,11 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 51, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 52, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
         valid_symbols[ANNOTATION_CLOSE] || valid_symbols[MACRO_DECLARATION_BOUNDARY] ||
-        valid_symbols[GUARDED_ARM_END]) {
+        valid_symbols[GUARDED_ARM_END] || valid_symbols[EXECUTION_SPACE_NAME]) {
         return false;
     }
     return empty_directives_only_valid(valid_symbols, extras, sizeof extras);

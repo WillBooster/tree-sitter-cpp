@@ -174,6 +174,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_block_macro_call_name'),
       sym('_guarded_arm_end'),
       sym('_block_macro_name'),
+      sym('_execution_space_name'),
     ],
 
     // The scanner picks other tokens, such as the start of a function attribute, by what the state accepts, so states
@@ -3175,10 +3176,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(
             lambdaSuffix($),
             alias($._lambda_macro_name, $.macro_specifier),
+            alias($._lambda_execution_space, $.macro_specifier),
             ...conditionalForms('function_suffix')
           )
         ),
       _lambda_macro_name: ($) => field('name', $.identifier),
+      _lambda_execution_space: ($) => field('name', alias(sym('_execution_space_name'), $.identifier)),
       // `MACRO(x) {` is a macro call or a macro and the lambda's parameters. Names and calls alone are arguments, as in
       // `[&] REQUIRES(mutex) {}`; whatever else can declare parameters does, as in `[=] __device__(T &x) {}`.
       _lambda_macro_call: ($) =>

@@ -579,6 +579,7 @@ auto c = [=] HOST_DEVICE (Item &i) { return i; };
 auto d = [&] REQUIRES(mutex) { return done; };
 auto e = [&]() mutable REQUIRES(!mutex) { return done; };
 auto f = [&] noexcept REQUIRES(state->mutex) -> bool { return done; };
+auto g = [] __device__(Item) { return done; };
 
 --------------------------------------------------------------------------------
 
@@ -695,6 +696,22 @@ auto f = [&] noexcept REQUIRES(state->mutex) -> bool { return done; };
           (trailing_return_type
             (type_descriptor
               (primitive_type))))
+        (compound_statement
+          (return_statement
+            (identifier))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier)
+        (lambda_declarator
+          (macro_specifier
+            (identifier))
+          (parameter_list
+            (parameter_declaration
+              (type_identifier))))
         (compound_statement
           (return_statement
             (identifier)))))))

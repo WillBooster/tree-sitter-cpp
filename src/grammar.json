@@ -52792,6 +52792,15 @@
             "type": "ALIAS",
             "content": {
               "type": "SYMBOL",
+              "name": "_lambda_execution_space"
+            },
+            "named": true,
+            "value": "macro_specifier"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
               "name": "preproc_if_in_function_suffix"
             },
             "named": true,
@@ -52815,6 +52824,19 @@
       "content": {
         "type": "SYMBOL",
         "name": "identifier"
+      }
+    },
+    "_lambda_execution_space": {
+      "type": "FIELD",
+      "name": "name",
+      "content": {
+        "type": "ALIAS",
+        "content": {
+          "type": "SYMBOL",
+          "name": "_execution_space_name"
+        },
+        "named": true,
+        "value": "identifier"
       }
     },
     "_lambda_macro_call": {
@@ -61872,6 +61894,10 @@
     {
       "type": "SYMBOL",
       "name": "_block_macro_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_execution_space_name"
     }
   ],
   "inline": [
