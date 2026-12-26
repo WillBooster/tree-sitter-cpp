@@ -174,6 +174,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_block_macro_call_name'),
       sym('_guarded_arm_end'),
       sym('_block_macro_name'),
+      sym('_execution_space_name'),
     ],
 
     // The scanner picks other tokens, such as the start of a function attribute, by what the state accepts, so states
@@ -181,6 +182,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     mergeableExternals: (_, original) => [...original, sym('_preproc_include'), sym('_preproc_define')],
 
     conflicts: ($, original) => [
+      [sym('lambda_declarator'), sym('_lambda_macro_call')],
+      [sym('_name_argument'), sym('_logical_or_expression')],
+      [sym('_lambda_prefix'), sym('_lambda_macro_call')],
+      [sym('_untyped_function_declarator')],
+      [sym('_untyped_function_declarator'), sym('_function_parameters')],
+      [sym('_function_declarator_seq')],
+      [sym('_function_parameters')],
+      [sym('_function_declaration_declarator'), sym('_function_suffixes')],
       [sym('call_expression'), sym('_macro_argument_words')],
       [sym('concatenated_string'), sym('_property_attribute')],
       [sym('_property_attribute'), sym('_logical_or_expression')],
@@ -214,11 +223,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_field_declarator'), sym('attributed_field_declarator'), sym('macro_specifier')],
       [sym('_field_declarator'), sym('attributed_field_declarator'), sym('macro_specifier'), sym('_method_body_name')],
       [sym('_type_declarator'), sym('attributed_type_declarator'), sym('macro_specifier')],
-      [sym('_function_suffix_return_type')],
-      [sym('_function_suffix_from_late_attributes')],
-      [sym('_function_suffix_from_exceptions')],
-      [sym('_function_suffix_from_attributes')],
-      [sym('_function_suffix_from_ref_qualifier')],
       [sym('_pointer_macros')],
       [sym('_field_declaration_list_item'), sym('_macro_typed_field_declaration')],
       [sym('type_specifier'), sym('_statement_macro_call'), sym('_logical_or_expression')],
@@ -327,7 +331,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._field_declarator, sym('_method_body_name')],
       [$.macro_specifier, sym('_function_body_name')],
       [$._field_declarator, $.macro_specifier, sym('_method_body_name')],
-      [$._function_exception_specification],
       [$._declarator, $.attributed_declarator, sym('_function_body_name')],
       [$._declarator, sym('_function_body_name'), $.ambiguous_declarator],
       [$._declarator, $.attributed_declarator, $.macro_specifier, sym('_function_body_name')],
@@ -343,8 +346,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_method_body_object_attributed')],
       [sym('_function_body_unattributed_object'), sym('_function_body_attributed_name')],
       [sym('_method_body_unattributed_object'), sym('_method_body_attributed_name')],
-      [$._method_declarator_seq],
-      [$._function_exception_specification, $._function_annotation],
       [$.macro_specifier, sym('_method_body_name')],
       [$._declaration_specifiers, $._macro_typed_method_signature, $._constructor_specifiers],
       [$._declarator, $.macro_specifier, $._enclosing_class_name],
@@ -2120,7 +2121,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field(
             'declarator',
             choice(
-              $.function_declarator,
+              alias($._untyped_function_declarator, $.function_declarator),
+              prec.dynamic(-50, $.function_declarator),
               alias($._annotated_constructor_declarator, $.function_declarator),
               alias($._guarded_constructor_declarator, $.function_declarator)
             )
@@ -2130,7 +2132,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       _guarded_constructor_name: ($) => alias(sym('_standalone_macro_call_name'), $.identifier),
       _guarded_constructor_declarator: ($) =>
-        seq(field('declarator', $._guarded_constructor_name), $._method_declarator_seq),
+        seq(field('declarator', $._guarded_constructor_name), $._function_declarator_seq),
       _split_constructor: ($) =>
         seq(
           choice(...conditionalForms('constructor_head')),
@@ -2144,7 +2146,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field(
             'declarator',
             choice(
-              $.function_declarator,
+              alias($._untyped_function_declarator, $.function_declarator),
+              prec.dynamic(-50, $.function_declarator),
               alias($._qualified_constructor_declarator, $.function_declarator),
               alias($._annotated_constructor_declarator, $.function_declarator)
             )
@@ -2169,13 +2172,28 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field(
             'declarator',
             choice(
-              $.function_declarator,
+              alias($._untyped_function_declarator, $.function_declarator),
+              prec.dynamic(-50, $.function_declarator),
               alias($._qualified_constructor_declarator, $.function_declarator),
               alias($._annotated_constructor_declarator, $.function_declarator)
             )
           ),
           optional($._constructor_prefix),
           ';'
+        ),
+
+      // Takes no macros directly after the parameters, since `MACRO() T name() const;` is a macro line and a member, not a function
+      // `MACRO`. The rules that use it also take a `function_declarator`, which has them, below every other reading.
+      _untyped_function_declarator: ($) =>
+        prec.dynamic(
+          1,
+          seq(
+            field('declarator', $._declarator),
+            field('parameters', $.parameter_list),
+            optional($._function_suffixes),
+            optional($.trailing_return_type),
+            optional(seq($._function_postfix, optional($._function_annotations)))
+          )
         ),
 
       _qualified_constructor_declarator: ($) =>
@@ -2201,7 +2219,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             field('declarator', $._enclosing_class_name),
             choice(
-              $._method_declarator_seq,
+              $._function_declarator_seq,
               prec.right(
                 seq(
                   field('parameters', alias($._constructor_macro_parameters, $.parameter_list)),
@@ -2320,17 +2338,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ref_qualifier: () => choice(...REFERENCE_OPERATORS),
 
       _function_declarator_seq: ($) =>
-        prec.right(
-          seq(
-            $._function_declarator_core,
-            optional(seq($._function_postfix, repeat(alias($._function_annotation, $.macro_specifier))))
-          )
+        choice(
+          $._function_declarator_core,
+          ...withFunctionSuffixes($, seq($._function_declarator_core, $._function_postfix))
         ),
-
-      _method_declarator_seq: ($) => {
-        const annotations = repeat(alias($._function_annotation, $.macro_specifier));
-        return seq($._function_declarator_core, annotations, optional(seq($._function_postfix, annotations)));
-      },
 
       _pointer_qualifiers: ($) => repeat1(pointerQualifier($)),
       _pointer_macros: ($) => {
@@ -2339,17 +2350,19 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       },
 
       _function_declarator_core: ($) =>
-        seq(field('parameters', $.parameter_list), optional(sym('_function_suffix_from_attributes'))),
-      // Each suffix ends with the next one, so that a parser state does not depend on which of them came before.
-      _function_suffix_from_attributes: ($) =>
-        optionalBefore(annotated($, $._function_attributes_start), sym('_function_suffix_from_ref_qualifier')),
-      _function_suffix_from_ref_qualifier: ($) =>
-        optionalBefore($.ref_qualifier, sym('_function_suffix_from_exceptions')),
-      _function_suffix_from_exceptions: ($) =>
-        optionalBefore($._function_exception_specification, sym('_function_suffix_from_late_attributes')),
-      _function_suffix_from_late_attributes: ($) =>
-        optionalBefore(annotated($, $._function_attributes_end), sym('_function_suffix_return_type')),
-      _function_suffix_return_type: ($) => annotated($, $.trailing_return_type),
+        choice($._function_parameters, ...withFunctionSuffixes($, seq($._function_parameters, $.trailing_return_type))),
+
+      _function_parameters: ($) => choice(...withFunctionSuffixes($, field('parameters', $.parameter_list))),
+
+      // The specifiers after a parameter list, in any order: an order would only reject invalid code and multiply the
+      // parse states.
+      _function_suffixes: ($) => prec.right(repeat1(functionSuffix($))),
+
+      _function_annotations: ($) => repeat1($._annotated_function_suffixes),
+      // A rule of its own because the generator mishandles this choice directly inside a repetition; see
+      // WillBooster/tree-sitter#556.
+      _annotated_function_suffixes: ($) =>
+        choice($._function_annotation, prec(1, seq($._function_annotation, $._function_suffixes))),
 
       // A parameter that starts with an expression keyword, which lexes as a type name where no keyword is expected, so
       // `Foo* p(nullptr);` would otherwise read as a function taking a parameter of that type; as a parameter the keyword
@@ -2361,29 +2374,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(optional('::'), field('type', alias(choice(...expressionOnlyKeywords($)), sym('type_identifier'))))
         ),
 
-      _function_attributes_start: ($) =>
-        prec(
-          1,
-          choice(
-            seq(repeat1($.attribute_specifier), repeat($.type_qualifier)),
-            seq(repeat($.attribute_specifier), repeat1($.type_qualifier))
-          )
-        ),
-
       _conditional_function_suffix: ($) => choice(...exceptionSpecifiers(), $.attribute_specifier),
       ...preprocIf('_in_function_suffix', () => sym('_conditional_function_suffix')),
-      _function_exception_specification: ($) =>
-        choice(
-          ...conditionalForms('function_suffix'),
-          seq(choice(...exceptionSpecifiers()), repeat(alias($._function_annotation, $.macro_specifier))),
-          seq(
-            alias($._declarator_macro_specifier, $.macro_specifier),
-            repeat(alias($._function_annotation, $.macro_specifier)),
-            optional(choice(...exceptionSpecifiers()))
-          )
-        ),
 
       _function_annotation: ($) =>
+        choice(alias($._function_suffix_macro, $.macro_specifier), ...conditionalForms('function_suffix')),
+      _function_suffix_macro: ($) =>
         choice(
           $._declarator_macro_specifier,
           seq(field('name', alias(sym('_annotation_call_name'), $.identifier)), field('arguments', $.argument_list))
@@ -2412,17 +2408,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _function_attributes_end: ($) =>
-        prec.right(
-          seq(
-            optional($.gnu_asm_expression),
-            choice(
-              seq(repeat1($.attribute_specifier), repeat($.attribute_declaration)),
-              seq(repeat($.attribute_specifier), repeat1($.attribute_declaration))
-            )
-          )
-        ),
-
       _function_postfix: ($) => prec.dynamic(40, prec.right(choice(repeat1($.virtual_specifier), $.requires_clause))),
 
       parenthesized_declarator: ($) => prec.dynamic(PREC.PAREN_DECLARATOR, parenthesizedDeclarator($, $._declarator)),
@@ -2437,7 +2422,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       function_declarator: ($) => prec.dynamic(1, seq(field('declarator', $._declarator), $._function_declarator_seq)),
 
       function_field_declarator: ($) =>
-        prec.dynamic(1, seq(field('declarator', $._field_declarator), $._method_declarator_seq)),
+        prec.dynamic(1, seq(field('declarator', $._field_declarator), $._function_declarator_seq)),
 
       function_type_declarator: ($) =>
         prec(1, seq(field('declarator', $._type_declarator), $._function_declarator_seq)),
@@ -3167,33 +3152,46 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       lambda_specifier: () => choice('static', 'constexpr', 'consteval', 'mutable'),
 
       lambda_declarator: ($) =>
-        choice(
-          seq(
-            repeat($.attribute_declaration),
-            field('parameters', $.parameter_list),
-            repeat($.lambda_specifier),
-            optional($._function_exception_specification),
-            repeat($.attribute_declaration),
-            optional($.trailing_return_type),
-            optional($.requires_clause)
-          ),
-
-          repeat1($.attribute_declaration),
-          seq(repeat($.attribute_declaration), $.trailing_return_type),
-          seq(
-            repeat($.attribute_declaration),
-            $._function_exception_specification,
-            repeat($.attribute_declaration),
-            optional($.trailing_return_type)
-          ),
-          seq(
-            repeat($.attribute_declaration),
-            repeat1($.lambda_specifier),
-            optional($._function_exception_specification),
-            repeat($.attribute_declaration),
-            optional($.trailing_return_type)
+        prec.right(
+          choice(
+            seq(
+              optional($._lambda_prefix),
+              field('parameters', $.parameter_list),
+              optional($._lambda_suffixes),
+              optional($.trailing_return_type),
+              optional($.requires_clause)
+            ),
+            $._lambda_prefix,
+            seq(
+              optional($._lambda_prefix),
+              alias($._lambda_macro_call, $.macro_specifier),
+              optional($._lambda_suffixes),
+              optional($.trailing_return_type)
+            ),
+            seq(optional($._lambda_prefix), $.trailing_return_type)
           )
         ),
+      _lambda_prefix: ($) =>
+        repeat1(
+          choice(
+            lambdaSuffix($),
+            alias($._lambda_macro_name, $.macro_specifier),
+            alias($._lambda_execution_space, $.macro_specifier),
+            ...conditionalForms('function_suffix')
+          )
+        ),
+      _lambda_macro_name: ($) => field('name', $.identifier),
+      _lambda_execution_space: ($) => field('name', alias(sym('_execution_space_name'), $.identifier)),
+      // `MACRO(x) {` is a macro call or a macro and the lambda's parameters. Names and calls alone are arguments, as in
+      // `[&] REQUIRES(mutex) {}`; whatever else can declare parameters does, as in `[=] HOST_DEVICE (T &x) {}`.
+      _lambda_macro_call: ($) =>
+        choice(
+          prec.dynamic(10, seq($._lambda_macro_name, field('arguments', alias($._name_arguments, $.argument_list)))),
+          prec.dynamic(-10, seq($._lambda_macro_name, field('arguments', $.argument_list)))
+        ),
+      _name_arguments: ($) => seq('(', $._name_argument, repeat(seq(',', $._name_argument)), ')'),
+      _name_argument: ($) => choice($.identifier, $.qualified_identifier, $.call_expression),
+      _lambda_suffixes: ($) => prec.right(repeat1(choice(lambdaSuffix($), $._function_annotation))),
 
       lambda_expression: ($) =>
         seq(
@@ -4234,6 +4232,35 @@ function declarationHead() {
   return [sym('_declaration_specifiers'), optional(sym('_conditional_declarator_attributes'))];
 }
 
+/** @param {NoInfer<GrammarSymbols<'type_qualifier' | 'ref_qualifier' | 'gnu_asm_expression' | 'attribute_specifier' | 'attribute_declaration'>>} $ */
+function functionSuffix($) {
+  return choice(
+    $.type_qualifier,
+    $.ref_qualifier,
+    ...exceptionSpecifiers(),
+    $.gnu_asm_expression,
+    $.attribute_specifier,
+    $.attribute_declaration
+  );
+}
+
+/** @param {NoInfer<GrammarSymbols<'lambda_specifier'>> & Parameters<typeof functionSuffix>[0]} $ */
+function lambdaSuffix($) {
+  return choice($.lambda_specifier, withoutAlternativesNeeding(functionSuffix($), ['type_qualifier']));
+}
+
+/**
+ * `head` alone or followed by specifiers and macros. The specifiers always belong to the function; whether a macro does
+ * or stands for its body depends on what follows the macro.
+ * @param {NoInfer<GrammarSymbols<'_function_suffixes' | '_function_annotations'>>} $
+ * @param {Rule} head
+ */
+function withFunctionSuffixes($, head) {
+  // Only the head gets the precedence: after the specifiers, it would decide silently whether the next macro is a suffix.
+  const suffixed = (/** @type {Rule[]} */ ...rest) => prec(1, seq(head, prec(0, seq($._function_suffixes, ...rest))));
+  return [head, suffixed(), seq(head, $._function_annotations), suffixed($._function_annotations)];
+}
+
 function exceptionSpecifiers() {
   return [sym('noexcept'), sym('throw_specifier')];
 }
@@ -4476,7 +4503,7 @@ function bodyDeclarators(kind, name) {
               alias(rule('group'), $.parenthesized_declarator)
             )
           ),
-          kind === 'method' ? sym('_method_declarator_seq') : $._function_declarator_seq
+          $._function_declarator_seq
         )
       ),
     [prefix + 'attributed_name']: ($) => seq(rule('name'), repeat1($.attribute_declaration)),
@@ -4539,22 +4566,6 @@ function replaceRuleField(rule, name, replacement) {
       return rule;
     }
   }
-}
-
-/**
- * @param {Rule} rule
- * @param {Rule} rest
- */
-function optionalBefore(rule, rest) {
-  return choice(seq(rule, optional(rest)), rest);
-}
-
-/**
- * @param {NoInfer<GrammarSymbols<'_function_annotation' | 'macro_specifier'>>} $
- * @param {Rule} suffix
- */
-function annotated($, suffix) {
-  return seq(suffix, repeat(alias($._function_annotation, $.macro_specifier)));
 }
 
 /**
