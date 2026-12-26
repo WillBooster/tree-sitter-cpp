@@ -176,6 +176,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     ],
 
     conflicts: ($, original) => [
+      [sym('_parameter_declaration_specifiers'), sym('type_descriptor')],
+      [sym('_abstract_declarator'), sym('_type_argument')],
+      [sym('_declaration_specifiers'), sym('type_descriptor')],
+      [sym('type_specifier'), sym('_sized_type_descriptor')],
       [sym('_field_declarator'), sym('attributed_field_declarator'), sym('macro_specifier')],
       [sym('_parameter_pointer_declarator'), sym('_pointer_macros')],
       [sym('_field_declarator'), sym('attributed_field_declarator'), sym('macro_specifier'), sym('_method_body_name')],
@@ -3683,6 +3687,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
   })
 );
 
+// Each rule on the left repeated almost every parser state of the rule on the right, which accepts all that it accepts.
+// oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
+mergeRules(module.exports.grammar, {
+  _sized_type_name: 'sized_type_specifier',
+  _type_name_specifier: 'type_specifier',
+});
+
 /** @param {NoInfer<GrammarSymbols<'parenthesized_operands' | 'bracketed_operands'>>} $ @param {Rule} operand */
 function postfixOperand($, operand) {
   return prec.left(PREC.CALL, seq(field('operand', operand), choice($.parenthesized_operands, $.bracketed_operands)));
@@ -4359,6 +4370,43 @@ function optionalBefore(rule, rest) {
  */
 function annotated($, suffix) {
   return seq(suffix, repeat(alias($._function_annotation, $.macro_specifier)));
+}
+
+/**
+ * @param {{ rules: Record<string, Rule>, conflicts: string[][], supertypes: string[] }} grammar
+ * @param {Record<string, string>} replacements The name of the rule to use instead of each key
+ */
+function mergeRules(grammar, replacements) {
+  for (const name of Object.keys(replacements)) delete grammar.rules[name];
+  for (const [name, rule] of Object.entries(grammar.rules)) grammar.rules[name] = replaceSymbols(rule, replacements);
+  const conflicts = grammar.conflicts.map((names) => [...new Set(names.map((name) => replacements[name] ?? name))]);
+  grammar.conflicts = uniqueByContent(conflicts);
+  grammar.supertypes = grammar.supertypes.filter((name) => !(name in replacements));
+}
+
+/**
+ * @param {Rule} rule
+ * @param {Record<string, string>} replacements
+ * @returns {Rule}
+ */
+function replaceSymbols(rule, replacements) {
+  if (rule.type === 'SYMBOL') return sym(replacements[rule.name] ?? rule.name);
+  if ('members' in rule) {
+    const members = rule.members.map((member) => replaceSymbols(member, replacements));
+    return { ...rule, members: rule.type === 'CHOICE' ? uniqueByContent(members) : members };
+  }
+  if (!('content' in rule)) return rule;
+  const content = replaceSymbols(rule.content, replacements);
+  const isOwnName = rule.type === 'ALIAS' && content.type === 'SYMBOL' && content.name === rule.value;
+  return isOwnName ? content : /** @type {Rule} */ ({ ...rule, content });
+}
+
+/**
+ * @template T
+ * @param {T[]} values
+ */
+function uniqueByContent(values) {
+  return [...new Map(values.map((value) => [JSON.stringify(value), value])).values()];
 }
 
 /**
