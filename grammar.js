@@ -181,6 +181,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     mergeableExternals: (_, original) => [...original, sym('_preproc_include'), sym('_preproc_define')],
 
     conflicts: ($, original) => [
+      [sym('_untyped_function_declarator'), sym('_function_parameters')],
       [sym('_function_declarator_seq')],
       [sym('_function_parameters')],
       [sym('_function_declaration_declarator'), sym('_function_suffixes')],
@@ -2115,7 +2116,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field(
             'declarator',
             choice(
-              $.function_declarator,
+              alias($._untyped_function_declarator, $.function_declarator),
+              prec.dynamic(-50, $.function_declarator),
               alias($._annotated_constructor_declarator, $.function_declarator),
               alias($._guarded_constructor_declarator, $.function_declarator)
             )
@@ -2139,7 +2141,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field(
             'declarator',
             choice(
-              $.function_declarator,
+              alias($._untyped_function_declarator, $.function_declarator),
+              prec.dynamic(-50, $.function_declarator),
               alias($._qualified_constructor_declarator, $.function_declarator),
               alias($._annotated_constructor_declarator, $.function_declarator)
             )
@@ -2164,13 +2167,28 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field(
             'declarator',
             choice(
-              $.function_declarator,
+              alias($._untyped_function_declarator, $.function_declarator),
+              prec.dynamic(-50, $.function_declarator),
               alias($._qualified_constructor_declarator, $.function_declarator),
               alias($._annotated_constructor_declarator, $.function_declarator)
             )
           ),
           optional($._constructor_prefix),
           ';'
+        ),
+
+      // Takes no macros after the parameters, since `MACRO() T name() const;` is a macro line and a member, not a function
+      // `MACRO`. The rules that use it also take a `function_declarator`, which has them, below every other reading.
+      _untyped_function_declarator: ($) =>
+        prec.dynamic(
+          1,
+          seq(
+            field('declarator', $._declarator),
+            field('parameters', $.parameter_list),
+            optional($._function_suffixes),
+            optional($.trailing_return_type),
+            optional($._function_postfix)
+          )
         ),
 
       _qualified_constructor_declarator: ($) =>
@@ -2339,17 +2357,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // A rule of its own because the generator mishandles this choice directly inside a repetition; see
       // WillBooster/tree-sitter#556.
       _annotated_function_suffixes: ($) =>
-        choice(
-          $._excepted_function_annotation,
-          // `MACRO() T name() const;` is a macro line and a member, not a function `MACRO` with the suffixes `T name()`.
-          prec.dynamic(
-            -50,
-            prec.right(1, seq($._excepted_function_annotation, functionQualifier($), optional($._function_suffixes)))
-          )
-        ),
-      // An exception specifier alone is no sign of a separate member.
-      _excepted_function_annotation: ($) =>
-        choice($._function_annotation, prec(1, seq($._function_annotation, choice(...exceptionSpecifiers())))),
+        choice($._function_annotation, prec(1, seq($._function_annotation, $._function_suffixes))),
 
       // A parameter that starts with an expression keyword, which lexes as a type name where no keyword is expected, so
       // `Foo* p(nullptr);` would otherwise read as a function taking a parameter of that type; as a parameter the keyword
@@ -4204,14 +4212,10 @@ function declarationHead() {
 
 /** @param {NoInfer<GrammarSymbols<'type_qualifier' | 'ref_qualifier' | 'gnu_asm_expression' | 'attribute_specifier' | 'attribute_declaration'>>} $ */
 function functionSuffix($) {
-  return choice(functionQualifier($), ...exceptionSpecifiers());
-}
-
-/** @param {Parameters<typeof functionSuffix>[0]} $ */
-function functionQualifier($) {
   return choice(
     $.type_qualifier,
     $.ref_qualifier,
+    ...exceptionSpecifiers(),
     $.gnu_asm_expression,
     $.attribute_specifier,
     $.attribute_declaration

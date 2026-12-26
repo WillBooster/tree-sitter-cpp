@@ -76,6 +76,7 @@ clone gcc https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e831
 clone llvm-debug-statements https://github.com/llvm/llvm-project 751af27684094d3c5a88b8b335296d515c2d9297 /llvm/include/llvm/Analysis/BlockFrequencyInfoImpl.h /llvm/lib/CodeGen/GlobalISel/LoadStoreOpt.cpp /llvm/lib/MC/MCParser/AsmParser.cpp /llvm/lib/Target/AArch64/AArch64RedundantCopyElimination.cpp /llvm/lib/Target/Hexagon/HexagonGlobalSchedulerV2.cpp /llvm/lib/Transforms/Utils/SCCPSolver.cpp # Apache-2.0 WITH LLVM-exception
 clone qtbase-emit https://github.com/qt/qtbase 466c39658ace54a0b1787e4fc78406cb72212efa /src/gui/kernel/qaction.cpp # LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 clone aliceo2 https://github.com/AliceO2Group/AliceO2 6d5fac0a964667a84bde8adcaf49ae49d1317c41 /Common/MathUtils/include/MathUtils/detail/IntervalXY.h # GPL-3.0
+clone aliceo2-gpu https://github.com/AliceO2Group/AliceO2 6d5fac0a964667a84bde8adcaf49ae49d1317c41 /Detectors/ITSMFT/ITS/tracking/GPU/ITStrackingGPU/DeviceSpan.h /GPU/GPUDataTypes/GPUTRDInterfaceO2Track.h /GPU/TRDTracking/GPUTRDInterfaces.h # GPL-3.0
 clone gcc-new https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/new # GPL-3.0-or-later WITH GCC-exception-3.1
 clone gcc-mem-stats https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /gcc/mem-stats.h # GPL-3.0-or-later
 # A C library header that is also compiled as C++.
