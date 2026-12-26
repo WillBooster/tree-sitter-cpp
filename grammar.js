@@ -4388,7 +4388,7 @@ function objectInitializer($) {
 }
 
 /**
- * @typedef {GrammarSymbols<'_contextual_identifier' | 'qualified_identifier' | 'template_function' | 'operator_name' | 'destructor_name' | '_field_identifier' | 'template_method' | '_pointer_head' | '_pointer_macros' | '_pointer_to_member_head' | '_reference_head' | 'ms_call_modifier' | 'parenthesized_declarator' | 'function_declarator' | 'pointer_declarator' | 'reference_declarator' | '_function_declarator_seq' | 'structured_binding_declarator' | 'array_declarator' | 'attributed_declarator' | 'attribute_declaration' | '_scope_resolution' | '_declaration_specifiers' | '_object_annotation_call' | 'expression' | 'call_expression' | 'initializer_list'>} BodyDeclaratorSymbols
+ * @typedef {GrammarSymbols<'_contextual_identifier' | 'qualified_identifier' | 'template_function' | 'operator_name' | 'destructor_name' | '_field_identifier' | 'template_method' | '_pointer_head' | '_pointer_macros' | '_pointer_to_member_head' | '_reference_head' | 'ms_call_modifier' | 'parenthesized_declarator' | 'function_declarator' | 'pointer_declarator' | 'reference_declarator' | '_function_declarator_seq' | 'structured_binding_declarator' | 'array_declarator' | 'attributed_declarator' | 'attribute_declaration' | '_declaration_specifiers' | '_object_annotation_call' | 'expression' | 'call_expression' | 'initializer_list'>} BodyDeclaratorSymbols
  */
 
 /**
