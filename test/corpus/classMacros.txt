@@ -1076,6 +1076,7 @@ class Panel : public Widget {
   Q_PROPERTY(List<int> sizes READ sizes WRITE setSizes NOTIFY sizesChanged)
   Q_PROPERTY(ui::Mode mode MEMBER mode_ REVISION(2, 1))
   Q_PROPERTY(Widget *buddy READ buddy DESIGNABLE isShown() STORED false)
+  Q_PROPERTY(Text title READ title REVISION(2, 1) REVISION 3)
 
 public:
   int width;
@@ -1139,6 +1140,21 @@ public:
               (argument_list))
             (identifier)
             (false))))
+      (call_expression
+        (identifier)
+        (argument_list
+          (macro_argument_tokens
+            (identifier)
+            (identifier)
+            (identifier)
+            (identifier)
+            (call_expression
+              (identifier)
+              (argument_list
+                (number_literal)
+                (number_literal)))
+            (identifier)
+            (number_literal))))
       (access_specifier)
       (field_declaration
         (primitive_type)

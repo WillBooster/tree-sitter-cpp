@@ -87,6 +87,8 @@ static bool statement_follows_macro_name(EmptyDirectives *directives, TSLexer *l
         "const_cast", "continue", "default", "delete", "do", "dynamic_cast", "for", "goto", "if", "reinterpret_cast", "return",
         "static_cast", "switch", "throw", "try", "using", "while"};
     static const char *const type_words[] = {"__typeof__", "alignas", "decltype", "typeof"};
+    // A specifier cannot reach into a conditional group.
+    if (lexer->lookahead == '#') return true;
     MacroLineFollower follower = {0};
     if (!read_macro_line_follower(directives, lexer, &follower) || follower.attributed) return false;
     if (!follower.name) return follower.first == '}' || at_eof(lexer) || (follower.first != '*' && punctuation_begins_statement(lexer));
@@ -115,7 +117,7 @@ static bool operand_begins_expression(EmptyDirectives *directives, TSLexer *lexe
         return lexer->lookahead == '=' || (c == '<' && lexer->lookahead == '<');
     }
     switch (c) {
-        case '(': case '[': case '=': case '.': case '-': case '+': case '/': case '%': case '|': case '^': return true;
+        case '(': case '[': case '=': case '.': case '-': case '+': case '%': case '|': case '^': return true;
         default: return false;
     }
 }

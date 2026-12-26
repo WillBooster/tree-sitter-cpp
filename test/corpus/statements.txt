@@ -1781,6 +1781,10 @@ void Node::update(int mode) {
 #if TRACE
   TRACE_LINE
 #endif
+  BEGIN_TRACE
+#if TRACE
+  int level = 1;
+#endif
   std::sort(items);
   LOCK_GUARD
   const_cast<Node *>(this)->refresh();
@@ -1841,6 +1845,15 @@ void Node::update(int mode) {
         (identifier)
         (expression_statement
           (identifier)))
+      (expression_statement
+        (identifier))
+      (preproc_if
+        (identifier)
+        (declaration
+          (primitive_type)
+          (init_declarator
+            (identifier)
+            (number_literal))))
       (expression_statement
         (call_expression
           (qualified_identifier

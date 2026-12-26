@@ -181,8 +181,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     mergeableExternals: (_, original) => [...original, sym('_preproc_include'), sym('_preproc_define')],
 
     conflicts: ($, original) => [
-      [sym('concatenated_string'), sym('_macro_property_words')],
-      [sym('_macro_property_words'), sym('_logical_or_expression')],
+      [sym('call_expression'), sym('_macro_argument_words')],
+      [sym('concatenated_string'), sym('_property_attribute')],
+      [sym('_property_attribute'), sym('_logical_or_expression')],
       [sym('_method_body_split_pointer'), sym('_pointer_head')],
       [sym('_pointer_head'), sym('_abstract_pointer_head')],
       [sym('_function_body_split_pointer'), sym('_pointer_head')],
@@ -1537,14 +1538,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _macro_property_words: ($) =>
         prec.dynamic(
           -1,
-          prec.right(
-            seq(
-              alias($._property, $.parameter_declaration),
-              $.identifier,
-              repeat(choice($.identifier, $.call_expression, $.number_literal, $.true, $.false))
-            )
-          )
+          prec.right(seq(alias($._property, $.parameter_declaration), $.identifier, repeat($._property_attribute)))
         ),
+      _property_attribute: ($) => choice($.identifier, $.call_expression, $.number_literal, $.true, $.false),
       _property: ($) =>
         seq(
           repeat($._new_type_qualifier),
@@ -1565,7 +1561,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec.right(
           seq(
             choice($.identifier, $.primitive_type),
-            repeat1(choice($.identifier, $.primitive_type, $.true, $.false)),
+            choice($.identifier, $.primitive_type, $.true, $.false),
+            repeat(choice($._property_attribute, $.primitive_type)),
             optional($.string_literal)
           )
         ),
