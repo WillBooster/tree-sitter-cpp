@@ -4475,7 +4475,7 @@ function bodyDeclarators(kind, name) {
 
 /**
  * @param {Rule} rule
- * @param {Rule | undefined} declarator
+ * @param {Rule} declarator
  * @returns {Rule}
  */
 function withDeclarator(rule, declarator) {
@@ -4496,13 +4496,13 @@ function parenthesizedDeclarator($, declarator) {
 /**
  * @param {Rule} rule
  * @param {string} name
- * @param {Rule | undefined} replacement
+ * @param {Rule} replacement
  * @returns {Rule}
  */
 function replaceRuleField(rule, name, replacement) {
   switch (rule.type) {
     case 'FIELD': {
-      return rule.name === name ? field(name, replacement ?? rule.content) : rule;
+      return rule.name === name ? field(name, replacement) : rule;
     }
     case 'SEQ': {
       const members = rule.members.map((member) => replaceRuleField(member, name, replacement));
@@ -4549,7 +4549,9 @@ function annotated($, suffix) {
 function mergeRules(grammar, replacements) {
   for (const name of Object.keys(replacements)) delete grammar.rules[name];
   for (const [name, rule] of Object.entries(grammar.rules)) grammar.rules[name] = replaceSymbols(rule, replacements);
-  const conflicts = grammar.conflicts.map((names) => [...new Set(names.map((name) => replacements[name] ?? name))]);
+  const conflicts = grammar.conflicts.map((names) =>
+    [...new Set(names.map((name) => replacements[name] ?? name))].toSorted()
+  );
   grammar.conflicts = uniqueByContent(conflicts);
   grammar.supertypes = grammar.supertypes.filter((name) => !(name in replacements));
 }
