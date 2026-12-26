@@ -317,6 +317,8 @@ Macros before attributes, asm labels, reference qualifiers and mutable
 
 void release(void *block) TXN_SAFE NO_THROW
   __attribute__((visible));
+void release(void *block, int size) TXN_SAFE
+  NO_THROW __attribute__((visible));
 int probe(int id) CHECKED(id) asm("probe_v2");
 struct View {
   int size() const CHECKED & noexcept;
@@ -336,6 +338,25 @@ auto next = [] CHECKED mutable { return 1; };
           (primitive_type)
           (pointer_declarator
             (identifier))))
+      (macro_specifier
+        (identifier))
+      (macro_specifier
+        (identifier))
+      (attribute_specifier
+        (argument_list
+          (identifier)))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))
+        (parameter_declaration
+          (primitive_type)
+          (identifier)))
       (macro_specifier
         (identifier))
       (macro_specifier

@@ -645,7 +645,9 @@ static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool 
 static bool scan_macro_follower_word(Scanner *scanner, TSLexer *lexer, bool newline) {
     AsciiWord word = {0};
     if (!scan_ascii_word(lexer, &word)) return false;
-    if (newline && lexer->result_symbol == DECLARATOR_MACRO_NAME) return ascii_word_is(&word, "override") || ascii_word_is(&word, "final");
+    if (newline && lexer->result_symbol == DECLARATOR_MACRO_NAME) {
+        return ascii_word_is(&word, "override") || ascii_word_is(&word, "final") || ascii_word_is(&word, "__attribute__");
+    }
     if ((word.upper && !word.lower) || macro_follower_word(&word)) return true;
     return can_name_annotation_call(&word) && skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) &&
         lexer->lookahead == '(';
