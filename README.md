@@ -129,12 +129,12 @@ parser.setLanguage(await Language.load(cpp));
 The package also ships the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-cpp) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and
-fuzzed with. This crate requires `willbooster-tree-sitter` 56.0.1 exactly; upstream Tree-sitter runtimes reject ABI
-`0x57420016`:
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) in the range `>=56.0.0, <59.0.0`.
+All grammars in a Rust project must share one version of this runtime. Upstream Tree-sitter runtimes reject
+ABI `0x57420016`.
 
 ```sh
-cargo add --rename tree-sitter 'willbooster-tree-sitter@=56.0.1'
+cargo add --rename tree-sitter 'willbooster-tree-sitter@>=56.0.0, <59.0.0'
 cargo add --rename tree-sitter-cpp willbooster-tree-sitter-cpp
 ```
 
