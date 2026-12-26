@@ -1142,6 +1142,10 @@
           "named": true
         },
         {
+          "type": "requires_clause",
+          "named": true
+        },
+        {
           "type": "return_statement",
           "named": true
         },

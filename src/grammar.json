@@ -53017,6 +53017,10 @@
                           },
                           "named": true,
                           "value": "identifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "requires_clause"
                         }
                       ]
                     },
@@ -53152,6 +53156,10 @@
                                   },
                                   "named": true,
                                   "value": "identifier"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "requires_clause"
                                 }
                               ]
                             },
@@ -53307,6 +53315,10 @@
                                             },
                                             "named": true,
                                             "value": "identifier"
+                                          },
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "requires_clause"
                                           }
                                         ]
                                       },
@@ -58223,6 +58235,10 @@
                   },
                   "named": true,
                   "value": "identifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "requires_clause"
                 }
               ]
             },
@@ -58358,6 +58374,10 @@
                           },
                           "named": true,
                           "value": "identifier"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "requires_clause"
                         }
                       ]
                     },
@@ -58513,6 +58533,10 @@
                                     },
                                     "named": true,
                                     "value": "identifier"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "requires_clause"
                                   }
                                 ]
                               },

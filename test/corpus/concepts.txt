@@ -675,3 +675,45 @@ Sortable decltype(auto) foo = i();
       (call_expression
         (identifier)
         (argument_list)))))
+
+================================================================================
+Constraints in the arguments of a macro that emulates a concept
+================================================================================
+
+template <class T>
+CONCEPT Sized = SATISFIES((T))(requires(HasSize<T>), requires(rank<T>::value == 1));
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (declaration
+      (type_identifier)
+      (init_declarator
+        (identifier)
+        (call_expression
+          (call_expression
+            (identifier)
+            (argument_list
+              (parenthesized_expression
+                (identifier))))
+          (argument_list
+            (requires_clause
+              (template_function
+                (identifier)
+                (template_argument_list
+                  (type_descriptor
+                    (type_identifier)))))
+            (requires_clause
+              (binary_expression
+                (qualified_identifier
+                  (template_type
+                    (type_identifier)
+                    (template_argument_list
+                      (type_descriptor
+                        (type_identifier))))
+                  (identifier))
+                (number_literal)))))))))

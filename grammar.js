@@ -3968,6 +3968,8 @@ function callArguments($, extra) {
             )
           ),
           alias(choice('class', 'struct', 'union', 'enum', 'const', 'volatile', 'auto'), $.identifier),
+          // Macros emulate concepts with `REQUIRES_EXPR((T))(requires(a<T>))`.
+          sym('requires_clause'),
         ])
   );
   const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
