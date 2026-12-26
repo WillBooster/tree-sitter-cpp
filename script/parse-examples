@@ -132,6 +132,7 @@ clone superstring https://github.com/atom/superstring 6732087fac04cd68d14e93d4f8
 clone tree-sitter https://github.com/tree-sitter/tree-sitter 8a15da90fb0852149ad24a7895810436416f4f27 /src/compiler/rule.cc # MIT
 clone libtorch https://github.com/pytorch/pytorch 2e55776e34908ec5bf46aab85e63980afbff6da2 /torch/csrc/xpu/Module.cpp /torch/csrc/xpu/Event.cpp # BSD-3-Clause
 clone qtdeclarative https://github.com/qt/qtdeclarative 813ad5f45f0a48cb9d2bc659fb5a25a1ca18ccc5 /src/quick/items/qquickscreen_p.h /src/quick/items/qquicktextdocument.h # LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+clone chromium https://github.com/chromium/chromium e4b81d5c1c04488673bb4217c49c993da8694d40 /media/gpu/windows/d3d12_video_encoder_wrapper.cc /media/gpu/windows/d3d12_video_encode_av1_delegate.cc # BSD-3-Clause
 clone arrow https://github.com/apache/arrow d636e11ec504f03fd25cafaae11fbb883b9956ac /cpp/examples /cpp/src/arrow/dataset # Apache-2.0
 clone cccl https://github.com/NVIDIA/cccl c84e972e8d26758ef9917739a9d4ed78f5ac197d /libcudacxx/include/cuda/std/__iterator/permutable.h /libcudacxx/include/cuda/std/__tuple_dir/tuple_like.h # Apache-2.0 WITH LLVM-exception
 

@@ -19,6 +19,7 @@ static bool follower_begins_macro_line_item(EmptyDirectives *directives, TSLexer
 static bool punctuation_begins_statement(TSLexer *lexer);
 static bool statement_follows_macro_name(EmptyDirectives *directives, TSLexer *lexer);
 static bool operand_begins_expression(EmptyDirectives *directives, TSLexer *lexer);
+static bool initializes_declarator(EmptyDirectives *directives, TSLexer *lexer);
 static bool word_begins_macro_line_item(EmptyDirectives *directives, TSLexer *lexer, const AsciiWord *word, int32_t first);
 
 static bool read_macro_line_follower(EmptyDirectives *directives, TSLexer *lexer, MacroLineFollower *follower) {
@@ -101,6 +102,7 @@ static bool statement_follows_macro_name(EmptyDirectives *directives, TSLexer *l
 
 /// Looks past the rest of a qualified name for an operator that no declaration has after its type.
 static bool operand_begins_expression(EmptyDirectives *directives, TSLexer *lexer) {
+    bool qualified = false;
     for (;;) {
         bool newline = false;
         AsciiWord word = {0};
@@ -110,8 +112,10 @@ static bool operand_begins_expression(EmptyDirectives *directives, TSLexer *lexe
         if (lexer->lookahead != ':') return false;
         lexer->advance(lexer, false);
         if (!skip_cpp_trivia(lexer, &newline, directives, NULL) || !scan_ascii_word(lexer, &word)) return false;
+        qualified = true;
     }
     int32_t c = lexer->lookahead;
+    if (!qualified && (c == '=' || c == '[')) return !initializes_declarator(directives, lexer);
     if (c == '<' || c == '&' || c == '*') {
         lexer->advance(lexer, false);
         return lexer->lookahead == '=' || (c == '<' && lexer->lookahead == '<');
@@ -120,6 +124,27 @@ static bool operand_begins_expression(EmptyDirectives *directives, TSLexer *lexe
         case '(': case '[': case '=': case '.': case '-': case '+': case '%': case '|': case '^': return true;
         default: return false;
     }
+}
+
+/// Whether the rest of `limits[2] = {};` or `limits = {};` shows that a type stands on the line above, as clang-format breaks
+/// a long one. Reads subscripts only to the end of the line, so that repeated unclosed ones take linear time.
+static bool initializes_declarator(EmptyDirectives *directives, TSLexer *lexer) {
+    bool newline = false;
+    bool array = lexer->lookahead == '[';
+    while (lexer->lookahead == '[') {
+        unsigned depth = 0;
+        do {
+            if (at_eof(lexer) || lexer->lookahead == '\n' || lexer->lookahead == '\r') return false;
+            if (lexer->lookahead == '[') depth++;
+            if (lexer->lookahead == ']') depth--;
+            lexer->advance(lexer, false);
+        } while (depth);
+        if (!skip_cpp_trivia(lexer, &newline, directives, NULL)) return false;
+    }
+    if (array && lexer->lookahead == ';') return true;
+    if (lexer->lookahead != '=') return false;
+    lexer->advance(lexer, false);
+    return skip_cpp_trivia(lexer, &newline, directives, NULL) && lexer->lookahead == '{';
 }
 
 #endif
