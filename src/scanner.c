@@ -487,7 +487,8 @@ static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const b
     }
     if (valid_symbols[DECLARATOR_MACRO_NAME]) return scan_declarator_continuation(scanner, lexer, newline);
     lexer->result_symbol = BLOCK_MACRO_NAME;
-    return valid_symbols[BLOCK_MACRO_NAME] && newline && line_end && statement_follows_macro_name(&scanner->directives, lexer);
+    // A single letter is a template parameter, as in `T` above `copy(value);`.
+    return valid_symbols[BLOCK_MACRO_NAME] && newline && line_end && name.length > 1 && statement_follows_macro_name(&scanner->directives, lexer);
 }
 
 static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline) {
