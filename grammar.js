@@ -4444,7 +4444,7 @@ function bodyDeclarators(kind, name) {
 
 /**
  * @param {Rule} rule
- * @param {Rule | undefined} declarator
+ * @param {Rule} declarator
  * @returns {Rule}
  */
 function withDeclarator(rule, declarator) {
@@ -4465,13 +4465,13 @@ function parenthesizedDeclarator($, declarator) {
 /**
  * @param {Rule} rule
  * @param {string} name
- * @param {Rule | undefined} replacement
+ * @param {Rule} replacement
  * @returns {Rule}
  */
 function replaceRuleField(rule, name, replacement) {
   switch (rule.type) {
     case 'FIELD': {
-      return rule.name === name ? field(name, replacement ?? rule.content) : rule;
+      return rule.name === name ? field(name, replacement) : rule;
     }
     case 'SEQ': {
       const members = rule.members.map((member) => replaceRuleField(member, name, replacement));
