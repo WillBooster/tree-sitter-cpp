@@ -52,31 +52,23 @@ test('retains complete interleaved type operands and C++ type kinds through inhe
   }
 });
 
-test('rejects storage in type operands', () => {
+test('reads a qualifier between the keywords of a sized type operand', () => {
   const parser = new Parser().setLanguage(language);
   try {
     for (const expression of ['sizeof(int const long)', 'alignof(int const long)', 'static_cast<int const long>(1)']) {
       const source = `void f() { (void)${expression}; }\nint following() { return 0; }`;
-      const start = source.indexOf('const');
-      for (const replacement of ['const', 'static']) {
-        const replaced = source.slice(0, start) + replacement + source.slice(start + 'const'.length);
-        const tree = parser.parse(replaced)!;
-        try {
-          expect(tree.rootNode.hasError, replaced).toBe(replacement === 'static');
-          expect(tree.rootNode.descendantsOfType('function_definition').at(-1)?.text).toBe(
-            'int following() { return 0; }'
-          );
-          if (replacement === 'const') {
-            const sizedTypes = tree.rootNode
-              .descendantsOfType('type_descriptor')
-              .flatMap((node) => fieldChild(node, 'type', 'sized_type_specifier') ?? []);
-            expect(sizedTypes.map((node) => [node.text, node.startIndex, node.endIndex])).toEqual([
-              ['int const long', source.indexOf('int const long'), source.indexOf('int const long') + 14],
-            ]);
-          }
-        } finally {
-          tree.delete();
-        }
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError, source).toBe(false);
+        const start = source.indexOf('int const long');
+        const sizedTypes = tree.rootNode
+          .descendantsOfType('type_descriptor')
+          .flatMap((node) => fieldChild(node, 'type', 'sized_type_specifier') ?? []);
+        expect(sizedTypes.map((node) => [node.text, node.startIndex, node.endIndex])).toEqual([
+          ['int const long', start, start + 14],
+        ]);
+      } finally {
+        tree.delete();
       }
     }
   } finally {

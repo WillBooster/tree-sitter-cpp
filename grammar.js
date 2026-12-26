@@ -3846,6 +3846,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
   })
 );
 
+// Each rule on the left repeated almost every parser state of the rule on the right, which accepts all that it accepts.
+// oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
+mergeRules(module.exports.grammar, {
+  _sized_type_name: 'sized_type_specifier',
+  _type_name_specifier: 'type_specifier',
+});
+
 /** @param {NoInfer<GrammarSymbols<'parenthesized_operands' | 'bracketed_operands'>>} $ @param {Rule} operand */
 function postfixOperand($, operand) {
   return prec.left(PREC.CALL, seq(field('operand', operand), choice($.parenthesized_operands, $.bracketed_operands)));
@@ -4526,6 +4533,18 @@ function optionalBefore(rule, rest) {
  */
 function annotated($, suffix) {
   return seq(suffix, repeat(alias($._function_annotation, $.macro_specifier)));
+}
+
+/**
+ * @param {{ rules: Record<string, Rule>, conflicts: string[][], supertypes: string[] }} grammar
+ * @param {Record<string, string>} replacements The name of the rule to use instead of each key
+ */
+function mergeRules(grammar, replacements) {
+  for (const name of Object.keys(replacements)) delete grammar.rules[name];
+  for (const [name, rule] of Object.entries(grammar.rules)) grammar.rules[name] = replaceSymbols(rule, replacements);
+  const conflicts = grammar.conflicts.map((names) => [...new Set(names.map((name) => replacements[name] ?? name))]);
+  grammar.conflicts = uniqueByContent(conflicts);
+  grammar.supertypes = grammar.supertypes.filter((name) => !(name in replacements));
 }
 
 /** @param {Rule} rule */
