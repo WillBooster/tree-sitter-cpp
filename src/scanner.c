@@ -514,14 +514,13 @@ static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia) {
         unsigned depth = 1;
         for (uint32_t i = 1; i < count; i++) {
             unsigned char c = units[i];
-            if (c == '(') {
-                if (++depth > MACRO_CALL_NESTING_LIMIT) return false;
-            } else if (c == ')') {
-                if (--depth == 0) {
-                    lexer->advance_units(lexer, i + 1, 0, i + 1);
-                    return true;
-                }
-            } else if (!(ascii_identifier_unit(c, true) || c == ' ' || c == ',' || c == ':' || c == '*')) break;
+            if (c == '(' && ++depth > MACRO_CALL_NESTING_LIMIT) return false;
+            if (c == ')' && --depth == 0) {
+                lexer->advance_units(lexer, i + 1, 0, i + 1);
+                return true;
+            }
+            bool simple = ascii_identifier_unit(c, true) || c == '(' || c == ')' || c == ' ' || c == ',' || c == ':' || c == '*';
+            if (!simple) break;
         }
     }
     return shallow_macro_arguments(lexer, trivia);
