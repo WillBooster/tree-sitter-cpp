@@ -118,6 +118,7 @@ typedef struct {
 
 /// Words that cannot continue a declaration that a conditional marker starts.
 static const char *const reserved_words[] = {"namespace", "using", "export", "module", "import"};
+#define MACRO_CALL_NESTING_LIMIT 64
 #define RESERVED_WORD_COUNT (sizeof(reserved_words) / sizeof(reserved_words[0]))
 
 #if defined(__GNUC__) || defined(__clang__)
@@ -188,6 +189,7 @@ static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, co
 static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline);
 static inline bool starts_declarator_macro_scan(int32_t c);
 static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia);
+static bool shallow_macro_arguments(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool might_start_declarator_macro(TSLexer *lexer);
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_function_clause(Scanner *scanner, TSLexer *lexer);
@@ -512,16 +514,39 @@ static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia) {
         unsigned depth = 1;
         for (uint32_t i = 1; i < count; i++) {
             unsigned char c = units[i];
-            if (c == '(') depth++;
-            else if (c == ')') {
-                if (--depth == 0) {
-                    lexer->advance_units(lexer, i + 1, 0, i + 1);
-                    return true;
-                }
-            } else if (!(ascii_identifier_unit(c, true) || c == ' ' || c == ',' || c == ':' || c == '*')) break;
+            if (c == '(' && ++depth > MACRO_CALL_NESTING_LIMIT) return false;
+            if (c == ')' && --depth == 0) {
+                lexer->advance_units(lexer, i + 1, 0, i + 1);
+                return true;
+            }
+            bool simple = ascii_identifier_unit(c, true) || c == '(' || c == ')' || c == ' ' || c == ',' || c == ':' || c == '*';
+            if (!simple) break;
         }
     }
-    return function_macro_modifier_balanced(lexer, '(', ')', trivia);
+    return shallow_macro_arguments(lexer, trivia);
+}
+
+static bool shallow_macro_arguments(TSLexer *lexer, const PragmaTrivia *trivia) {
+    lexer->advance(lexer, false);
+    unsigned depth = 1, nested = 0, braces = 0;
+    MacroArgumentWord word = {0};
+    while (depth) {
+        // Every enclosing call scans a nested call's arguments again, so a limit on the nesting keeps the parse linear.
+        if (depth + nested > MACRO_CALL_NESTING_LIMIT) return false;
+        if (scan_pragma_empty(lexer, trivia)) {
+            word = (MacroArgumentWord){0};
+            continue;
+        }
+        int32_t c = lexer->lookahead;
+        if (pragma_eof(lexer) || function_macro_group_separator(c, depth, nested, false, braces)) return false;
+        MacroArgumentToken token = function_macro_argument_token(lexer, &word, NULL);
+        if (token == MACRO_ARGUMENT_INVALID) return false;
+        if (token == MACRO_ARGUMENT_CONSUMED) continue;
+        function_macro_argument_word(&word, c);
+        if (!function_macro_group(c, '(', ')', &depth, &nested, &braces)) return false;
+        lexer->advance(lexer, false);
+    }
+    return nested == 0;
 }
 
 static bool might_start_declarator_macro(TSLexer *lexer) {
