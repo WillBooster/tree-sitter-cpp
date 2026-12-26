@@ -8,15 +8,15 @@
 
 /// The first characters of a scanned word, enough to compare it with the longest word it is compared with, its full
 /// length, and whether it holds upper-case and lower-case letters.
-/// Whether `word` is one of the sorted array `words`.
-#define ASCII_WORD_IN(word, words) \
-    ((word)->length < sizeof((word)->start) && function_macro_word_in((word)->start, words, sizeof(words) / sizeof(*(words))))
-
 typedef struct {
     char start[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1];
     size_t length;
     bool upper, lower, ends_in_declaration_marker;
 } AsciiWord;
+
+/// Whether `word` is one of the sorted array `words`.
+#define ASCII_WORD_IN(word, words) \
+    ((word)->length < sizeof((word)->start) && function_macro_word_in((word)->start, words, sizeof(words) / sizeof(*(words))))
 
 static bool ascii_word_is(const AsciiWord *word, const char *text);
 static bool signature_suffix_word(const AsciiWord *word);
