@@ -568,3 +568,72 @@ Detached() NO_THROW : id_(1) {}
         (argument_list
           (number_literal))))
     (compound_statement)))
+
+================================================================================
+Macros before the parameters of a lambda
+================================================================================
+
+auto a = [=] __device__(int i) { return i; };
+auto b = [&] __host__ __device__ (int i) mutable { return i; };
+auto c = [=] HOST_DEVICE (int i) { return i; };
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier
+          (lambda_default_capture))
+        (lambda_declarator
+          (macro_specifier
+            (identifier))
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier))))
+        (compound_statement
+          (return_statement
+            (identifier))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier
+          (lambda_default_capture))
+        (lambda_declarator
+          (macro_specifier
+            (identifier))
+          (macro_specifier
+            (identifier))
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier)))
+          (lambda_specifier))
+        (compound_statement
+          (return_statement
+            (identifier))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier
+          (lambda_default_capture))
+        (lambda_declarator
+          (macro_specifier
+            (identifier))
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier))))
+        (compound_statement
+          (return_statement
+            (identifier)))))))

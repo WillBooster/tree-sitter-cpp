@@ -52605,7 +52605,7 @@
                 "members": [
                   {
                     "type": "SYMBOL",
-                    "name": "_lambda_suffixes"
+                    "name": "_lambda_prefix"
                   },
                   {
                     "type": "BLANK"
@@ -52660,7 +52660,7 @@
           },
           {
             "type": "SYMBOL",
-            "name": "_lambda_suffixes"
+            "name": "_lambda_prefix"
           },
           {
             "type": "SEQ",
@@ -52670,7 +52670,7 @@
                 "members": [
                   {
                     "type": "SYMBOL",
-                    "name": "_lambda_suffixes"
+                    "name": "_lambda_prefix"
                   },
                   {
                     "type": "BLANK"
@@ -52686,6 +52686,91 @@
         ]
       }
     },
+    "_lambda_prefix": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "REPEAT1",
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "lambda_specifier"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "ref_qualifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "noexcept"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "throw_specifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "gnu_asm_expression"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_specifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_declaration"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_lambda_macro_name"
+              },
+              "named": true,
+              "value": "macro_specifier"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_if_in_function_suffix"
+              },
+              "named": true,
+              "value": "preproc_if"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_ifdef_in_function_suffix"
+              },
+              "named": true,
+              "value": "preproc_ifdef"
+            }
+          ]
+        }
+      }
+    },
+    "_lambda_macro_name": {
+      "type": "FIELD",
+      "name": "name",
+      "content": {
+        "type": "SYMBOL",
+        "name": "identifier"
+      }
+    },
     "_lambda_suffixes": {
       "type": "PREC_RIGHT",
       "value": 0,
@@ -52695,35 +52780,40 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "lambda_specifier"
-            },
-            {
               "type": "CHOICE",
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "ref_qualifier"
+                  "name": "lambda_specifier"
                 },
                 {
-                  "type": "SYMBOL",
-                  "name": "noexcept"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "throw_specifier"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "gnu_asm_expression"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "attribute_specifier"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "attribute_declaration"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "ref_qualifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "noexcept"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "throw_specifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "gnu_asm_expression"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_specifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "attribute_declaration"
+                    }
+                  ]
                 }
               ]
             },

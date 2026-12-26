@@ -3151,26 +3151,29 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec.right(
           choice(
             seq(
-              optional($._lambda_suffixes),
+              optional($._lambda_prefix),
               field('parameters', $.parameter_list),
               optional($._lambda_suffixes),
               optional($.trailing_return_type),
               optional($.requires_clause)
             ),
-            $._lambda_suffixes,
-            seq(optional($._lambda_suffixes), $.trailing_return_type)
+            $._lambda_prefix,
+            seq(optional($._lambda_prefix), $.trailing_return_type)
           )
         ),
-      _lambda_suffixes: ($) =>
+      // Takes macros without arguments only, since the parentheses in `[=] __device__(int i) {}` are the lambda's parameters.
+      _lambda_prefix: ($) =>
         prec.right(
           repeat1(
             choice(
-              $.lambda_specifier,
-              withoutAlternativesNeeding(functionSuffix($), ['type_qualifier']),
-              $._function_annotation
+              lambdaSuffix($),
+              alias($._lambda_macro_name, $.macro_specifier),
+              ...conditionalForms('function_suffix')
             )
           )
         ),
+      _lambda_macro_name: ($) => field('name', $.identifier),
+      _lambda_suffixes: ($) => prec.right(repeat1(choice(lambdaSuffix($), $._function_annotation))),
 
       lambda_expression: ($) =>
         seq(
@@ -4221,6 +4224,11 @@ function functionSuffix($) {
     $.attribute_specifier,
     $.attribute_declaration
   );
+}
+
+/** @param {NoInfer<GrammarSymbols<'lambda_specifier'>> & Parameters<typeof functionSuffix>[0]} $ */
+function lambdaSuffix($) {
+  return choice($.lambda_specifier, withoutAlternativesNeeding(functionSuffix($), ['type_qualifier']));
 }
 
 /**
