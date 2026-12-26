@@ -230,6 +230,11 @@ struct Gate {
   PROPERTY(bool active READ active)
   DECLARE_X(const Value &)
   DECLARE_Y(b);
+  ARRAY(Item *) items, *last;
+  ENUM(Kind) kind : 8, state{0};
+  LRESULT CALLBACK handle(HWND window);
+  DEPRECATED("old") explicit operator bool() const;
+  DEPRECATED("old") typedef Item Entry;
   Gate()
     REQUIRES(mu) {}
   virtual void check() REQUIRES(mu)
@@ -291,6 +296,57 @@ void finish();
           parameters: (parameter_list
             (parameter_declaration
               type: (type_identifier)))))
+      (field_declaration
+        type: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (type_descriptor
+              type: (type_identifier)
+              declarator: (abstract_pointer_declarator))))
+        declarator: (field_identifier)
+        declarator: (pointer_declarator
+          declarator: (field_identifier)))
+      (field_declaration
+        type: (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (identifier)))
+        declarator: (field_identifier)
+        (bitfield_clause
+          (number_literal))
+        declarator: (field_identifier)
+        default_value: (initializer_list
+          (number_literal)))
+      (field_declaration
+        type: (type_identifier)
+        (macro_specifier
+          name: (identifier))
+        declarator: (function_declarator
+          declarator: (field_identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier)
+              declarator: (identifier)))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (string_literal
+            (string_content))))
+      (declaration
+        (explicit_function_specifier)
+        declarator: (operator_cast
+          type: (primitive_type)
+          declarator: (abstract_function_declarator
+            parameters: (parameter_list)
+            (type_qualifier))))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (string_literal
+            (string_content))))
+      (type_definition
+        type: (type_identifier)
+        declarator: (type_identifier))
       (function_definition
         declarator: (function_declarator
           declarator: (identifier)
@@ -921,3 +977,47 @@ class Queue {
           (argument_list
             (unary_expression
               (identifier))))))))
+
+================================================================================
+Directives between the enumerators of a class
+================================================================================
+
+struct Table {
+  enum order {
+    FIRST,
+#define ENTRY(name) name,
+#include "entries.def"
+#undef ENTRY
+    LAST
+  };
+#include "members.def"
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (enum_specifier
+          (type_identifier)
+          (enumerator_list
+            (enumerator
+              (identifier))
+            (preproc_function_def
+              (identifier)
+              (preproc_params
+                (identifier))
+              (preproc_arg))
+            (preproc_include
+              (string_literal
+                (string_content)))
+            (preproc_call
+              (preproc_directive)
+              (preproc_arg))
+            (enumerator
+              (identifier)))))
+      (preproc_include
+        (string_literal
+          (string_content))))))

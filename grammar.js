@@ -216,6 +216,29 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_function_suffix_from_attributes')],
       [sym('_function_suffix_from_ref_qualifier')],
       [sym('_pointer_macros')],
+      [sym('_field_declaration_list_item'), sym('_macro_typed_field_declaration')],
+      [sym('type_specifier'), sym('_statement_macro_call'), sym('_logical_or_expression')],
+      [sym('_statement_macro_call'), sym('_logical_or_expression')],
+      [sym('type_specifier'), sym('_catch_all_macro'), sym('_statement_macro_call'), sym('_logical_or_expression')],
+      [sym('_member_macro_call'), sym('_catch_all_macro'), sym('_enclosing_class_name')],
+      [sym('_top_level_item'), sym('type_specifier'), sym('macro_specifier')],
+      [sym('_macro_qualifier_list'), sym('expression_keyword_parameter')],
+      [sym('_declaration_modifiers'), sym('_field_declaration_list_item'), sym('using_declaration')],
+      [
+        sym('_declaration_modifiers'),
+        sym('_field_declaration_list_item'),
+        sym('friend_declaration'),
+        sym('using_declaration'),
+      ],
+      [
+        sym('_declarator'),
+        sym('type_specifier'),
+        sym('macro_specifier'),
+        sym('_catch_all_macro'),
+        sym('_enclosing_class_name'),
+        sym('_logical_or_expression'),
+      ],
+      [sym('type_specifier'), sym('expression_statement'), sym('macro_specifier')],
       [sym('auto'), sym('_nonempty_argument_list')],
       [sym('macro_specifier'), sym('_declared_argument')],
       [sym('_declaration_specifiers'), sym('_declared_argument')],
@@ -312,8 +335,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, sym('_function_body_name'), $._argument_initialized_name],
       [$._declarator, $.macro_specifier, sym('_function_body_name'), $._argument_initialized_name],
       [$._field_declarator, $.attributed_field_declarator, sym('_method_body_name')],
-      [$._macro_attribute_call, $._logical_or_expression],
-      [$.type_specifier, $._macro_attribute_call, $._logical_or_expression],
       [$.concatenated_string, $._macro_attribute_call],
       [sym('_function_object_declarator'), sym('_function_body_object_attributed')],
       [sym('_method_object_declarator'), sym('_method_body_object_attributed')],
@@ -327,7 +348,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._function_exception_specification, $._function_annotation],
       [$.macro_specifier, sym('_method_body_name')],
       [$._declaration_specifiers, $._macro_typed_method_signature, $._constructor_specifiers],
-      [$._declarator, $.type_specifier, $.macro_specifier, $._enclosing_class_name, $._logical_or_expression],
       [$._declarator, $.macro_specifier, $._enclosing_class_name],
       [$._method_macro_return_type, $._enclosing_class_name],
       [$._declarator, $._leading_macro_call_expression, $.type_specifier, $.macro_specifier, $._enclosing_class_name],
@@ -337,7 +357,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, $._qualified_constructor_declarator, $._logical_or_expression],
       [$._class_declaration_item],
       [$._ambiguous_macro_suffix],
-      [$._member_macro_call, $._enclosing_class_name],
       [$.macro_specifier, $._calling_convention_marker],
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
@@ -359,11 +378,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._type_name_specifier, $._sized_type_name, $.sized_type_specifier],
       [$._sized_type_name, $.sized_type_specifier],
       [$._declarator, $.macro_specifier, $._leading_macro_call_expression],
+      [$.type_specifier, $._template_macro_name],
       [$.macro_specifier, $._parameter_declarator],
       [$.variadic_declarator, $._named_variadic_declarator],
       [$.declaration, $._statement_declaration],
       [$._sized_type_identifier, $._enum_base_clause],
-      [$._dependent_class_name, $.type_requirement],
       [$._non_pack_unnamed_parameter, $._non_pack_sized_type],
       [$._statement_declaration_modifiers, $._declaration_specifiers],
       [$._initialized_declarator, $.condition_declaration],
@@ -429,7 +448,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.storage_class_specifier, $._logical_or_expression],
       [$._declarator, $.type_specifier, $._logical_or_expression, $.va_arg_expression],
       [$._declaration_modifiers, $.friend_declaration],
-      [$._declaration_modifiers, $.friend_declaration, $.using_declaration],
       [$._declaration_modifiers, $.attributed_statement, $.case_statement, $.using_declaration],
 
       [$.template_function, $.template_type],
@@ -586,6 +604,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           $.static_assert_declaration,
           $.consteval_block_declaration,
           $.template_declaration,
+          prec.dynamic(-20, seq(alias($.identifier, $.macro_specifier), $.template_declaration)),
           $.template_instantiation,
           $.module_declaration,
           $.export_declaration,
@@ -708,7 +727,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _macro_block_statement: ($) =>
         seq(
-          choice($.call_expression, $.macro_specifier, alias($._member_macro_call, $.call_expression)),
+          choice(
+            $.call_expression,
+            $.macro_specifier,
+            alias($._member_macro_call, $.call_expression),
+            alias($._catch_all_macro, $.call_expression)
+          ),
           $.compound_statement
         ),
 
@@ -749,12 +773,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         return token(choice(withCppLineSplices(line), ...others));
       },
 
+      // An attribute name, as in `#if HAS_CPP_ATTRIBUTE(clang::lifetimebound)`.
+      _preproc_scoped_name: ($) =>
+        seq(field('scope', alias($.identifier, sym('namespace_identifier'))), '::', field('name', $.identifier)),
+
       preproc_argument_list: ($) =>
         seq(
           '(',
           commaSep(
             choice(
               $._preproc_expression,
+              alias(sym('_preproc_scoped_name'), $.qualified_identifier),
               $.system_lib_string,
               $.string_literal,
               $.operator_argument,
@@ -1089,6 +1118,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
+      enumerator_list: (_, original = missingOriginalRule()) => withStandaloneDirectives(original),
+      _enumerator_list_item: (_, original = missingOriginalRule()) => withStandaloneDirectives(original),
+      _enumerator_directive: (_, original = missingOriginalRule()) => withStandaloneDirectives(original),
       enum_specifier: ($) =>
         prec.right(
           seq(
@@ -1277,11 +1309,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               $.variadic_parameter_declaration,
               $.variadic_type_parameter_declaration,
               $.optional_type_parameter_declaration,
-              $.template_template_parameter_declaration
+              $.template_template_parameter_declaration,
+              // Outweighs a parameter of the function type `ENABLE_IF(T)`, which real templates do not have.
+              prec.dynamic(20, alias($._template_macro_call, $.call_expression))
             )
           ),
           alias(sym('_template_close'), '>')
         ),
+
+      _template_macro_call: ($) =>
+        seq(
+          field('function', $._template_macro_name),
+          field('arguments', alias($._macro_argument_list, $.argument_list))
+        ),
+      // A rule of its own, because the generator would otherwise settle on the call at the `(` of `R (*F)(T)`: the
+      // associativity of `type_specifier` rules out a conflict with shifting it.
+      _template_macro_name: ($) => $.identifier,
 
       type_parameter_declaration: ($) => prec(1, seq(choice('typename', 'class'), optional($._type_identifier))),
 
@@ -1450,20 +1493,35 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               choice(
                 alias($._macro_argument_words, sym('macro_argument_tokens')),
                 prec.dynamic(-3, alias($._macro_argument_keyword, sym('macro_argument_tokens'))),
-                prec.dynamic(-2, $.type_descriptor),
+                prec.dynamic(-2, choice($.type_descriptor, $.parameter_list)),
+                alias($._macro_qualifier_list, $.argument_list),
                 prec.dynamic(-1, alias($._sized_type_descriptor, $.type_descriptor))
               )
             )
           ),
           ')'
         ),
+      // The qualifiers of a mocked method, as in `MOCK_METHOD(int, size, (), (const, override));`.
+      _macro_qualifier_list: ($) =>
+        seq('(', choice($.type_qualifier, 'noexcept'), repeat(seq(',', choice($.identifier, 'noexcept'))), ')'),
+      // A macro in place of `catch`, as in `CATCH(...) {}`.
+      _catch_all_macro: ($) =>
+        seq(
+          field('function', choice($.identifier, alias(sym('_member_macro_type_name'), $.identifier))),
+          field('arguments', alias($._catch_all_argument, $.argument_list))
+        ),
+      _catch_all_argument: ($) => seq('(', $.variadic_parameter, ')'),
 
       _macro_argument_keyword: ($) =>
         choice($.type_qualifier, $.storage_class_specifier, 'class', 'struct', 'enum', 'union', 'alignas'),
 
       _macro_argument_words: ($) =>
         prec.right(
-          seq(choice($.identifier, $.primitive_type), repeat1(choice($.identifier, $.primitive_type, $.true, $.false)))
+          seq(
+            choice($.identifier, $.primitive_type),
+            repeat1(choice($.identifier, $.primitive_type, $.true, $.false)),
+            optional($.string_literal)
+          )
         ),
 
       // A first leading marker with arguments, as in `const void *__sized_by(n) buffer`, outranks the reading of its name
@@ -1517,7 +1575,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      variadic_declarator: ($) => seq('...', optional($._contextual_identifier)),
+      variadic_declarator: ($) => seq('...', optional(seq($._contextual_identifier, repeat($.attribute_declaration)))),
 
       // `_variadic_declarator` whose pack is named, as in `T&&... args`.
       _annotatable_variadic_declarator: ($) =>
@@ -1528,7 +1586,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._annotatable_variadic_reference_declarator, $.reference_declarator)
         ),
 
-      _named_variadic_declarator: ($) => seq('...', $._contextual_identifier),
+      _named_variadic_declarator: ($) => seq('...', $._contextual_identifier, repeat($.attribute_declaration)),
 
       _annotatable_variadic_array_declarator: ($) =>
         withDeclarator(C.grammar.rules.array_declarator, $._annotatable_variadic_declarator),
@@ -1728,12 +1786,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(original, $.parameter_pack_expansion, alias($._macro_prefixed_string, $.concatenated_string)),
 
       _macro_prefixed_string: ($) =>
-        prec.right(
-          seq(
-            alias($._macro_attribute_call, $.call_expression),
-            stringComponent($),
-            repeat(
-              choice(contextualIdentifier($), stringComponent($), alias($._macro_attribute_call, $.call_expression))
+        // Below the flat concatenation of `"a" B(1) C(2) "d"`, whose strings would otherwise name the last call.
+        prec.dynamic(
+          -10,
+          prec.right(
+            seq(
+              $.call_expression,
+              stringComponent($),
+              repeat(
+                choice(contextualIdentifier($), stringComponent($), alias($._macro_attribute_call, $.call_expression))
+              )
             )
           )
         ),
@@ -1831,7 +1893,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._macro_typed_method_declaration, $.field_declaration),
           alias($._macro_typed_method_definition, $.function_definition),
           seq(alias($._standalone_macro_line, $.call_expression), sym('_macro_call_end')),
-          prec.dynamic(-12, seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end')))
+          prec.dynamic(-12, seq(alias($._leading_macro_call_expression, $.call_expression), sym('_macro_call_end'))),
+          prec.dynamic(
+            -40,
+            seq(repeat($.attribute_declaration), alias($._leading_macro_call_expression, $.call_expression))
+          ),
+          // Outweighs the call beside a declaration of the type `items` without a declarator.
+          prec.dynamic(-30, alias($._macro_typed_field_declaration, $.field_declaration))
+        ),
+
+      // The macro expands to the type, as in `ARRAY(Item *) items;`.
+      _macro_typed_field_declaration: ($) =>
+        seq(
+          field('type', alias($._leading_macro_call_expression, $.call_expression)),
+          commaSep1($._field_declaration_item),
+          optional($.attribute_specifier),
+          ';'
         ),
 
       _method_macro_return_type: ($) =>
@@ -1865,32 +1942,28 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       bitfield_clause: ($) => seq(':', $._constant_expression),
 
       field_declaration: ($) =>
-        seq(
-          $._declaration_specifiers,
-          commaSep(
-            choice(
-              $.bitfield_clause,
-              seq(
-                field('declarator', $._field_declarator),
-                field('default_value', alias($._nonempty_braced_initializer, $.initializer_list))
-              ),
-              prec.dynamic(
-                3,
-                seq(
-                  field('declarator', sym('_method_object_declarator')),
-                  optional($.bitfield_clause),
-                  field('default_value', $.initializer_list)
-                )
-              ),
-              seq(
-                field('declarator', $._field_declarator),
-                optional($.bitfield_clause),
-                optional(seq('=', field('default_value', $._initializer_value)))
-              )
+        seq($._declaration_specifiers, commaSep($._field_declaration_item), optional($.attribute_specifier), ';'),
+
+      _field_declaration_item: ($) =>
+        choice(
+          $.bitfield_clause,
+          seq(
+            field('declarator', $._field_declarator),
+            field('default_value', alias($._nonempty_braced_initializer, $.initializer_list))
+          ),
+          prec.dynamic(
+            3,
+            seq(
+              field('declarator', sym('_method_object_declarator')),
+              optional($.bitfield_clause),
+              field('default_value', $.initializer_list)
             )
           ),
-          optional($.attribute_specifier),
-          ';'
+          seq(
+            field('declarator', $._field_declarator),
+            optional($.bitfield_clause),
+            optional(seq('=', field('default_value', $._initializer_value)))
+          )
         ),
 
       ...singleItemConditionals('method_specifier', () => sym('storage_class_specifier')),
@@ -2740,6 +2813,98 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       _else_handlers: ($) => seq(preprocessor('else'), repeat(catchBranchItem($))),
 
+      // A macro that expands to nothing before a call, as in Qt's `emit label->renamed(name);`.
+      expression_statement: ($, original = missingOriginalRule()) =>
+        choice(
+          original,
+          prec.dynamic(
+            -20,
+            seq(
+              alias($.identifier, $.macro_specifier),
+              alias(choice(sym('_marked_member_call'), sym('_marked_name_call')), $.call_expression),
+              ';'
+            )
+          ),
+          prec.dynamic(-50, seq(alias(sym('_statement_macro_call'), $.call_expression), ';'))
+        ),
+      // Statements that a macro runs, as in `DEBUG(log() << "size"; print(size););` and `DEBUG(for (int x : xs) log(x));`.
+      _statement_macro_call: ($) =>
+        seq(field('function', $.identifier), field('arguments', alias($._statement_argument_list, $.argument_list))),
+      _statement_argument_list: ($) =>
+        seq(
+          '(',
+          optional(seq($.expression, ',')),
+          choice(
+            seq(
+              repeat1(
+                choice(
+                  alias($._argument_expression_statement, $.expression_statement),
+                  $.declaration,
+                  $.if_statement,
+                  $.for_statement,
+                  $.for_range_loop,
+                  $.while_statement,
+                  $.do_statement,
+                  $.switch_statement,
+                  $.return_statement,
+                  $.break_statement,
+                  $.continue_statement,
+                  $.goto_statement,
+                  $.try_statement,
+                  $.compound_statement
+                )
+              ),
+              optional(choice($.expression, $._unterminated_statement))
+            ),
+            $._unterminated_statement
+          ),
+          ')'
+        ),
+      // Without a comma expression, which error recovery would make of the arguments around an unreadable one.
+      _argument_expression_statement: ($) => seq($.expression, ';'),
+      _unterminated_statement: ($) =>
+        choice(
+          alias($._unterminated_for_statement, $.for_statement),
+          alias($._unterminated_for_range_loop, $.for_range_loop),
+          alias($._unterminated_if_statement, $.if_statement)
+        ),
+      _unterminated_body: ($) => choice($.expression, $._unterminated_statement),
+      _unterminated_for_statement: ($) =>
+        seq('for', '(', $._for_statement_body, ')', field('body', $._unterminated_body)),
+      _unterminated_for_range_loop: ($) =>
+        seq('for', '(', $._for_range_loop_body, ')', field('body', $._unterminated_body)),
+      _unterminated_if_statement: ($) =>
+        seq(
+          'if',
+          field('condition', $.condition_clause),
+          choice(
+            field('consequence', $._unterminated_body),
+            seq(
+              field('consequence', $._single_statement),
+              field('alternative', alias($._unterminated_else_clause, $.else_clause))
+            )
+          )
+        ),
+      _unterminated_else_clause: ($) => seq('else', $._unterminated_body),
+      // The object is a name so that `count -1` stays a subtraction instead of a marked `-1`.
+      _marked_member_call: ($) =>
+        seq(field('function', alias(sym('_marked_member'), $.field_expression)), field('arguments', $.argument_list)),
+      _marked_name_call: ($) => seq(field('function', $.identifier), field('arguments', $.argument_list)),
+      _marked_member: ($) =>
+        seq(
+          field(
+            'argument',
+            choice(
+              $.identifier,
+              $.this,
+              alias(sym('_marked_member'), $.field_expression),
+              alias(sym('_marked_member_call'), $.call_expression)
+            )
+          ),
+          field('operator', choice('.', '->')),
+          field('field', $._field_identifier)
+        ),
+
       catch_clause: ($) =>
         seq(
           'catch',
@@ -2887,13 +3052,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('field', fieldExpressionMember($))
         ),
 
-      type_requirement: ($) => seq('typename', $._class_name),
+      type_requirement: ($) => seq('typename', $._class_name, ';'),
 
       compound_requirement: ($) =>
         seq('{', $.expression, '}', optional('noexcept'), optional($.trailing_return_type), ';'),
 
+      simple_requirement: ($) => seq(choice($.expression, $.comma_expression), ';'),
+
+      nested_requirement: ($) => seq('requires', field('constraint', $._logical_or_expression), ';'),
+
       _requirement: ($) =>
-        choice(alias($.expression_statement, sym('simple_requirement')), $.type_requirement, $.compound_requirement),
+        choice($.simple_requirement, $.type_requirement, $.compound_requirement, $.nested_requirement),
 
       requirement_seq: ($) => seq('{', repeat($._requirement), '}'),
 
@@ -3075,7 +3244,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(field('pack', $.identifier), $._pack_index_open, field('index', $.expression), ']'),
       _pack_index_open: () => alias(token(/\.\.\.\s*\[/), '...['),
 
-      parameter_pack_expansion: ($) => packExpansion($.expression),
+      parameter_pack_expansion: ($) => packExpansion(choice($.expression, $.initializer_list)),
       _constant_pack_expansion: ($) => packExpansion($._constant_expression),
 
       type_parameter_pack_expansion: ($) => seq(field('pattern', $.type_descriptor), '...'),
@@ -3794,7 +3963,7 @@ function leadingMacroCallRule($, precedence, name) {
 
 /**
  * The arguments of a call, where `extra` replaces the type, declaration and lone-keyword arguments.
- * @param {NoInfer<GrammarSymbols<'expression' | 'initializer_list' | '_macro_line_list' | '_conditional_initializer' | 'parameter_pack_expansion' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
+ * @param {NoInfer<GrammarSymbols<'expression' | 'initializer_list' | '_macro_line_list' | '_conditional_initializer' | 'parameter_pack_expansion' | '_macro_prefixed_string' | 'concatenated_string' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
  * @param {Rule} [extra]
  */
 function callArguments($, extra) {
@@ -3803,6 +3972,7 @@ function callArguments($, extra) {
     $.initializer_list,
     alias($._macro_line_list, $.initializer_list),
     $.parameter_pack_expansion,
+    alias($._macro_prefixed_string, $.concatenated_string),
     $.compound_statement,
     $.operator_argument,
     prec.dynamic(PREC.MACRO_TYPE_ARGUMENT, $.primitive_type),
@@ -3819,6 +3989,8 @@ function callArguments($, extra) {
             )
           ),
           alias(choice('class', 'struct', 'union', 'enum', 'const', 'volatile', 'auto'), $.identifier),
+          // Macros emulate concepts with `REQUIRES_EXPR((T))(requires(a<T>))`.
+          sym('requires_clause'),
         ])
   );
   const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
@@ -3863,7 +4035,7 @@ function cppClassMembers($) {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'identifier' | 'co_await_expression' | 'requires_expression' | 'requires_clause' | 'template_function' | 'qualified_identifier' | 'operator_name' | '_operator_template_function' | 'new_expression' | 'delete_expression' | 'lambda_expression' | 'this' | 'user_defined_literal' | 'fold_expression' | 'pack_index_expression' | 'reflect_expression'>>} $
+ * @param {NoInfer<GrammarSymbols<'identifier' | 'co_await_expression' | 'requires_expression' | 'template_function' | 'qualified_identifier' | 'operator_name' | '_operator_template_function' | 'new_expression' | 'delete_expression' | 'lambda_expression' | 'this' | 'user_defined_literal' | 'fold_expression' | 'pack_index_expression' | 'reflect_expression'>>} $
  * @param {Rule} original
  * @returns {Rule[]}
  */
@@ -3873,7 +4045,6 @@ function nonBinaryExpressions($, original) {
     alias(choice(...CONTEXTUAL_IDENTIFIER_NAMES), $.identifier),
     $.co_await_expression,
     $.requires_expression,
-    $.requires_clause,
     $.template_function,
     $.qualified_identifier,
     $.operator_name,
@@ -4048,9 +4219,12 @@ function conditionValue($) {
   return choice($.expression, $.comma_expression, alias($.condition_declaration, $.declaration));
 }
 
-/** @param {NoInfer<GrammarSymbols<'condition_clause'>>} $ */
+/** @param {NoInfer<GrammarSymbols<'condition_clause' | 'identifier' | 'macro_specifier'>>} $ */
 function ifConditionHead($) {
-  return seq(optional('constexpr'), field('condition', $.condition_clause));
+  return seq(
+    optional(choice('constexpr', alias($.identifier, $.macro_specifier))),
+    field('condition', $.condition_clause)
+  );
 }
 
 function constevalHead() {
@@ -4369,6 +4543,11 @@ function mergeRules(grammar, replacements) {
   const conflicts = grammar.conflicts.map((names) => [...new Set(names.map((name) => replacements[name] ?? name))]);
   grammar.conflicts = uniqueByContent(conflicts);
   grammar.supertypes = grammar.supertypes.filter((name) => !(name in replacements));
+}
+
+/** @param {Rule} rule */
+function withStandaloneDirectives(rule) {
+  return replaceSymbols(rule, { preproc_call: '_standalone_preproc_directive' });
 }
 
 /**

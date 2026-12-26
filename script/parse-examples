@@ -71,6 +71,9 @@ clone pyslo https://github.com/malcolmhumphreys/PySlo 23bcf1c8c7f81920d49ad1bfc3
 clone sortedmap https://github.com/llllllllll/sortedmap e60d56baa3a6380c36d74f57240e86efa736ed14 /sortedmap/_sortedmap.cpp # LGPL-2.1
 # A compiler runtime library with target-specific declarations.
 clone gcc https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/eh_personality.cc # GPL-3.0-or-later WITH GCC-exception-3.1
+clone llvm-debug-statements https://github.com/llvm/llvm-project 751af27684094d3c5a88b8b335296d515c2d9297 /llvm/include/llvm/Analysis/BlockFrequencyInfoImpl.h /llvm/lib/CodeGen/GlobalISel/LoadStoreOpt.cpp /llvm/lib/MC/MCParser/AsmParser.cpp /llvm/lib/Target/AArch64/AArch64RedundantCopyElimination.cpp /llvm/lib/Target/Hexagon/HexagonGlobalSchedulerV2.cpp /llvm/lib/Transforms/Utils/SCCPSolver.cpp # Apache-2.0 WITH LLVM-exception
+clone qtbase-emit https://github.com/qt/qtbase 466c39658ace54a0b1787e4fc78406cb72212efa /src/gui/kernel/qaction.cpp # LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+clone gcc-mem-stats https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /gcc/mem-stats.h # GPL-3.0-or-later
 # A C library header that is also compiled as C++.
 clone fluent-bit https://github.com/fluent/fluent-bit 11b1abf9ce8eb925d648fd9f78ab688f18750592 /lib/mpack-amalgamation-1.1.1/src/mpack/mpack.h # MIT
 # A 3D astronomy application using function templates over fmt.
@@ -115,12 +118,17 @@ clone microsoft-ui-xaml https://github.com/microsoft/microsoft-ui-xaml 576ef506b
 clone dragonfly https://github.com/DragonFlyBSD/DragonFlyBSD e8d31c9757951a5c4f922dd05f9d49d467d0b4eb /gnu/usr.bin/gmp/gmp.h # LGPL-3.0-or-later or GPL-2.0-or-later
 clone libyuv https://github.com/lemenkov/libyuv df421b2dbd71fc5705182bcb066590ee47f5f9be /include/libyuv/scale.h # BSD-3-Clause
 clone flecs https://github.com/SanderMertens/flecs 0651681766b5bc5b5d93b262d95ae2b69ee9459c /include/flecs/addons/meta.h # MIT
+clone electron https://github.com/electron/electron 54b8578b4db6f629df14f2ee884235863ef710c8 /shell/browser/ui/win/notify_icon_host.h # MIT
+clone webrtc https://github.com/webrtc-mirror/webrtc 3710345e71ad3a7c1f4ed4efef152fd4fc24869a /logging/rtc_event_log/events/rtc_event_log_parse_status.h # BSD-3-Clause
+clone rapidyaml https://github.com/biojppm/rapidyaml 41f1fe24df3b0d14572439cf2cdab578bdcff9c0 /src/c4/yml/tree.hpp # MIT
+clone torchcodec https://github.com/meta-pytorch/torchcodec b9e7bfe769a3ff6f55a86194de5f491c7ae67b66 /src/torchcodec/_core/FFMPEGCommon.h # BSD-3-Clause
 clone opencv https://github.com/opencv/opencv 3b97711e5f3006badbf7a6bd03fc7fc9f192571b /modules/imgcodecs/test/test_tiff.cpp # Apache-2.0
 clone scummvm https://github.com/scummvm/scummvm 4f25fc2db5438bac84dd204c78c0b784c8419e56 /engines/bladerunner/script/scene/hc01.cpp /engines/bladerunner/script/scene/kp07.cpp # GPL-3.0-or-later
 clone onetbb https://github.com/uxlfoundation/oneTBB 13dc34667c6ab1ea12911bf65d32756652275ff9 /test/common/doctest.h # MIT with Apache-2.0 modifications
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
 clone superstring https://github.com/atom/superstring 6732087fac04cd68d14e93d4f83f246879200ab5 /src/core/marker-index.h # MIT
 clone tree-sitter https://github.com/tree-sitter/tree-sitter 8a15da90fb0852149ad24a7895810436416f4f27 /src/compiler/rule.cc # MIT
+clone cccl https://github.com/NVIDIA/cccl c84e972e8d26758ef9917739a9d4ed78f5ac197d /libcudacxx/include/cuda/std/__iterator/permutable.h /libcudacxx/include/cuda/std/__tuple_dir/tuple_like.h # Apache-2.0 WITH LLVM-exception
 
 files=$(mktemp)
 output=$(mktemp)

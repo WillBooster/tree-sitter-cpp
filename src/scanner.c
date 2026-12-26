@@ -149,6 +149,7 @@ static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *va
 static inline bool is_macro_call_continuation(int32_t c);
 typedef enum { MACRO_LINE_INVALID, MACRO_LINE_NAME, MACRO_LINE_CALL, MACRO_LINE_BOUNDARY } MacroLineKind;
 static MacroLineKind scan_following_macro_line(Scanner *scanner, TSLexer *lexer, bool after_call);
+static MacroLineKind following_call_line(Scanner *scanner, TSLexer *lexer);
 static MacroLineKind following_boundary_line(Scanner *scanner, TSLexer *lexer);
 static bool declarator_group_follows(Scanner *scanner, TSLexer *lexer);
 static bool scan_group_arm(Scanner *scanner, TSLexer *lexer, char *word, unsigned capacity);
@@ -895,7 +896,18 @@ static MacroLineKind scan_following_macro_line(Scanner *scanner, TSLexer *lexer,
     bool newline = false;
     if (after_call || !skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return MACRO_LINE_INVALID;
     if (newline || at_eof(lexer)) return MACRO_LINE_NAME;
-    return macro_arguments_end_line(scanner, lexer) ? MACRO_LINE_CALL : MACRO_LINE_INVALID;
+    return following_call_line(scanner, lexer);
+}
+
+// A literal argument, as in `SUPPRESS_WARNING("-Wall")`, shows that a call without a body is no function declarator.
+static MacroLineKind following_call_line(Scanner *scanner, TSLexer *lexer) {
+    if (lexer->lookahead != '(') return MACRO_LINE_INVALID;
+    const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
+    bool literal = false, unterminated_raw = false, newline = false;
+    lexer->advance(lexer, false);
+    if (function_macro_group_contents(lexer, '(', ')', &literal, &unterminated_raw, false, true, &trivia) != MACRO_GROUP_BALANCED ||
+        !skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) || (!newline && !at_eof(lexer))) return MACRO_LINE_INVALID;
+    return literal && lexer->lookahead != '{' ? MACRO_LINE_BOUNDARY : MACRO_LINE_CALL;
 }
 
 static MacroLineKind following_boundary_line(Scanner *scanner, TSLexer *lexer) {
