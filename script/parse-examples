@@ -77,6 +77,7 @@ clone llvm-debug-statements https://github.com/llvm/llvm-project 751af27684094d3
 clone qtbase-emit https://github.com/qt/qtbase 466c39658ace54a0b1787e4fc78406cb72212efa /src/gui/kernel/qaction.cpp # LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 clone aliceo2 https://github.com/AliceO2Group/AliceO2 6d5fac0a964667a84bde8adcaf49ae49d1317c41 /Common/MathUtils/include/MathUtils/detail/IntervalXY.h # GPL-3.0
 clone aliceo2-gpu https://github.com/AliceO2Group/AliceO2 6d5fac0a964667a84bde8adcaf49ae49d1317c41 /Detectors/ITSMFT/ITS/tracking/GPU/ITStrackingGPU/DeviceSpan.h /GPU/GPUDataTypes/GPUTRDInterfaceO2Track.h /GPU/TRDTracking/GPUTRDInterfaces.h # GPL-3.0
+clone clickhouse https://github.com/ClickHouse/ClickHouse 9186d8009b1f21aa76816629938585610560edd8 /src/Backups/BackupCoordinationStageSync.cpp /src/Common/AsynchronousMetrics.cpp /src/Storages/MergeTree/MergeTreeBackgroundExecutor.cpp # Apache-2.0
 # CUDA lambdas with execution space annotations.
 clone cugraph https://github.com/rapidsai/cugraph d8df1030ad2d2034a880e27ee40f088ed0933bd2 /cpp/src/components/strongly_connected_components_impl.cuh # Apache-2.0 AND BSD-3-Clause
 clone gcc-new https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/new # GPL-3.0-or-later WITH GCC-exception-3.1

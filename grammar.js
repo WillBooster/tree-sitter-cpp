@@ -181,6 +181,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     mergeableExternals: (_, original) => [...original, sym('_preproc_include'), sym('_preproc_define')],
 
     conflicts: ($, original) => [
+      [sym('lambda_declarator'), sym('_lambda_macro_call')],
+      [sym('_name_argument'), sym('_logical_or_expression')],
+      [sym('_lambda_prefix'), sym('_lambda_macro_call')],
       [sym('_untyped_function_declarator')],
       [sym('_untyped_function_declarator'), sym('_function_parameters')],
       [sym('_function_declarator_seq')],
@@ -3158,21 +3161,33 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               optional($.requires_clause)
             ),
             $._lambda_prefix,
+            seq(
+              optional($._lambda_prefix),
+              alias($._lambda_macro_call, $.macro_specifier),
+              optional($._lambda_suffixes),
+              optional($.trailing_return_type)
+            ),
             seq(optional($._lambda_prefix), $.trailing_return_type)
           )
         ),
-      // Takes macros without arguments only, since the parentheses in `[=] __device__(int i) {}` are the lambda's parameters.
       _lambda_prefix: ($) =>
-        prec.right(
-          repeat1(
-            choice(
-              lambdaSuffix($),
-              alias($._lambda_macro_name, $.macro_specifier),
-              ...conditionalForms('function_suffix')
-            )
+        repeat1(
+          choice(
+            lambdaSuffix($),
+            alias($._lambda_macro_name, $.macro_specifier),
+            ...conditionalForms('function_suffix')
           )
         ),
       _lambda_macro_name: ($) => field('name', $.identifier),
+      // `MACRO(x) {` is a macro call or a macro and the lambda's parameters. Names and calls alone are arguments, as in
+      // `[&] REQUIRES(mutex) {}`; whatever else can declare parameters does, as in `[=] __device__(T &x) {}`.
+      _lambda_macro_call: ($) =>
+        choice(
+          prec.dynamic(10, seq($._lambda_macro_name, field('arguments', alias($._name_arguments, $.argument_list)))),
+          prec.dynamic(-10, seq($._lambda_macro_name, field('arguments', $.argument_list)))
+        ),
+      _name_arguments: ($) => seq('(', $._name_argument, repeat(seq(',', $._name_argument)), ')'),
+      _name_argument: ($) => choice($.identifier, $.qualified_identifier, $.call_expression),
       _lambda_suffixes: ($) => prec.right(repeat1(choice(lambdaSuffix($), $._function_annotation))),
 
       lambda_expression: ($) =>

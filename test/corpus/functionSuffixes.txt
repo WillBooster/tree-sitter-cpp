@@ -575,7 +575,10 @@ Macros before the parameters of a lambda
 
 auto a = [=] __device__(int i) { return i; };
 auto b = [&] __host__ __device__ (int i) mutable { return i; };
-auto c = [=] HOST_DEVICE (int i) { return i; };
+auto c = [=] HOST_DEVICE (Item &i) { return i; };
+auto d = [&] REQUIRES(mutex) { return done; };
+auto e = [&]() mutable REQUIRES(!mutex) { return done; };
+auto f = [&] noexcept REQUIRES(state->mutex) -> bool { return done; };
 
 --------------------------------------------------------------------------------
 
@@ -632,8 +635,66 @@ auto c = [=] HOST_DEVICE (int i) { return i; };
             (identifier))
           (parameter_list
             (parameter_declaration
-              (primitive_type)
+              (type_identifier)
+              (reference_declarator
+                (identifier)))))
+        (compound_statement
+          (return_statement
+            (identifier))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier
+          (lambda_default_capture))
+        (lambda_declarator
+          (macro_specifier
+            (identifier)
+            (argument_list
               (identifier))))
+        (compound_statement
+          (return_statement
+            (identifier))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier
+          (lambda_default_capture))
+        (lambda_declarator
+          (parameter_list)
+          (lambda_specifier)
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (unary_expression
+                (identifier)))))
+        (compound_statement
+          (return_statement
+            (identifier))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier
+          (lambda_default_capture))
+        (lambda_declarator
+          (noexcept)
+          (macro_specifier
+            (identifier)
+            (argument_list
+              (field_expression
+                (identifier)
+                (field_identifier))))
+          (trailing_return_type
+            (type_descriptor
+              (primitive_type))))
         (compound_statement
           (return_statement
             (identifier)))))))
