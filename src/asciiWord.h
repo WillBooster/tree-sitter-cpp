@@ -26,8 +26,7 @@ static bool last_component_is_declaration_marker(const char *component, size_t l
 
 static bool macro_follower_word(const AsciiWord *word) {
     static const char *const words[] = {"__asm", "__asm__", "__attribute", "__attribute__", "asm", "mutable"};
-    return signature_suffix_word(word) ||
-        (word->length < sizeof(word->start) && function_macro_word_in(word->start, words, sizeof(words) / sizeof(*words)));
+    return signature_suffix_word(word) || ASCII_WORD_IN(word, words);
 }
 
 static bool signature_suffix_word(const AsciiWord *word) {
