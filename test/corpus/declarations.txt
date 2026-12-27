@@ -4404,7 +4404,7 @@ Macro annotations between specifiers and return types
 
 template<class T>
 [[deprecated]] constexpr MARK(cpu, gpu)
-void trace() noexcept {}
+void SAFE trace() noexcept {}
 static MARK(cpu, gpu) const wchar_t *load() { return nullptr; }
 struct Device {
   static MARK(cpu, gpu) decltype(auto) read() { return 1; }
@@ -4428,6 +4428,8 @@ struct Device {
           (identifier)
           (identifier)))
       type: (primitive_type)
+      (macro_specifier
+        name: (identifier))
       declarator: (function_declarator
         declarator: (identifier)
         parameters: (parameter_list)

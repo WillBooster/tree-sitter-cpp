@@ -553,15 +553,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _declaration_specifiers: ($, original = missingOriginalRule()) =>
-        choice(
-          seq(
-            original,
-            optional(
-              choice(prec.dynamic(-18, $.macro_specifier), alias($._calling_convention_marker, $.macro_specifier))
-            )
-          ),
-          seq(repeat($._declaration_modifiers), sym('_bare_post_type_markers')),
+      _declaration_specifiers: ($, original = missingOriginalRule()) => {
+        const suffix = optional(
+          choice(prec.dynamic(-18, $.macro_specifier), alias($._calling_convention_marker, $.macro_specifier))
+        );
+        return choice(
+          seq(original, suffix),
           prec(
             1,
             seq(
@@ -570,10 +567,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               alias($._macro_attribute_specifier, $.attribute_specifier),
               repeat(prec(1, $.type_qualifier)),
               field('type', choice($.primitive_type, $.sized_type_specifier, $.placeholder_type_specifier)),
-              repeat(prec(1, $.type_qualifier))
+              repeat(prec(1, $.type_qualifier)),
+              suffix
             )
-          )
-        ),
+          ),
+          seq(repeat($._declaration_modifiers), sym('_bare_post_type_markers'))
+        );
+      },
 
       _macro_attribute_specifier: (_, original = missingOriginalRule()) =>
         withoutAlternativesNeeding(original, ['_braced_function_attribute_start']),
