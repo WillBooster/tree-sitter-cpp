@@ -88,7 +88,7 @@ clone fluent-bit https://github.com/fluent/fluent-bit 11b1abf9ce8eb925d648fd9f78
 clone altsnap https://github.com/RamonUnch/AltSnap 43f2ad69dfb4cb5dc4eb69a368f60792d15d628b /nanolibc.h # GPL-3.0
 clone wil https://github.com/microsoft/wil 8bab4b25e77415ee737d2f3cd547c989c73bd920 /include/wil/resource.h # MIT
 clone xnu https://github.com/apple-oss-distributions/xnu f6217f891ac0bb64f3d375211650a4c1ff8ca1ea /libkern/c++/OSSymbol.cpp # APSL-2.0
-clone dotnet-runtime https://github.com/dotnet/runtime 83d6db9706cf44e29cf650e0c08e571d9fe7a773 /src/coreclr/vm/genericdict.h /src/coreclr/vm/methodimpl.h # MIT
+clone dotnet-runtime https://github.com/dotnet/runtime 83d6db9706cf44e29cf650e0c08e571d9fe7a773 /src/coreclr/vm/genericdict.h /src/coreclr/vm/methodimpl.h /src/coreclr/vm/methodtable.inl # MIT
 clone prompp https://github.com/deckhouse/prompp 6bb9ba886b0fb715454634f6a77f9d627e3b2e92 /pp/series_data/metrics.h # Apache-2.0
 clone mariadb-innobase https://github.com/MariaDB/server d38f9793b941160ef7b32c26fc8de3ad2c280b55 /storage/innobase/handler/handler0alter.cc # GPL-2.0-only
 # A 3D astronomy application using function templates over fmt.
@@ -156,7 +156,7 @@ output=$(mktemp)
 failures=$(mktemp)
 trap 'rm -f "$files" "$output" "$failures"' EXIT
 
-find examples -type f \( -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.hh' -o -name '*.hpp' -o -name '*.h' -o -name '*.cuh' -o -path 'examples/gcc-new/*/new' \) -print | LC_ALL=C sort > "$files"
+find examples -type f \( -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.hh' -o -name '*.hpp' -o -name '*.h' -o -name '*.cuh' -o -name '*.inl' -o -path 'examples/gcc-new/*/new' \) -print | LC_ALL=C sort > "$files"
 
 # The CLI exits non-zero whenever a file fails, so the output decides success. `--time` makes it print
 # a line for each file, including files that exceed `--timeout`, which bounds a runaway parse. The slowest example

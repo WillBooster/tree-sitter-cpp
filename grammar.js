@@ -967,7 +967,19 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice($._type_identifier, $.template_type, alias($.qualified_type_identifier, $.qualified_identifier))
         ),
 
-      function_definition: ($) => functionDefinition($),
+      function_definition: ($) =>
+        choice(
+          functionDefinition($),
+          prec(
+            1,
+            seq(
+              $.storage_class_specifier,
+              field('type', alias($._method_macro_return_type, $.macro_type_specifier)),
+              field('declarator', sym('_function_body_declarator')),
+              field('body', $.compound_statement)
+            )
+          )
+        ),
 
       ...bodyDeclarators('function', ($) =>
         choice(

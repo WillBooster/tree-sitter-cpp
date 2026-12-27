@@ -2,6 +2,7 @@ examples/aliceo2-gpu/GPU/TRDTracking/GPUTRDInterfaces.h
 examples/altsnap/nanolibc.h
 examples/boost-container/include/boost/container/deque.hpp
 examples/boost-move/include/boost/move/unique_ptr.hpp
+examples/dotnet-runtime/src/coreclr/vm/methodtable.inl
 examples/fmt/include/fmt/core.h
 examples/fmt/include/fmt/format.h
 examples/fmt/include/fmt/ranges.h
