@@ -576,8 +576,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         );
       },
 
-      _macro_attribute_specifier: (_, original = missingOriginalRule()) =>
-        withoutAlternativesNeeding(original, ['_braced_function_attribute_start']),
+      _macro_attribute_specifier: unbracedMacroAttribute,
+      _macro_attribute_suffix: unbracedMacroAttribute,
 
       // A function-like macro alone on its line is a statement in C++ (see `_macro_call_end`), so the C readings of
       // `MACRO(T)` as the macro-annotated type of a declaration, as in `REGISTER(Item)` followed by
@@ -4720,6 +4720,14 @@ function cppCaseValues(rule) {
     'end_value',
     sym('_constant_expression')
   );
+}
+
+/**
+ * @param {unknown} _
+ * @param {Rule} [original]
+ */
+function unbracedMacroAttribute(_, original = missingOriginalRule()) {
+  return withoutAlternativesNeeding(original, ['_braced_function_attribute_start']);
 }
 
 /** @returns {never} */
