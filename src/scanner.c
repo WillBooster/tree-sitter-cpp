@@ -526,16 +526,16 @@ static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bo
         lexer->result_symbol = EXECUTION_SPACE_NAME;
         return true;
     }
-    bool block_macro = newline && valid_symbols[BLOCK_MACRO_CALL_NAME] && !strncmp(name->start, "__", 2);
-    if (!block_macro && !valid_symbols[ANNOTATION_CALL_NAME] && !valid_symbols[MEMBER_MACRO_TYPE_NAME]) return false;
+    bool concept_check = newline && valid_symbols[BLOCK_MACRO_CALL_NAME] && ascii_word_is(name, concept_check_macro);
+    if (!concept_check && !valid_symbols[ANNOTATION_CALL_NAME] && !valid_symbols[MEMBER_MACRO_TYPE_NAME]) return false;
     if (!can_name_annotation_call(name)) return false;
     lexer->mark_end(lexer);
     bool line_end = false;
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) ||
         !scan_past_macro_arguments(lexer, &scanner->directives, &line_end)) return false;
-    if (block_macro && line_end) {
+    if (concept_check && line_end) {
         lexer->result_symbol = BLOCK_MACRO_CALL_NAME;
-        return statement_follows_macro_name(&scanner->directives, lexer);
+        return true;
     }
     lexer->result_symbol = ANNOTATION_CALL_NAME;
     if (!line_end && !newline && valid_symbols[MEMBER_MACRO_TYPE_NAME] && preproc_identifier_character(lexer->lookahead, false))

@@ -15,7 +15,6 @@ examples/folly/folly/coro/Result.h
 examples/folly/folly/coro/safe/detail/AsyncClosure.h
 examples/gcc-containers/libstdc++-v3/include/bits/allocator.h
 examples/gcc-containers/libstdc++-v3/include/bits/ios_base.h
-examples/gcc-containers/libstdc++-v3/include/bits/random.tcc
 examples/gcc-containers/libstdc++-v3/include/bits/stl_bvector.h
 examples/gcc-containers/libstdc++-v3/include/bits/stl_pair.h
 examples/gcc-containers/libstdc++-v3/include/bits/unique_ptr.h

@@ -6,10 +6,14 @@
 
 #include <string.h>
 
+// In libstdc++ bits/concept_check.h this expands to a complete statement or to nothing.
+static const char concept_check_macro[] = "__glibcxx_function_requires";
+
 /// The first characters of a scanned word, enough to compare it with the longest word it is compared with, its full
 /// length, and whether it holds upper-case and lower-case letters.
 typedef struct {
-    char start[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1];
+    char start[sizeof concept_check_macro > FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1 ?
+        sizeof concept_check_macro : FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1];
     size_t length;
     bool upper, lower, ends_in_declaration_marker;
 } AsciiWord;

@@ -156,11 +156,15 @@ void next() {}
     body: (compound_statement)))
 
 ================================================================================
-Implementation macro before a loop
+Concept checks before qualified declarations and a loop
 ================================================================================
 
 void copy() {
-  __check_type(Iterator<T>)
+  __glibcxx_function_requires(Iterator<T>)
+  impl::Adapter<T> value;
+  __glibcxx_function_requires(Iterator<T>)
+  typename Traits<T>::type other;
+  __glibcxx_function_requires(Iterator<T>)
   while (ready()) next();
 }
 
@@ -173,6 +177,41 @@ void copy() {
       declarator: (identifier)
       parameters: (parameter_list))
     body: (compound_statement
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (template_function
+            name: (identifier)
+            arguments: (template_argument_list
+              (type_descriptor
+                type: (type_identifier))))))
+      (declaration
+        type: (qualified_identifier
+          scope: (namespace_identifier)
+          name: (template_type
+            name: (type_identifier)
+            arguments: (template_argument_list
+              (type_descriptor
+                type: (type_identifier)))))
+        declarator: (identifier))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (template_function
+            name: (identifier)
+            arguments: (template_argument_list
+              (type_descriptor
+                type: (type_identifier))))))
+      (declaration
+        type: (dependent_type
+          (qualified_identifier
+            scope: (template_type
+              name: (type_identifier)
+              arguments: (template_argument_list
+                (type_descriptor
+                  type: (type_identifier))))
+            name: (type_identifier)))
+        declarator: (identifier))
       (call_expression
         function: (identifier)
         arguments: (argument_list
