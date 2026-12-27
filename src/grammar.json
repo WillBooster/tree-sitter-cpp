@@ -62596,7 +62596,9 @@
     "_expression_not_binary",
     "_namespace_identifier",
     "_contextual_identifier",
-    "_block_statement_item"
+    "_block_statement_item",
+    "_template_head",
+    "_templated_declaration"
   ],
   "supertypes": [
     "expression",
