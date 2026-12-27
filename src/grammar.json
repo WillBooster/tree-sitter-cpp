@@ -41275,8 +41275,21 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "storage_class_specifier"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "storage_class_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "explicit_function_specifier"
+                },
+                {
+                  "type": "STRING",
+                  "value": "virtual"
+                }
+              ]
             },
             {
               "type": "CHOICE",
@@ -41373,8 +41386,21 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "storage_class_specifier"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "storage_class_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "explicit_function_specifier"
+                },
+                {
+                  "type": "STRING",
+                  "value": "virtual"
+                }
+              ]
             },
             {
               "type": "CHOICE",
@@ -41446,8 +41472,21 @@
           "value": "#else"
         },
         {
-          "type": "SYMBOL",
-          "name": "storage_class_specifier"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "storage_class_specifier"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "explicit_function_specifier"
+            },
+            {
+              "type": "STRING",
+              "value": "virtual"
+            }
+          ]
         }
       ]
     },
@@ -41487,8 +41526,21 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "storage_class_specifier"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "storage_class_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "explicit_function_specifier"
+                },
+                {
+                  "type": "STRING",
+                  "value": "virtual"
+                }
+              ]
             },
             {
               "type": "CHOICE",
@@ -41576,8 +41628,21 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "storage_class_specifier"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "storage_class_specifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "explicit_function_specifier"
+                },
+                {
+                  "type": "STRING",
+                  "value": "virtual"
+                }
+              ]
             },
             {
               "type": "CHOICE",

@@ -2093,7 +2093,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      ...singleItemConditionals('method_specifier', () => sym('storage_class_specifier')),
+      ...singleItemConditionals('method_specifier', () =>
+        choice(sym('storage_class_specifier'), sym('explicit_function_specifier'), 'virtual')
+      ),
       _guarded_method_specifier: ($) =>
         seq(choice($.attribute_declaration, $.attribute_specifier), choice(...conditionalForms('method_specifier'))),
       ...singleItemConditionals('method_head', () => sym('_conditional_method_signature')),

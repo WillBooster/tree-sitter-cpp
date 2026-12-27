@@ -45,13 +45,13 @@ Guarded specifiers on a destructor and a constrained method
 template<class T> class Box {
   __attribute__((always_inline))
 #if ENABLE
-  constexpr
+  virtual
 #endif
   ~Box() {}
-#ifndef RUNTIME_ONLY
-  constexpr
+#if !defined(RUNTIME_ONLY)
+  explicit
 #endif
-  operator T() const { return {}; }
+  operator bool() const { return true; }
 #ifdef ENABLE
   constexpr
 #endif
@@ -78,25 +78,26 @@ template<class T> class Box {
             (argument_list
               (identifier)))
           (preproc_if
-            condition: (identifier)
-            (storage_class_specifier))
+            condition: (identifier))
           declarator: (function_declarator
             declarator: (destructor_name
               (identifier))
             parameters: (parameter_list))
           body: (compound_statement))
-        (preproc_ifdef
-          name: (identifier)
-          (storage_class_specifier))
+        (preproc_if
+          condition: (unary_expression
+            argument: (preproc_defined
+              (identifier)))
+          (explicit_function_specifier))
         (function_definition
           declarator: (operator_cast
-            type: (type_identifier)
+            type: (primitive_type)
             declarator: (abstract_function_declarator
               parameters: (parameter_list)
               (type_qualifier)))
           body: (compound_statement
             (return_statement
-              (initializer_list))))
+              (true))))
         (preproc_ifdef
           name: (identifier)
           (storage_class_specifier))
