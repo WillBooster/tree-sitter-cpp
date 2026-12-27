@@ -2168,7 +2168,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _guarded_constructor_name: ($) => alias(sym('_standalone_macro_call_name'), $.identifier),
       _guarded_constructor_declarator: ($) =>
         seq(field('declarator', $._guarded_constructor_name), $._function_declarator_seq),
-      _split_constructor: ($) =>
+      conditional_constructor_group: ($) =>
         seq(
           choice(...conditionalForms('constructor_head')),
           optional($._constructor_initializers),
@@ -4095,7 +4095,7 @@ function cppClassMembers($) {
     $.template_declaration,
     alias($.inline_method_definition, $.function_definition),
     alias(sym('_split_method'), $.function_definition),
-    alias(sym('_split_constructor'), $.function_definition),
+    sym('conditional_constructor_group'),
     alias($.constructor_or_destructor_definition, $.function_definition),
     alias($.constructor_or_destructor_declaration, $.declaration),
     alias($.operator_cast_definition, $.function_definition),

@@ -85,7 +85,7 @@ struct Cache {
           body: (compound_statement
             (return_statement
               (identifier)))))
-      (function_definition
+      (conditional_constructor_group
         (preproc_if
           condition: (identifier)
           (function_definition

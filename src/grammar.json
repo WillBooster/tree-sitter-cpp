@@ -14956,13 +14956,8 @@
           "value": "function_definition"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_split_constructor"
-          },
-          "named": true,
-          "value": "function_definition"
+          "type": "SYMBOL",
+          "name": "conditional_constructor_group"
         },
         {
           "type": "ALIAS",
@@ -42563,7 +42558,7 @@
         }
       ]
     },
-    "_split_constructor": {
+    "conditional_constructor_group": {
       "type": "SEQ",
       "members": [
         {

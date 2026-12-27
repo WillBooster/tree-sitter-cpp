@@ -2547,6 +2547,72 @@
     }
   },
   {
+    "type": "conditional_constructor_group",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "compound_statement",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "attribute_declaration",
+          "named": true
+        },
+        {
+          "type": "attribute_specifier",
+          "named": true
+        },
+        {
+          "type": "call_expression",
+          "named": true
+        },
+        {
+          "type": "field_initializer",
+          "named": true
+        },
+        {
+          "type": "field_initializer_list",
+          "named": true
+        },
+        {
+          "type": "preproc_call",
+          "named": true
+        },
+        {
+          "type": "preproc_def",
+          "named": true
+        },
+        {
+          "type": "preproc_function_def",
+          "named": true
+        },
+        {
+          "type": "preproc_if",
+          "named": true
+        },
+        {
+          "type": "preproc_ifdef",
+          "named": true
+        },
+        {
+          "type": "preproc_include",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "conditional_expression",
     "named": true,
     "fields": {
@@ -4127,6 +4193,10 @@
         },
         {
           "type": "class_member_label",
+          "named": true
+        },
+        {
+          "type": "conditional_constructor_group",
           "named": true
         },
         {
@@ -7715,6 +7785,10 @@
           "named": true
         },
         {
+          "type": "conditional_constructor_group",
+          "named": true
+        },
+        {
           "type": "consteval_block_declaration",
           "named": true
         },
@@ -8091,6 +8165,10 @@
           "named": true
         },
         {
+          "type": "conditional_constructor_group",
+          "named": true
+        },
+        {
           "type": "consteval_block_declaration",
           "named": true
         },
@@ -8436,6 +8514,10 @@
         },
         {
           "type": "conditional_body_open",
+          "named": true
+        },
+        {
+          "type": "conditional_constructor_group",
           "named": true
         },
         {
@@ -8893,6 +8975,10 @@
           "named": true
         },
         {
+          "type": "conditional_constructor_group",
+          "named": true
+        },
+        {
           "type": "consteval_block_declaration",
           "named": true
         },
@@ -9266,6 +9352,10 @@
         },
         {
           "type": "conditional_body_open",
+          "named": true
+        },
+        {
+          "type": "conditional_constructor_group",
           "named": true
         },
         {
