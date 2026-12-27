@@ -4580,3 +4580,72 @@ inline MARK(cpu) inline MARK(gpu) int priority() { return 1; }
     body: (compound_statement
       (return_statement
         (number_literal)))))
+
+================================================================================
+Prefixed macro lines before free functions
+================================================================================
+
+LIB_INLINE DEFINE_KERNEL(small)
+
+LIB_INLINE void
+run_small(int *out) { write(out); }
+
+LIB_INLINE TARGET_FAST DEFINE_KERNEL(fast)
+
+/* Fast path */
+LIB_INLINE TARGET_FAST void
+run_fast(int *out) { write(out); }
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (ambiguous_macro_declaration
+    (type_identifier)
+    (call_expression
+      (identifier)
+      (argument_list
+        (identifier))))
+  (function_definition
+    (macro_specifier
+      (identifier))
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))))
+    (compound_statement
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier))))))
+  (ambiguous_macro_declaration
+    (type_identifier)
+    (identifier)
+    (call_expression
+      (identifier)
+      (argument_list
+        (identifier))))
+  (comment)
+  (function_definition
+    (macro_specifier
+      (identifier))
+    (macro_specifier
+      (identifier))
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))))
+    (compound_statement
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)))))))

@@ -597,6 +597,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ),
           seq($._conditional_attributes, $._top_level_item),
           $.ambiguous_macro_declaration,
+          alias($._prefixed_macro_line, $.ambiguous_macro_declaration),
           alias(sym('_function_ambiguous_object_declaration'), $.ambiguous_macro_declaration),
           sym('preproc_if'),
           sym('preproc_ifdef'),
@@ -1259,6 +1260,22 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             alias($.constructor_or_destructor_definition, $.function_definition),
             alias($.operator_cast_declaration, $.declaration),
             alias($.operator_cast_definition, $.function_definition)
+          )
+        ),
+
+      _prefixed_macro_line: ($) =>
+        prec.dynamic(
+          -9,
+          seq(
+            $._declaration_specifiers,
+            choice(
+              alias($._standalone_macro_line, $.call_expression),
+              seq(
+                field('declarator', sym('_function_object_declarator')),
+                alias($._object_annotation_call, $.call_expression)
+              )
+            ),
+            sym('_macro_call_end')
           )
         ),
 

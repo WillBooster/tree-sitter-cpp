@@ -124,6 +124,15 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
+            "name": "_prefixed_macro_line"
+          },
+          "named": true,
+          "value": "ambiguous_macro_declaration"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
             "name": "_function_ambiguous_object_declaration"
           },
           "named": true,
@@ -33690,6 +33699,59 @@
           ]
         }
       ]
+    },
+    "_prefixed_macro_line": {
+      "type": "PREC_DYNAMIC",
+      "value": -9,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_declaration_specifiers"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_standalone_macro_line"
+                },
+                "named": true,
+                "value": "call_expression"
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "FIELD",
+                    "name": "declarator",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_function_object_declarator"
+                    }
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_object_annotation_call"
+                    },
+                    "named": true,
+                    "value": "call_expression"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_macro_call_end"
+          }
+        ]
+      }
     },
     "ambiguous_macro_declaration": {
       "type": "PREC_DYNAMIC",

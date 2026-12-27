@@ -84,6 +84,7 @@ clone cugraph-cycles https://github.com/rapidsai/cugraph d8df1030ad2d2034a880e27
 clone gcc-new https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/new # GPL-3.0-or-later WITH GCC-exception-3.1
 clone gcc-mem-stats https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /gcc/mem-stats.h # GPL-3.0-or-later
 # A C library header that is also compiled as C++.
+clone redis-xxhash https://github.com/redis/redis a69622cf98a9dc4a18629b7603360e4e1cab0ed8 /deps/xxhash/xxhash.h # BSD-2-Clause
 clone fluent-bit https://github.com/fluent/fluent-bit 11b1abf9ce8eb925d648fd9f78ab688f18750592 /lib/mpack-amalgamation-1.1.1/src/mpack/mpack.h # MIT
 clone altsnap https://github.com/RamonUnch/AltSnap 43f2ad69dfb4cb5dc4eb69a368f60792d15d628b /nanolibc.h # GPL-3.0
 clone wil https://github.com/microsoft/wil 8bab4b25e77415ee737d2f3cd547c989c73bd920 /include/wil/resource.h # MIT
