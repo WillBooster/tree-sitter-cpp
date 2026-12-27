@@ -1282,7 +1282,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _templated_declaration: ($) =>
         seq(
           optional($.requires_clause),
-          repeat(choice($._conditional_attributes, alias($._macro_attribute_call, $.attribute_specifier))),
+          repeat(
+            choice(
+              $._conditional_attributes,
+              ...conditionalForms('method_specifier'),
+              alias($._macro_attribute_call, $.attribute_specifier)
+            )
+          ),
           choice(
             $._empty_declaration,
             $.alias_declaration,
@@ -2006,6 +2012,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           original,
           ...cppClassMembers($),
           alias($._conditional_member_template, $.template_declaration),
+          seq(choice(...conditionalForms('method_specifier')), $._field_declaration_list_item),
           alias($._guarded_constructor_definition, $.function_definition),
           $.preproc_include,
           alias(sym('_method_ambiguous_object_declaration'), $.ambiguous_macro_declaration),
@@ -2088,10 +2095,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       ...singleItemConditionals('method_specifier', () => sym('storage_class_specifier')),
       _guarded_method_specifier: ($) =>
-        seq(
-          optional(choice($.attribute_declaration, $.attribute_specifier)),
-          choice(...conditionalForms('method_specifier'))
-        ),
+        seq(choice($.attribute_declaration, $.attribute_specifier), choice(...conditionalForms('method_specifier'))),
       ...singleItemConditionals('method_head', () => sym('_conditional_method_signature')),
       _conditional_method_signature: ($) =>
         seq($._declaration_specifiers, field('declarator', sym('_method_body_declarator'))),

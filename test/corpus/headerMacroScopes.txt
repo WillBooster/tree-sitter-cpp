@@ -48,6 +48,10 @@ template<class T> class Box {
   constexpr
 #endif
   ~Box() {}
+#ifndef RUNTIME_ONLY
+  constexpr
+#endif
+  operator T() const { return {}; }
 #ifdef ENABLE
   constexpr
 #endif
@@ -81,10 +85,22 @@ template<class T> class Box {
               (identifier))
             parameters: (parameter_list))
           body: (compound_statement))
+        (preproc_ifdef
+          name: (identifier)
+          (storage_class_specifier))
         (function_definition
-          (preproc_ifdef
-            name: (identifier)
-            (storage_class_specifier))
+          declarator: (operator_cast
+            type: (type_identifier)
+            declarator: (abstract_function_declarator
+              parameters: (parameter_list)
+              (type_qualifier)))
+          body: (compound_statement
+            (return_statement
+              (initializer_list))))
+        (preproc_ifdef
+          name: (identifier)
+          (storage_class_specifier))
+        (function_definition
           type: (type_identifier)
           declarator: (function_declarator
             declarator: (field_identifier)

@@ -15087,6 +15087,38 @@
           "value": "template_declaration"
         },
         {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "preproc_if_in_method_specifier"
+                  },
+                  "named": true,
+                  "value": "preproc_if"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "preproc_ifdef_in_method_specifier"
+                  },
+                  "named": true,
+                  "value": "preproc_ifdef"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_field_declaration_list_item"
+            }
+          ]
+        },
+        {
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
@@ -34583,6 +34615,24 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",
+                  "name": "preproc_if_in_method_specifier"
+                },
+                "named": true,
+                "value": "preproc_if"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "preproc_ifdef_in_method_specifier"
+                },
+                "named": true,
+                "value": "preproc_ifdef"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
                   "name": "_macro_attribute_call"
                 },
                 "named": true,
@@ -41584,20 +41634,12 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "attribute_declaration"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "attribute_specifier"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "attribute_declaration"
             },
             {
-              "type": "BLANK"
+              "type": "SYMBOL",
+              "name": "attribute_specifier"
             }
           ]
         },
