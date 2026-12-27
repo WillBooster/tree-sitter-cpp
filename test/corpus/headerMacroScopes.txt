@@ -1,0 +1,319 @@
+================================================================================
+Attributes on enumeration and alias names
+================================================================================
+
+enum __attribute__((packed)) Bits { Flag };
+struct Item {
+  using Word __attribute__((may_alias)) = int;
+  using Old WARN("use new") = int;
+  void next() {}
+};
+
+---
+
+(translation_unit
+  (enum_specifier
+    (attribute_specifier
+      (argument_list
+        (identifier)))
+    name: (type_identifier)
+    body: (enumerator_list
+      (enumerator
+        name: (identifier))))
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (alias_declaration
+        name: (type_identifier)
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        type: (type_descriptor
+          type: (primitive_type)))
+      (alias_declaration
+        name: (type_identifier)
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (string_literal
+              (string_content))))
+        type: (type_descriptor
+          type: (primitive_type)))
+      (function_definition
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (field_identifier)
+          parameters: (parameter_list))
+        body: (compound_statement)))))
+
+================================================================================
+Guarded specifiers on a destructor and a constrained method
+================================================================================
+
+template<class T> class Box {
+  __attribute__((always_inline))
+#if ENABLE
+  virtual
+#endif
+  ~Box() {}
+#if !defined(RUNTIME_ONLY)
+  explicit
+#endif
+  operator bool() const { return true; }
+  __attribute__((nonnull))
+#if EXTRA
+  void copy(T*, int);
+#else
+  void copy(T*);
+#endif
+#ifdef ENABLE
+  constexpr
+#endif
+  T value()
+#if ENABLE
+  noexcept requires Ready<T>
+#endif
+  {}
+#ifdef GNU
+  __attribute__((destructor))
+#endif
+  void next() {}
+};
+
+---
+
+(translation_unit
+  (template_declaration
+    parameters: (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (class_specifier
+      name: (type_identifier)
+      body: (field_declaration_list
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        (preproc_if
+          condition: (identifier))
+        (function_definition
+          declarator: (function_declarator
+            declarator: (destructor_name
+              (identifier))
+            parameters: (parameter_list))
+          body: (compound_statement))
+        (preproc_if
+          condition: (unary_expression
+            argument: (preproc_defined
+              (identifier)))
+          (explicit_function_specifier))
+        (function_definition
+          declarator: (operator_cast
+            type: (primitive_type)
+            declarator: (abstract_function_declarator
+              parameters: (parameter_list)
+              (type_qualifier)))
+          body: (compound_statement
+            (return_statement
+              (true))))
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        (preproc_if
+          condition: (identifier)
+          (field_declaration
+            type: (primitive_type)
+            declarator: (function_declarator
+              declarator: (field_identifier)
+              parameters: (parameter_list
+                (parameter_declaration
+                  type: (type_identifier)
+                  declarator: (abstract_pointer_declarator))
+                (parameter_declaration
+                  type: (primitive_type)))))
+          alternative: (preproc_else
+            (field_declaration
+              type: (primitive_type)
+              declarator: (function_declarator
+                declarator: (field_identifier)
+                parameters: (parameter_list
+                  (parameter_declaration
+                    type: (type_identifier)
+                    declarator: (abstract_pointer_declarator)))))))
+        (preproc_ifdef
+          name: (identifier)
+          (storage_class_specifier))
+        (function_definition
+          type: (type_identifier)
+          declarator: (function_declarator
+            declarator: (field_identifier)
+            parameters: (parameter_list)
+            (preproc_if
+              condition: (identifier)
+              (noexcept)
+              (requires_clause
+                constraint: (template_type
+                  name: (type_identifier)
+                  arguments: (template_argument_list
+                    (type_descriptor
+                      type: (type_identifier)))))))
+          body: (compound_statement))
+        (preproc_ifdef
+          name: (identifier)
+          (attribute_specifier
+            (argument_list
+              (identifier))))
+        (function_definition
+          type: (primitive_type)
+          declarator: (function_declarator
+            declarator: (field_identifier)
+            parameters: (parameter_list))
+          body: (compound_statement))))))
+
+================================================================================
+Exception blocks and scope delimiters written as macros
+================================================================================
+
+void work() {
+  __try { read(); }
+  __catch(...) { reset(); }
+  if (ok) SCOPE_BEGIN { save(); } SCOPE_END else cancel();
+  if (ok) UNLIKELY { save(); }
+  next();
+}
+void next() {}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (expression_statement
+        (identifier)
+        (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (variadic_parameter)))
+        (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list)))))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        (macro_specifier)
+        consequence: (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list))))
+        (macro_specifier)
+        alternative: (else_clause
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list)))))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        (macro_specifier)
+        consequence: (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list)))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement)))
+
+================================================================================
+Concept checks before qualified declarations and a loop
+================================================================================
+
+void copy() {
+  __glibcxx_function_requires(Iterator<T>)
+  impl::Adapter<T> value;
+  __glibcxx_function_requires(Iterator<T>)
+  typename Traits<T>::type other;
+  __glibcxx_function_requires(Iterator<T>)
+  while (ready()) next();
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (template_function
+            name: (identifier)
+            arguments: (template_argument_list
+              (type_descriptor
+                type: (type_identifier))))))
+      (declaration
+        type: (qualified_identifier
+          scope: (namespace_identifier)
+          name: (template_type
+            name: (type_identifier)
+            arguments: (template_argument_list
+              (type_descriptor
+                type: (type_identifier)))))
+        declarator: (identifier))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (template_function
+            name: (identifier)
+            arguments: (template_argument_list
+              (type_descriptor
+                type: (type_identifier))))))
+      (declaration
+        type: (dependent_type
+          (qualified_identifier
+            scope: (template_type
+              name: (type_identifier)
+              arguments: (template_argument_list
+                (type_descriptor
+                  type: (type_identifier))))
+            name: (type_identifier)))
+        declarator: (identifier))
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (template_function
+            name: (identifier)
+            arguments: (template_argument_list
+              (type_descriptor
+                type: (type_identifier))))))
+      (while_statement
+        condition: (condition_clause
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list)))
+        body: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list)))))))

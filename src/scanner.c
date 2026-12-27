@@ -520,20 +520,23 @@ static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bo
             scan_pragma_suffix_end_with(lexer, true, &(PragmaTrivia){empty_directives_skip, &scanner->directives});
     }
     // CUDA's execution spaces take no arguments, so the parentheses in `[] __device__(vertex_t) {}` are parameters.
-    if (valid_symbols[EXECUTION_SPACE_NAME] && (ascii_word_is(name, "__device__") || ascii_word_is(name, "__host__"))) {
+    static const char *const execution_spaces[] = {"__device__", "__host__"};
+    if (valid_symbols[EXECUTION_SPACE_NAME] && ASCII_WORD_IN(name, execution_spaces)) {
         lexer->mark_end(lexer);
         lexer->result_symbol = EXECUTION_SPACE_NAME;
         return true;
     }
-    if (!valid_symbols[ANNOTATION_CALL_NAME] && !valid_symbols[MEMBER_MACRO_TYPE_NAME]) return false;
+    bool concept_check = newline && valid_symbols[BLOCK_MACRO_CALL_NAME] && ascii_word_is(name, concept_check_macro);
+    if (!concept_check && !valid_symbols[ANNOTATION_CALL_NAME] && !valid_symbols[MEMBER_MACRO_TYPE_NAME]) return false;
     if (!can_name_annotation_call(name)) return false;
     lexer->mark_end(lexer);
     bool line_end = false;
-    const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
-    if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) || lexer->lookahead != '(' ||
-        !balanced_macro_call(lexer, &trivia)) return false;
-    line_end = false;
-    if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
+    if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL) ||
+        !scan_past_macro_arguments(lexer, &scanner->directives, &line_end)) return false;
+    if (concept_check && line_end) {
+        lexer->result_symbol = BLOCK_MACRO_CALL_NAME;
+        return true;
+    }
     lexer->result_symbol = ANNOTATION_CALL_NAME;
     if (!line_end && !newline && valid_symbols[MEMBER_MACRO_TYPE_NAME] && preproc_identifier_character(lexer->lookahead, false))
         return scan_member_macro_type_follower(scanner, lexer, valid_symbols, false);
@@ -583,10 +586,8 @@ static bool shallow_macro_arguments(TSLexer *lexer, const PragmaTrivia *trivia) 
 }
 
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
-    const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
-    if (!balanced_macro_call(lexer, &trivia)) return false;
-    bool after_newline = false;
-    if (!skip_cpp_trivia(lexer, &after_newline, &scanner->directives, NULL)) return false;
+    bool after_newline;
+    if (!scan_past_macro_arguments(lexer, &scanner->directives, &after_newline)) return false;
     lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
     if (newline && member_type_follows_macro(lexer->lookahead, valid_symbols)) {
         lexer->result_symbol = MEMBER_MACRO_TYPE_NAME;
@@ -1006,10 +1007,8 @@ static void skip_group_line(TSLexer *lexer) {
 }
 
 static bool macro_arguments_end_line(Scanner *scanner, TSLexer *lexer) {
-    const PragmaTrivia trivia = {empty_directives_skip, &scanner->directives};
-    bool newline = false;
-    return lexer->lookahead == '(' && balanced_macro_call(lexer, &trivia) &&
-        skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL) && (newline || at_eof(lexer));
+    bool newline;
+    return scan_past_macro_arguments(lexer, &scanner->directives, &newline) && (newline || at_eof(lexer));
 }
 
 static bool inline_namespace_follows(Scanner *scanner, TSLexer *lexer) {
