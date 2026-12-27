@@ -45,6 +45,7 @@ examples/llvm/llvm/lib/Support/MemAlloc.cpp
 examples/llvm/llvm/lib/Support/raw_socket_stream.cpp
 examples/mariadb-innobase/storage/innobase/handler/handler0alter.cc
 examples/mariadb/sql/sql_prepare.cc
+examples/mariadb/storage/innobase/include/btr0sea.h
 examples/mingw-w64/mingw-w64-headers/crt/stdio.h
 examples/mysql/extra/boost/boost_1_92_0/boost/container/flat_map.hpp
 examples/mysql/extra/boost/boost_1_92_0/boost/container/flat_set.hpp

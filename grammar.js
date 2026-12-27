@@ -2020,10 +2020,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ...cppClassMembers($),
           alias($._conditional_member_template, $.template_declaration),
           seq(
+            optional($._member_attribute),
             choice($._conditional_attributes, ...conditionalForms('method_specifier')),
             $._field_declaration_list_item
           ),
-          alias($._guarded_constructor_definition, $.function_definition),
+          seq($._member_attribute, choice(...conditionalForms('field_declaration_list'))),
           $.preproc_include,
           alias(sym('_method_ambiguous_object_declaration'), $.ambiguous_macro_declaration),
           alias($._ambiguous_member_declaration, $.ambiguous_macro_declaration),
@@ -2106,8 +2107,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       ...singleItemConditionals('method_specifier', () =>
         choice(sym('storage_class_specifier'), sym('explicit_function_specifier'), 'virtual')
       ),
-      _guarded_method_specifier: ($) =>
-        seq(choice($.attribute_declaration, $.attribute_specifier), choice(...conditionalForms('method_specifier'))),
+      _member_attribute: ($) => choice($.attribute_declaration, $.attribute_specifier),
       ...singleItemConditionals('method_head', () => sym('_conditional_method_signature')),
       _conditional_method_signature: ($) =>
         seq($._declaration_specifiers, field('declarator', sym('_method_body_declarator'))),
@@ -2115,7 +2115,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(choice(...conditionalForms('method_head')), field('body', choice($.compound_statement, $.try_statement))),
       inline_method_definition: ($) =>
         seq(
-          optional($._guarded_method_specifier),
           $._declaration_specifiers,
           choice(
             seq(sym('_method_body_split'), field('body', choice($.compound_statement, $.try_statement))),
@@ -2238,7 +2237,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec.dynamic(-1, seq(choice(...conditionalForms('constructor_group')), $._shared_constructor_body)),
       _shared_constructor_body: ($) => seq(optional($._constructor_initializers), field('body', $.compound_statement)),
 
-      _guarded_constructor_definition: ($) => seq($._guarded_method_specifier, $._constructor_or_destructor_definition),
       _constructor_or_destructor_definition: ($) =>
         seq(
           repeat($._constructor_specifiers),

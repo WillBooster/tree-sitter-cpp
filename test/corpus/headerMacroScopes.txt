@@ -60,6 +60,12 @@ template<class T> class Box {
   explicit
 #endif
   operator bool() const { return true; }
+  __attribute__((nonnull))
+#if EXTRA
+  void copy(T*, int);
+#else
+  void copy(T*);
+#endif
 #ifdef ENABLE
   constexpr
 #endif
@@ -84,12 +90,12 @@ template<class T> class Box {
     (class_specifier
       name: (type_identifier)
       body: (field_declaration_list
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        (preproc_if
+          condition: (identifier))
         (function_definition
-          (attribute_specifier
-            (argument_list
-              (identifier)))
-          (preproc_if
-            condition: (identifier))
           declarator: (function_declarator
             declarator: (destructor_name
               (identifier))
@@ -109,6 +115,30 @@ template<class T> class Box {
           body: (compound_statement
             (return_statement
               (true))))
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        (preproc_if
+          condition: (identifier)
+          (field_declaration
+            type: (primitive_type)
+            declarator: (function_declarator
+              declarator: (field_identifier)
+              parameters: (parameter_list
+                (parameter_declaration
+                  type: (type_identifier)
+                  declarator: (abstract_pointer_declarator))
+                (parameter_declaration
+                  type: (primitive_type)))))
+          alternative: (preproc_else
+            (field_declaration
+              type: (primitive_type)
+              declarator: (function_declarator
+                declarator: (field_identifier)
+                parameters: (parameter_list
+                  (parameter_declaration
+                    type: (type_identifier)
+                    declarator: (abstract_pointer_declarator)))))))
         (preproc_ifdef
           name: (identifier)
           (storage_class_specifier))

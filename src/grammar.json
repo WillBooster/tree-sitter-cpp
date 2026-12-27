@@ -15051,6 +15051,18 @@
               "members": [
                 {
                   "type": "SYMBOL",
+                  "name": "_member_attribute"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
                   "name": "_conditional_attributes"
                 },
                 {
@@ -15080,13 +15092,36 @@
           ]
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_guarded_constructor_definition"
-          },
-          "named": true,
-          "value": "function_definition"
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_member_attribute"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "preproc_if_in_field_declaration_list"
+                  },
+                  "named": true,
+                  "value": "preproc_if"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "preproc_ifdef_in_field_declaration_list"
+                  },
+                  "named": true,
+                  "value": "preproc_ifdef"
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -41712,44 +41747,16 @@
         }
       ]
     },
-    "_guarded_method_specifier": {
-      "type": "SEQ",
+    "_member_attribute": {
+      "type": "CHOICE",
       "members": [
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "attribute_declaration"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "attribute_specifier"
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "attribute_declaration"
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "preproc_if_in_method_specifier"
-              },
-              "named": true,
-              "value": "preproc_if"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "preproc_ifdef_in_method_specifier"
-              },
-              "named": true,
-              "value": "preproc_ifdef"
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "attribute_specifier"
         }
       ]
     },
@@ -42206,18 +42213,6 @@
     "inline_method_definition": {
       "type": "SEQ",
       "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_guarded_method_specifier"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
         {
           "type": "SYMBOL",
           "name": "_declaration_specifiers"
@@ -43696,19 +43691,6 @@
             "type": "SYMBOL",
             "name": "compound_statement"
           }
-        }
-      ]
-    },
-    "_guarded_constructor_definition": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_guarded_method_specifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_constructor_or_destructor_definition"
         }
       ]
     },
