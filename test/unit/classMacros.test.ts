@@ -54,6 +54,20 @@ test('preserves macro class definitions and ordinary declarators', () => {
   }
 });
 
+test('keeps a long list of exported methods in a class body', () => {
+  const methods = Array.from({ length: 256 }, (_, i) => `API const Row& row${i}() const;`);
+  const parser = new Parser().setLanguage(language);
+  const tree = parser.parse(`class LIB_API Matrix { public:\n${methods.join('\n')}\n};`)!;
+  try {
+    const [matrix] = childrenOfType(tree.rootNode, 'class_specifier');
+    const body = fieldChild(matrix, 'body', 'field_declaration_list');
+    expect(childrenOfType(body, 'field_declaration')).toHaveLength(methods.length);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('retains macro function fields and ranges with changed bodies', () => {
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(source)!;

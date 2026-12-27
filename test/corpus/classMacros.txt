@@ -1197,3 +1197,42 @@ class API Tool {
           (identifier)))
       (macro_specifier
         (identifier)))))
+
+==================
+Access specifier before exported methods returning references
+==================
+
+class LIB_API Matrix {
+public:
+    API const Row& first() const;
+    API const Row& last() const;
+};
+
+---
+
+(translation_unit
+  (class_specifier
+    (identifier)
+    name: (type_identifier)
+    body: (field_declaration_list
+      (access_specifier)
+      (field_declaration
+        (macro_specifier
+          name: (identifier))
+        (type_qualifier)
+        type: (type_identifier)
+        declarator: (reference_declarator
+          (function_declarator
+            declarator: (field_identifier)
+            parameters: (parameter_list)
+            (type_qualifier))))
+      (field_declaration
+        (macro_specifier
+          name: (identifier))
+        (type_qualifier)
+        type: (type_identifier)
+        declarator: (reference_declarator
+          (function_declarator
+            declarator: (field_identifier)
+            parameters: (parameter_list)
+            (type_qualifier)))))))
