@@ -180,7 +180,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
     // The scanner picks other tokens, such as the start of a function attribute, by what the state accepts, so states
     // that differ in them must stay apart.
-    mergeableExternals: (_, original) => [...original, sym('_preproc_include'), sym('_preproc_define')],
+    mergeableExternals: (_, original) => [
+      ...original,
+      sym('_preproc_include'),
+      sym('_preproc_define'),
+      sym('_conditional_marker_ifdef'),
+      sym('_conditional_marker_ifndef'),
+    ],
 
     conflicts: ($, original) => [
       [sym('lambda_declarator'), sym('_lambda_macro_call')],
@@ -1843,6 +1849,24 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           repeat($.attribute_declaration),
           optional(seq('=', field('value', $._constant_expression)))
         ),
+      // Repetition balances hidden nodes so field walks stay cheap on generated tables.
+      // Groups of four keep the balancing cost down without many extra parser states.
+      _initializer_sequence: ($) => {
+        const item = choice(
+          seq($._initializer_element, ','),
+          seq(optional($._initializer_element), $._initializer_directives)
+        );
+        const remainder = seq(item, optional(seq(item, optional(item))));
+        const last = optional($._initializer_element);
+        return choice(
+          seq(repeat1(seq(item, item, item, item)), optional(remainder), last),
+          seq(remainder, last),
+          $._initializer_element
+        );
+      },
+
+      _initializer_directives: ($) => seq($._initializer_directive, optional(',')),
+
       _initializer_element: ($, original = missingOriginalRule()) =>
         choice(original, $.parameter_pack_expansion, alias($._macro_prefixed_string, $.concatenated_string)),
 
