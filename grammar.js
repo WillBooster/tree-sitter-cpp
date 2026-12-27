@@ -185,6 +185,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     conflicts: ($, original) => [
       [sym('lambda_declarator'), sym('_lambda_macro_call')],
       [sym('_field_declaration_list_item'), sym('_constructor_arm')],
+      [sym('preproc_if_in_constructor_head'), sym('_constructor_arm')],
+      [sym('preproc_ifdef_in_constructor_head'), sym('_constructor_arm')],
       [
         sym('_declaration_modifiers'),
         sym('parameter_declaration'),
@@ -2154,7 +2156,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       constructor_try_statement: ($) =>
         seq('try', $._constructor_initializers, field('body', $.compound_statement), repeat($._catch_item)),
 
-      ...singleItemConditionals('constructor_head', () => sym('_constructor_arm')),
+      ...singleItemConditionals('constructor_head', () => sym('_constructor_head')),
+      ...singleItemConditionals('constructor_group', () => sym('_constructor_arm')),
       _constructor_arm: ($) =>
         seq(repeat(alias($.constructor_or_destructor_definition, $.function_definition)), $._constructor_head),
       _constructor_head: ($) =>
@@ -2175,12 +2178,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _guarded_constructor_name: ($) => alias(sym('_standalone_macro_call_name'), $.identifier),
       _guarded_constructor_declarator: ($) =>
         seq(field('declarator', $._guarded_constructor_name), $._function_declarator_seq),
+      _split_constructor: ($) => seq(choice(...conditionalForms('constructor_head')), $._shared_constructor_body),
       conditional_constructor_group: ($) =>
-        seq(
-          choice(...conditionalForms('constructor_head')),
-          optional($._constructor_initializers),
-          field('body', $.compound_statement)
-        ),
+        prec.dynamic(-1, seq(choice(...conditionalForms('constructor_group')), $._shared_constructor_body)),
+      _shared_constructor_body: ($) => seq(optional($._constructor_initializers), field('body', $.compound_statement)),
 
       constructor_or_destructor_definition: ($) =>
         seq(
@@ -4102,6 +4103,7 @@ function cppClassMembers($) {
     $.template_declaration,
     alias($.inline_method_definition, $.function_definition),
     alias(sym('_split_method'), $.function_definition),
+    alias(sym('_split_constructor'), $.function_definition),
     sym('conditional_constructor_group'),
     alias($.constructor_or_destructor_definition, $.function_definition),
     alias($.constructor_or_destructor_declaration, $.declaration),

@@ -118,3 +118,45 @@ struct Cache {
             (argument_list
               (identifier))))
         body: (compound_statement)))))
+
+================================================================================
+Alternative signatures alone share a single constructor definition
+================================================================================
+
+struct Range {
+#ifdef WIDE
+  Range(long n)
+#else
+  Range(int n)
+#endif
+    : size(n) {}
+};
+
+---
+
+(translation_unit
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (function_definition
+        (preproc_ifdef
+          name: (identifier)
+          declarator: (function_declarator
+            declarator: (identifier)
+            parameters: (parameter_list
+              (parameter_declaration
+                type: (sized_type_specifier)
+                declarator: (identifier))))
+          alternative: (preproc_else
+            declarator: (function_declarator
+              declarator: (identifier)
+              parameters: (parameter_list
+                (parameter_declaration
+                  type: (primitive_type)
+                  declarator: (identifier))))))
+        (field_initializer_list
+          (field_initializer
+            (field_identifier)
+            (argument_list
+              (identifier))))
+        body: (compound_statement)))))
