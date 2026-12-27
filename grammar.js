@@ -4157,7 +4157,9 @@ function cppClassMembers($) {
     alias($.operator_cast_definition, $.function_definition),
     alias($.operator_cast_declaration, $.declaration),
     $.friend_declaration,
-    seq($.access_specifier, ':'),
+    // A label in a function body competes with the access specifier of a macro-annotated class.
+    // Outweigh the accumulated precedence of declarations in long member lists without disabling label recovery.
+    prec.dynamic(1000, seq($.access_specifier, ':')),
     $.class_member_label,
     $.alias_declaration,
     $.using_declaration,
