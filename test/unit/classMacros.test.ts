@@ -54,6 +54,32 @@ test('preserves macro class definitions and ordinary declarators', () => {
   }
 });
 
+test('keeps access specifiers and the annotated constructor in the exported class', () => {
+  const input = `class LIB_API Visitor {
+public:
+  API
+  virtual ~Visitor();
+protected:
+  API
+  Visitor();
+  API
+  void visit(GRAPH_NS::Item& item, int& result);
+};`;
+  const parser = new Parser().setLanguage(language);
+  const tree = parser.parse(input)!;
+  try {
+    expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
+    const [visitor] = childrenOfType(tree.rootNode, 'class_specifier');
+    expect(fieldChild(visitor, 'name')?.text).toBe('Visitor');
+    const body = fieldChild(visitor, 'body', 'field_declaration_list');
+    expect(childrenOfType(body, 'access_specifier').map((node) => node.text)).toEqual(['public', 'protected']);
+    expect(body?.namedChildren.map((node) => node.text)).toContain('API\n  Visitor();');
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('keeps a long list of exported methods in a class body', () => {
   const methods = Array.from({ length: 256 }, (_, i) => `API const Row& row${i}() const;`);
   const parser = new Parser().setLanguage(language);
