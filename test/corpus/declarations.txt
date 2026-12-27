@@ -4410,7 +4410,9 @@ struct Device {
   constexpr Device(int n) SAFE : size(n) {}
   static MARK(cpu, gpu) decltype(auto) read() { return 1; }
 };
+extern PTR(IO::Port) fallback();
 inline PTR(IO::Port) Device::port() { return nullptr; }
+inline MARK(cpu) inline MARK(gpu) int priority() { return 1; }
 
 --------------------------------------------------------------------------------
 
@@ -4488,6 +4490,17 @@ inline PTR(IO::Port) Device::port() { return nullptr; }
         body: (compound_statement
           (return_statement
             (number_literal))))))
+  (declaration
+    (storage_class_specifier)
+    type: (macro_type_specifier
+      name: (identifier)
+      type: (type_descriptor
+        type: (qualified_identifier
+          scope: (namespace_identifier)
+          name: (type_identifier))))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list)))
   (function_definition
     (storage_class_specifier)
     type: (macro_type_specifier
@@ -4503,4 +4516,22 @@ inline PTR(IO::Port) Device::port() { return nullptr; }
       parameters: (parameter_list))
     body: (compound_statement
       (return_statement
-        (null)))))
+        (null))))
+  (function_definition
+    (storage_class_specifier)
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)))
+    (storage_class_specifier)
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)))
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))

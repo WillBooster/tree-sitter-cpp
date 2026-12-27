@@ -554,20 +554,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _declaration_specifiers: ($, original = missingOriginalRule()) => {
+        const annotation = seq($.storage_class_specifier, alias($._macro_attribute_specifier, $.attribute_specifier));
         const suffix = optional(
           choice(prec.dynamic(-18, $.macro_specifier), alias($._calling_convention_marker, $.macro_specifier))
         );
         return choice(
           seq(original, suffix),
+          prec(1, seq(repeat($._declaration_modifiers), annotation, repeat(annotation), original, suffix)),
           prec(
             1,
-            seq(
-              repeat($._declaration_modifiers),
-              $.storage_class_specifier,
-              alias($._macro_attribute_specifier, $.attribute_specifier),
-              original,
-              suffix
-            )
+            seq($.storage_class_specifier, field('type', alias($._method_macro_return_type, $.macro_type_specifier)))
           ),
           seq(repeat($._declaration_modifiers), sym('_bare_post_type_markers'))
         );
@@ -967,19 +963,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice($._type_identifier, $.template_type, alias($.qualified_type_identifier, $.qualified_identifier))
         ),
 
-      function_definition: ($) =>
-        choice(
-          functionDefinition($),
-          prec(
-            1,
-            seq(
-              $.storage_class_specifier,
-              field('type', alias($._method_macro_return_type, $.macro_type_specifier)),
-              field('declarator', sym('_function_body_declarator')),
-              field('body', $.compound_statement)
-            )
-          )
-        ),
+      function_definition: ($) => functionDefinition($),
 
       ...bodyDeclarators('function', ($) =>
         choice(
