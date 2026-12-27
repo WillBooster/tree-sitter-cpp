@@ -48,6 +48,9 @@ template<class T> class Box {
   constexpr
 #endif
   ~Box() {}
+#ifdef ENABLE
+  constexpr
+#endif
   T value()
 #if ENABLE
   noexcept requires Ready<T>
@@ -79,6 +82,9 @@ template<class T> class Box {
             parameters: (parameter_list))
           body: (compound_statement))
         (function_definition
+          (preproc_ifdef
+            name: (identifier)
+            (storage_class_specifier))
           type: (type_identifier)
           declarator: (function_declarator
             declarator: (field_identifier)

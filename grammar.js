@@ -624,6 +624,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             (member) => !isOldStyleFunctionDefinition(member) && !isContextualCItem(member)
           ),
           seq($._conditional_attributes, $._top_level_item),
+          seq(choice(...conditionalForms('function_specifier')), $._top_level_item),
           $.ambiguous_macro_declaration,
           alias($._prefixed_macro_line, $.ambiguous_macro_declaration),
           alias(sym('_function_ambiguous_object_declaration'), $.ambiguous_macro_declaration),
@@ -833,10 +834,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _conditional_attributes: () => choice(...conditionalForms('attributes')),
       _conditional_declarator_attributes: ($) => seq($._conditional_attributes, repeat($.attribute_specifier)),
       _conditional_attribute: ($) =>
-        prec(
-          -1,
-          choice($.attribute_specifier, $.attribute_declaration, $.storage_class_specifier, $._conditional_attributes)
-        ),
+        prec(-1, choice($.attribute_specifier, $.attribute_declaration, $._conditional_attributes)),
       ...preprocIf('_in_attributes', () => sym('_conditional_attribute'), -1),
       _catch_with_directives: ($) => seq(repeat($._standalone_preproc_directive), $.catch_clause),
       // `#ifdef __cplusplus` guards open and close the braces of `extern "C"` or a namespace in separate conditionals.
@@ -2090,7 +2088,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       ...singleItemConditionals('method_specifier', () => sym('storage_class_specifier')),
       _guarded_method_specifier: ($) =>
-        seq(choice($.attribute_declaration, $.attribute_specifier), choice(...conditionalForms('method_specifier'))),
+        seq(
+          optional(choice($.attribute_declaration, $.attribute_specifier)),
+          choice(...conditionalForms('method_specifier'))
+        ),
       ...singleItemConditionals('method_head', () => sym('_conditional_method_signature')),
       _conditional_method_signature: ($) =>
         seq($._declaration_specifiers, field('declarator', sym('_method_body_declarator'))),
@@ -2221,8 +2222,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         prec.dynamic(-1, seq(choice(...conditionalForms('constructor_group')), $._shared_constructor_body)),
       _shared_constructor_body: ($) => seq(optional($._constructor_initializers), field('body', $.compound_statement)),
 
-      _guarded_constructor_definition: ($) =>
-        seq(choice($._conditional_attributes, $._guarded_method_specifier), $._constructor_or_destructor_definition),
+      _guarded_constructor_definition: ($) => seq($._guarded_method_specifier, $._constructor_or_destructor_definition),
       _constructor_or_destructor_definition: ($) =>
         seq(
           repeat($._constructor_specifiers),
@@ -2664,16 +2664,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _open_namespace_definition: ($) =>
         prec.dynamic(-1, seq($._namespace_head, field('body', alias('{', sym('conditional_body_open'))))),
+      ...singleItemConditionals('function_specifier', () =>
+        choice(sym('storage_class_specifier'), alias(sym('_linkage_prefix'), sym('linkage_specification')))
+      ),
+      _linkage_prefix: ($) => seq('extern', field('value', $.string_literal)),
       _open_linkage_specification: ($) =>
-        prec.dynamic(
-          -1,
-          seq('extern', field('value', $.string_literal), field('body', alias('{', sym('conditional_body_open'))))
-        ),
+        prec.dynamic(-1, seq($._linkage_prefix, field('body', alias('{', sym('conditional_body_open'))))),
 
       linkage_specification: ($) =>
         seq(
-          'extern',
-          field('value', $.string_literal),
+          $._linkage_prefix,
           field(
             'body',
             choice(

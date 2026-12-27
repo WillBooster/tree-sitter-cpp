@@ -116,6 +116,7 @@ clone mysql https://github.com/mysql/mysql-server 4573da3722ad8cb3395b032b06f990
   /extra/boost/boost_1_92_0/boost/container/flat_set.hpp # BSL-1.0, GPL-2.0-only and Unicode-3.0
 clone gecko https://github.com/mozilla/gecko-dev 5836a062726f715fda621338a17b51aff30d0a8c /storage/Variant_inl.h # MPL-2.0
 clone mingw-w64 https://github.com/mingw-w64/mingw-w64 8960fd4f07d16fce0c1217a1da701b74c1b39998 /mingw-w64-headers/crt/stdio.h # ZPL-2.1 project, public domain header
+clone ea31337 https://github.com/EA31337/EA31337-classes a723dd7768f4b1cfb97b2be2216d1aa951565bda /Std.h # GPL-3.0-or-later
 clone openexr https://github.com/AcademySoftwareFoundation/openexr 486e238dd28ba6fed22528005b05f9f15bef0cc0 /src/lib/OpenEXR/ImfChannelList.h /src/lib/OpenEXR/ImfDeepFrameBuffer.h /src/lib/OpenEXR/ImfDeepTiledOutputPart.h /src/lib/OpenEXR/ImfFrameBuffer.h /src/lib/OpenEXR/ImfOutputPart.h # BSD-3-Clause
 clone v8-utils https://github.com/v8/v8 3ec9e3af0049a23692ba72afd37751478dc95de5 /src/utils/utils.h /src/objects/dependent-code.cc /src/maglev/maglev-phi-representation-selector.cc # BSD-3-Clause
 clone v8 https://github.com/v8/v8 d98a9ca1e6984b4bad447df45baf2ffbd23e99fc /src/codegen/riscv/assembler-riscv.cc /src/builtins/builtins-array.cc /src/compiler/backend/riscv/code-generator-riscv.cc /src/compiler/bytecode-graph-builder.cc # BSD-3-Clause
