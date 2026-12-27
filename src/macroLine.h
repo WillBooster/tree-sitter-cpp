@@ -27,17 +27,31 @@ static bool might_start_declarator_macro(TSLexer *lexer) {
     return next >= 0x80 || next == '(' || next == '/' || next == '\\' || next == '#';
 }
 
+static bool decltype_auto_operand(TSLexer *lexer, const PragmaTrivia *trivia);
+
 static ReturnMacro classify_return_macro(TSLexer *lexer, const PragmaTrivia *trivia, bool member) {
     static const char *const cpp_types[] = {"auto", "wchar_t"};
     bool newline = false;
-    AsciiWord word = {0};
-    if (!skip_cpp_trivia(lexer, &newline, trivia->empty_context, NULL)) return RETURN_MACRO_NONE;
-    if (scan_ascii_word(lexer, &word) && (ASCII_WORD_IN(&word, function_macro_type_keywords) || ASCII_WORD_IN(&word, cpp_types)))
-        return RETURN_MACRO_ATTRIBUTE;
+    AsciiWord word;
+    do {
+        if (!skip_cpp_trivia(lexer, &newline, trivia->empty_context, NULL)) return RETURN_MACRO_NONE;
+        word = (AsciiWord){0};
+        if (!scan_ascii_word(lexer, &word)) return RETURN_MACRO_NONE;
+    } while (ascii_word_is(&word, "const") || ascii_word_is(&word, "volatile"));
+    if (ASCII_WORD_IN(&word, function_macro_type_keywords) || ASCII_WORD_IN(&word, cpp_types)) return RETURN_MACRO_ATTRIBUTE;
+    if (ascii_word_is(&word, "decltype")) return decltype_auto_operand(lexer, trivia) ? RETURN_MACRO_ATTRIBUTE : RETURN_MACRO_NONE;
     if (member && !newline && word.length && !signature_suffix_word(&word) &&
         skip_cpp_trivia(lexer, &newline, trivia->empty_context, NULL) && lexer->lookahead == '(')
         return RETURN_MACRO_TYPE;
     return function_macro_declaration_continues(lexer, false, false, trivia) ? RETURN_MACRO_ATTRIBUTE : RETURN_MACRO_NONE;
+}
+
+static bool decltype_auto_operand(TSLexer *lexer, const PragmaTrivia *trivia) {
+    if (!scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return false;
+    lexer->advance(lexer, false);
+    AsciiWord operand = {0};
+    return scan_pragma_spacing_with(lexer, trivia) && scan_ascii_word(lexer, &operand) && ascii_word_is(&operand, "auto") &&
+        scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == ')';
 }
 
 static bool read_macro_line_follower(EmptyDirectives *directives, TSLexer *lexer, MacroLineFollower *follower);

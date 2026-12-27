@@ -8869,6 +8869,17 @@
                 "value": "attribute_specifier"
               },
               {
+                "type": "REPEAT",
+                "content": {
+                  "type": "PREC",
+                  "value": 1,
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "type_qualifier"
+                  }
+                }
+              },
+              {
                 "type": "FIELD",
                 "name": "type",
                 "content": {
@@ -8887,6 +8898,17 @@
                       "name": "placeholder_type_specifier"
                     }
                   ]
+                }
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "PREC",
+                  "value": 1,
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "type_qualifier"
+                  }
                 }
               }
             ]

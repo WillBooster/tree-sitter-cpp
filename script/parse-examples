@@ -87,6 +87,8 @@ clone gcc-mem-stats https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874b
 clone fluent-bit https://github.com/fluent/fluent-bit 11b1abf9ce8eb925d648fd9f78ab688f18750592 /lib/mpack-amalgamation-1.1.1/src/mpack/mpack.h # MIT
 clone altsnap https://github.com/RamonUnch/AltSnap 43f2ad69dfb4cb5dc4eb69a368f60792d15d628b /nanolibc.h # GPL-3.0
 clone dotnet-runtime https://github.com/dotnet/runtime 83d6db9706cf44e29cf650e0c08e571d9fe7a773 /src/coreclr/vm/genericdict.h /src/coreclr/vm/methodimpl.h # MIT
+clone prompp https://github.com/deckhouse/prompp 6bb9ba886b0fb715454634f6a77f9d627e3b2e92 /pp/series_data/metrics.h # Apache-2.0
+clone mariadb-innobase https://github.com/MariaDB/server d38f9793b941160ef7b32c26fc8de3ad2c280b55 /storage/innobase/handler/handler0alter.cc # GPL-2.0-only
 # A 3D astronomy application using function templates over fmt.
 clone celestia https://github.com/CelestiaProject/Celestia 0fbdfd81a17144f460da00f42dcab1ad6c356954 /src/celengine/glshader.cpp # GPL-2.0-or-later
 # A .NET runtime port with MSVC-specific declarations.
