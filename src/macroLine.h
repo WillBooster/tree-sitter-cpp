@@ -27,35 +27,44 @@ static bool might_start_declarator_macro(TSLexer *lexer) {
     return next >= 0x80 || next == '(' || next == '/' || next == '\\' || next == '#';
 }
 
-static bool follows_return_type(TSLexer *lexer, const PragmaTrivia *trivia, bool possible_suffix);
+static bool scan_return_word(TSLexer *lexer, EmptyDirectives *directives, AsciiWord *word, bool *newline);
+static bool follows_return_type(TSLexer *lexer, EmptyDirectives *directives, bool possible_suffix);
 
 static ReturnMacro classify_return_macro(TSLexer *lexer, const PragmaTrivia *trivia, bool member) {
     bool newline = false;
     AsciiWord word = {0};
-    if (!skip_cpp_trivia(lexer, &newline, trivia->empty_context, NULL) || !scan_ascii_word(lexer, &word) || !word.length)
-        return RETURN_MACRO_NONE;
-    if (signature_suffix_word(&word) && !ascii_word_is(&word, "const") && !ascii_word_is(&word, "volatile"))
-        return RETURN_MACRO_NONE;
-    if (ascii_word_is(&word, "decltype")) return RETURN_MACRO_ATTRIBUTE;
-    if (!skip_cpp_trivia(lexer, &newline, trivia->empty_context, NULL)) return RETURN_MACRO_NONE;
-    if (member && !newline && lexer->lookahead == '(') return RETURN_MACRO_TYPE;
-    return follows_return_type(lexer, trivia, member && !word.lower) ? RETURN_MACRO_ATTRIBUTE : RETURN_MACRO_NONE;
+    if (!scan_return_word(lexer, trivia->empty_context, &word, &newline)) return RETURN_MACRO_NONE;
+    if (ascii_word_is(&word, "operator")) return RETURN_MACRO_NONE;
+    if (ascii_word_is(&word, "decltype") || ASCII_WORD_IN(&word, function_macro_keywords)) return RETURN_MACRO_ATTRIBUTE;
+    if (lexer->lookahead == '(') return member && !newline ? RETURN_MACRO_TYPE : RETURN_MACRO_NONE;
+    return follows_return_type(lexer, trivia->empty_context, member) ? RETURN_MACRO_ATTRIBUTE : RETURN_MACRO_NONE;
 }
 
-static bool follows_return_type(TSLexer *lexer, const PragmaTrivia *trivia, bool possible_suffix) {
-    int32_t c = lexer->lookahead;
-    if (c == ':') {
-        lexer->advance(lexer, false);
-        return lexer->lookahead == ':';
+static bool scan_return_word(TSLexer *lexer, EmptyDirectives *directives, AsciiWord *word, bool *newline) {
+    if (!skip_cpp_trivia(lexer, newline, directives, NULL)) return false;
+    do {
+        if (lexer->lookahead == ':') {
+            lexer->advance(lexer, false);
+            if (lexer->lookahead != ':') return false;
+            lexer->advance(lexer, false);
+            if (!skip_cpp_trivia(lexer, newline, directives, NULL)) return false;
+        }
+        *word = (AsciiWord){0};
+        if (!scan_ascii_word(lexer, word) || !word->length || !skip_cpp_trivia(lexer, newline, directives, NULL)) return false;
+    } while (lexer->lookahead == ':');
+    return !macro_follower_word(word) || ascii_word_is(word, "const") || ascii_word_is(word, "volatile");
+}
+
+static bool follows_return_type(TSLexer *lexer, EmptyDirectives *directives, bool possible_suffix) {
+    if (possible_suffix && preproc_identifier_character(lexer->lookahead, false)) {
+        AsciiWord name = {0};
+        bool newline = false;
+        if (!scan_return_word(lexer, directives, &name, &newline)) return false;
+        if (ascii_word_is(&name, "operator")) return true;
+        if (lexer->lookahead == '(') return name.lower;
     }
-    if (!preproc_identifier_character(c, false)) return c == '*' || c == '&' || c == '[';
-    if (!possible_suffix) return true;
-    AsciiWord name = {0};
-    bool newline = false;
-    if (!scan_ascii_word(lexer, &name) || !skip_cpp_trivia(lexer, &newline, trivia->empty_context, NULL)) return false;
-    if (signature_suffix_word(&name)) return ascii_word_is(&name, "const") || ascii_word_is(&name, "volatile");
-    if (lexer->lookahead == '(') return name.lower;
-    return follows_return_type(lexer, trivia, false);
+    int32_t c = lexer->lookahead;
+    return preproc_identifier_character(c, false) || c == '*' || c == '&' || c == '[';
 }
 
 static bool read_macro_line_follower(EmptyDirectives *directives, TSLexer *lexer, MacroLineFollower *follower);
