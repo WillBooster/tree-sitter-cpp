@@ -16251,13 +16251,8 @@
                       "type": "SEQ",
                       "members": [
                         {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "identifier"
-                          },
-                          "named": true,
-                          "value": "macro_specifier"
+                          "type": "SYMBOL",
+                          "name": "_scope_macro_name"
                         },
                         {
                           "type": "FIELD",
@@ -16268,13 +16263,8 @@
                           }
                         },
                         {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "identifier"
-                          },
-                          "named": true,
-                          "value": "macro_specifier"
+                          "type": "SYMBOL",
+                          "name": "_scope_macro_name"
                         },
                         {
                           "type": "FIELD",
@@ -50609,6 +50599,15 @@
         }
       ]
     },
+    "_scope_macro_name": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "identifier"
+      },
+      "named": true,
+      "value": "macro_specifier"
+    },
     "_if_conditional_alternatives": {
       "type": "CHOICE",
       "members": [
@@ -61931,6 +61930,10 @@
     [
       "_class_name",
       "_logical_or_expression"
+    ],
+    [
+      "_class_name",
+      "_scope_macro_name"
     ],
     [
       "_logical_or_expression",

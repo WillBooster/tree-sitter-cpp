@@ -381,6 +381,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._declarator, $.ambiguous_declarator],
       [$.type_specifier, $._class_label_name],
       [$._class_name, $._logical_or_expression],
+      [$._class_name, $._scope_macro_name],
       [$.lambda_capture_initializer, $._logical_or_expression],
       [$.expression, $._unary_right_fold, $._binary_fold],
       [$._qualified_ambiguous_name, $.qualified_identifier],
@@ -2772,6 +2773,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         () => seq(optional(ifBranchAlternative()), repeat(sym('_block_item'))),
         true
       ),
+      _scope_macro_name: ($) => alias($.identifier, $.macro_specifier),
       // The generator weighs a shift by the precedence of the step before it, so `prec(1)` covers the consequence or
       // the conditional that an `else` follows: a dangling `else` then attaches to the innermost `if` ([stmt.if])
       // without forking. A directive after either stays a conflict, since only the first token of its branch tells an
@@ -2788,9 +2790,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 sym('_guarded_arm_end'),
                 consequence,
                 seq(
-                  alias($.identifier, $.macro_specifier),
+                  $._scope_macro_name,
                   field('consequence', $.compound_statement),
-                  alias($.identifier, $.macro_specifier),
+                  $._scope_macro_name,
                   field('alternative', $.else_clause)
                 ),
                 prec(1, seq(consequence, field('alternative', $.else_clause))),
