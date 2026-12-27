@@ -427,6 +427,10 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
         return scan_ascii_word(lexer, &name) && scan_lowercase_macro_call(scanner, lexer, valid_symbols, &name, newline);
     }
     if (can_start_declarator_macro(lexer->lookahead, valid_symbols)) {
+        if (lexer->lookahead == '/') {
+            note_later_line_comment(scanner, lexer, newline);
+            return false;
+        }
         return scan_declarator_macro_name(scanner, lexer, valid_symbols, newline);
     }
     return scan_declaration_attribute(scanner, lexer, valid_symbols, false);
@@ -480,24 +484,20 @@ static bool followed_by_marked_declarator(Scanner *scanner, TSLexer *lexer) {
 
 // Look past the name before claiming it: the same spelling can start the next declaration.
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
-    if (lexer->lookahead == '/') {
-        note_later_line_comment(scanner, lexer, newline);
-        return false;
-    }
     AsciiWord name = {0};
     if (!might_start_declarator_macro(lexer)) return false;
     TSLexerCheckpoint start;
     if (valid_symbols[FUNCTION_ATTRIBUTE_START]) lexer->get_checkpoint(lexer, &start);
     if (!scan_ascii_word(lexer, &name)) return false;
-    if (name.lower) return scan_lowercase_macro_call(scanner, lexer, valid_symbols, &name, newline);
-    if (!name.upper) return false;
+    if (use_lowercase_macro_scan(&name, valid_symbols[FUNCTION_ATTRIBUTE_START]))
+        return scan_lowercase_macro_call(scanner, lexer, valid_symbols, &name, newline);
     lexer->mark_end(lexer);
     bool line_end = false;
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
-    if (lexer->lookahead == '(')
-        return valid_symbols[FUNCTION_ATTRIBUTE_START]
-            ? scan_return_macro(lexer, &(PragmaTrivia){empty_directives_skip, &scanner->directives}, valid_symbols[MEMBER_MACRO_TYPE_NAME], &start)
-            : scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
+    if (lexer->lookahead == '(' && valid_symbols[FUNCTION_ATTRIBUTE_START])
+        return scan_return_macro(lexer, &(PragmaTrivia){empty_directives_skip, &scanner->directives}, valid_symbols[MEMBER_MACRO_TYPE_NAME], &start);
+    if (!name.upper || name.lower) return false;
+    if (lexer->lookahead == '(') return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
     lexer->result_symbol = DECLARATOR_MACRO_NAME;
     if (name.ends_in_declaration_marker && valid_symbols[DECLARATION_MARKER_NAME] && preproc_identifier_character(lexer->lookahead, false)) {
         lexer->result_symbol = DECLARATION_MARKER_NAME;

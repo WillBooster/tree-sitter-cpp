@@ -83,6 +83,12 @@ static bool can_name_annotation_call(const AsciiWord *word) {
         !annotation_follower_rejected(word->start) && !ascii_word_is(word, "decltype") && !ascii_word_is(word, "explicit");
 }
 
+static bool use_lowercase_macro_scan(const AsciiWord *word, bool attribute) {
+    if (!word->lower) return false;
+    if (!attribute) return true;
+    return word->upper ? ascii_word_is(word, pragma_word) : !can_name_annotation_call(word);
+}
+
 static bool annotation_follower_rejected(const char *word) {
     static const char *const keywords[] = {
         "_Alignof", "_Pragma", "_Static_assert", "__alignof", "__alignof__", "__asm", "__asm__", "__pragma",
