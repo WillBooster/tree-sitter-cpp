@@ -1849,14 +1849,20 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           repeat($.attribute_declaration),
           optional(seq('=', field('value', $._constant_expression)))
         ),
-      // A repetition lets the runtime balance hidden nodes. A chain makes every field lookup
-      // walk back to the start of the initializer, including for large generated tables.
+      // Repetition balances hidden nodes so field walks stay cheap on generated tables.
+      // Groups of four keep the balancing cost down without many extra parser states.
       _initializer_sequence: ($) => {
         const item = choice(
           seq($._initializer_element, ','),
           seq(optional($._initializer_element), $._initializer_directives)
         );
-        return choice(seq(repeat1(item), optional($._initializer_element)), $._initializer_element);
+        const remainder = seq(item, optional(seq(item, optional(item))));
+        const last = optional($._initializer_element);
+        return choice(
+          seq(repeat1(seq(item, item, item, item)), optional(remainder), last),
+          seq(remainder, last),
+          $._initializer_element
+        );
       },
 
       _initializer_directives: ($) => seq($._initializer_directive, optional(',')),

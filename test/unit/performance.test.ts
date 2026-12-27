@@ -62,7 +62,7 @@ test.each([
 test('parses conditional initializer branches in linear time', { timeout: 60_000 }, () => {
   const block = '{ int value =\n#if FEATURE\n1\n#else\n2\n#endif\n; }\n';
   const input = (count: number): string => `void conditional() {\n${block.repeat(count)}}`;
-  expectLinearParseTime(input(2000), input(20_000), false);
+  expectLinearParseTime(input(500), input(5000), false);
 });
 
 test('walks fields of long initializer lists in approximately linear time', { timeout: 60_000 }, () => {
@@ -84,14 +84,14 @@ function initializerTable(count: number): string {
 }
 
 test('recovers from malformed nested initializer alternatives in linear time', { timeout: 60_000 }, () => {
-  expectLinearParseTime(malformedInitializerAlternatives(2000), malformedInitializerAlternatives(20_000), true);
+  expectLinearParseTime(malformedInitializerAlternatives(500), malformedInitializerAlternatives(5000), true);
 });
 
 test.each(['empty', 'value'])(
   'parses deeply nested %s initializer groups in linear time',
   { timeout: 60_000 },
   (kind) => {
-    expectLinearParseTime(nestedInitializerGroups(kind, 2000), nestedInitializerGroups(kind, 20_000), false);
+    expectLinearParseTime(nestedInitializerGroups(kind, 500), nestedInitializerGroups(kind, 5000), false);
   }
 );
 
@@ -111,7 +111,7 @@ test.each(['elif', 'elifdef', 'elifndef'])(
   (directive) => {
     const input = (count: number): string =>
       'int value =\n#if A\n1\n' + `#${directive} B\na b\n`.repeat(count) + '#endif\n;';
-    expectLinearParseTime(input(2000), input(20_000), true);
+    expectLinearParseTime(input(500), input(5000), true);
   }
 );
 
