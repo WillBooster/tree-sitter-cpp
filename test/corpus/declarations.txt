@@ -4601,11 +4601,10 @@ run_fast(int *out) { write(out); }
 (translation_unit
   (ambiguous_macro_declaration
     (type_identifier)
-    (function_declarator
+    (call_expression
       (identifier)
-      (parameter_list
-        (parameter_declaration
-          (type_identifier)))))
+      (argument_list
+        (identifier))))
   (function_definition
     (macro_specifier
       (identifier))

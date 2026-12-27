@@ -334,6 +334,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._field_declarator, $.macro_specifier, sym('_method_body_name')],
       [$._declarator, $.attributed_declarator, sym('_function_body_name')],
       [$._declarator, sym('_function_body_name'), $.ambiguous_declarator],
+      [$._declarator, sym('_function_body_name'), $.ambiguous_declarator, $._macro_attribute_call],
       [$._declarator, $.attributed_declarator, $.macro_specifier, sym('_function_body_name')],
       [$._declarator, sym('_function_body_name'), $._argument_initialized_name],
       [$._declarator, $.macro_specifier, sym('_function_body_name'), $._argument_initialized_name],
@@ -1270,7 +1271,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             $._declaration_specifiers,
             choice(
-              field('declarator', sym('_function_body_declarator')),
+              alias($._macro_attribute_call, $.call_expression),
               seq(
                 field('declarator', sym('_function_object_declarator')),
                 alias($._object_annotation_call, $.call_expression)

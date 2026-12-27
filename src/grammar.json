@@ -33714,12 +33714,13 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "FIELD",
-                "name": "declarator",
+                "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_function_body_declarator"
-                }
+                  "name": "_macro_attribute_call"
+                },
+                "named": true,
+                "value": "call_expression"
               },
               {
                 "type": "SEQ",
@@ -60317,6 +60318,12 @@
     [
       "_declarator",
       "_function_body_name",
+      "ambiguous_declarator"
+    ],
+    [
+      "_declarator",
+      "_function_body_name",
+      "_macro_attribute_call",
       "ambiguous_declarator"
     ],
     [
