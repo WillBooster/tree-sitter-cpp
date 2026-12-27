@@ -27,55 +27,19 @@ static bool might_start_declarator_macro(TSLexer *lexer) {
     return next >= 0x80 || next == '(' || next == '/' || next == '\\' || next == '#';
 }
 
-static bool decltype_auto_operand(TSLexer *lexer, const PragmaTrivia *trivia);
-static bool scan_return_type_word(TSLexer *lexer, const PragmaTrivia *trivia, bool *newline, AsciiWord *word);
-static bool return_type_word(const AsciiWord *word);
-static bool annotated_declarator_follows(TSLexer *lexer, const PragmaTrivia *trivia);
-
 static ReturnMacro classify_return_macro(TSLexer *lexer, const PragmaTrivia *trivia, bool member) {
     bool newline = false;
-    AsciiWord word;
-    if (!scan_return_type_word(lexer, trivia, &newline, &word)) return RETURN_MACRO_NONE;
-    if (return_type_word(&word)) return RETURN_MACRO_ATTRIBUTE;
-    if (ascii_word_is(&word, "decltype")) return decltype_auto_operand(lexer, trivia) ? RETURN_MACRO_ATTRIBUTE : RETURN_MACRO_NONE;
-    if (!newline && word.length && !signature_suffix_word(&word) && skip_cpp_trivia(lexer, &newline, trivia->empty_context, NULL)) {
-        if (member && lexer->lookahead == '(') return RETURN_MACRO_TYPE;
-        if (!newline && annotated_declarator_follows(lexer, trivia)) return RETURN_MACRO_ATTRIBUTE;
-    }
-    return function_macro_declaration_continues(lexer, false, false, trivia) ? RETURN_MACRO_ATTRIBUTE : RETURN_MACRO_NONE;
-}
-
-static bool scan_return_type_word(TSLexer *lexer, const PragmaTrivia *trivia, bool *newline, AsciiWord *word) {
-    do {
-        if (!skip_cpp_trivia(lexer, newline, trivia->empty_context, NULL)) return false;
-        *word = (AsciiWord){0};
-        if (!scan_ascii_word(lexer, word)) return false;
-    } while (ascii_word_is(word, "const") || ascii_word_is(word, "volatile"));
-    return true;
-}
-
-static bool return_type_word(const AsciiWord *word) {
-    static const char *const cpp_types[] = {"auto", "wchar_t"};
-    return ASCII_WORD_IN(word, function_macro_type_keywords) || ASCII_WORD_IN(word, cpp_types);
-}
-
-static bool decltype_auto_operand(TSLexer *lexer, const PragmaTrivia *trivia) {
-    if (!scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(') return false;
-    lexer->advance(lexer, false);
-    AsciiWord operand = {0};
-    return scan_pragma_spacing_with(lexer, trivia) && scan_ascii_word(lexer, &operand) && ascii_word_is(&operand, "auto") &&
-        scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == ')';
-}
-
-static bool annotated_declarator_follows(TSLexer *lexer, const PragmaTrivia *trivia) {
-    AsciiWord type = {0}, name = {0};
-    if (!scan_ascii_word(lexer, &type) || !return_type_word(&type)) return false;
-    if (!scan_pragma_spacing_with(lexer, trivia)) return false;
-    while (lexer->lookahead == '*' || lexer->lookahead == '&') {
-        lexer->advance(lexer, false);
-        if (!scan_pragma_spacing_with(lexer, trivia)) return false;
-    }
-    return scan_ascii_word(lexer, &name) && name.length && scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(';
+    AsciiWord word = {0};
+    if (!skip_cpp_trivia(lexer, &newline, trivia->empty_context, NULL) || !scan_ascii_word(lexer, &word) || !word.length)
+        return RETURN_MACRO_NONE;
+    if (signature_suffix_word(&word) && !ascii_word_is(&word, "const") && !ascii_word_is(&word, "volatile"))
+        return RETURN_MACRO_NONE;
+    if (ascii_word_is(&word, "decltype")) return RETURN_MACRO_ATTRIBUTE;
+    if (!skip_cpp_trivia(lexer, &newline, trivia->empty_context, NULL)) return RETURN_MACRO_NONE;
+    if (member && !newline && lexer->lookahead == '(') return RETURN_MACRO_TYPE;
+    int32_t c = lexer->lookahead;
+    return preproc_identifier_character(c, false) || c == '*' || c == '&' || c == ':' || c == '['
+        ? RETURN_MACRO_ATTRIBUTE : RETURN_MACRO_NONE;
 }
 
 static bool read_macro_line_follower(EmptyDirectives *directives, TSLexer *lexer, MacroLineFollower *follower);

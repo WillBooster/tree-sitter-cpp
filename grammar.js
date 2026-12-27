@@ -565,10 +565,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               repeat($._declaration_modifiers),
               $.storage_class_specifier,
               alias($._macro_attribute_specifier, $.attribute_specifier),
-              optional($.macro_specifier),
-              repeat(prec(1, $.type_qualifier)),
-              field('type', choice($.primitive_type, $.sized_type_specifier, $.placeholder_type_specifier)),
-              repeat(prec(1, $.type_qualifier)),
+              original,
               suffix
             )
           ),
