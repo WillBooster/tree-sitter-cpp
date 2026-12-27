@@ -13,7 +13,6 @@ examples/fmt/test/gtest/gtest/gtest.h
 examples/fmt/test/ostream-test.cc
 examples/folly/folly/coro/Result.h
 examples/folly/folly/coro/safe/detail/AsyncClosure.h
-examples/gcc-containers/libstdc++-v3/include/bits/allocator.h
 examples/gcc-containers/libstdc++-v3/include/bits/ios_base.h
 examples/gcc-containers/libstdc++-v3/include/bits/stl_bvector.h
 examples/gcc-containers/libstdc++-v3/include/bits/stl_pair.h

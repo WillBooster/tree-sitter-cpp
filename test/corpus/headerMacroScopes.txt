@@ -43,6 +43,7 @@ Guarded specifiers on a destructor and a constrained method
 ================================================================================
 
 template<class T> class Box {
+  __attribute__((always_inline))
 #if ENABLE
   constexpr
 #endif
@@ -65,10 +66,13 @@ template<class T> class Box {
     (class_specifier
       name: (type_identifier)
       body: (field_declaration_list
-        (preproc_if
-          condition: (identifier)
-          (storage_class_specifier))
         (function_definition
+          (attribute_specifier
+            (argument_list
+              (identifier)))
+          (preproc_if
+            condition: (identifier)
+            (storage_class_specifier))
           declarator: (function_declarator
             declarator: (destructor_name
               (identifier))

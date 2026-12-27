@@ -245,7 +245,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "constructor_or_destructor_definition"
+            "name": "_constructor_or_destructor_definition"
           },
           "named": true,
           "value": "function_definition"
@@ -14972,7 +14972,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "constructor_or_destructor_definition"
+            "name": "_constructor_or_destructor_definition"
           },
           "named": true,
           "value": "function_definition"
@@ -15059,22 +15059,13 @@
           "value": "template_declaration"
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_conditional_attributes"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "constructor_or_destructor_definition"
-              },
-              "named": true,
-              "value": "function_definition"
-            }
-          ]
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_guarded_constructor_definition"
+          },
+          "named": true,
+          "value": "function_definition"
         },
         {
           "type": "SYMBOL",
@@ -34633,7 +34624,7 @@
               "type": "ALIAS",
               "content": {
                 "type": "SYMBOL",
-                "name": "constructor_or_destructor_definition"
+                "name": "_constructor_or_destructor_definition"
               },
               "named": true,
               "value": "function_definition"
@@ -41562,6 +41553,47 @@
         }
       ]
     },
+    "_guarded_method_specifier": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "attribute_declaration"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "attribute_specifier"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_if_in_method_specifier"
+              },
+              "named": true,
+              "value": "preproc_if"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "preproc_ifdef_in_method_specifier"
+              },
+              "named": true,
+              "value": "preproc_ifdef"
+            }
+          ]
+        }
+      ]
+    },
     "preproc_if_in_method_head": {
       "type": "SEQ",
       "members": [
@@ -42019,36 +42051,8 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "attribute_declaration"
-                },
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_if_in_method_specifier"
-                      },
-                      "named": true,
-                      "value": "preproc_if"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "preproc_ifdef_in_method_specifier"
-                      },
-                      "named": true,
-                      "value": "preproc_ifdef"
-                    }
-                  ]
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_guarded_method_specifier"
             },
             {
               "type": "BLANK"
@@ -43320,7 +43324,7 @@
             "type": "ALIAS",
             "content": {
               "type": "SYMBOL",
-              "name": "constructor_or_destructor_definition"
+              "name": "_constructor_or_destructor_definition"
             },
             "named": true,
             "value": "function_definition"
@@ -43536,7 +43540,29 @@
         }
       ]
     },
-    "constructor_or_destructor_definition": {
+    "_guarded_constructor_definition": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_conditional_attributes"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_guarded_method_specifier"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_constructor_or_destructor_definition"
+        }
+      ]
+    },
+    "_constructor_or_destructor_definition": {
       "type": "SEQ",
       "members": [
         {
@@ -61692,36 +61718,36 @@
     ],
     [
       "_constructor_initializers",
+      "_constructor_or_destructor_definition",
       "_field_initializer_conditional",
-      "constructor_or_destructor_declaration",
-      "constructor_or_destructor_definition"
+      "constructor_or_destructor_declaration"
     ],
     [
       "_constructor_initializers",
+      "_constructor_or_destructor_definition",
       "attributed_declarator",
-      "constructor_or_destructor_declaration",
-      "constructor_or_destructor_definition"
+      "constructor_or_destructor_declaration"
     ],
     [
       "_constructor_initializers",
-      "_field_initializer_conditional",
-      "constructor_or_destructor_definition"
+      "_constructor_or_destructor_definition",
+      "_field_initializer_conditional"
     ],
     [
+      "_constructor_or_destructor_definition",
       "_declarator",
       "attributed_declarator",
-      "constructor_or_destructor_declaration",
-      "constructor_or_destructor_definition"
+      "constructor_or_destructor_declaration"
     ],
     [
       "_constructor_initializers",
-      "attributed_declarator",
-      "constructor_or_destructor_definition"
+      "_constructor_or_destructor_definition",
+      "attributed_declarator"
     ],
     [
+      "_constructor_or_destructor_definition",
       "_declarator",
-      "attributed_declarator",
-      "constructor_or_destructor_definition"
+      "attributed_declarator"
     ],
     [
       "_field_initializer_conditionals",
@@ -61877,6 +61903,12 @@
       "_declarator",
       "_enclosing_class_name",
       "macro_specifier"
+    ],
+    [
+      "_declarator",
+      "_enclosing_class_name",
+      "macro_specifier",
+      "type_specifier"
     ],
     [
       "_enclosing_class_name",
