@@ -1269,3 +1269,57 @@ struct STORAGE_API Cache {
           (function_declarator
             declarator: (field_identifier)
             parameters: (parameter_list)))))))
+
+==================
+Access labels between annotated members
+==================
+
+class LIB_API Visitor {
+public:
+  API
+  virtual ~Visitor();
+protected:
+  API
+  Visitor();
+  API
+  void visit(GRAPH_NS::Item& item, int& result);
+};
+
+---
+
+(translation_unit
+  (class_specifier
+    (identifier)
+    name: (type_identifier)
+    body: (field_declaration_list
+      (access_specifier)
+      (declaration
+        (macro_specifier
+          name: (identifier))
+        declarator: (function_declarator
+          declarator: (destructor_name
+            (identifier))
+          parameters: (parameter_list)))
+      (access_specifier)
+      (field_declaration
+        type: (type_identifier)
+        declarator: (function_declarator
+          declarator: (field_identifier)
+          parameters: (parameter_list)))
+      (field_declaration
+        (macro_specifier
+          name: (identifier))
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (field_identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (qualified_identifier
+                scope: (namespace_identifier)
+                name: (type_identifier))
+              declarator: (reference_declarator
+                (identifier)))
+            (parameter_declaration
+              type: (primitive_type)
+              declarator: (reference_declarator
+                (identifier)))))))))

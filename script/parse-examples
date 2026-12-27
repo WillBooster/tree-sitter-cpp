@@ -156,7 +156,7 @@ clone torchcodec https://github.com/meta-pytorch/torchcodec b9e7bfe769a3ff6f55a8
 clone opencv https://github.com/opencv/opencv 3b97711e5f3006badbf7a6bd03fc7fc9f192571b /modules/imgcodecs/test/test_tiff.cpp # Apache-2.0
 clone scummvm https://github.com/scummvm/scummvm 4f25fc2db5438bac84dd204c78c0b784c8419e56 /engines/bladerunner/script/scene/hc01.cpp /engines/bladerunner/script/scene/kp07.cpp # GPL-3.0-or-later
 clone onetbb https://github.com/uxlfoundation/oneTBB 13dc34667c6ab1ea12911bf65d32756652275ff9 /test/common/doctest.h # MIT with Apache-2.0 modifications
-clone openexr https://github.com/AcademySoftwareFoundation/openexr 486e238dd28ba6fed22528005b05f9f15bef0cc0 /src/lib/OpenEXR/ImfChannelList.h /src/lib/OpenEXR/ImfDeepFrameBuffer.h /src/lib/OpenEXR/ImfDeepTiledOutputPart.h /src/lib/OpenEXR/ImfFrameBuffer.h /src/lib/OpenEXR/ImfOutputPart.h # BSD-3-Clause
+clone openexr https://github.com/AcademySoftwareFoundation/openexr 486e238dd28ba6fed22528005b05f9f15bef0cc0 /src/lib/OpenEXR/ImfChannelList.h /src/lib/OpenEXR/ImfDeepFrameBuffer.h /src/lib/OpenEXR/ImfDeepTiledOutputPart.h /src/lib/OpenEXR/ImfFrameBuffer.h /src/lib/OpenEXR/ImfGenericInputFile.h /src/lib/OpenEXR/ImfGenericOutputFile.h /src/lib/OpenEXR/ImfOutputPart.h # BSD-3-Clause
 clone arrow-types https://github.com/apache/arrow ed2c261d9209e6e329f9b40a9ee446839aca5dd1 /cpp/src/arrow/type_fwd.h # Apache-2.0
 clone pytorch-hooks https://github.com/pytorch/pytorch cbd3bcd8140ae8c594e000e19fbfa8c0de08e590 /aten/src/ATen/NodeCreationHooks.h /aten/src/ATen/SavedTensorHooks.h # BSD-3-Clause
 clone llvm https://github.com/llvm/llvm-project 6e538774190f80da7b6b73a022b83408b545bb15 /llvm/include/llvm/ADT /llvm/lib/Support # Apache-2.0 WITH LLVM-exception
