@@ -20,7 +20,7 @@ test('preserves macro class definitions and ordinary declarators', () => {
         .descendantsOfType(['class_specifier', 'struct_specifier', 'union_specifier'])
         .filter((node) => node.childForFieldName('body'))
         .map((node) => node.childForFieldName('name')?.text)
-    ).toEqual(['Base', 'Derived', 'Plain', 'Payload', 'Value', 'Type', 'Member']);
+    ).toEqual(['Base', 'Derived', 'Plain', 'View', 'Payload', 'Value', 'Type', 'Member']);
     expect(
       tree.rootNode.descendantsOfType('init_declarator').map((node) => node.childForFieldName('declarator')?.text)
     ).toEqual(['object', 'copied']);

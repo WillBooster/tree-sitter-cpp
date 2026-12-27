@@ -4157,7 +4157,8 @@ function cppClassMembers($) {
     alias($.operator_cast_definition, $.function_definition),
     alias($.operator_cast_declaration, $.declaration),
     $.friend_declaration,
-    seq($.access_specifier, ':'),
+    // Outweigh ambiguous member declarations when a macro after `class` also admits a function body with labels.
+    prec.dynamic(100, seq($.access_specifier, ':')),
     $.class_member_label,
     $.alias_declaration,
     $.using_declaration,

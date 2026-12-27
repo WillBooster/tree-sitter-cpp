@@ -3,6 +3,7 @@
 struct Base {};
 class API Derived final : public Base { public: int value; };
 class API Plain { int value; };
+class API View { public: EXPORT const Item& value() const; };
 struct API LOCAL Payload { int value; };
 union API Value { int value; };
 struct Type {};
