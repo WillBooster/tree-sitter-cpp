@@ -761,6 +761,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _macro_block_statement: ($) =>
         seq(
           choice(
+            alias('__try', $.identifier),
             $.call_expression,
             $.macro_specifier,
             alias($._member_macro_call, $.call_expression),
@@ -830,7 +831,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _conditional_attributes: () => choice(...conditionalForms('attributes')),
       _conditional_declarator_attributes: ($) => seq($._conditional_attributes, repeat($.attribute_specifier)),
       _conditional_attribute: ($) =>
-        prec(-1, choice($.attribute_specifier, $.attribute_declaration, $._conditional_attributes)),
+        prec(
+          -1,
+          choice($.attribute_specifier, $.attribute_declaration, $.storage_class_specifier, $._conditional_attributes)
+        ),
       ...preprocIf('_in_attributes', () => sym('_conditional_attribute'), -1),
       _catch_with_directives: ($) => seq(repeat($._standalone_preproc_directive), $.catch_clause),
       // `#ifdef __cplusplus` guards open and close the braces of `extern "C"` or a namespace in separate conditionals.
@@ -1183,7 +1187,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       // A rule of its own so that every context an enum appears in shares the states before its name or body.
-      _enum_head: ($) => seq('enum', optional(choice('class', 'struct')), repeat($.attribute_declaration)),
+      _enum_head: ($) =>
+        seq(
+          'enum',
+          optional(choice('class', 'struct')),
+          repeat(choice($.attribute_declaration, $.attribute_specifier))
+        ),
 
       _enum_base_clause: ($) =>
         prec.left(
@@ -1997,6 +2006,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           original,
           ...cppClassMembers($),
           alias($._conditional_member_template, $.template_declaration),
+          seq($._conditional_attributes, alias($.constructor_or_destructor_definition, $.function_definition)),
           $.preproc_include,
           alias(sym('_method_ambiguous_object_declaration'), $.ambiguous_macro_declaration),
           alias($._ambiguous_member_declaration, $.ambiguous_macro_declaration),
@@ -2439,7 +2449,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(optional('::'), field('type', alias(choice(...expressionOnlyKeywords($)), sym('type_identifier'))))
         ),
 
-      _conditional_function_suffix: ($) => choice(...exceptionSpecifiers(), $.attribute_specifier),
+      _conditional_function_suffix: ($) => choice(...exceptionSpecifiers(), $.attribute_specifier, $.requires_clause),
       ...preprocIf('_in_function_suffix', () => sym('_conditional_function_suffix')),
 
       _function_annotation: ($) =>
@@ -2674,7 +2684,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(
           'using',
           field('name', $._type_identifier),
-          repeat($.attribute_declaration),
+          repeat(choice($.attribute_declaration, alias($._macro_attribute_call, $.call_expression))),
           '=',
           choice(seq(field('type', $.type_descriptor), ';'), $._conditional_alias_type)
         ),
@@ -2777,6 +2787,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 // A conditional group may end between the header and its statement, which then follows the group.
                 sym('_guarded_arm_end'),
                 consequence,
+                seq(
+                  alias($.identifier, $.macro_specifier),
+                  field('consequence', $.compound_statement),
+                  alias($.identifier, $.macro_specifier),
+                  field('alternative', $.else_clause)
+                ),
                 prec(1, seq(consequence, field('alternative', $.else_clause))),
                 seq(consequence, $._if_conditional_alternatives)
               )

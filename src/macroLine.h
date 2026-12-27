@@ -33,6 +33,12 @@ static bool follows_return_type(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool declarator_punctuation(int32_t c);
 static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia);
 
+static bool scan_past_macro_arguments(TSLexer *lexer, EmptyDirectives *directives, bool *line_end) {
+    *line_end = false;
+    return lexer->lookahead == '(' && balanced_macro_call(lexer, &(PragmaTrivia){empty_directives_skip, directives}) &&
+        skip_cpp_trivia(lexer, line_end, directives, NULL);
+}
+
 static ReturnMacro classify_return_macro(TSLexer *lexer, const PragmaTrivia *trivia, bool member) {
     bool newline = false;
     AsciiWord word = {0};

@@ -1,0 +1,192 @@
+================================================================================
+Attributes on enumeration and alias names
+================================================================================
+
+enum __attribute__((packed)) Bits { Flag };
+struct Item {
+  using Old WARN("use new") = int;
+  void next() {}
+};
+
+---
+
+(translation_unit
+  (enum_specifier
+    (attribute_specifier
+      (argument_list
+        (identifier)))
+    name: (type_identifier)
+    body: (enumerator_list
+      (enumerator
+        name: (identifier))))
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (alias_declaration
+        name: (type_identifier)
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (string_literal
+              (string_content))))
+        type: (type_descriptor
+          type: (primitive_type)))
+      (function_definition
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (field_identifier)
+          parameters: (parameter_list))
+        body: (compound_statement)))))
+
+================================================================================
+Guarded specifiers on a destructor and a constrained method
+================================================================================
+
+template<class T> class Box {
+#if ENABLE
+  constexpr
+#endif
+  ~Box() {}
+  T value()
+#if ENABLE
+  noexcept requires Ready<T>
+#endif
+  {}
+  void next() {}
+};
+
+---
+
+(translation_unit
+  (template_declaration
+    parameters: (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (class_specifier
+      name: (type_identifier)
+      body: (field_declaration_list
+        (preproc_if
+          condition: (identifier)
+          (storage_class_specifier))
+        (function_definition
+          declarator: (function_declarator
+            declarator: (destructor_name
+              (identifier))
+            parameters: (parameter_list))
+          body: (compound_statement))
+        (function_definition
+          type: (type_identifier)
+          declarator: (function_declarator
+            declarator: (field_identifier)
+            parameters: (parameter_list)
+            (preproc_if
+              condition: (identifier)
+              (noexcept)
+              (requires_clause
+                constraint: (template_type
+                  name: (type_identifier)
+                  arguments: (template_argument_list
+                    (type_descriptor
+                      type: (type_identifier)))))))
+          body: (compound_statement))
+        (function_definition
+          type: (primitive_type)
+          declarator: (function_declarator
+            declarator: (field_identifier)
+            parameters: (parameter_list))
+          body: (compound_statement))))))
+
+================================================================================
+Exception blocks and scope delimiters written as macros
+================================================================================
+
+void work() {
+  __try { read(); }
+  __catch(...) { reset(); }
+  if (ok) SCOPE_BEGIN { save(); } SCOPE_END else cancel();
+}
+void next() {}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (expression_statement
+        (identifier)
+        (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (variadic_parameter)))
+        (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list)))))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        (macro_specifier)
+        consequence: (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list))))
+        (macro_specifier)
+        alternative: (else_clause
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list)))))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement)))
+
+================================================================================
+Implementation macro before a loop
+================================================================================
+
+void copy() {
+  __check_type(Iterator<T>)
+  while (ready()) next();
+}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (call_expression
+        function: (identifier)
+        arguments: (argument_list
+          (template_function
+            name: (identifier)
+            arguments: (template_argument_list
+              (type_descriptor
+                type: (type_identifier))))))
+      (while_statement
+        condition: (condition_clause
+          value: (call_expression
+            function: (identifier)
+            arguments: (argument_list)))
+        body: (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (argument_list)))))))

@@ -15059,6 +15059,24 @@
           "value": "template_declaration"
         },
         {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_conditional_attributes"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "constructor_or_destructor_definition"
+              },
+              "named": true,
+              "value": "function_definition"
+            }
+          ]
+        },
+        {
           "type": "SYMBOL",
           "name": "preproc_include"
         },
@@ -16228,6 +16246,45 @@
                           }
                         ]
                       }
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "identifier"
+                          },
+                          "named": true,
+                          "value": "macro_specifier"
+                        },
+                        {
+                          "type": "FIELD",
+                          "name": "consequence",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "compound_statement"
+                          }
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "identifier"
+                          },
+                          "named": true,
+                          "value": "macro_specifier"
+                        },
+                        {
+                          "type": "FIELD",
+                          "name": "alternative",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "else_clause"
+                          }
+                        }
+                      ]
                     },
                     {
                       "type": "PREC",
@@ -26796,6 +26853,15 @@
           "type": "CHOICE",
           "members": [
             {
+              "type": "ALIAS",
+              "content": {
+                "type": "STRING",
+                "value": "__try"
+              },
+              "named": true,
+              "value": "identifier"
+            },
+            {
               "type": "SYMBOL",
               "name": "call_expression"
             },
@@ -26937,6 +27003,10 @@
           {
             "type": "SYMBOL",
             "name": "attribute_declaration"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "storage_class_specifier"
           },
           {
             "type": "SYMBOL",
@@ -33660,8 +33730,17 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "attribute_declaration"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "attribute_declaration"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "attribute_specifier"
+              }
+            ]
           }
         }
       ]
@@ -45299,6 +45378,10 @@
         {
           "type": "SYMBOL",
           "name": "attribute_specifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "requires_clause"
         }
       ]
     },
@@ -48018,8 +48101,22 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "attribute_declaration"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "attribute_declaration"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_macro_attribute_call"
+                },
+                "named": true,
+                "value": "call_expression"
+              }
+            ]
           }
         },
         {

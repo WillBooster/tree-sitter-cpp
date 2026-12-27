@@ -73,7 +73,7 @@ clone stdexec https://github.com/NVIDIA/stdexec 0ebd5d5b8bf0887a94d972fa9249566c
 clone bullet3 https://github.com/bulletphysics/bullet3 d3afe76132fc76b0f9b2359cbaef47a3766e7fbb /examples/SharedMemory/plugins/eglPlugin/eglRendererPlugin.cpp # Zlib
 clone pyslo https://github.com/malcolmhumphreys/PySlo 23bcf1c8c7f81920d49ad1bfc353875c848cef3e /src/PySloModule.cpp # BSD-3-Clause
 clone sortedmap https://github.com/llllllllll/sortedmap e60d56baa3a6380c36d74f57240e86efa736ed14 /sortedmap/_sortedmap.cpp # LGPL-2.1
-clone gcc-containers https://github.com/gcc-mirror/gcc 78d4ac73dd391005b895a6148cd9831e28e1208b /libstdc++-v3/include/bits/stl_pair.h /libstdc++-v3/include/bits/stl_bvector.h /libstdc++-v3/include/debug/map.h # GPL-3.0-or-later WITH GCC-exception-3.1
+clone gcc-containers https://github.com/gcc-mirror/gcc 78d4ac73dd391005b895a6148cd9831e28e1208b /libstdc++-v3/include/bits/stl_pair.h /libstdc++-v3/include/bits/stl_bvector.h /libstdc++-v3/include/debug/map.h /libstdc++-v3/include/bits/allocator.h /libstdc++-v3/include/bits/ios_base.h /libstdc++-v3/include/bits/istream.tcc /libstdc++-v3/include/bits/random.tcc /libstdc++-v3/include/bits/unique_ptr.h /libstdc++-v3/include/debug/safe_iterator.h /libstdc++-v3/include/ext/sso_string_base.h /libstdc++-v3/include/tr1/shared_ptr.h # GPL-3.0-or-later WITH GCC-exception-3.1
 clone doctest https://github.com/doctest/doctest 1da23a3e8119ec5cce4f9388e91b065e20bf06f5 /doctest/doctest.h # MIT
 # A compiler runtime library with target-specific declarations.
 clone gcc https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/eh_personality.cc # GPL-3.0-or-later WITH GCC-exception-3.1
@@ -170,7 +170,7 @@ output=$(mktemp)
 failures=$(mktemp)
 trap 'rm -f "$files" "$output" "$failures"' EXIT
 
-find examples -type f \( -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.hh' -o -name '*.hpp' -o -name '*.h' -o -name '*.cuh' -o -name '*.inl' -o -path 'examples/gcc-new/*/new' -o -path 'examples/openblas-gemm/*.c' \) -print | LC_ALL=C sort > "$files"
+find examples -type f \( -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.hh' -o -name '*.hpp' -o -name '*.h' -o -name '*.cuh' -o -name '*.inl' -o -name '*.tcc' -o -path 'examples/gcc-new/*/new' -o -path 'examples/openblas-gemm/*.c' \) -print | LC_ALL=C sort > "$files"
 
 # The CLI exits non-zero whenever a file fails, so the output decides success. `--time` makes it print
 # a line for each file, including files that exceed `--timeout`, which bounds a runaway parse. The slowest example

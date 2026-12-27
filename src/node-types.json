@@ -777,6 +777,10 @@
           "named": true
         },
         {
+          "type": "call_expression",
+          "named": true
+        },
+        {
           "type": "preproc_if",
           "named": true
         },
@@ -5399,7 +5403,7 @@
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
@@ -7933,6 +7937,10 @@
           "named": true
         },
         {
+          "type": "requires_clause",
+          "named": true
+        },
+        {
           "type": "statement",
           "named": true
         },
@@ -8313,6 +8321,10 @@
           "named": true
         },
         {
+          "type": "requires_clause",
+          "named": true
+        },
+        {
           "type": "statement",
           "named": true
         },
@@ -8662,6 +8674,10 @@
         },
         {
           "type": "private_module_fragment_declaration",
+          "named": true
+        },
+        {
+          "type": "requires_clause",
           "named": true
         },
         {
@@ -9123,6 +9139,10 @@
           "named": true
         },
         {
+          "type": "requires_clause",
+          "named": true
+        },
+        {
           "type": "statement",
           "named": true
         },
@@ -9500,6 +9520,10 @@
         },
         {
           "type": "private_module_fragment_declaration",
+          "named": true
+        },
+        {
+          "type": "requires_clause",
           "named": true
         },
         {
