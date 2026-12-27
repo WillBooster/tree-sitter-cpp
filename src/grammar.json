@@ -15050,6 +15050,10 @@
               "type": "CHOICE",
               "members": [
                 {
+                  "type": "SYMBOL",
+                  "name": "_conditional_attributes"
+                },
+                {
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
@@ -16225,116 +16229,25 @@
                       "name": "_guarded_arm_end"
                     },
                     {
-                      "type": "FIELD",
-                      "name": "consequence",
-                      "content": {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "_single_statement"
-                          },
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "preproc_if_in_if_consequence"
-                            },
-                            "named": true,
-                            "value": "preproc_if"
-                          },
-                          {
-                            "type": "ALIAS",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "preproc_ifdef_in_if_consequence"
-                            },
-                            "named": true,
-                            "value": "preproc_ifdef"
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "SEQ",
+                      "type": "CHOICE",
                       "members": [
                         {
-                          "type": "SYMBOL",
-                          "name": "_scope_macro_name"
-                        },
-                        {
-                          "type": "FIELD",
-                          "name": "consequence",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "compound_statement"
-                          }
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_scope_macro_name"
-                        },
-                        {
-                          "type": "FIELD",
-                          "name": "alternative",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "else_clause"
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "type": "PREC",
-                      "value": 1,
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "FIELD",
-                            "name": "consequence",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "SYMBOL",
-                                  "name": "_single_statement"
-                                },
-                                {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "preproc_if_in_if_consequence"
-                                  },
-                                  "named": true,
-                                  "value": "preproc_if"
-                                },
-                                {
-                                  "type": "ALIAS",
-                                  "content": {
-                                    "type": "SYMBOL",
-                                    "name": "preproc_ifdef_in_if_consequence"
-                                  },
-                                  "named": true,
-                                  "value": "preproc_ifdef"
-                                }
-                              ]
-                            }
-                          },
-                          {
-                            "type": "FIELD",
-                            "name": "alternative",
-                            "content": {
+                          "type": "SEQ",
+                          "members": [
+                            {
                               "type": "SYMBOL",
-                              "name": "else_clause"
+                              "name": "_scope_macro_name"
+                            },
+                            {
+                              "type": "FIELD",
+                              "name": "consequence",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "compound_statement"
+                              }
                             }
-                          }
-                        ]
-                      }
-                    },
-                    {
-                      "type": "SEQ",
-                      "members": [
+                          ]
+                        },
                         {
                           "type": "FIELD",
                           "name": "consequence",
@@ -16365,6 +16278,168 @@
                               }
                             ]
                           }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_scope_macro_name"
+                            },
+                            {
+                              "type": "FIELD",
+                              "name": "consequence",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "compound_statement"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_scope_macro_name"
+                        },
+                        {
+                          "type": "FIELD",
+                          "name": "alternative",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "else_clause"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "PREC",
+                      "value": 1,
+                      "content": {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_scope_macro_name"
+                                  },
+                                  {
+                                    "type": "FIELD",
+                                    "name": "consequence",
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "compound_statement"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "FIELD",
+                                "name": "consequence",
+                                "content": {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "_single_statement"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "preproc_if_in_if_consequence"
+                                      },
+                                      "named": true,
+                                      "value": "preproc_if"
+                                    },
+                                    {
+                                      "type": "ALIAS",
+                                      "content": {
+                                        "type": "SYMBOL",
+                                        "name": "preproc_ifdef_in_if_consequence"
+                                      },
+                                      "named": true,
+                                      "value": "preproc_ifdef"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "FIELD",
+                            "name": "alternative",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "else_clause"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SEQ",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_scope_macro_name"
+                                },
+                                {
+                                  "type": "FIELD",
+                                  "name": "consequence",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "compound_statement"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "FIELD",
+                              "name": "consequence",
+                              "content": {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_single_statement"
+                                  },
+                                  {
+                                    "type": "ALIAS",
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "preproc_if_in_if_consequence"
+                                    },
+                                    "named": true,
+                                    "value": "preproc_if"
+                                  },
+                                  {
+                                    "type": "ALIAS",
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "preproc_ifdef_in_if_consequence"
+                                    },
+                                    "named": true,
+                                    "value": "preproc_ifdef"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
                         },
                         {
                           "type": "SYMBOL",

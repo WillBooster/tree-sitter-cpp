@@ -46,8 +46,10 @@ clone() {
   fi
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -q -ffdx
+  checkouts+=("$dir")
 }
 
+checkouts=()
 cd "$(dirname "$0")/.."
 # The CLI caches compiled parsers by language name in a directory shared by every checkout and reuses one that is newer
 # than the sources, so another checkout's parser could be checked instead of this one.
@@ -116,14 +118,14 @@ clone mysql https://github.com/mysql/mysql-server 4573da3722ad8cb3395b032b06f990
   /extra/boost/boost_1_92_0/boost/container/flat_set.hpp # BSL-1.0, GPL-2.0-only and Unicode-3.0
 clone gecko https://github.com/mozilla/gecko-dev 5836a062726f715fda621338a17b51aff30d0a8c /storage/Variant_inl.h # MPL-2.0
 clone mingw-w64 https://github.com/mingw-w64/mingw-w64 8960fd4f07d16fce0c1217a1da701b74c1b39998 /mingw-w64-headers/crt/stdio.h # ZPL-2.1 project, public domain header
-clone etl https://github.com/ETLCPP/etl 679e181e5f51a1d93cafa1e4fa9bf8e70deffdcf /include/etl/vector.h # MIT
+clone etl https://github.com/ETLCPP/etl 679e181e5f51a1d93cafa1e4fa9bf8e70deffdcf /include/etl/vector.h /include/etl/set.h /include/etl/multiset.h # MIT
 clone boost-multi-index https://github.com/boostorg/multi_index b6a0722f11cd96bf5f12809efe9ae6b46fe0b5b6 /include/boost/multi_index/detail/node_handle.hpp # BSL-1.0
 clone too-many-cooks https://github.com/tzcnt/TooManyCooks 8c52246712bee0e8575b0b7d885e67c7130e12aa /include/tmc/detail/qu_chase_lev64.hpp # BSL-1.0
 clone mpd https://github.com/MusicPlayerDaemon/MPD acbc58d6f97de059cfc20342621deabe6aa8ca54 /src/fs/NarrowPath.hxx # GPL-2.0-or-later
 clone ea31337 https://github.com/EA31337/EA31337-classes a723dd7768f4b1cfb97b2be2216d1aa951565bda /Std.h # GPL-3.0-or-later
 clone v8-utils https://github.com/v8/v8 3ec9e3af0049a23692ba72afd37751478dc95de5 /src/utils/utils.h /src/objects/dependent-code.cc /src/maglev/maglev-phi-representation-selector.cc # BSD-3-Clause
 clone v8 https://github.com/v8/v8 d98a9ca1e6984b4bad447df45baf2ffbd23e99fc /src/codegen/riscv/assembler-riscv.cc /src/builtins/builtins-array.cc /src/compiler/backend/riscv/code-generator-riscv.cc /src/compiler/bytecode-graph-builder.cc # BSD-3-Clause
-clone qtbase https://github.com/qt/qtbase 0d46e2a52ce8bf61ed1f72f238bd22abf0c5d5d9 /qmake/main.cpp /src/gui/image/qimagereader.cpp /util/accessibilityinspector/main.cpp /src/plugins/styles/modernwindows/qwindowsvistastyle.cpp /src/widgets/kernel/qwidgetwindow.cpp # GPL-3.0-only WITH Qt-GPL-exception-1.0 and GPL-3.0-only
+clone qtbase https://github.com/qt/qtbase 0d46e2a52ce8bf61ed1f72f238bd22abf0c5d5d9 /qmake/main.cpp /src/gui/image/qimagereader.cpp /util/accessibilityinspector/main.cpp /src/plugins/styles/modernwindows/qwindowsvistastyle.cpp /src/widgets/kernel/qwidgetwindow.cpp /src/corelib/global/qrandom.cpp # GPL-3.0-only WITH Qt-GPL-exception-1.0 and GPL-3.0-only, qrandom.cpp LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 clone rocm https://github.com/ROCm/rocm-libraries 4dead361ce230a277899c5b757b178ab1b6a6911 /projects/composablekernel/example/ck_tile/03_gemm/gemm_basic.cpp /projects/composablekernel/library/include/ck/library/tensor_operation_instance/gpu/avg_pool3d_bwd.hpp /projects/miopen/test/gtest/dropout.cpp # MIT
 clone vtk https://github.com/Kitware/VTK 4591af0eb4c1549b77a59de95d79f21d43834cc6 /IO/IOSS/vtkIOSSReaderInternal.cxx /ThirdParty/viskores/vtkviskores/viskores/viskores/filter/flow/internal/ParticleExchanger.h # BSD-3-Clause
 clone kodi https://github.com/xbmc/xbmc f991faa072ff2fd0d2387425bfbdb413647bbd0e /xbmc/cores/AudioEngine/Utils/AEPackIEC61937.cpp /xbmc/filesystem/FileFactory.cpp # GPL-2.0-or-later
@@ -158,7 +160,7 @@ clone electron https://github.com/electron/electron 54b8578b4db6f629df14f2ee8842
 clone webrtc https://github.com/webrtc-mirror/webrtc 3710345e71ad3a7c1f4ed4efef152fd4fc24869a /logging/rtc_event_log/events/rtc_event_log_parse_status.h # BSD-3-Clause
 clone rapidyaml https://github.com/biojppm/rapidyaml 41f1fe24df3b0d14572439cf2cdab578bdcff9c0 /src/c4/yml/tree.hpp # MIT
 clone torchcodec https://github.com/meta-pytorch/torchcodec b9e7bfe769a3ff6f55a86194de5f491c7ae67b66 /src/torchcodec/_core/FFMPEGCommon.h # BSD-3-Clause
-clone opencv https://github.com/opencv/opencv 3b97711e5f3006badbf7a6bd03fc7fc9f192571b /modules/imgcodecs/test/test_tiff.cpp # Apache-2.0
+clone opencv https://github.com/opencv/opencv 3b97711e5f3006badbf7a6bd03fc7fc9f192571b /modules/imgcodecs/test/test_tiff.cpp /modules/core/include/opencv2/core/cv_cpu_dispatch.h # Apache-2.0
 clone scummvm https://github.com/scummvm/scummvm 4f25fc2db5438bac84dd204c78c0b784c8419e56 /engines/bladerunner/script/scene/hc01.cpp /engines/bladerunner/script/scene/kp07.cpp # GPL-3.0-or-later
 clone onetbb https://github.com/uxlfoundation/oneTBB 13dc34667c6ab1ea12911bf65d32756652275ff9 /test/common/doctest.h # MIT with Apache-2.0 modifications
 clone openexr https://github.com/AcademySoftwareFoundation/openexr 486e238dd28ba6fed22528005b05f9f15bef0cc0 /src/lib/OpenEXR/ImfChannelList.h /src/lib/OpenEXR/ImfDeepFrameBuffer.h /src/lib/OpenEXR/ImfDeepTiledOutputPart.h /src/lib/OpenEXR/ImfFrameBuffer.h /src/lib/OpenEXR/ImfGenericInputFile.h /src/lib/OpenEXR/ImfGenericOutputFile.h /src/lib/OpenEXR/ImfOutputPart.h # BSD-3-Clause
@@ -176,7 +178,7 @@ output=$(mktemp)
 failures=$(mktemp)
 trap 'rm -f "$files" "$output" "$failures"' EXIT
 
-find examples -type f \( -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.hh' -o -name '*.hpp' -o -name '*.hxx' -o -name '*.h' -o -name '*.cuh' -o -name '*.inl' -o -name '*.tcc' -o -path 'examples/gcc-new/*/new' -o -path 'examples/openblas-gemm/*.c' \) -print | LC_ALL=C sort > "$files"
+find "${checkouts[@]}" -type f \( -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.hh' -o -name '*.hpp' -o -name '*.hxx' -o -name '*.h' -o -name '*.cuh' -o -name '*.inl' -o -name '*.tcc' -o -path 'examples/gcc-new/*/new' -o -path 'examples/openblas-gemm/*.c' \) -print | LC_ALL=C sort > "$files"
 
 # The CLI exits non-zero whenever a file fails, so the output decides success. `--time` makes it print
 # a line for each file, including files that exceed `--timeout`, which bounds a runaway parse. The slowest example

@@ -68,6 +68,9 @@ template<class T> class Box {
   noexcept requires Ready<T>
 #endif
   {}
+#ifdef GNU
+  __attribute__((destructor))
+#endif
   void next() {}
 };
 
@@ -124,6 +127,11 @@ template<class T> class Box {
                     (type_descriptor
                       type: (type_identifier)))))))
           body: (compound_statement))
+        (preproc_ifdef
+          name: (identifier)
+          (attribute_specifier
+            (argument_list
+              (identifier))))
         (function_definition
           type: (primitive_type)
           declarator: (function_declarator
@@ -139,6 +147,8 @@ void work() {
   __try { read(); }
   __catch(...) { reset(); }
   if (ok) SCOPE_BEGIN { save(); } SCOPE_END else cancel();
+  if (ok) UNLIKELY { save(); }
+  next();
 }
 void next() {}
 
@@ -182,7 +192,20 @@ void next() {}
           (expression_statement
             (call_expression
               function: (identifier)
-              arguments: (argument_list)))))))
+              arguments: (argument_list)))))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        (macro_specifier)
+        consequence: (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list)))))
   (function_definition
     type: (primitive_type)
     declarator: (function_declarator

@@ -2019,7 +2019,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           original,
           ...cppClassMembers($),
           alias($._conditional_member_template, $.template_declaration),
-          seq(choice(...conditionalForms('method_specifier')), $._field_declaration_list_item),
+          seq(
+            choice($._conditional_attributes, ...conditionalForms('method_specifier')),
+            $._field_declaration_list_item
+          ),
           alias($._guarded_constructor_definition, $.function_definition),
           $.preproc_include,
           alias(sym('_method_ambiguous_object_declaration'), $.ambiguous_macro_declaration),
@@ -2805,7 +2808,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // without forking. A directive after either stays a conflict, since only the first token of its branch tells an
       // alternative from a following statement.
       if_statement: ($) => {
-        const consequence = field('consequence', choice($._single_statement, ...conditionalForms('if_consequence')));
+        const markedBlock = seq($._scope_macro_name, field('consequence', $.compound_statement));
+        const consequence = choice(
+          markedBlock,
+          field('consequence', choice($._single_statement, ...conditionalForms('if_consequence')))
+        );
         return seq(
           'if',
           choice(
@@ -2815,12 +2822,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 // A conditional group may end between the header and its statement, which then follows the group.
                 sym('_guarded_arm_end'),
                 consequence,
-                seq(
-                  $._scope_macro_name,
-                  field('consequence', $.compound_statement),
-                  $._scope_macro_name,
-                  field('alternative', $.else_clause)
-                ),
+                seq(markedBlock, $._scope_macro_name, field('alternative', $.else_clause)),
                 prec(1, seq(consequence, field('alternative', $.else_clause))),
                 seq(consequence, $._if_conditional_alternatives)
               )
