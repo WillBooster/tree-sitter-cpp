@@ -1263,10 +1263,11 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
 }
 
 static bool follows_leading_attribute(TSLexer *lexer, EmptyDirectives *state, const PragmaTrivia *trivia) {
+    static const char *const cpp_types[] = {"auto", "wchar_t"};
     bool newline = false;
     AsciiWord type = {0};
     if (!skip_cpp_trivia(lexer, &newline, state, NULL)) return false;
-    if (scan_ascii_word(lexer, &type) && (ASCII_WORD_IN(&type, function_macro_type_keywords) || ascii_word_is(&type, "auto"))) return true;
+    if (scan_ascii_word(lexer, &type) && (ASCII_WORD_IN(&type, function_macro_type_keywords) || ASCII_WORD_IN(&type, cpp_types))) return true;
     return function_macro_declaration_continues(lexer, false, false, trivia);
 }
 

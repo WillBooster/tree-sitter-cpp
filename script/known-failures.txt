@@ -1,4 +1,5 @@
 examples/aliceo2-gpu/GPU/TRDTracking/GPUTRDInterfaces.h
+examples/altsnap/nanolibc.h
 examples/fmt/include/fmt/core.h
 examples/fmt/include/fmt/format.h
 examples/fmt/include/fmt/ranges.h
