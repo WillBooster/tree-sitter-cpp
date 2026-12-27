@@ -192,7 +192,6 @@ static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, co
 static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline);
 static inline bool starts_declarator_macro_scan(int32_t c);
 static bool can_start_declarator_macro(int32_t c, const bool *valid_symbols);
-static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool shallow_macro_arguments(TSLexer *lexer, const PragmaTrivia *trivia);
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_macro_follower_word(Scanner *scanner, TSLexer *lexer, bool newline);
