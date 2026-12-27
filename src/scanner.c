@@ -63,7 +63,7 @@ enum TokenType {
     GUARDED_ARM_END,
     BLOCK_MACRO_NAME,
     EXECUTION_SPACE_NAME,
-    PREFIXED_MACRO_END,
+    PREFIXED_MACRO_CALL_NAME,
     TOKEN_COUNT
 };
 
@@ -146,7 +146,7 @@ static bool scan_annotation_close(Scanner *scanner, TSLexer *lexer, const bool *
 static bool scan_annotation_name_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool annotation_scope_follows(TSLexer *lexer);
 static bool scan_annotation_follower_word(TSLexer *lexer, char *word, size_t capacity);
-static bool scan_macro_declaration_boundary(Scanner *scanner, TSLexer *lexer, bool prefixed);
+static bool scan_macro_declaration_boundary(Scanner *scanner, TSLexer *lexer);
 static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_macro_line_end(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, uint32_t start, uint32_t *end);
 static inline bool is_macro_call_continuation(int32_t c);
@@ -286,11 +286,11 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
     memcpy(&v6, valid_symbols + PREPROC_NEWLINE, sizeof v6);
     memcpy(&v19, valid_symbols + GNU_RAW_STRING_BODY, sizeof v19);
     memcpy(&v37, valid_symbols + MACRO_CALL_END, sizeof v37);
-    return (v0 | v5 | v6 | v19 | v37) != 0 || valid_symbols[ANNOTATION_CLOSE] || valid_symbols[MACRO_DECLARATION_BOUNDARY] || valid_symbols[PREFIXED_MACRO_END];
+    return (v0 | v5 | v6 | v19 | v37) != 0 || valid_symbols[ANNOTATION_CLOSE] || valid_symbols[MACRO_DECLARATION_BOUNDARY];
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
-    return (valid_symbols[MEMBER_MACRO_TYPE_NAME] && !any_attribute_valid(valid_symbols)) || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] || valid_symbols[BLOCK_MACRO_CALL_NAME] ||
+    return (valid_symbols[MEMBER_MACRO_TYPE_NAME] && !any_attribute_valid(valid_symbols)) || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] || valid_symbols[PREFIXED_MACRO_CALL_NAME] || valid_symbols[BLOCK_MACRO_CALL_NAME] ||
         (valid_symbols[DECLARATION_MARKER_NAME] && !any_attribute_valid(valid_symbols));
 }
 
@@ -336,8 +336,7 @@ static bool scan_token(Scanner *scanner, TSLexer *lexer, const bool *valid_symbo
     if (valid_symbols[RAW_STRING_DELIMITER] || valid_symbols[RAW_STRING_CONTENT]) {
         return scan_raw_string_token(scanner, lexer, valid_symbols);
     }
-    if (valid_symbols[MACRO_DECLARATION_BOUNDARY] || valid_symbols[PREFIXED_MACRO_END])
-        return scan_macro_declaration_boundary(scanner, lexer, valid_symbols[PREFIXED_MACRO_END]);
+    if (valid_symbols[MACRO_DECLARATION_BOUNDARY]) return scan_macro_declaration_boundary(scanner, lexer);
     if (valid_symbols[ANNOTATION_CLOSE]) return scan_annotation_close(scanner, lexer, valid_symbols);
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END]) {
         return scan_macro_statement_end(scanner, lexer, valid_symbols);
@@ -589,6 +588,12 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
         lexer->result_symbol = MEMBER_MACRO_TYPE_NAME;
         return true;
     }
+    if (after_newline && valid_symbols[PREFIXED_MACRO_CALL_NAME] && !newline &&
+        preproc_identifier_character(lexer->lookahead, false)) {
+        if (!starts_prefixed_declaration(lexer, &scanner->directives)) return false;
+        lexer->result_symbol = PREFIXED_MACRO_CALL_NAME;
+        return true;
+    }
     if (after_newline && standalone_call_valid(valid_symbols, newline)) {
         return scan_macro_line_follower(scanner, lexer, valid_symbols, newline);
     }
@@ -687,7 +692,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         MACRO_CALL_END == 37 && TOKEN_COUNT == 53, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
-        valid_symbols[ANNOTATION_CLOSE] || valid_symbols[MACRO_DECLARATION_BOUNDARY] || valid_symbols[PREFIXED_MACRO_END] ||
+        valid_symbols[ANNOTATION_CLOSE] || valid_symbols[MACRO_DECLARATION_BOUNDARY] ||
         valid_symbols[GUARDED_ARM_END] || valid_symbols[EXECUTION_SPACE_NAME]) {
         return false;
     }
@@ -842,14 +847,10 @@ static bool scan_macro_statement_end(Scanner *scanner, TSLexer *lexer, const boo
     return false;
 }
 
-static bool scan_macro_declaration_boundary(Scanner *scanner, TSLexer *lexer, bool prefixed) {
+static bool scan_macro_declaration_boundary(Scanner *scanner, TSLexer *lexer) {
     lexer->mark_end(lexer);
     bool newline = false;
     if (!skip_cpp_trivia(lexer, &newline, &scanner->directives, NULL)) return false;
-    if (prefixed) {
-        lexer->result_symbol = PREFIXED_MACRO_END;
-        return newline && starts_prefixed_declaration(lexer, &scanner->directives);
-    }
     lexer->result_symbol = MACRO_DECLARATION_BOUNDARY;
     return newline || at_eof(lexer) || lexer->lookahead == '}';
 }

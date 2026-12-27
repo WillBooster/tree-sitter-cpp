@@ -175,7 +175,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_guarded_arm_end'),
       sym('_block_macro_name'),
       sym('_execution_space_name'),
-      sym('_prefixed_macro_end'),
+      sym('_prefixed_macro_call_name'),
     ],
 
     // The scanner picks other tokens, such as the start of a function attribute, by what the state accepts, so states
@@ -334,7 +334,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$._field_declarator, $.macro_specifier, sym('_method_body_name')],
       [$._declarator, $.attributed_declarator, sym('_function_body_name')],
       [$._declarator, sym('_function_body_name'), $.ambiguous_declarator],
-      [$._declarator, sym('_function_body_name'), $.ambiguous_declarator, $._macro_attribute_call],
       [$._declarator, $.attributed_declarator, $.macro_specifier, sym('_function_body_name')],
       [$._declarator, sym('_function_body_name'), $._argument_initialized_name],
       [$._declarator, $.macro_specifier, sym('_function_body_name'), $._argument_initialized_name],
@@ -1266,20 +1265,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
 
       _prefixed_macro_line: ($) =>
-        prec.dynamic(
-          -9,
-          seq(
-            $._declaration_specifiers,
-            choice(
-              alias($._macro_attribute_call, $.call_expression),
-              seq(
-                field('declarator', sym('_function_object_declarator')),
-                alias($._object_annotation_call, $.call_expression)
-              )
-            ),
-            sym('_prefixed_macro_end')
-          )
+        seq(
+          $._declaration_specifiers,
+          optional(field('declarator', sym('_function_object_declarator'))),
+          alias($._prefixed_macro_call, $.call_expression)
         ),
+
+      _prefixed_macro_call: ($) => macroLine($, '_prefixed_macro_call_name'),
 
       ambiguous_macro_declaration: ($) =>
         prec.dynamic(
