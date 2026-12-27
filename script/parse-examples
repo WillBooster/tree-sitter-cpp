@@ -56,6 +56,8 @@ export TREE_SITTER_LIBDIR="$PWD/.tmp/tree-sitter-lib"
 clone fmt https://github.com/fmtlib/fmt 5da4e9a3fb15626ba92969199061e0169ebc8a00 # MIT
 clone json https://github.com/nlohmann/json 373005f7accebb2eff11d2837c468094e3116b38 # MIT
 clone leveldb https://github.com/google/leveldb 7ee830d02b623e8ffe0b95d59a74db1e58da04c5 # BSD-3-Clause
+clone abseil-flags https://github.com/abseil/abseil-cpp c8713eceb8a95713b52c067c735ef4dd8cdba460 /absl/flags/internal/usage.cc /absl/flags/internal/flag.cc # Apache-2.0
+clone openblas-gemm https://github.com/OpenMathLib/OpenBLAS 993fad6aebbce34a97d3f8c34d6d79d35b64cc48 /kernel/generic/gemm_small_matrix_kernel_nn.c /kernel/arm64/dgemm_small_kernel_nn_sve.c # BSD-3-Clause
 clone arrayfire https://github.com/arrayfire/arrayfire b11d7007980bee208f8e1c89dfbd9131790110f8 /src/backend/common/ModuleInterface.hpp # BSD-3-Clause
 # A Qt application. Its Objective-C++ headers are left out.
 clone obs-studio https://github.com/obsproject/obs-studio d6101e1a8a38447f10eddc434c30f347ea827452 /frontend '!/frontend/utility/OBSSparkle.hpp' '!/frontend/utility/OBSUpdateDelegate.h' # GPL-2.0
@@ -84,6 +86,7 @@ clone cugraph-cycles https://github.com/rapidsai/cugraph d8df1030ad2d2034a880e27
 clone gcc-new https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/new # GPL-3.0-or-later WITH GCC-exception-3.1
 clone gcc-mem-stats https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /gcc/mem-stats.h # GPL-3.0-or-later
 # A C library header that is also compiled as C++.
+clone redis-xxhash https://github.com/redis/redis a69622cf98a9dc4a18629b7603360e4e1cab0ed8 /deps/xxhash/xxhash.h # BSD-2-Clause
 clone fluent-bit https://github.com/fluent/fluent-bit 11b1abf9ce8eb925d648fd9f78ab688f18750592 /lib/mpack-amalgamation-1.1.1/src/mpack/mpack.h # MIT
 clone altsnap https://github.com/RamonUnch/AltSnap 43f2ad69dfb4cb5dc4eb69a368f60792d15d628b /nanolibc.h # GPL-3.0
 clone wil https://github.com/microsoft/wil 8bab4b25e77415ee737d2f3cd547c989c73bd920 /include/wil/resource.h # MIT
@@ -111,6 +114,7 @@ clone mysql https://github.com/mysql/mysql-server 4573da3722ad8cb3395b032b06f990
   /extra/boost/boost_1_92_0/boost/container/flat_set.hpp # BSL-1.0, GPL-2.0-only and Unicode-3.0
 clone gecko https://github.com/mozilla/gecko-dev 5836a062726f715fda621338a17b51aff30d0a8c /storage/Variant_inl.h # MPL-2.0
 clone mingw-w64 https://github.com/mingw-w64/mingw-w64 8960fd4f07d16fce0c1217a1da701b74c1b39998 /mingw-w64-headers/crt/stdio.h # ZPL-2.1 project, public domain header
+clone v8-utils https://github.com/v8/v8 3ec9e3af0049a23692ba72afd37751478dc95de5 /src/utils/utils.h # BSD-3-Clause
 clone v8 https://github.com/v8/v8 d98a9ca1e6984b4bad447df45baf2ffbd23e99fc /src/codegen/riscv/assembler-riscv.cc /src/builtins/builtins-array.cc /src/compiler/backend/riscv/code-generator-riscv.cc /src/compiler/bytecode-graph-builder.cc # BSD-3-Clause
 clone qtbase https://github.com/qt/qtbase 0d46e2a52ce8bf61ed1f72f238bd22abf0c5d5d9 /qmake/main.cpp /src/gui/image/qimagereader.cpp /util/accessibilityinspector/main.cpp /src/plugins/styles/modernwindows/qwindowsvistastyle.cpp /src/widgets/kernel/qwidgetwindow.cpp # GPL-3.0-only WITH Qt-GPL-exception-1.0 and GPL-3.0-only
 clone rocm https://github.com/ROCm/rocm-libraries 4dead361ce230a277899c5b757b178ab1b6a6911 /projects/composablekernel/example/ck_tile/03_gemm/gemm_basic.cpp /projects/composablekernel/library/include/ck/library/tensor_operation_instance/gpu/avg_pool3d_bwd.hpp /projects/miopen/test/gtest/dropout.cpp # MIT
@@ -164,7 +168,7 @@ output=$(mktemp)
 failures=$(mktemp)
 trap 'rm -f "$files" "$output" "$failures"' EXIT
 
-find examples -type f \( -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.hh' -o -name '*.hpp' -o -name '*.h' -o -name '*.cuh' -o -name '*.inl' -o -path 'examples/gcc-new/*/new' \) -print | LC_ALL=C sort > "$files"
+find examples -type f \( -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.hh' -o -name '*.hpp' -o -name '*.h' -o -name '*.cuh' -o -name '*.inl' -o -path 'examples/gcc-new/*/new' -o -path 'examples/openblas-gemm/*.c' \) -print | LC_ALL=C sort > "$files"
 
 # The CLI exits non-zero whenever a file fails, so the output decides success. `--time` makes it print
 # a line for each file, including files that exceed `--timeout`, which bounds a runaway parse. The slowest example

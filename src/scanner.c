@@ -63,6 +63,7 @@ enum TokenType {
     GUARDED_ARM_END,
     BLOCK_MACRO_NAME,
     EXECUTION_SPACE_NAME,
+    PREFIXED_MACRO_CALL_NAME,
     TOKEN_COUNT
 };
 
@@ -185,6 +186,7 @@ static bool skip_template_splices(TSLexer *lexer, bool skip);
 static bool starts_line(const Scanner *scanner, TSLexer *lexer, bool in_block);
 static void note_later_line_comment(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
+static bool member_type_follows_macro(int32_t next, const bool *valid_symbols);
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
 static inline bool standalone_call_valid(const bool *valid_symbols, bool starts_line);
 static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline);
@@ -289,8 +291,11 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
-    return (valid_symbols[MEMBER_MACRO_TYPE_NAME] && !any_attribute_valid(valid_symbols)) || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] || valid_symbols[BLOCK_MACRO_CALL_NAME] ||
-        (valid_symbols[DECLARATION_MARKER_NAME] && !any_attribute_valid(valid_symbols));
+    return valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] ||
+        valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] ||
+        valid_symbols[STANDALONE_MACRO_CALL_NAME] || valid_symbols[BLOCK_MACRO_CALL_NAME] ||
+        ((valid_symbols[MEMBER_MACRO_TYPE_NAME] || valid_symbols[DECLARATION_MARKER_NAME] ||
+          valid_symbols[PREFIXED_MACRO_CALL_NAME]) && !any_attribute_valid(valid_symbols));
 }
 
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {
@@ -583,9 +588,14 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
     bool after_newline = false;
     if (!skip_cpp_trivia(lexer, &after_newline, &scanner->directives, NULL)) return false;
     lexer->result_symbol = valid_symbols[DECLARATOR_MACRO_CALL_NAME] ? DECLARATOR_MACRO_CALL_NAME : CONSTRUCTOR_MACRO_CALL_NAME;
-    if (newline && valid_symbols[MEMBER_MACRO_TYPE_NAME] && (lexer->lookahead == '=' || (lexer->lookahead == ':' && !valid_symbols[BLOCK_MACRO_CALL_NAME]) || (lexer->lookahead == '{' && !valid_symbols[TRAILING_OBJECT_DECLARATION_START]))) {
+    if (newline && member_type_follows_macro(lexer->lookahead, valid_symbols)) {
         lexer->result_symbol = MEMBER_MACRO_TYPE_NAME;
         return true;
+    }
+    if (after_newline && valid_symbols[PREFIXED_MACRO_CALL_NAME] && !newline &&
+        preproc_identifier_character(lexer->lookahead, false)) {
+        lexer->result_symbol = PREFIXED_MACRO_CALL_NAME;
+        return starts_prefixed_declaration(lexer, &scanner->directives);
     }
     if (after_newline && standalone_call_valid(valid_symbols, newline)) {
         return scan_macro_line_follower(scanner, lexer, valid_symbols, newline);
@@ -596,6 +606,12 @@ static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const b
         return scan_member_macro_type_follower(scanner, lexer, valid_symbols, newline);
     }
     return valid_symbols[lexer->result_symbol] && scan_declarator_continuation(scanner, lexer, newline);
+}
+
+static bool member_type_follows_macro(int32_t next, const bool *valid_symbols) {
+    return valid_symbols[MEMBER_MACRO_TYPE_NAME] &&
+        (next == '=' || (next == ':' && !valid_symbols[BLOCK_MACRO_CALL_NAME]) ||
+         (next == '{' && !valid_symbols[TRAILING_OBJECT_DECLARATION_START]));
 }
 
 // `MACRO (condition)` after an `if` in a function body also ends its line.
@@ -682,7 +698,7 @@ static bool only_extras_valid(const EmptyDirectives *state, const bool *valid_sy
         [LEADING_CONDITIONAL_MARKER_IFDEF] = 0xff, [LEADING_CONDITIONAL_MARKER_IFNDEF] = 0xff,
     };
     _Static_assert(DIRECTIVE_CONTEXT == 23 && PREPROC_DIRECTIVE == 36 &&
-        MACRO_CALL_END == 37 && TOKEN_COUNT == 52, "extras layout");
+        MACRO_CALL_END == 37 && TOKEN_COUNT == 53, "extras layout");
     if (!state->ready) return false;
     if (valid_symbols[MACRO_CALL_END] || valid_symbols[MACRO_IDENTIFIER_END] || declarator_macro_valid(valid_symbols) ||
         valid_symbols[ANNOTATION_CLOSE] || valid_symbols[MACRO_DECLARATION_BOUNDARY] ||

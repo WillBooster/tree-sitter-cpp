@@ -175,6 +175,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_guarded_arm_end'),
       sym('_block_macro_name'),
       sym('_execution_space_name'),
+      sym('_prefixed_macro_call_name'),
     ],
 
     // The scanner picks other tokens, such as the start of a function attribute, by what the state accepts, so states
@@ -597,6 +598,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           ),
           seq($._conditional_attributes, $._top_level_item),
           $.ambiguous_macro_declaration,
+          alias($._prefixed_macro_line, $.ambiguous_macro_declaration),
           alias(sym('_function_ambiguous_object_declaration'), $.ambiguous_macro_declaration),
           sym('preproc_if'),
           sym('preproc_ifdef'),
@@ -1261,6 +1263,10 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             alias($.operator_cast_definition, $.function_definition)
           )
         ),
+
+      _prefixed_macro_line: ($) => seq($._declaration_specifiers, alias($._prefixed_macro_call, $.call_expression)),
+
+      _prefixed_macro_call: ($) => macroLine($, '_prefixed_macro_call_name'),
 
       ambiguous_macro_declaration: ($) =>
         prec.dynamic(
