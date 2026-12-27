@@ -347,6 +347,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_function_body_unattributed_object'), sym('_function_body_attributed_name')],
       [sym('_method_body_unattributed_object'), sym('_method_body_attributed_name')],
       [$.macro_specifier, sym('_method_body_name')],
+      [$._declaration_modifiers, $._declaration_specifiers],
       [$._declaration_specifiers, $._macro_typed_method_signature, $._constructor_specifiers],
       [$._declarator, $.macro_specifier, $._enclosing_class_name],
       [$._method_macro_return_type, $._enclosing_class_name],
@@ -561,10 +562,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         return choice(
           seq(original, suffix),
           prec(1, seq(repeat($._declaration_modifiers), annotation, repeat(annotation), original, suffix)),
-          prec(
-            1,
-            seq($.storage_class_specifier, field('type', alias($._method_macro_return_type, $.macro_type_specifier)))
-          ),
+          seq($.storage_class_specifier, field('type', alias($._method_macro_return_type, $.macro_type_specifier))),
           seq(repeat($._declaration_modifiers), sym('_bare_post_type_markers'))
         );
       },

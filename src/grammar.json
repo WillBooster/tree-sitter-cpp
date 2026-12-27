@@ -8939,30 +8939,26 @@
           }
         },
         {
-          "type": "PREC",
-          "value": 1,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "storage_class_specifier"
-              },
-              {
-                "type": "FIELD",
-                "name": "type",
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "storage_class_specifier"
+            },
+            {
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "ALIAS",
                 "content": {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_method_macro_return_type"
-                  },
-                  "named": true,
-                  "value": "macro_type_specifier"
-                }
+                  "type": "SYMBOL",
+                  "name": "_method_macro_return_type"
+                },
+                "named": true,
+                "value": "macro_type_specifier"
               }
-            ]
-          }
+            }
+          ]
         },
         {
           "type": "SEQ",
@@ -60334,6 +60330,10 @@
     [
       "_method_body_name",
       "macro_specifier"
+    ],
+    [
+      "_declaration_modifiers",
+      "_declaration_specifiers"
     ],
     [
       "_constructor_specifiers",
