@@ -15033,21 +15033,17 @@
           "name": "friend_declaration"
         },
         {
-          "type": "PREC_DYNAMIC",
-          "value": 100,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "access_specifier"
-              },
-              {
-                "type": "STRING",
-                "value": ":"
-              }
-            ]
-          }
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "access_specifier"
+            },
+            {
+              "type": "STRING",
+              "value": ":"
+            }
+          ]
         },
         {
           "type": "SYMBOL",
