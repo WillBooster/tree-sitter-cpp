@@ -347,6 +347,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_function_body_unattributed_object'), sym('_function_body_attributed_name')],
       [sym('_method_body_unattributed_object'), sym('_method_body_attributed_name')],
       [$.macro_specifier, sym('_method_body_name')],
+      [$._declaration_modifiers, $._declaration_specifiers],
       [$._declaration_specifiers, $._macro_typed_method_signature, $._constructor_specifiers],
       [$._declarator, $.macro_specifier, $._enclosing_class_name],
       [$._method_macro_return_type, $._enclosing_class_name],
@@ -553,16 +554,30 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _declaration_specifiers: ($, original = missingOriginalRule()) =>
-        choice(
-          seq(
-            original,
-            optional(
-              choice(prec.dynamic(-18, $.macro_specifier), alias($._calling_convention_marker, $.macro_specifier))
+      _declaration_specifiers: ($, original = missingOriginalRule()) => {
+        const annotation = seq($.storage_class_specifier, alias($._macro_attribute_specifier, $.attribute_specifier));
+        const suffix = optional(
+          choice(prec.dynamic(-18, $.macro_specifier), alias($._calling_convention_marker, $.macro_specifier))
+        );
+        return choice(
+          seq(original, suffix),
+          prec(
+            1,
+            seq(
+              repeat($._declaration_modifiers),
+              annotation,
+              repeat(choice(annotation, prec(1, alias($._macro_attribute_suffix, $.attribute_specifier)))),
+              original,
+              suffix
             )
           ),
+          seq($.storage_class_specifier, field('type', alias($._method_macro_return_type, $.macro_type_specifier))),
           seq(repeat($._declaration_modifiers), sym('_bare_post_type_markers'))
-        ),
+        );
+      },
+
+      _macro_attribute_specifier: unbracedMacroAttribute,
+      _macro_attribute_suffix: unbracedMacroAttribute,
 
       // A function-like macro alone on its line is a statement in C++ (see `_macro_call_end`), so the C readings of
       // `MACRO(T)` as the macro-annotated type of a declaration, as in `REGISTER(Item)` followed by
@@ -955,10 +970,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice($._type_identifier, $.template_type, alias($.qualified_type_identifier, $.qualified_identifier))
         ),
 
-      // The C grammar also starts definitions with macro-annotated specifiers and declarators that its scanner guards; in
-      // C++ those readings compete with braced initializers and attributes, and the extra parse versions they add push
-      // valid code such as attributed case bodies past the runtime's version limit, so definitions take only the
-      // ordinary declaration specifiers.
       function_definition: ($) => functionDefinition($),
 
       ...bodyDeclarators('function', ($) =>
@@ -4709,6 +4720,14 @@ function cppCaseValues(rule) {
     'end_value',
     sym('_constant_expression')
   );
+}
+
+/**
+ * @param {unknown} _
+ * @param {Rule} [original]
+ */
+function unbracedMacroAttribute(_, original = missingOriginalRule()) {
+  return withoutAlternativesNeeding(original, ['_braced_function_attribute_start']);
 }
 
 /** @returns {never} */

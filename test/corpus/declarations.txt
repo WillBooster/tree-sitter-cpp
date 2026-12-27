@@ -4397,3 +4397,186 @@ class Holder {};
     (class_specifier
       name: (type_identifier)
       body: (field_declaration_list))))
+
+================================================================================
+Macro annotations between specifiers and return types
+================================================================================
+
+template<class T>
+[[deprecated]] constexpr MARK(cpu, gpu)
+void SAFE trace() noexcept {}
+static MARK(cpu, gpu) const wchar_t *load() { return nullptr; }
+struct Device {
+  constexpr Device(int n) SAFE : size(n) {}
+  inline Device(Pack p) SAFE(Pack) : size(p.count()) {}
+  static MARK(cpu, gpu) CHECK(1) decltype(auto) read() { return 1; }
+};
+extern MARK(cpu) CHECK(1) int send(int n);
+extern PTR(IO::Port) fallback();
+inline PTR(IO::Port) Device::port() { return nullptr; }
+inline MARK(cpu) inline MARK(gpu) int priority() { return 1; }
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    parameters: (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      (attribute_declaration
+        (attribute
+          name: (identifier)))
+      (storage_class_specifier)
+      (attribute_specifier
+        name: (identifier)
+        arguments: (argument_list
+          (identifier)
+          (identifier)))
+      type: (primitive_type)
+      (macro_specifier
+        name: (identifier))
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list)
+        (noexcept))
+      body: (compound_statement)))
+  (function_definition
+    (storage_class_specifier)
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier)))
+    (type_qualifier)
+    type: (primitive_type)
+    declarator: (pointer_declarator
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list)))
+    body: (compound_statement
+      (return_statement
+        (null))))
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (function_definition
+        (storage_class_specifier)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type)
+              declarator: (identifier)))
+          (macro_specifier
+            name: (identifier)))
+        (field_initializer_list
+          (field_initializer
+            (field_identifier)
+            (argument_list
+              (identifier))))
+        body: (compound_statement))
+      (function_definition
+        (storage_class_specifier)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (type_identifier)
+              declarator: (identifier)))
+          (macro_specifier
+            name: (identifier)
+            arguments: (argument_list
+              (identifier))))
+        (field_initializer_list
+          (field_initializer
+            (field_identifier)
+            (argument_list
+              (call_expression
+                function: (field_expression
+                  argument: (identifier)
+                  field: (field_identifier))
+                arguments: (argument_list)))))
+        body: (compound_statement))
+      (function_definition
+        (storage_class_specifier)
+        (attribute_specifier
+          name: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (identifier)))
+        (attribute_specifier
+          name: (identifier)
+          arguments: (argument_list
+            (number_literal)))
+        type: (placeholder_type_specifier
+          (decltype
+            (auto)))
+        declarator: (function_declarator
+          declarator: (field_identifier)
+          parameters: (parameter_list))
+        body: (compound_statement
+          (return_statement
+            (number_literal))))))
+  (declaration
+    (storage_class_specifier)
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)))
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (number_literal)))
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier)))))
+  (declaration
+    (storage_class_specifier)
+    type: (macro_type_specifier
+      name: (identifier)
+      type: (type_descriptor
+        type: (qualified_identifier
+          scope: (namespace_identifier)
+          name: (type_identifier))))
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list)))
+  (function_definition
+    (storage_class_specifier)
+    type: (macro_type_specifier
+      name: (identifier)
+      type: (type_descriptor
+        type: (qualified_identifier
+          scope: (namespace_identifier)
+          name: (type_identifier))))
+    declarator: (function_declarator
+      declarator: (qualified_identifier
+        scope: (namespace_identifier)
+        name: (identifier))
+      parameters: (parameter_list))
+    body: (compound_statement
+      (return_statement
+        (null))))
+  (function_definition
+    (storage_class_specifier)
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)))
+    (storage_class_specifier)
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)))
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (return_statement
+        (number_literal)))))

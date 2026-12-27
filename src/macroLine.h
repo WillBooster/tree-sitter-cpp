@@ -12,6 +12,85 @@ typedef struct {
     bool name;
 } MacroLineFollower;
 
+typedef enum { RETURN_MACRO_NONE, RETURN_MACRO_ATTRIBUTE, RETURN_MACRO_TYPE } ReturnMacro;
+
+static bool might_start_declarator_macro(TSLexer *lexer) {
+    if ((uint32_t)(lexer->lookahead - 'a') >= 26) return true;
+    uint32_t count, size;
+    const unsigned char *units = lexer->peek_units(lexer, &count, &size);
+    if (size != 1) return true;
+    uint32_t i = 0;
+    while (i < count && ascii_identifier_unit(units[i], true)) i++;
+    while (i < count && peek_ascii_space(units[i])) i++;
+    if (i == count) return true;
+    unsigned char next = units[i];
+    return next >= 0x80 || next == '(' || next == '/' || next == '\\' || next == '#';
+}
+
+static bool scan_return_word(TSLexer *lexer, EmptyDirectives *directives, AsciiWord *word, bool *newline);
+static bool return_specifier(const AsciiWord *word);
+static bool follows_return_type(TSLexer *lexer, const PragmaTrivia *trivia);
+static bool declarator_punctuation(int32_t c);
+static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia);
+
+static ReturnMacro classify_return_macro(TSLexer *lexer, const PragmaTrivia *trivia, bool member) {
+    bool newline = false;
+    AsciiWord word = {0};
+    ReturnMacro fallback = RETURN_MACRO_NONE;
+    while (scan_return_word(lexer, trivia->empty_context, &word, &newline)) {
+        if (ascii_word_is(&word, "operator")) break;
+        if (return_specifier(&word)) return RETURN_MACRO_ATTRIBUTE;
+        if (lexer->lookahead != '(') {
+            if (follows_return_type(lexer, trivia)) return RETURN_MACRO_ATTRIBUTE;
+            break;
+        }
+        if (member && !newline) fallback = RETURN_MACRO_TYPE;
+        if (!balanced_macro_call(lexer, trivia)) break;
+    }
+    return fallback;
+}
+
+static bool scan_return_word(TSLexer *lexer, EmptyDirectives *directives, AsciiWord *word, bool *newline) {
+    if (!skip_cpp_trivia(lexer, newline, directives, NULL)) return false;
+    do {
+        if (lexer->lookahead == ':') {
+            lexer->advance(lexer, false);
+            if (lexer->lookahead != ':') return false;
+            lexer->advance(lexer, false);
+            if (!skip_cpp_trivia(lexer, newline, directives, NULL)) return false;
+        }
+        *word = (AsciiWord){0};
+        if (!scan_ascii_word(lexer, word) || !word->length || !skip_cpp_trivia(lexer, newline, directives, NULL)) return false;
+    } while (lexer->lookahead == ':' || ascii_word_is(word, "const") || ascii_word_is(word, "volatile"));
+    return !signature_suffix_word(word);
+}
+
+static bool return_specifier(const AsciiWord *word) {
+    return ascii_word_is(word, "decltype") || (ASCII_WORD_IN(word, function_macro_keywords) && !macro_follower_word(word));
+}
+
+static bool follows_return_type(TSLexer *lexer, const PragmaTrivia *trivia) {
+    int32_t c = lexer->lookahead;
+    if (!preproc_identifier_character(c, false)) return declarator_punctuation(c);
+    AsciiWord name = {0};
+    bool newline = false;
+    if (!scan_return_word(lexer, trivia->empty_context, &name, &newline)) return false;
+    if (ascii_word_is(&name, "operator")) return true;
+    c = lexer->lookahead;
+    if (c != '(') return preproc_identifier_character(c, false) || declarator_punctuation(c);
+    if (!name.lower || !balanced_macro_call(lexer, trivia)) return false;
+    newline = false;
+    if (!skip_cpp_trivia(lexer, &newline, trivia->empty_context, NULL)) return false;
+    if (!newline || !preproc_identifier_character(lexer->lookahead, false)) return true;
+    AsciiWord suffix = {0};
+    return scan_ascii_word(lexer, &suffix) && skip_cpp_trivia(lexer, &newline, trivia->empty_context, NULL) &&
+        (signature_suffix_word(&suffix) || !preproc_identifier_character(lexer->lookahead, false));
+}
+
+static bool declarator_punctuation(int32_t c) {
+    return c == '*' || c == '&' || c == '[';
+}
+
 static bool read_macro_line_follower(EmptyDirectives *directives, TSLexer *lexer, MacroLineFollower *follower);
 static bool skip_macro_directive(EmptyDirectives *directives, TSLexer *lexer);
 static bool skip_follower_attribute(EmptyDirectives *directives, TSLexer *lexer, int32_t delimiter);

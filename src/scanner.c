@@ -191,13 +191,14 @@ static bool scan_macro_line_follower(Scanner *scanner, TSLexer *lexer, const boo
 static bool scan_member_macro_type_follower(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool starts_line);
 static bool scan_lowercase_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, const AsciiWord *name, bool newline);
 static inline bool starts_declarator_macro_scan(int32_t c);
-static bool balanced_macro_call(TSLexer *lexer, const PragmaTrivia *trivia);
+static bool can_start_declarator_macro(int32_t c, const bool *valid_symbols);
 static bool shallow_macro_arguments(TSLexer *lexer, const PragmaTrivia *trivia);
-static bool might_start_declarator_macro(TSLexer *lexer);
 static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_macro_follower_word(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_function_clause(Scanner *scanner, TSLexer *lexer);
 static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
+static bool scan_leading_attribute_or_type(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool member, bool consumed_backslash);
+static bool scan_return_macro(TSLexer *lexer, const PragmaTrivia *trivia, bool member, const TSLexerCheckpoint *start);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
 static bool scan_macro_name_rest(TSLexer *lexer, MacroName *name, bool has_name);
 static inline void reset(Scanner *scanner);
@@ -424,11 +425,21 @@ static bool scan_unconsumed_spaced_token(Scanner *scanner, TSLexer *lexer, const
         AsciiWord name = {0};
         return scan_ascii_word(lexer, &name) && scan_lowercase_macro_call(scanner, lexer, valid_symbols, &name, newline);
     }
-    if (declarator_macro_valid(valid_symbols) && (starts_declarator_macro_scan(lexer->lookahead) ||
-        ((valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[MEMBER_MACRO_TYPE_NAME]) && lexer->lookahead >= 'a' && lexer->lookahead <= 'z'))) {
+    if (can_start_declarator_macro(lexer->lookahead, valid_symbols)) {
+        if (lexer->lookahead == '/') {
+            note_later_line_comment(scanner, lexer, newline);
+            return false;
+        }
         return scan_declarator_macro_name(scanner, lexer, valid_symbols, newline);
     }
     return scan_declaration_attribute(scanner, lexer, valid_symbols, false);
+}
+
+static bool can_start_declarator_macro(int32_t c, const bool *valid_symbols) {
+    if (starts_declarator_macro_scan(c))
+        return declarator_macro_valid(valid_symbols) || (valid_symbols[FUNCTION_ATTRIBUTE_START] && valid_symbols[DECLARATION_MARKER_NAME]);
+    return c >= 'a' && c <= 'z' && declarator_macro_valid(valid_symbols) &&
+        (valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[MEMBER_MACRO_TYPE_NAME]);
 }
 
 static bool can_start_peeked_spaced_token(int32_t peeked, const Scanner *scanner, const bool *valid_symbols) {
@@ -472,20 +483,20 @@ static bool followed_by_marked_declarator(Scanner *scanner, TSLexer *lexer) {
 
 // Look past the name before claiming it: the same spelling can start the next declaration.
 static bool scan_declarator_macro_name(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
-    if (lexer->lookahead == '/') {
-        note_later_line_comment(scanner, lexer, newline);
-        return false;
-    }
     AsciiWord name = {0};
     if (!might_start_declarator_macro(lexer)) return false;
+    TSLexerCheckpoint start;
+    if (valid_symbols[FUNCTION_ATTRIBUTE_START]) lexer->get_checkpoint(lexer, &start);
     if (!scan_ascii_word(lexer, &name)) return false;
-    if (name.lower) return scan_lowercase_macro_call(scanner, lexer, valid_symbols, &name, newline);
-    if (!name.upper) return false;
+    if (use_lowercase_macro_scan(&name, valid_symbols[FUNCTION_ATTRIBUTE_START]))
+        return scan_lowercase_macro_call(scanner, lexer, valid_symbols, &name, newline);
     lexer->mark_end(lexer);
     bool line_end = false;
     if (!skip_cpp_trivia(lexer, &line_end, &scanner->directives, NULL)) return false;
-    if (lexer->lookahead == '(')
-        return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
+    if (lexer->lookahead == '(' && valid_symbols[FUNCTION_ATTRIBUTE_START])
+        return scan_return_macro(lexer, &(PragmaTrivia){empty_directives_skip, &scanner->directives}, valid_symbols[MEMBER_MACRO_TYPE_NAME], &start);
+    if (!name.upper || name.lower) return false;
+    if (lexer->lookahead == '(') return scan_declarator_macro_call(scanner, lexer, valid_symbols, newline);
     lexer->result_symbol = DECLARATOR_MACRO_NAME;
     if (name.ends_in_declaration_marker && valid_symbols[DECLARATION_MARKER_NAME] && preproc_identifier_character(lexer->lookahead, false)) {
         lexer->result_symbol = DECLARATION_MARKER_NAME;
@@ -564,19 +575,6 @@ static bool shallow_macro_arguments(TSLexer *lexer, const PragmaTrivia *trivia) 
         lexer->advance(lexer, false);
     }
     return nested == 0;
-}
-
-static bool might_start_declarator_macro(TSLexer *lexer) {
-    if ((uint32_t)(lexer->lookahead - 'a') >= 26) return true;
-    uint32_t count, size;
-    const unsigned char *units = lexer->peek_units(lexer, &count, &size);
-    if (size != 1) return true;
-    uint32_t i = 0;
-    while (i < count && ascii_identifier_unit(units[i], true)) i++;
-    while (i < count && peek_ascii_space(units[i])) i++;
-    if (i == count) return true;
-    unsigned char next = units[i];
-    return next >= 0x80 || next == '(' || next == '/' || next == '\\' || next == '#';
 }
 
 static bool scan_declarator_macro_call(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool newline) {
@@ -1237,7 +1235,7 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
     if (!starts_macro_scan(lexer->lookahead, consumed_backslash)) return false;
     EmptyDirectives *state = &scanner->directives;
     static const TSSymbol attribute_tokens[] = {
-        FUNCTION_ATTRIBUTE_START, POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX, POST_TYPE_FUNCTION_ATTRIBUTE_START,
+        POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX, POST_TYPE_FUNCTION_ATTRIBUTE_START,
         TRAILING_MACRO_ATTRIBUTE_NAME, TRAILING_OBJECT_DECLARATION_START,
     };
     const MacroAttributeSymbols symbols = {
@@ -1247,18 +1245,42 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
         .allow_pragma = valid_symbols[PRAGMA_OPERATOR],
         .allow_object_start = valid_symbols[TRAILING_OBJECT_DECLARATION_START],
     };
+    if (valid_symbols[FUNCTION_ATTRIBUTE_START])
+        return scan_leading_attribute_or_type(lexer, &symbols, valid_symbols[MEMBER_MACRO_TYPE_NAME], consumed_backslash);
     for (unsigned i = 0; i < sizeof(attribute_tokens) / sizeof(attribute_tokens[0]); i++) {
         TSSymbol token = attribute_tokens[i];
         if (!valid_symbols[token]) continue;
         lexer->result_symbol = token;
-        return scan_function_attribute_guard_from(lexer,
-            token == FUNCTION_ATTRIBUTE_START || token == POST_TYPE_FUNCTION_ATTRIBUTE_START,
-            token != FUNCTION_ATTRIBUTE_START, token == TRAILING_MACRO_ATTRIBUTE_NAME, consumed_backslash, &symbols);
+        return scan_function_attribute_guard_from(lexer, token == POST_TYPE_FUNCTION_ATTRIBUTE_START,
+            true, token == TRAILING_MACRO_ATTRIBUTE_NAME, consumed_backslash, &symbols);
     }
     if (consumed_backslash) return false;
     lexer->result_symbol = PRAGMA_OPERATOR;
     return valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state) &&
         scan_pragma_with(lexer, &symbols.trivia);
+}
+
+static bool scan_leading_attribute_or_type(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool member, bool consumed_backslash) {
+    TSLexerCheckpoint start;
+    lexer->get_checkpoint(lexer, &start);
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
+    if (!scan_macro_name_from(lexer, &name, consumed_backslash)) return false;
+    bool handled;
+    bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
+    if (handled) return accepted;
+    if (name.ascii && (function_macro_keyword(word) || strcmp(word, "decltype") == 0 || strcmp(word, "explicit") == 0)) return false;
+    const PragmaTrivia *trivia = &symbols->trivia;
+    return scan_pragma_spacing_with(lexer, trivia) && lexer->lookahead == '(' && scan_return_macro(lexer, trivia, member, &start);
+}
+
+static bool scan_return_macro(TSLexer *lexer, const PragmaTrivia *trivia, bool member, const TSLexerCheckpoint *start) {
+    if (!balanced_macro_call(lexer, trivia)) return false;
+    ReturnMacro role = classify_return_macro(lexer, trivia, member);
+    if (role == RETURN_MACRO_NONE) return false;
+    lexer->result_symbol = role == RETURN_MACRO_ATTRIBUTE ? FUNCTION_ATTRIBUTE_START : MEMBER_MACRO_TYPE_NAME;
+    if (role == RETURN_MACRO_ATTRIBUTE) lexer->mark_end_at(lexer, start);
+    return true;
 }
 
 static bool starts_macro_scan(int32_t c, bool consumed_backslash) {
