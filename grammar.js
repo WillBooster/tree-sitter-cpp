@@ -573,6 +573,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
+      _macro_attribute_specifier: (_, original = missingOriginalRule()) =>
+        withoutAlternativesNeeding(original, ['_braced_function_attribute_start']),
+
       // A function-like macro alone on its line is a statement in C++ (see `_macro_call_end`), so the C readings of
       // `MACRO(T)` as the macro-annotated type of a declaration, as in `REGISTER(Item)` followed by
       // `REGISTER(Other)` and `int following;` on the next lines, are left out, and so are the braced annotations that
