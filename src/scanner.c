@@ -291,8 +291,11 @@ static inline bool has_unspaced_cpp_tokens(const bool *valid_symbols) {
 }
 
 static inline bool declarator_macro_valid(const bool *valid_symbols) {
-    return (valid_symbols[MEMBER_MACRO_TYPE_NAME] && !any_attribute_valid(valid_symbols)) || valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] || valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] || valid_symbols[STANDALONE_MACRO_CALL_NAME] || valid_symbols[PREFIXED_MACRO_CALL_NAME] || valid_symbols[BLOCK_MACRO_CALL_NAME] ||
-        (valid_symbols[DECLARATION_MARKER_NAME] && !any_attribute_valid(valid_symbols));
+    return valid_symbols[ANNOTATION_CALL_NAME] || valid_symbols[DECLARATOR_MACRO_NAME] ||
+        valid_symbols[DECLARATOR_MACRO_CALL_NAME] || valid_symbols[CONSTRUCTOR_MACRO_CALL_NAME] ||
+        valid_symbols[STANDALONE_MACRO_CALL_NAME] || valid_symbols[BLOCK_MACRO_CALL_NAME] ||
+        ((valid_symbols[MEMBER_MACRO_TYPE_NAME] || valid_symbols[DECLARATION_MARKER_NAME] ||
+          valid_symbols[PREFIXED_MACRO_CALL_NAME]) && !any_attribute_valid(valid_symbols));
 }
 
 static inline bool can_start_spaced_cpp_token(uint32_t c, const Scanner *scanner, const bool *valid_symbols) {

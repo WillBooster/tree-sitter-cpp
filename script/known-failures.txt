@@ -89,6 +89,7 @@ examples/stdexec/include/stdexec/__detail/__tuple.hpp
 examples/stdexec/include/stdexec/__detail/__typeinfo.hpp
 examples/stdexec/include/stdexec/coroutine.hpp
 examples/uwvm2/src/uwvm2/runtime/compiler/uwvm_int/optable/call.h
+examples/v8-utils/src/utils/utils.h
 examples/v8/src/builtins/builtins-array.cc
 examples/v8/src/codegen/riscv/assembler-riscv.cc
 examples/v8/src/compiler/backend/riscv/code-generator-riscv.cc

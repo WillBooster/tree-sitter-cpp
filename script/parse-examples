@@ -114,6 +114,7 @@ clone mysql https://github.com/mysql/mysql-server 4573da3722ad8cb3395b032b06f990
   /extra/boost/boost_1_92_0/boost/container/flat_set.hpp # BSL-1.0, GPL-2.0-only and Unicode-3.0
 clone gecko https://github.com/mozilla/gecko-dev 5836a062726f715fda621338a17b51aff30d0a8c /storage/Variant_inl.h # MPL-2.0
 clone mingw-w64 https://github.com/mingw-w64/mingw-w64 8960fd4f07d16fce0c1217a1da701b74c1b39998 /mingw-w64-headers/crt/stdio.h # ZPL-2.1 project, public domain header
+clone v8-utils https://github.com/v8/v8 3ec9e3af0049a23692ba72afd37751478dc95de5 /src/utils/utils.h # BSD-3-Clause
 clone v8 https://github.com/v8/v8 d98a9ca1e6984b4bad447df45baf2ffbd23e99fc /src/codegen/riscv/assembler-riscv.cc /src/builtins/builtins-array.cc /src/compiler/backend/riscv/code-generator-riscv.cc /src/compiler/bytecode-graph-builder.cc # BSD-3-Clause
 clone qtbase https://github.com/qt/qtbase 0d46e2a52ce8bf61ed1f72f238bd22abf0c5d5d9 /qmake/main.cpp /src/gui/image/qimagereader.cpp /util/accessibilityinspector/main.cpp /src/plugins/styles/modernwindows/qwindowsvistastyle.cpp /src/widgets/kernel/qwidgetwindow.cpp # GPL-3.0-only WITH Qt-GPL-exception-1.0 and GPL-3.0-only
 clone rocm https://github.com/ROCm/rocm-libraries 4dead361ce230a277899c5b757b178ab1b6a6911 /projects/composablekernel/example/ck_tile/03_gemm/gemm_basic.cpp /projects/composablekernel/library/include/ck/library/tensor_operation_instance/gpu/avg_pool3d_bwd.hpp /projects/miopen/test/gtest/dropout.cpp # MIT

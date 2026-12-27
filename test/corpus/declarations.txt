@@ -4720,3 +4720,46 @@ void RUN(Task)
         (argument_list
           (identifier))))
     (compound_statement)))
+
+================================================================================
+Post-type annotations before a prototype name
+================================================================================
+
+void FORMAT_ARGS(2, 3) trace(Context *ctx, const char *pattern, ...);
+int PRIORITY(1) flush(int handle);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)
+        (number_literal)))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (pointer_declarator
+            (identifier)))
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (pointer_declarator
+            (identifier)))
+        (variadic_parameter))))
+  (declaration
+    (primitive_type)
+    (attribute_specifier
+      (identifier)
+      (argument_list
+        (number_literal)))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))))
