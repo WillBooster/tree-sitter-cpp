@@ -1264,12 +1264,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
 
-      _prefixed_macro_line: ($) =>
-        seq(
-          $._declaration_specifiers,
-          optional(field('declarator', sym('_function_object_declarator'))),
-          alias($._prefixed_macro_call, $.call_expression)
-        ),
+      _prefixed_macro_line: ($) => seq($._declaration_specifiers, alias($._prefixed_macro_call, $.call_expression)),
 
       _prefixed_macro_call: ($) => macroLine($, '_prefixed_macro_call_name'),
 

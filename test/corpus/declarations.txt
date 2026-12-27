@@ -4623,8 +4623,9 @@ run_fast(int *out) { write(out); }
           (argument_list
             (identifier))))))
   (ambiguous_macro_declaration
+    (macro_specifier
+      (identifier))
     (type_identifier)
-    (identifier)
     (call_expression
       (identifier)
       (argument_list
