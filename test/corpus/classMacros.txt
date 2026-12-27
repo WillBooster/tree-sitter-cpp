@@ -1236,3 +1236,36 @@ public:
             declarator: (field_identifier)
             parameters: (parameter_list)
             (type_qualifier)))))))
+
+==================
+Exported struct using default member access
+==================
+
+struct STORAGE_API Cache {
+  static const Entry& latest();
+  static const Entry& previous();
+};
+
+---
+
+(translation_unit
+  (struct_specifier
+    (identifier)
+    name: (type_identifier)
+    body: (field_declaration_list
+      (field_declaration
+        (storage_class_specifier)
+        (type_qualifier)
+        type: (type_identifier)
+        declarator: (reference_declarator
+          (function_declarator
+            declarator: (field_identifier)
+            parameters: (parameter_list))))
+      (field_declaration
+        (storage_class_specifier)
+        (type_qualifier)
+        type: (type_identifier)
+        declarator: (reference_declarator
+          (function_declarator
+            declarator: (field_identifier)
+            parameters: (parameter_list)))))))

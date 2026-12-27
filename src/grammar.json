@@ -44681,7 +44681,7 @@
     },
     "reference_field_declarator": {
       "type": "PREC_DYNAMIC",
-      "value": 1,
+      "value": 2,
       "content": {
         "type": "PREC_RIGHT",
         "value": 0,
