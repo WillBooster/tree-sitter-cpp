@@ -40,6 +40,7 @@ examples/llvm/llvm/lib/Support/PrettyStackTrace.cpp
 examples/llvm/llvm/lib/Support/raw_socket_stream.cpp
 examples/mariadb-innobase/storage/innobase/handler/handler0alter.cc
 examples/mariadb/sql/sql_prepare.cc
+examples/mingw-w64/mingw-w64-headers/crt/stdio.h
 examples/mysql/extra/boost/boost_1_92_0/boost/container/flat_map.hpp
 examples/mysql/extra/boost/boost_1_92_0/boost/container/flat_set.hpp
 examples/mysql/extra/boost/boost_1_92_0/boost/leaf/on_error.hpp

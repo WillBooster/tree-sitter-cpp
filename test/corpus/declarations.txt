@@ -4409,8 +4409,9 @@ static MARK(cpu, gpu) const wchar_t *load() { return nullptr; }
 struct Device {
   constexpr Device(int n) SAFE : size(n) {}
   inline Device(Pack p) SAFE(Pack) : size(p.count()) {}
-  static MARK(cpu, gpu) decltype(auto) read() { return 1; }
+  static MARK(cpu, gpu) CHECK(1) decltype(auto) read() { return 1; }
 };
+extern MARK(cpu) CHECK(1) int send(int n);
 extern PTR(IO::Port) fallback();
 inline PTR(IO::Port) Device::port() { return nullptr; }
 inline MARK(cpu) inline MARK(gpu) int priority() { return 1; }
@@ -4504,6 +4505,10 @@ inline MARK(cpu) inline MARK(gpu) int priority() { return 1; }
           arguments: (argument_list
             (identifier)
             (identifier)))
+        (attribute_specifier
+          name: (identifier)
+          arguments: (argument_list
+            (number_literal)))
         type: (placeholder_type_specifier
           (decltype
             (auto)))
@@ -4513,6 +4518,23 @@ inline MARK(cpu) inline MARK(gpu) int priority() { return 1; }
         body: (compound_statement
           (return_statement
             (number_literal))))))
+  (declaration
+    (storage_class_specifier)
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)))
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (number_literal)))
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list
+        (parameter_declaration
+          type: (primitive_type)
+          declarator: (identifier)))))
   (declaration
     (storage_class_specifier)
     type: (macro_type_specifier

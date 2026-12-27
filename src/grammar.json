@@ -8860,20 +8860,38 @@
               {
                 "type": "REPEAT",
                 "content": {
-                  "type": "SEQ",
+                  "type": "CHOICE",
                   "members": [
                     {
-                      "type": "SYMBOL",
-                      "name": "storage_class_specifier"
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "storage_class_specifier"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_macro_attribute_specifier"
+                          },
+                          "named": true,
+                          "value": "attribute_specifier"
+                        }
+                      ]
                     },
                     {
-                      "type": "ALIAS",
+                      "type": "PREC",
+                      "value": 1,
                       "content": {
-                        "type": "SYMBOL",
-                        "name": "_macro_attribute_specifier"
-                      },
-                      "named": true,
-                      "value": "attribute_specifier"
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_macro_attribute_suffix"
+                        },
+                        "named": true,
+                        "value": "attribute_specifier"
+                      }
                     }
                   ]
                 }

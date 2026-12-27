@@ -561,7 +561,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         );
         return choice(
           seq(original, suffix),
-          prec(1, seq(repeat($._declaration_modifiers), annotation, repeat(annotation), original, suffix)),
+          prec(
+            1,
+            seq(
+              repeat($._declaration_modifiers),
+              annotation,
+              repeat(choice(annotation, prec(1, alias($._macro_attribute_suffix, $.attribute_specifier)))),
+              original,
+              suffix
+            )
+          ),
           seq($.storage_class_specifier, field('type', alias($._method_macro_return_type, $.macro_type_specifier))),
           seq(repeat($._declaration_modifiers), sym('_bare_post_type_markers'))
         );
