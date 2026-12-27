@@ -42,7 +42,6 @@ examples/kokkos/tpls/desul/include/desul/atomics/Compare_Exchange_OpenACC.hpp
 examples/llvm/llvm/include/llvm/ADT/ArrayRef.h
 examples/llvm/llvm/lib/Support/ErrorHandling.cpp
 examples/llvm/llvm/lib/Support/MemAlloc.cpp
-examples/llvm/llvm/lib/Support/PrettyStackTrace.cpp
 examples/llvm/llvm/lib/Support/raw_socket_stream.cpp
 examples/mariadb-innobase/storage/innobase/handler/handler0alter.cc
 examples/mariadb/sql/sql_prepare.cc

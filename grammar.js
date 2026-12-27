@@ -1727,8 +1727,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _nonempty_braced_initializer: ($) => seq('{', $._initializer_sequence, '}'),
 
+      _gnu_attributed_object: ($) =>
+        seq(field('declarator', sym('_function_object_declarator')), repeat1($.attribute_specifier)),
+
       init_declarator: ($) =>
         choice(
+          seq($._gnu_attributed_object, '=', field('value', $._initializer_value)),
           seq(
             field('declarator', $._declarator),
             field('value', alias($._nonempty_braced_initializer, $.initializer_list))
@@ -4313,20 +4317,11 @@ function preprocessorConditionFields() {
 }
 
 /**
- * @param {NoInfer<GrammarSymbols<'attribute_specifier' | 'init_declarator' | '_declarator' | 'gnu_asm_expression' | 'ms_call_modifier' | 'ambiguous_declarator'>>} $
+ * @param {NoInfer<GrammarSymbols<'init_declarator' | '_declarator' | 'gnu_asm_expression' | 'ms_call_modifier' | 'ambiguous_declarator'>>} $
  * @param {Rule[]} [head]
  */
 function cppDeclaration($, head = declarationHead()) {
-  return seq(
-    ...head,
-    commaSep1(
-      choice(
-        field('declarator', declarationItem($)),
-        seq(field('declarator', sym('_function_object_declarator')), repeat1($.attribute_specifier))
-      )
-    ),
-    ';'
-  );
+  return seq(...head, commaSep1(choice(field('declarator', declarationItem($)), sym('_gnu_attributed_object'))), ';');
 }
 
 function declarationHead() {

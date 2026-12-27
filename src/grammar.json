@@ -7262,24 +7262,8 @@
                   }
                 },
                 {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "declarator",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_function_object_declarator"
-                      }
-                    },
-                    {
-                      "type": "REPEAT1",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      }
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_gnu_attributed_object"
                 }
               ]
             },
@@ -7346,24 +7330,8 @@
                         }
                       },
                       {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "FIELD",
-                            "name": "declarator",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_function_object_declarator"
-                            }
-                          },
-                          {
-                            "type": "REPEAT1",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "attribute_specifier"
-                            }
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "_gnu_attributed_object"
                       }
                     ]
                   }
@@ -7442,24 +7410,8 @@
                   }
                 },
                 {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "FIELD",
-                      "name": "declarator",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_function_object_declarator"
-                      }
-                    },
-                    {
-                      "type": "REPEAT1",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "attribute_specifier"
-                      }
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_gnu_attributed_object"
                 }
               ]
             },
@@ -7526,24 +7478,8 @@
                         }
                       },
                       {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "FIELD",
-                            "name": "declarator",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_function_object_declarator"
-                            }
-                          },
-                          {
-                            "type": "REPEAT1",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "attribute_specifier"
-                            }
-                          }
-                        ]
+                        "type": "SYMBOL",
+                        "name": "_gnu_attributed_object"
                       }
                     ]
                   }
@@ -12721,6 +12657,27 @@
     "init_declarator": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_gnu_attributed_object"
+            },
+            {
+              "type": "STRING",
+              "value": "="
+            },
+            {
+              "type": "FIELD",
+              "name": "value",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_initializer_value"
+              }
+            }
+          ]
+        },
         {
           "type": "SEQ",
           "members": [
@@ -26605,24 +26562,8 @@
                       }
                     },
                     {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "FIELD",
-                          "name": "declarator",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_function_object_declarator"
-                          }
-                        },
-                        {
-                          "type": "REPEAT1",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "attribute_specifier"
-                          }
-                        }
-                      ]
+                      "type": "SYMBOL",
+                      "name": "_gnu_attributed_object"
                     }
                   ]
                 },
@@ -26689,24 +26630,8 @@
                             }
                           },
                           {
-                            "type": "SEQ",
-                            "members": [
-                              {
-                                "type": "FIELD",
-                                "name": "declarator",
-                                "content": {
-                                  "type": "SYMBOL",
-                                  "name": "_function_object_declarator"
-                                }
-                              },
-                              {
-                                "type": "REPEAT1",
-                                "content": {
-                                  "type": "SYMBOL",
-                                  "name": "attribute_specifier"
-                                }
-                              }
-                            ]
+                            "type": "SYMBOL",
+                            "name": "_gnu_attributed_object"
                           }
                         ]
                       }
@@ -38328,6 +38253,26 @@
         {
           "type": "STRING",
           "value": "}"
+        }
+      ]
+    },
+    "_gnu_attributed_object": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "declarator",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_function_object_declarator"
+          }
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "attribute_specifier"
+          }
         }
       ]
     },
