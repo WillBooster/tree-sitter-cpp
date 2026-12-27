@@ -198,7 +198,7 @@ static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool 
 static bool scan_macro_follower_word(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_function_clause(Scanner *scanner, TSLexer *lexer);
 static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
-static bool follows_leading_attribute(TSLexer *lexer, EmptyDirectives *state, const PragmaTrivia *trivia);
+static bool scan_leading_attribute_or_type(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool member, bool consumed_backslash);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
 static bool scan_macro_name_rest(TSLexer *lexer, MacroName *name, bool has_name);
 static inline void reset(Scanner *scanner);
@@ -1238,7 +1238,7 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
     if (!starts_macro_scan(lexer->lookahead, consumed_backslash)) return false;
     EmptyDirectives *state = &scanner->directives;
     static const TSSymbol attribute_tokens[] = {
-        FUNCTION_ATTRIBUTE_START, POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX, POST_TYPE_FUNCTION_ATTRIBUTE_START,
+        POST_TYPE_FUNCTION_ATTRIBUTE_SUFFIX, POST_TYPE_FUNCTION_ATTRIBUTE_START,
         TRAILING_MACRO_ATTRIBUTE_NAME, TRAILING_OBJECT_DECLARATION_START,
     };
     const MacroAttributeSymbols symbols = {
@@ -1248,13 +1248,14 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
         .allow_pragma = valid_symbols[PRAGMA_OPERATOR],
         .allow_object_start = valid_symbols[TRAILING_OBJECT_DECLARATION_START],
     };
+    if (valid_symbols[FUNCTION_ATTRIBUTE_START])
+        return scan_leading_attribute_or_type(lexer, &symbols, valid_symbols[MEMBER_MACRO_TYPE_NAME], consumed_backslash);
     for (unsigned i = 0; i < sizeof(attribute_tokens) / sizeof(attribute_tokens[0]); i++) {
         TSSymbol token = attribute_tokens[i];
         if (!valid_symbols[token]) continue;
         lexer->result_symbol = token;
-        if (!scan_function_attribute_guard_from(lexer, token == POST_TYPE_FUNCTION_ATTRIBUTE_START,
-            token != FUNCTION_ATTRIBUTE_START, token == TRAILING_MACRO_ATTRIBUTE_NAME, consumed_backslash, &symbols)) return false;
-        return lexer->result_symbol != FUNCTION_ATTRIBUTE_START || follows_leading_attribute(lexer, state, &symbols.trivia);
+        return scan_function_attribute_guard_from(lexer, token == POST_TYPE_FUNCTION_ATTRIBUTE_START,
+            true, token == TRAILING_MACRO_ATTRIBUTE_NAME, consumed_backslash, &symbols);
     }
     if (consumed_backslash) return false;
     lexer->result_symbol = PRAGMA_OPERATOR;
@@ -1262,13 +1263,23 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
         scan_pragma_with(lexer, &symbols.trivia);
 }
 
-static bool follows_leading_attribute(TSLexer *lexer, EmptyDirectives *state, const PragmaTrivia *trivia) {
-    static const char *const cpp_types[] = {"auto", "wchar_t"};
-    bool newline = false;
-    AsciiWord type = {0};
-    if (!skip_cpp_trivia(lexer, &newline, state, NULL)) return false;
-    if (scan_ascii_word(lexer, &type) && (ASCII_WORD_IN(&type, function_macro_type_keywords) || ASCII_WORD_IN(&type, cpp_types))) return true;
-    return function_macro_declaration_continues(lexer, false, false, trivia);
+static bool scan_leading_attribute_or_type(TSLexer *lexer, const MacroAttributeSymbols *symbols, bool member, bool consumed_backslash) {
+    TSLexerCheckpoint start;
+    lexer->get_checkpoint(lexer, &start);
+    char word[FUNCTION_MACRO_KEYWORD_MAX_LENGTH + 1] = {0};
+    MacroName name = {.word = word, .capacity = sizeof(word) - 1, .ascii = true};
+    if (!scan_macro_name_from(lexer, &name, consumed_backslash)) return false;
+    bool handled;
+    bool accepted = function_macro_first_word(lexer, &name, symbols, &handled);
+    if (handled) return accepted;
+    if (name.ascii && (function_macro_keyword(word) || strcmp(word, "decltype") == 0 || strcmp(word, "explicit") == 0)) return false;
+    const PragmaTrivia *trivia = &symbols->trivia;
+    if (!scan_pragma_spacing_with(lexer, trivia) || lexer->lookahead != '(' || !balanced_macro_call(lexer, trivia)) return false;
+    ReturnMacro role = classify_return_macro(lexer, trivia, member);
+    if (role == RETURN_MACRO_NONE) return false;
+    lexer->result_symbol = role == RETURN_MACRO_ATTRIBUTE ? FUNCTION_ATTRIBUTE_START : MEMBER_MACRO_TYPE_NAME;
+    if (role == RETURN_MACRO_ATTRIBUTE) lexer->mark_end_at(lexer, &start);
+    return true;
 }
 
 static bool starts_macro_scan(int32_t c, bool consumed_backslash) {

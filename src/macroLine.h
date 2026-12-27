@@ -12,6 +12,21 @@ typedef struct {
     bool name;
 } MacroLineFollower;
 
+typedef enum { RETURN_MACRO_NONE, RETURN_MACRO_ATTRIBUTE, RETURN_MACRO_TYPE } ReturnMacro;
+
+static ReturnMacro classify_return_macro(TSLexer *lexer, const PragmaTrivia *trivia, bool member) {
+    static const char *const cpp_types[] = {"auto", "wchar_t"};
+    bool newline = false;
+    AsciiWord word = {0};
+    if (!skip_cpp_trivia(lexer, &newline, trivia->empty_context, NULL)) return RETURN_MACRO_NONE;
+    if (scan_ascii_word(lexer, &word) && (ASCII_WORD_IN(&word, function_macro_type_keywords) || ASCII_WORD_IN(&word, cpp_types)))
+        return RETURN_MACRO_ATTRIBUTE;
+    if (member && !newline && word.length && !signature_suffix_word(&word) &&
+        skip_cpp_trivia(lexer, &newline, trivia->empty_context, NULL) && lexer->lookahead == '(')
+        return RETURN_MACRO_TYPE;
+    return function_macro_declaration_continues(lexer, false, false, trivia) ? RETURN_MACRO_ATTRIBUTE : RETURN_MACRO_NONE;
+}
+
 static bool read_macro_line_follower(EmptyDirectives *directives, TSLexer *lexer, MacroLineFollower *follower);
 static bool skip_macro_directive(EmptyDirectives *directives, TSLexer *lexer);
 static bool skip_follower_attribute(EmptyDirectives *directives, TSLexer *lexer, int32_t delimiter);
