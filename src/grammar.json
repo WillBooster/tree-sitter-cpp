@@ -33714,13 +33714,12 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "ALIAS",
+                "type": "FIELD",
+                "name": "declarator",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_standalone_macro_line"
-                },
-                "named": true,
-                "value": "call_expression"
+                  "name": "_function_body_declarator"
+                }
               },
               {
                 "type": "SEQ",
@@ -33748,7 +33747,7 @@
           },
           {
             "type": "SYMBOL",
-            "name": "_macro_call_end"
+            "name": "_prefixed_macro_end"
           }
         ]
       }
@@ -62055,6 +62054,10 @@
     {
       "type": "SYMBOL",
       "name": "_execution_space_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_prefixed_macro_end"
     }
   ],
   "inline": [

@@ -175,6 +175,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       sym('_guarded_arm_end'),
       sym('_block_macro_name'),
       sym('_execution_space_name'),
+      sym('_prefixed_macro_end'),
     ],
 
     // The scanner picks other tokens, such as the start of a function attribute, by what the state accepts, so states
@@ -1269,13 +1270,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           seq(
             $._declaration_specifiers,
             choice(
-              alias($._standalone_macro_line, $.call_expression),
+              field('declarator', sym('_function_body_declarator')),
               seq(
                 field('declarator', sym('_function_object_declarator')),
                 alias($._object_annotation_call, $.call_expression)
               )
             ),
-            sym('_macro_call_end')
+            sym('_prefixed_macro_end')
           )
         ),
 

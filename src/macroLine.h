@@ -69,6 +69,18 @@ static bool return_specifier(const AsciiWord *word) {
     return ascii_word_is(word, "decltype") || (ASCII_WORD_IN(word, function_macro_keywords) && !macro_follower_word(word));
 }
 
+// A further annotation can start on the next line. Only split at a declaration
+// specifier, possibly preceded by macro names on the same line.
+static bool starts_prefixed_declaration(TSLexer *lexer, EmptyDirectives *directives) {
+    for (;;) {
+        AsciiWord word = {0};
+        if (!scan_ascii_word(lexer, &word) || !word.length || macro_follower_word(&word)) return false;
+        if (return_specifier(&word)) return true;
+        bool newline = false;
+        if (!skip_cpp_trivia(lexer, &newline, directives, NULL) || newline) return false;
+    }
+}
+
 static bool follows_return_type(TSLexer *lexer, const PragmaTrivia *trivia) {
     int32_t c = lexer->lookahead;
     if (!preproc_identifier_character(c, false)) return declarator_punctuation(c);

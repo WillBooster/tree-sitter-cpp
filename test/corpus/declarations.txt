@@ -4601,10 +4601,11 @@ run_fast(int *out) { write(out); }
 (translation_unit
   (ambiguous_macro_declaration
     (type_identifier)
-    (call_expression
+    (function_declarator
       (identifier)
-      (argument_list
-        (identifier))))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)))))
   (function_definition
     (macro_specifier
       (identifier))
@@ -4649,3 +4650,74 @@ run_fast(int *out) { write(out); }
           (identifier)
           (argument_list
             (identifier)))))))
+
+================================================================================
+Consecutive annotations on declarations continue across a line break
+================================================================================
+
+Item* current GUARDED_BY(lock)
+    PROTECTS_DATA(lock) = nullptr;
+Mutex gate BEFORE(first)
+    AFTER(second);
+RESULT CALL_MODE READ(Handle)
+    ATTR(1)
+{
+}
+void RUN(Task)
+    REQUIRES(gate) {}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (ambiguous_macro_declaration
+    (type_identifier)
+    (pointer_declarator
+      (identifier))
+    (call_expression
+      (identifier)
+      (argument_list
+        (identifier)))
+    (call_expression
+      (identifier)
+      (argument_list
+        (identifier)))
+    (null))
+  (ambiguous_macro_declaration
+    (macro_specifier
+      (identifier))
+    (type_identifier)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier))))
+    (call_expression
+      (identifier)
+      (argument_list
+        (identifier))))
+  (function_definition
+    (macro_specifier
+      (identifier))
+    (type_identifier)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)))
+      (macro_specifier
+        (identifier)
+        (argument_list
+          (number_literal))))
+    (compound_statement))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)))
+      (macro_specifier
+        (identifier)
+        (argument_list
+          (identifier))))
+    (compound_statement)))
