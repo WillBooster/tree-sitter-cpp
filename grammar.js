@@ -544,17 +544,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     // except as the name of a macro, as in `#define bool int` and `#if defined(int)`.
     reserved: {
       global: ($) => reservedBuiltinTypes($),
-      // Statement labels share a lexer state with declaration markers. Reading an access specifier
-      // as a label lets a macro-annotated class body parse as a function body.
-      marker: ($) => [
-        $._typedef_primitive_type,
-        $._non_pack_builtin_type,
-        'catch',
-        'else',
-        'public',
-        'protected',
-        'private',
-      ],
+      // A catch after a directive can otherwise start a macro-marked function outside the try, and an else that follows
+      // nothing would be a macro marking the block after it.
+      marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type, 'catch', 'else'],
       macro_name: () => [],
       declarator_operand: ($) => [...reservedBuiltinTypes($), $.this, ...expressionOnlyKeywords($)],
     },
@@ -4142,7 +4134,9 @@ function cppClassMembers($) {
     alias($.operator_cast_definition, $.function_definition),
     alias($.operator_cast_declaration, $.declaration),
     $.friend_declaration,
-    seq($.access_specifier, ':'),
+    // A label in a function body competes with the access specifier of a macro-annotated class.
+    // Outweigh the accumulated precedence of declarations in long member lists without disabling label recovery.
+    prec.dynamic(1000, seq($.access_specifier, ':')),
     $.class_member_label,
     $.alias_declaration,
     $.using_declaration,
