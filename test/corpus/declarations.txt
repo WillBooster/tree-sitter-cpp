@@ -4397,3 +4397,68 @@ class Holder {};
     (class_specifier
       name: (type_identifier)
       body: (field_declaration_list))))
+
+================================================================================
+Macro annotations between specifiers and return types
+================================================================================
+
+template<class T>
+[[deprecated]] constexpr MARK(cpu, gpu)
+void trace() noexcept {}
+static MARK(cpu, gpu) int load() { return 0; }
+struct Device {
+  static MARK(cpu, gpu) void flush() {}
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    parameters: (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      (attribute_declaration
+        (attribute
+          name: (identifier)))
+      (storage_class_specifier)
+      (attribute_specifier
+        name: (identifier)
+        arguments: (argument_list
+          (identifier)
+          (identifier)))
+      type: (primitive_type)
+      declarator: (function_declarator
+        declarator: (identifier)
+        parameters: (parameter_list)
+        (noexcept))
+      body: (compound_statement)))
+  (function_definition
+    (storage_class_specifier)
+    (attribute_specifier
+      name: (identifier)
+      arguments: (argument_list
+        (identifier)
+        (identifier)))
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (return_statement
+        (number_literal))))
+  (struct_specifier
+    name: (type_identifier)
+    body: (field_declaration_list
+      (function_definition
+        (storage_class_specifier)
+        (attribute_specifier
+          name: (identifier)
+          arguments: (argument_list
+            (identifier)
+            (identifier)))
+        type: (primitive_type)
+        declarator: (function_declarator
+          declarator: (field_identifier)
+          parameters: (parameter_list))
+        body: (compound_statement)))))

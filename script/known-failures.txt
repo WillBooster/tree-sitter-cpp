@@ -63,7 +63,6 @@ examples/stdexec/include/stdexec/__detail/__as_awaitable.hpp
 examples/stdexec/include/stdexec/__detail/__bulk.hpp
 examples/stdexec/include/stdexec/__detail/__completion_behavior.hpp
 examples/stdexec/include/stdexec/__detail/__connect.hpp
-examples/stdexec/include/stdexec/__detail/__debug.hpp
 examples/stdexec/include/stdexec/__detail/__get_completion_signatures.hpp
 examples/stdexec/include/stdexec/__detail/__meta.hpp
 examples/stdexec/include/stdexec/__detail/__on.hpp

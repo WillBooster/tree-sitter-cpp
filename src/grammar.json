@@ -8841,6 +8841,56 @@
               "name": "_bare_post_type_markers"
             }
           ]
+        },
+        {
+          "type": "PREC",
+          "value": 1,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_declaration_modifiers"
+                }
+              },
+              {
+                "type": "SYMBOL",
+                "name": "storage_class_specifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_macro_attribute_specifier"
+                },
+                "named": true,
+                "value": "attribute_specifier"
+              },
+              {
+                "type": "FIELD",
+                "name": "type",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "primitive_type"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "sized_type_specifier"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "placeholder_type_specifier"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
         }
       ]
     },

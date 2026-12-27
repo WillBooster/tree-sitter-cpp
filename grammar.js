@@ -561,7 +561,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
               choice(prec.dynamic(-18, $.macro_specifier), alias($._calling_convention_marker, $.macro_specifier))
             )
           ),
-          seq(repeat($._declaration_modifiers), sym('_bare_post_type_markers'))
+          seq(repeat($._declaration_modifiers), sym('_bare_post_type_markers')),
+          prec(
+            1,
+            seq(
+              repeat($._declaration_modifiers),
+              $.storage_class_specifier,
+              alias($._macro_attribute_specifier, $.attribute_specifier),
+              field('type', choice($.primitive_type, $.sized_type_specifier, $.placeholder_type_specifier))
+            )
+          )
         ),
 
       // A function-like macro alone on its line is a statement in C++ (see `_macro_call_end`), so the C readings of
@@ -955,10 +964,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice($._type_identifier, $.template_type, alias($.qualified_type_identifier, $.qualified_identifier))
         ),
 
-      // The C grammar also starts definitions with macro-annotated specifiers and declarators that its scanner guards; in
-      // C++ those readings compete with braced initializers and attributes, and the extra parse versions they add push
-      // valid code such as attributed case bodies past the runtime's version limit, so definitions take only the
-      // ordinary declaration specifiers.
       function_definition: ($) => functionDefinition($),
 
       ...bodyDeclarators('function', ($) =>

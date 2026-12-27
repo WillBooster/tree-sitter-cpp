@@ -198,6 +198,7 @@ static bool scan_declarator_continuation(Scanner *scanner, TSLexer *lexer, bool 
 static bool scan_macro_follower_word(Scanner *scanner, TSLexer *lexer, bool newline);
 static bool scan_function_clause(Scanner *scanner, TSLexer *lexer);
 static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols, bool consumed_backslash);
+static bool follows_leading_attribute(TSLexer *lexer, EmptyDirectives *state, const PragmaTrivia *trivia);
 static bool starts_macro_scan(int32_t c, bool consumed_backslash);
 static bool scan_macro_name_rest(TSLexer *lexer, MacroName *name, bool has_name);
 static inline void reset(Scanner *scanner);
@@ -1251,14 +1252,22 @@ static bool scan_declaration_attribute(Scanner *scanner, TSLexer *lexer, const b
         TSSymbol token = attribute_tokens[i];
         if (!valid_symbols[token]) continue;
         lexer->result_symbol = token;
-        return scan_function_attribute_guard_from(lexer,
-            token == FUNCTION_ATTRIBUTE_START || token == POST_TYPE_FUNCTION_ATTRIBUTE_START,
-            token != FUNCTION_ATTRIBUTE_START, token == TRAILING_MACRO_ATTRIBUTE_NAME, consumed_backslash, &symbols);
+        if (!scan_function_attribute_guard_from(lexer, token == POST_TYPE_FUNCTION_ATTRIBUTE_START,
+            token != FUNCTION_ATTRIBUTE_START, token == TRAILING_MACRO_ATTRIBUTE_NAME, consumed_backslash, &symbols)) return false;
+        return lexer->result_symbol != FUNCTION_ATTRIBUTE_START || follows_leading_attribute(lexer, state, &symbols.trivia);
     }
     if (consumed_backslash) return false;
     lexer->result_symbol = PRAGMA_OPERATOR;
     return valid_symbols[PRAGMA_OPERATOR] && empty_directives_pragma_possible(state) &&
         scan_pragma_with(lexer, &symbols.trivia);
+}
+
+static bool follows_leading_attribute(TSLexer *lexer, EmptyDirectives *state, const PragmaTrivia *trivia) {
+    bool newline = false;
+    AsciiWord type = {0};
+    if (!skip_cpp_trivia(lexer, &newline, state, NULL)) return false;
+    if (scan_ascii_word(lexer, &type) && (ASCII_WORD_IN(&type, function_macro_type_keywords) || ascii_word_is(&type, "auto"))) return true;
+    return function_macro_declaration_continues(lexer, false, false, trivia);
 }
 
 static bool starts_macro_scan(int32_t c, bool consumed_backslash) {
