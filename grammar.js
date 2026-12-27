@@ -2704,7 +2704,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         seq(
           'using',
           field('name', $._type_identifier),
-          repeat(choice($.attribute_declaration, alias($._macro_attribute_call, $.call_expression))),
+          repeat(
+            choice(
+              $.attribute_declaration,
+              $.attribute_specifier,
+              $.ms_declspec_modifier,
+              alias($._macro_attribute_call, $.call_expression)
+            )
+          ),
           '=',
           choice(seq(field('type', $.type_descriptor), ';'), $._conditional_alias_type)
         ),

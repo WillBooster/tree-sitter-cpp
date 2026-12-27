@@ -48666,6 +48666,14 @@
                 "name": "attribute_declaration"
               },
               {
+                "type": "SYMBOL",
+                "name": "attribute_specifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "ms_declspec_modifier"
+              },
+              {
                 "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",

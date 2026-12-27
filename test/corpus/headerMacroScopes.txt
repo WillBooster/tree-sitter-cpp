@@ -4,6 +4,7 @@ Attributes on enumeration and alias names
 
 enum __attribute__((packed)) Bits { Flag };
 struct Item {
+  using Word __attribute__((may_alias)) = int;
   using Old WARN("use new") = int;
   void next() {}
 };
@@ -22,6 +23,13 @@ struct Item {
   (struct_specifier
     name: (type_identifier)
     body: (field_declaration_list
+      (alias_declaration
+        name: (type_identifier)
+        (attribute_specifier
+          (argument_list
+            (identifier)))
+        type: (type_descriptor
+          type: (primitive_type)))
       (alias_declaration
         name: (type_identifier)
         (call_expression
