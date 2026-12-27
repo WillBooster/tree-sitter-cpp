@@ -184,6 +184,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
     conflicts: ($, original) => [
       [sym('lambda_declarator'), sym('_lambda_macro_call')],
+      [sym('_field_declaration_list_item'), sym('_constructor_arm')],
+      [
+        sym('_declaration_modifiers'),
+        sym('parameter_declaration'),
+        sym('type_descriptor'),
+        sym('_non_pack_sized_type'),
+      ],
+      [sym('_declaration_modifiers'), sym('parameter_declaration'), sym('type_descriptor')],
+      [sym('_declaration_modifiers'), sym('parameter_declaration'), sym('_non_pack_sized_type')],
+      [sym('_declaration_modifiers'), sym('parameter_declaration')],
       [sym('_name_argument'), sym('_logical_or_expression')],
       [sym('_lambda_prefix'), sym('_lambda_macro_call')],
       [sym('_untyped_function_declarator')],
@@ -1241,10 +1251,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       global_module_fragment_declaration: () => seq('module', ';'),
       private_module_fragment_declaration: () => seq('module', ':', 'private', ';'),
 
-      template_declaration: ($) =>
+      ...singleItemConditionals('template_head', () => sym('_template_head')),
+      _template_head: ($) => seq('template', field('parameters', $.template_parameter_list)),
+      template_declaration: ($) => seq($._template_head, $._templated_declaration),
+      _conditional_member_template: ($) => seq(choice(...conditionalForms('template_head')), $._templated_declaration),
+      _templated_declaration: ($) =>
         seq(
-          'template',
-          field('parameters', $.template_parameter_list),
           optional($.requires_clause),
           repeat(choice($._conditional_attributes, alias($._macro_attribute_call, $.attribute_specifier))),
           choice(
@@ -1457,12 +1469,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // A named parameter may end with annotations, such as `UNUSED` and `ATTR(1)` in
       // `int (*callback)(int) UNUSED ATTR(1)`; an unnamed one takes only attributes.
       parameter_declaration: ($) =>
-        seq(
-          $._declaration_specifiers,
-          choice(
-            seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
-            seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
-          )
+        choice(
+          seq(
+            $._declaration_specifiers,
+            choice(
+              seq(field('declarator', $._parameter_declarator), repeat($._parameter_annotation)),
+              seq(optional(field('declarator', $._abstract_declarator)), repeat($.attribute_specifier))
+            )
+          ),
+          seq(repeat1($.type_qualifier), $._named_macro_parameter)
         ),
 
       // `_declarator` whose pointer declarators take leading markers, as in `const void *__sized_by(n) buffer`.
@@ -1948,6 +1963,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         choice(
           original,
           ...cppClassMembers($),
+          alias($._conditional_member_template, $.template_declaration),
           $.preproc_include,
           alias(sym('_method_ambiguous_object_declaration'), $.ambiguous_macro_declaration),
           alias($._ambiguous_member_declaration, $.ambiguous_macro_declaration),
@@ -2131,7 +2147,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       constructor_try_statement: ($) =>
         seq('try', $._constructor_initializers, field('body', $.compound_statement), repeat($._catch_item)),
 
-      ...singleItemConditionals('constructor_head', () => sym('_constructor_head')),
+      ...singleItemConditionals('constructor_head', () => sym('_constructor_arm')),
+      _constructor_arm: ($) =>
+        seq(repeat(alias($.constructor_or_destructor_definition, $.function_definition)), $._constructor_head),
       _constructor_head: ($) =>
         seq(
           repeat($._constructor_specifiers),
@@ -2221,12 +2239,11 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _enclosing_class_name: ($) => choice($.identifier, alias(sym('_member_macro_type_name'), $.identifier)),
 
-      _constructor_macro_parameter: ($) =>
-        seq(field('type', $.macro_type_specifier), field('declarator', $.identifier)),
+      _named_macro_parameter: ($) => seq(field('type', $.macro_type_specifier), field('declarator', $.identifier)),
       _constructor_macro_parameters: ($) =>
         seq(
           '(',
-          alias($._constructor_macro_parameter, $.parameter_declaration),
+          alias($._named_macro_parameter, $.parameter_declaration),
           optional(seq(',', $._parameter_clause)),
           ')'
         ),
@@ -2524,7 +2541,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           optional(
             seq(
               field('name', choice($._namespace_identifier, $.nested_namespace_specifier)),
-              repeat($.attribute_specifier)
+              repeat(choice($.attribute_specifier, alias($._macro_attribute_call, $.call_expression)))
             )
           )
         ),

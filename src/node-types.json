@@ -6237,6 +6237,10 @@
         {
           "type": "attribute_specifier",
           "named": true
+        },
+        {
+          "type": "call_expression",
+          "named": true
         }
       ]
     }
@@ -7623,6 +7627,16 @@
           }
         ]
       },
+      "parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "template_parameter_list",
+            "named": true
+          }
+        ]
+      },
       "right": {
         "multiple": false,
         "required": false,
@@ -7989,6 +8003,16 @@
           }
         ]
       },
+      "parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "template_parameter_list",
+            "named": true
+          }
+        ]
+      },
       "right": {
         "multiple": false,
         "required": false,
@@ -8324,6 +8348,16 @@
           {
             "type": "||",
             "named": false
+          }
+        ]
+      },
+      "parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "template_parameter_list",
+            "named": true
           }
         ]
       },
@@ -8771,6 +8805,16 @@
           }
         ]
       },
+      "parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "template_parameter_list",
+            "named": true
+          }
+        ]
+      },
       "right": {
         "multiple": false,
         "required": false,
@@ -9134,6 +9178,16 @@
           {
             "type": "||",
             "named": false
+          }
+        ]
+      },
+      "parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "template_parameter_list",
+            "named": true
           }
         ]
       },
@@ -10410,7 +10464,7 @@
     "fields": {
       "parameters": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "template_parameter_list",
