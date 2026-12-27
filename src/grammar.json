@@ -15009,21 +15009,17 @@
           "name": "friend_declaration"
         },
         {
-          "type": "PREC_DYNAMIC",
-          "value": 1000,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "access_specifier"
-              },
-              {
-                "type": "STRING",
-                "value": ":"
-              }
-            ]
-          }
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "access_specifier"
+            },
+            {
+              "type": "STRING",
+              "value": ":"
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -44460,7 +44456,7 @@
     },
     "reference_field_declarator": {
       "type": "PREC_DYNAMIC",
-      "value": 1,
+      "value": 2,
       "content": {
         "type": "PREC_RIGHT",
         "value": 0,

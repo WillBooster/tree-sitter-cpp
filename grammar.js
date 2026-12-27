@@ -40,6 +40,9 @@ const PREC = Object.assign(C.PREC, {
   POINTER_ARGUMENT_INITIALIZATION: -100,
   // Loses to any reading without such a parameter, the last-resort pointer initialization included.
   EXPRESSION_KEYWORD_PARAMETER: -1000,
+  // Outweigh the call in `T&& t(U());` ([stmt.ambig]). Fields and locals must tie, or each
+  // reference-returning member shifts the enclosing macro class toward a function body.
+  REFERENCE_DECLARATOR: 2,
   STRUCTURED_BINDING: -1,
   THREE_WAY: C.PREC.RELATIONAL + 1,
 });
@@ -2355,8 +2358,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($.abstract_qualified_pointer_declarator, $.qualified_identifier)
         ),
 
-      // Outweighs the call in the parameter of `T&& t(U());`, which is a declaration as `T&& t(x);` is ([stmt.ambig]).
-      reference_declarator: ($) => prec.dynamic(2, prec.right(withReferenceDeclarator($, $._declarator))),
+      reference_declarator: ($) =>
+        prec.dynamic(PREC.REFERENCE_DECLARATOR, prec.right(withReferenceDeclarator($, $._declarator))),
       // Rules of their own, because each declarator that spelled out its head would have its own copy of the parser states.
       _pointer_head: ($) =>
         seq(
@@ -2390,7 +2393,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         pointerToMember($, $.qualified_pointer_type_declarator, alias($.pointer_type_declarator, $.pointer_declarator)),
       abstract_qualified_pointer_declarator: ($) =>
         pointerToMember($, $.abstract_qualified_pointer_declarator, $.abstract_pointer_declarator),
-      reference_field_declarator: ($) => prec.dynamic(1, prec.right(withReferenceDeclarator($, $._field_declarator))),
+      reference_field_declarator: ($) =>
+        prec.dynamic(PREC.REFERENCE_DECLARATOR, prec.right(withReferenceDeclarator($, $._field_declarator))),
       reference_type_declarator: ($) => prec.dynamic(1, prec.right(withReferenceDeclarator($, $._type_declarator))),
 
       abstract_reference_declarator: ($) => prec.right(withReferenceDeclarator($, optional($._abstract_declarator))),
@@ -4134,9 +4138,7 @@ function cppClassMembers($) {
     alias($.operator_cast_definition, $.function_definition),
     alias($.operator_cast_declaration, $.declaration),
     $.friend_declaration,
-    // A label in a function body competes with the access specifier of a macro-annotated class.
-    // Outweigh the accumulated precedence of declarations in long member lists without disabling label recovery.
-    prec.dynamic(1000, seq($.access_specifier, ':')),
+    seq($.access_specifier, ':'),
     $.class_member_label,
     $.alias_declaration,
     $.using_declaration,
