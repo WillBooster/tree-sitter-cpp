@@ -4407,6 +4407,7 @@ template<class T>
 void SAFE trace() noexcept {}
 static MARK(cpu, gpu) const wchar_t *load() { return nullptr; }
 struct Device {
+  constexpr Device(int n) SAFE : size(n) {}
   static MARK(cpu, gpu) decltype(auto) read() { return 1; }
 };
 
@@ -4454,6 +4455,22 @@ struct Device {
   (struct_specifier
     name: (type_identifier)
     body: (field_declaration_list
+      (function_definition
+        (storage_class_specifier)
+        declarator: (function_declarator
+          declarator: (identifier)
+          parameters: (parameter_list
+            (parameter_declaration
+              type: (primitive_type)
+              declarator: (identifier)))
+          (macro_specifier
+            name: (identifier)))
+        (field_initializer_list
+          (field_initializer
+            (field_identifier)
+            (argument_list
+              (identifier))))
+        body: (compound_statement))
       (function_definition
         (storage_class_specifier)
         (attribute_specifier
