@@ -14,6 +14,19 @@ typedef struct {
 
 typedef enum { RETURN_MACRO_NONE, RETURN_MACRO_ATTRIBUTE, RETURN_MACRO_TYPE } ReturnMacro;
 
+static bool might_start_declarator_macro(TSLexer *lexer) {
+    if ((uint32_t)(lexer->lookahead - 'a') >= 26) return true;
+    uint32_t count, size;
+    const unsigned char *units = lexer->peek_units(lexer, &count, &size);
+    if (size != 1) return true;
+    uint32_t i = 0;
+    while (i < count && ascii_identifier_unit(units[i], true)) i++;
+    while (i < count && peek_ascii_space(units[i])) i++;
+    if (i == count) return true;
+    unsigned char next = units[i];
+    return next >= 0x80 || next == '(' || next == '/' || next == '\\' || next == '#';
+}
+
 static ReturnMacro classify_return_macro(TSLexer *lexer, const PragmaTrivia *trivia, bool member) {
     static const char *const cpp_types[] = {"auto", "wchar_t"};
     bool newline = false;
