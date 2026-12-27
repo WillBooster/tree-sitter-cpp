@@ -63590,6 +63590,18 @@
       {
         "type": "STRING",
         "value": "else"
+      },
+      {
+        "type": "STRING",
+        "value": "public"
+      },
+      {
+        "type": "STRING",
+        "value": "protected"
+      },
+      {
+        "type": "STRING",
+        "value": "private"
       }
     ],
     "macro_name": [],

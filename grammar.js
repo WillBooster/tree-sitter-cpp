@@ -544,9 +544,17 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     // except as the name of a macro, as in `#define bool int` and `#if defined(int)`.
     reserved: {
       global: ($) => reservedBuiltinTypes($),
-      // A catch after a directive can otherwise start a macro-marked function outside the try, and an else that follows
-      // nothing would be a macro marking the block after it.
-      marker: ($) => [$._typedef_primitive_type, $._non_pack_builtin_type, 'catch', 'else'],
+      // Statement labels share a lexer state with declaration markers. Reading an access specifier
+      // as a label lets a macro-annotated class body parse as a function body.
+      marker: ($) => [
+        $._typedef_primitive_type,
+        $._non_pack_builtin_type,
+        'catch',
+        'else',
+        'public',
+        'protected',
+        'private',
+      ],
       macro_name: () => [],
       declarator_operand: ($) => [...reservedBuiltinTypes($), $.this, ...expressionOnlyKeywords($)],
     },
