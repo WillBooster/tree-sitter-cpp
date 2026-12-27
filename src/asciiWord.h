@@ -22,6 +22,7 @@ static bool ascii_word_is(const AsciiWord *word, const char *text);
 static bool macro_follower_word(const AsciiWord *word);
 static bool signature_suffix_word(const AsciiWord *word);
 static bool annotation_follower_rejected(const char *word);
+static bool annotation_keyword(const AsciiWord *word);
 static bool last_component_is_declaration_marker(const char *component, size_t length, bool previous);
 
 static bool macro_follower_word(const AsciiWord *word) {
@@ -77,16 +78,17 @@ static bool scan_ascii_word(TSLexer *lexer, AsciiWord *word) {
 }
 
 static bool can_name_annotation_call(const AsciiWord *word) {
-    if (!word->lower || (word->start[0] >= 'A' && word->start[0] <= 'Z')) return false;
-    if (word->length >= sizeof(word->start)) return true;
-    return !signature_suffix_word(word) && !function_macro_keyword(word->start) &&
-        !annotation_follower_rejected(word->start) && !ascii_word_is(word, "decltype") && !ascii_word_is(word, "explicit");
+    return word->lower && !(word->start[0] >= 'A' && word->start[0] <= 'Z') && !annotation_keyword(word);
 }
 
 static bool use_lowercase_macro_scan(const AsciiWord *word, bool attribute) {
-    if (!word->lower) return false;
-    if (!attribute) return true;
-    return word->upper ? ascii_word_is(word, pragma_word) : !can_name_annotation_call(word);
+    return word->lower && (!attribute || annotation_keyword(word));
+}
+
+static bool annotation_keyword(const AsciiWord *word) {
+    if (word->length >= sizeof(word->start)) return false;
+    return signature_suffix_word(word) || function_macro_keyword(word->start) ||
+        annotation_follower_rejected(word->start) || ascii_word_is(word, "decltype") || ascii_word_is(word, "explicit");
 }
 
 static bool annotation_follower_rejected(const char *word) {
