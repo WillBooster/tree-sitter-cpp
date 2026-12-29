@@ -769,7 +769,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // a name that is no statement or non-object declaration keyword, and a call alone on its line stays a statement
       // (`_macro_call_end`).
       _annotated_declaration: ($) => seq(leadingCallAnnotation($), cppDeclaration($)),
-      _annotated_function_definition: ($) => seq(leadingCallAnnotation($), functionDefinition($)),
+      _annotated_function_definition: ($) =>
+        seq(leadingCallAnnotation($), choice(functionDefinition($), $._constructor_or_destructor_definition)),
 
       _macro_block_statement: ($) =>
         seq(
