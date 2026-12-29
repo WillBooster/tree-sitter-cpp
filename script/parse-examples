@@ -89,10 +89,10 @@ cd "$(dirname "$0")/.."
 # than the sources, so another checkout's parser could be checked instead of this one.
 export TREE_SITTER_LIBDIR="$PWD/.tmp/tree-sitter-lib"
 
-# testCommand starts a detached session. Only a session leader (ps status "s") can cancel
-# the whole checkout group without also signalling a shell or a downstream pipeline stage.
+# testCommand spawns this script directly in its own session. An ordinary shell job can
+# share its process group with a logger, so only that caller opts into group cancellation.
 parallel=false
-if [[ $(ps -o stat= -p "$$") == *s* ]]; then
+if [[ $check == true && ${2-} == --private-process-group && $(ps -o stat= -p "$$") == *s* ]]; then
   parallel=true
   trap 'stopCheckouts 130' INT
   trap 'stopCheckouts 143' TERM
