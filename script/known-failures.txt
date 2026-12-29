@@ -27,7 +27,6 @@ examples/godot/thirdparty/tinyexr/tinyexr.h
 examples/jdk17u/src/hotspot/share/services/virtualMemoryTracker.cpp
 examples/json/include/nlohmann/detail/exceptions.hpp
 examples/json/include/nlohmann/detail/input/input_adapters.hpp
-examples/json/include/nlohmann/detail/json_pointer.hpp
 examples/json/include/nlohmann/json.hpp
 examples/json/single_include/nlohmann/json.hpp
 examples/json/tests/abi/include/nlohmann/json_v3_10_5.hpp

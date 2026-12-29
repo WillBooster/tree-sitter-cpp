@@ -1269,3 +1269,46 @@ struct STORAGE_API Cache {
           (function_declarator
             declarator: (field_identifier)
             parameters: (parameter_list)))))))
+
+================================================================================
+Dotted versions in macro arguments beside calls and numeric literals
+================================================================================
+
+RETIRED(1.8.4, replacement())
+int legacy();
+
+void record() {
+  publish(2.4, 5.3.2, 7.1_km);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (expression_statement
+    (call_expression
+      function: (identifier)
+      arguments: (argument_list
+        (macro_argument_tokens)
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list)))))
+  (declaration
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list)))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (number_literal)
+            (macro_argument_tokens)
+            (user_defined_literal
+              (number_literal)
+              (literal_suffix))))))))
