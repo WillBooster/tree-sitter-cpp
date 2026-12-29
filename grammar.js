@@ -4137,6 +4137,7 @@ function callArguments($, extra) {
     $.parameter_pack_expansion,
     alias($._macro_prefixed_string, $.concatenated_string),
     $.compound_statement,
+    alias(/[0-9]+\.[0-9]+(\.[0-9]+)+/, sym('macro_argument_tokens')),
     $.operator_argument,
     prec.dynamic(PREC.MACRO_TYPE_ARGUMENT, $.primitive_type),
     ...(extra

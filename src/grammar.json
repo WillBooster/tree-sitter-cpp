@@ -36947,6 +36947,15 @@
                       "name": "compound_statement"
                     },
                     {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[0-9]+\\.[0-9]+(\\.[0-9]+)+"
+                      },
+                      "named": true,
+                      "value": "macro_argument_tokens"
+                    },
+                    {
                       "type": "SYMBOL",
                       "name": "operator_argument"
                     },
@@ -37090,6 +37099,15 @@
                             {
                               "type": "SYMBOL",
                               "name": "compound_statement"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "PATTERN",
+                                "value": "[0-9]+\\.[0-9]+(\\.[0-9]+)+"
+                              },
+                              "named": true,
+                              "value": "macro_argument_tokens"
                             },
                             {
                               "type": "SYMBOL",
@@ -37255,6 +37273,15 @@
                                       {
                                         "type": "SYMBOL",
                                         "name": "compound_statement"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "PATTERN",
+                                          "value": "[0-9]+\\.[0-9]+(\\.[0-9]+)+"
+                                        },
+                                        "named": true,
+                                        "value": "macro_argument_tokens"
                                       },
                                       {
                                         "type": "SYMBOL",
@@ -37432,6 +37459,15 @@
                                           {
                                             "type": "SYMBOL",
                                             "name": "compound_statement"
+                                          },
+                                          {
+                                            "type": "ALIAS",
+                                            "content": {
+                                              "type": "PATTERN",
+                                              "value": "[0-9]+\\.[0-9]+(\\.[0-9]+)+"
+                                            },
+                                            "named": true,
+                                            "value": "macro_argument_tokens"
                                           },
                                           {
                                             "type": "SYMBOL",
@@ -59708,6 +59744,15 @@
               "name": "compound_statement"
             },
             {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": "[0-9]+\\.[0-9]+(\\.[0-9]+)+"
+              },
+              "named": true,
+              "value": "macro_argument_tokens"
+            },
+            {
               "type": "SYMBOL",
               "name": "operator_argument"
             },
@@ -59845,6 +59890,15 @@
                     {
                       "type": "SYMBOL",
                       "name": "compound_statement"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "PATTERN",
+                        "value": "[0-9]+\\.[0-9]+(\\.[0-9]+)+"
+                      },
+                      "named": true,
+                      "value": "macro_argument_tokens"
                     },
                     {
                       "type": "SYMBOL",
@@ -60004,6 +60058,15 @@
                               {
                                 "type": "SYMBOL",
                                 "name": "compound_statement"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "PATTERN",
+                                  "value": "[0-9]+\\.[0-9]+(\\.[0-9]+)+"
+                                },
+                                "named": true,
+                                "value": "macro_argument_tokens"
                               },
                               {
                                 "type": "SYMBOL",
@@ -60175,6 +60238,15 @@
                                   {
                                     "type": "SYMBOL",
                                     "name": "compound_statement"
+                                  },
+                                  {
+                                    "type": "ALIAS",
+                                    "content": {
+                                      "type": "PATTERN",
+                                      "value": "[0-9]+\\.[0-9]+(\\.[0-9]+)+"
+                                    },
+                                    "named": true,
+                                    "value": "macro_argument_tokens"
                                   },
                                   {
                                     "type": "SYMBOL",
