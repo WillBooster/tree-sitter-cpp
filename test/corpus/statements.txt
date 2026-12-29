@@ -1960,6 +1960,10 @@ void choose() {
 #else
   } else if constexpr (d) {
 #endif
+    run();
+#ifdef E
+  } else if constexpr (e) {
+#endif
     return;
   } else {
     return;
@@ -2001,6 +2005,18 @@ void choose() {
                   condition: (condition_clause
                     value: (identifier))
                   consequence: (compound_statement))))))
+        (compound_statement
+          (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (argument_list))))
+        (preproc_ifdef
+          name: (identifier)
+          (else_clause
+            (if_statement
+              condition: (condition_clause
+                value: (identifier))
+              consequence: (compound_statement))))
         (compound_statement
           (return_statement))
         alternative: (else_clause
