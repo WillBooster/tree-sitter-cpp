@@ -298,7 +298,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.compound_statement, $._open_compound_statement],
       [sym('pack_index_specifier'), sym('pack_index_expression')],
       [sym('_if_conditional_alternatives')],
-      [sym('_single_statement'), sym('_braced_else_clause')],
       [sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('template_type'), sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('_logical_or_expression'), sym('parenthesized_qualified_identifier')],
@@ -860,7 +859,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       // Prefer an enclosing if's alternative over a clause whose if is in a separate directive group.
       _block_conditional_item: ($) =>
-        choice(conditionalScopeItems('_in_block', $._block_item), prec(-1, $.else_clause)),
+        choice(conditionalScopeItems('_in_block', $._block_item), prec(-1, seq($.else_clause, repeat($._block_item)))),
       _field_conditional_item: ($) =>
         conditionalScopeItems('_in_field_declaration_list', $._field_declaration_list_item),
       ...preprocIf('', () => sym('_namespace_conditional_item'), 0, false),
@@ -2798,27 +2797,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       _condition_end: ($) => seq(field('value', $.expression), ')'),
       ...singleItemConditionals('else_header', openElseHeader, () => choice(openElseHeader(), sym('preproc_call'))),
-      // A lone `else` clause can also be a lower-precedence _block_conditional_item. In the first nonempty
-      // branch, only a braced `else` may precede arbitrary block items. Otherwise recovery at an unbalanced
-      // `} else if (b) {` inside an #ifdef can merge the functions that follow.
       ...singleItemConditionals(
         'if_alternative',
-        () =>
-          choice(
-            seq(
-              ifBranchAlternative(),
-              repeat(
-                choice(
-                  sym('expression_statement'),
-                  sym('declaration'),
-                  sym('return_statement'),
-                  sym('break_statement'),
-                  sym('continue_statement')
-                )
-              )
-            ),
-            seq(alias(sym('_braced_else_clause'), sym('else_clause')), repeat1(sym('_block_item')))
-          ),
+        () => seq(ifBranchAlternative(), repeat(sym('_block_item'))),
         () => seq(optional(ifBranchAlternative()), repeat(sym('_block_item'))),
         true
       ),

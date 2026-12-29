@@ -62,6 +62,7 @@ clone fmt https://github.com/fmtlib/fmt 5da4e9a3fb15626ba92969199061e0169ebc8a00
 clone json https://github.com/nlohmann/json 373005f7accebb2eff11d2837c468094e3116b38 # MIT
 clone leveldb https://github.com/google/leveldb 7ee830d02b623e8ffe0b95d59a74db1e58da04c5 # BSD-3-Clause
 clone abseil-flags https://github.com/abseil/abseil-cpp c8713eceb8a95713b52c067c735ef4dd8cdba460 /absl/flags/internal/usage.cc /absl/flags/internal/flag.cc # Apache-2.0
+clone ardupilot https://github.com/ArduPilot/ardupilot c48f309951ac40de8e596585094d78eda64bd524 /Tools/AP_Bootloader/AP_Bootloader.cpp # GPL-3.0-or-later
 clone openblas-gemm https://github.com/OpenMathLib/OpenBLAS 993fad6aebbce34a97d3f8c34d6d79d35b64cc48 /kernel/generic/gemm_small_matrix_kernel_nn.c /kernel/arm64/dgemm_small_kernel_nn_sve.c # BSD-3-Clause
 clone arrayfire https://github.com/arrayfire/arrayfire b11d7007980bee208f8e1c89dfbd9131790110f8 /src/backend/common/ModuleInterface.hpp # BSD-3-Clause
 # A Qt application. Its Objective-C++ headers are left out.

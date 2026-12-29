@@ -2115,6 +2115,8 @@ void draw() {
   else {
     wait();
   }
+  if (done)
+    return;
 #endif
   flush();
 }
@@ -2155,7 +2157,11 @@ void draw() {
             (expression_statement
               (call_expression
                 (identifier)
-                (argument_list))))))
+                (argument_list)))))
+        (if_statement
+          (condition_clause
+            (identifier))
+          (return_statement)))
       (expression_statement
         (call_expression
           (identifier)
