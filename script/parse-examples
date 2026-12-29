@@ -6,8 +6,13 @@
 set -euo pipefail
 
 check=false
+parallel=false
 if [[ ${1-} == --check ]]; then
   check=true
+  # Only testCommand owns the whole process group and cancels all downloads on timeout or interruption.
+  if [[ ${2-} == --private-process-group ]]; then
+    parallel=true
+  fi
 fi
 
 # Each example repository is pinned to a commit so that the list of failures changes only with the grammar.
@@ -75,29 +80,12 @@ prepareCheckout() {
   git -C "$dir" clean -q -ffdx
 }
 
-stopCheckouts() {
-  trap '' INT TERM HUP
-  kill -TERM -- "-$$"
-  wait
-  exit "$1"
-}
-
 checkouts=()
 pids=()
 cd "$(dirname "$0")/.."
 # The CLI caches compiled parsers by language name in a directory shared by every checkout and reuses one that is newer
 # than the sources, so another checkout's parser could be checked instead of this one.
 export TREE_SITTER_LIBDIR="$PWD/.tmp/tree-sitter-lib"
-
-# testCommand spawns this script directly in its own session. An ordinary shell job can
-# share its process group with a logger, so only that caller opts into group cancellation.
-parallel=false
-if [[ $check == true && ${2-} == --private-process-group && $(ps -o stat= -p "$$") == *s* ]]; then
-  parallel=true
-  trap 'stopCheckouts 130' INT
-  trap 'stopCheckouts 143' TERM
-  trap 'stopCheckouts 129' HUP
-fi
 
 clone fmt https://github.com/fmtlib/fmt 5da4e9a3fb15626ba92969199061e0169ebc8a00 # MIT
 clone json https://github.com/nlohmann/json 373005f7accebb2eff11d2837c468094e3116b38 # MIT
@@ -226,7 +214,6 @@ clone cccl https://github.com/NVIDIA/cccl c84e972e8d26758ef9917739a9d4ed78f5ac19
 
 if [[ $parallel == true ]]; then
   waitForCheckouts
-  trap - INT TERM HUP
 fi
 
 files=$(mktemp)
