@@ -93,9 +93,9 @@ cd "$(dirname "$0")/.."
 # than the sources, so another checkout's parser could be checked instead of this one.
 export TREE_SITTER_LIBDIR="$PWD/.tmp/tree-sitter-lib"
 
-# Keep every Git child in the test runner's detached process group so its timeout still reaches them.
-# In a shared session, give each checkout its own group so cancellation cannot signal the caller.
-if [[ $(ps -o stat= -p "$$") != *s* ]]; then
+# Keep workers in our foreground job for terminal suspension and in the test runner's group for timeouts.
+# Isolate workers only when a caller owns the group, so cancelling downloads cannot signal that caller.
+if [[ $(ps -o pgid= -p "$$") -ne $$ ]]; then
   set -m
 fi
 trap 'stopCheckouts 130' INT
