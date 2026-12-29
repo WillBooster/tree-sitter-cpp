@@ -81,17 +81,24 @@ clone sortedmap https://github.com/llllllllll/sortedmap e60d56baa3a6380c36d74f57
 clone gcc-containers https://github.com/gcc-mirror/gcc 78d4ac73dd391005b895a6148cd9831e28e1208b /libstdc++-v3/include/bits/stl_pair.h /libstdc++-v3/include/bits/stl_bvector.h /libstdc++-v3/include/debug/map.h /libstdc++-v3/include/bits/allocator.h /libstdc++-v3/include/bits/ios_base.h /libstdc++-v3/include/bits/istream.tcc /libstdc++-v3/include/bits/random.tcc /libstdc++-v3/include/bits/unique_ptr.h /libstdc++-v3/include/debug/safe_iterator.h /libstdc++-v3/include/ext/sso_string_base.h /libstdc++-v3/include/tr1/shared_ptr.h # GPL-3.0-or-later WITH GCC-exception-3.1
 clone doctest https://github.com/doctest/doctest 1da23a3e8119ec5cce4f9388e91b065e20bf06f5 /doctest/doctest.h # MIT
 # A compiler runtime library with target-specific declarations.
-clone gcc https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/eh_personality.cc # GPL-3.0-or-later WITH GCC-exception-3.1
+# libsupc++ uses GPL-3.0-or-later WITH GCC-exception-3.1 and gcc/mem-stats.h uses GPL-3.0-or-later.
+clone gcc https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f \
+  /libstdc++-v3/libsupc++/eh_personality.cc \
+  /libstdc++-v3/libsupc++/new \
+  /gcc/mem-stats.h
 clone llvm-debug-statements https://github.com/llvm/llvm-project 751af27684094d3c5a88b8b335296d515c2d9297 /llvm/include/llvm/Analysis/BlockFrequencyInfoImpl.h /llvm/lib/CodeGen/GlobalISel/LoadStoreOpt.cpp /llvm/lib/MC/MCParser/AsmParser.cpp /llvm/lib/Target/AArch64/AArch64RedundantCopyElimination.cpp /llvm/lib/Target/Hexagon/HexagonGlobalSchedulerV2.cpp /llvm/lib/Transforms/Utils/SCCPSolver.cpp # Apache-2.0 WITH LLVM-exception
 clone qtbase-emit https://github.com/qt/qtbase 466c39658ace54a0b1787e4fc78406cb72212efa /src/gui/kernel/qaction.cpp # LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
-clone aliceo2 https://github.com/AliceO2Group/AliceO2 6d5fac0a964667a84bde8adcaf49ae49d1317c41 /Common/MathUtils/include/MathUtils/detail/IntervalXY.h # GPL-3.0
-clone aliceo2-gpu https://github.com/AliceO2Group/AliceO2 6d5fac0a964667a84bde8adcaf49ae49d1317c41 /Detectors/ITSMFT/ITS/tracking/GPU/ITStrackingGPU/DeviceSpan.h /GPU/GPUDataTypes/GPUTRDInterfaceO2Track.h /GPU/TRDTracking/GPUTRDInterfaces.h # GPL-3.0
+clone aliceo2 https://github.com/AliceO2Group/AliceO2 6d5fac0a964667a84bde8adcaf49ae49d1317c41 \
+  /Common/MathUtils/include/MathUtils/detail/IntervalXY.h \
+  /Detectors/ITSMFT/ITS/tracking/GPU/ITStrackingGPU/DeviceSpan.h \
+  /GPU/GPUDataTypes/GPUTRDInterfaceO2Track.h \
+  /GPU/TRDTracking/GPUTRDInterfaces.h # GPL-3.0
 clone clickhouse https://github.com/ClickHouse/ClickHouse 9186d8009b1f21aa76816629938585610560edd8 /src/Backups/BackupCoordinationStageSync.cpp /src/Common/AsynchronousMetrics.cpp /src/Storages/MergeTree/MergeTreeBackgroundExecutor.cpp # Apache-2.0
 # CUDA lambdas with execution space annotations.
-clone cugraph https://github.com/rapidsai/cugraph d8df1030ad2d2034a880e27ee40f088ed0933bd2 /cpp/src/components/strongly_connected_components_impl.cuh # Apache-2.0 AND BSD-3-Clause
-clone cugraph-cycles https://github.com/rapidsai/cugraph d8df1030ad2d2034a880e27ee40f088ed0933bd2 /cpp/src/components/simple_cycles_impl.cuh # Apache-2.0
-clone gcc-new https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /libstdc++-v3/libsupc++/new # GPL-3.0-or-later WITH GCC-exception-3.1
-clone gcc-mem-stats https://github.com/gcc-mirror/gcc 5115c7e447fc07457443df874bf57840e8316d5f /gcc/mem-stats.h # GPL-3.0-or-later
+# Both files use Apache-2.0. strongly_connected_components_impl.cuh also uses BSD-3-Clause.
+clone cugraph https://github.com/rapidsai/cugraph d8df1030ad2d2034a880e27ee40f088ed0933bd2 \
+  /cpp/src/components/strongly_connected_components_impl.cuh \
+  /cpp/src/components/simple_cycles_impl.cuh
 # A C library header that is also compiled as C++.
 clone redis-xxhash https://github.com/redis/redis a69622cf98a9dc4a18629b7603360e4e1cab0ed8 /deps/xxhash/xxhash.h # BSD-2-Clause
 clone fluent-bit https://github.com/fluent/fluent-bit 11b1abf9ce8eb925d648fd9f78ab688f18750592 /lib/mpack-amalgamation-1.1.1/src/mpack/mpack.h # MIT
@@ -181,7 +188,7 @@ output=$(mktemp)
 failures=$(mktemp)
 trap 'rm -f "$files" "$output" "$failures"' EXIT
 
-find "${checkouts[@]}" -type f \( -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.hh' -o -name '*.hpp' -o -name '*.hxx' -o -name '*.h' -o -name '*.cuh' -o -name '*.inl' -o -name '*.tcc' -o -path 'examples/gcc-new/*/new' -o -path 'examples/openblas-gemm/*.c' \) -print | LC_ALL=C sort > "$files"
+find "${checkouts[@]}" -type f \( -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' -o -name '*.hh' -o -name '*.hpp' -o -name '*.hxx' -o -name '*.h' -o -name '*.cuh' -o -name '*.inl' -o -name '*.tcc' -o -path 'examples/gcc/libstdc++-v3/libsupc++/new' -o -path 'examples/openblas-gemm/*.c' \) -print | LC_ALL=C sort > "$files"
 
 # The CLI exits non-zero whenever a file fails, so the output decides success. `--time` makes it print
 # a line for each file, including files that exceed `--timeout`, which bounds a runaway parse. The slowest example
