@@ -115,12 +115,13 @@ function expectLinearParseTime(small: string, large: string, hasError: boolean, 
   const measure = (source: string, iterations = 1): number => parseCpuTime(source, hasError, iterations, visit);
   measure(large);
   measure(large);
+  // Take a large sample before the short batches so a CPU slowdown during them cannot penalize only the large input.
+  let largeFastest = measure(large);
   // Batch short parses for Linux timer resolution. A faster short sample tightens the growth bound, so finish all five.
   const smallFastest = Math.min(...Array.from({ length: 5 }, () => measure(small, 10)));
   const largeBytes = Buffer.byteLength(large);
   // Tenfold inputs normally take 10–13 times as long. The per-byte limit also catches a uniform slowdown.
   const limitMicros = Math.min(smallFastest * 18, largeBytes * 25);
-  let largeFastest = measure(large);
   for (let run = 1; run < 5 && largeFastest >= limitMicros; run++) {
     largeFastest = Math.min(largeFastest, measure(large));
   }
