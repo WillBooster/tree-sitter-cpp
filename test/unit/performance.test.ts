@@ -9,14 +9,6 @@ await Parser.init();
 const parser = new Parser();
 parser.setLanguage(await loadCurrentWasmBuild());
 
-// Consumers parse files being edited, so recovering from many errors must stay linear: ten times the lines take about
-// ten times as long, against a hundred times for quadratic recovery. The ratio catches a cost that grows faster than
-// the input even on a slow CI runner; it would pass a uniformly slower parser, so a throughput bound also limits
-// CPU time to 25 microseconds per input byte: two seconds for the original 80 KB control.
-// The parses are timed in the CPU time of their thread: wall-clock time is inflated unevenly by the test files running alongside, and the process's
-// CPU time also counts the engine's background threads, which compile the Wasm build and collect garbage during the
-// parses. 2,000 and 20,000 lines measured after warm-up parses and in alternation, each keeping its fastest run, give
-// 10 to 13 locally; 18 leaves a margin over that and fails for growth faster than about n^1.25.
 test('recovers from an error on each line in linear time', { timeout: 60_000 }, () => {
   expectLinearParseTime('$ a\n'.repeat(2000), '$ a\n'.repeat(20_000), true);
 });
@@ -123,17 +115,17 @@ function expectLinearParseTime(small: string, large: string, hasError: boolean, 
   const measure = (source: string, iterations = 1): number => parseCpuTime(source, hasError, iterations, visit);
   measure(large);
   measure(large);
-  let smallFastest = Infinity;
-  let largeFastest = Infinity;
-  for (let run = 0; run < 5; run++) {
-    // Batch the short parses so Linux CPU timer granularity does not distort their average.
-    smallFastest = Math.min(smallFastest, measure(small, 10));
+  // Batch short parses for Linux timer resolution. A faster short sample tightens the growth bound, so finish all five.
+  const smallFastest = Math.min(...Array.from({ length: 5 }, () => measure(small, 10)));
+  const largeBytes = Buffer.byteLength(large);
+  // Tenfold inputs normally take 10–13 times as long. The per-byte limit also catches a uniform slowdown.
+  const limitMicros = Math.min(smallFastest * 18, largeBytes * 25);
+  let largeFastest = measure(large);
+  for (let run = 1; run < 5 && largeFastest >= limitMicros; run++) {
     largeFastest = Math.min(largeFastest, measure(large));
   }
-  const largeBytes = Buffer.byteLength(large);
   const timings = `small=${smallFastest}us large=${largeFastest}us, bytes=${Buffer.byteLength(small)}/${largeBytes}`;
-  expect(largeFastest / smallFastest, timings).toBeLessThan(18);
-  expect(largeFastest, timings).toBeLessThan(largeBytes * 25);
+  expect(largeFastest, timings).toBeLessThan(limitMicros);
 }
 
 function parseCpuTime(
@@ -143,6 +135,7 @@ function parseCpuTime(
   visit?: (tree: Tree) => void
 ): number {
   const trees: Tree[] = [];
+  // Exclude concurrent test workers and background Wasm compilation from the timings.
   const start = process.threadCpuUsage();
   for (let i = 0; i < iterations; i++) {
     const tree = parser.parse(source);
