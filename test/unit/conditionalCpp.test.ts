@@ -11,6 +11,58 @@ const language = await loadCurrentWasmBuild();
 const fixture = (name: string): string =>
   fs.readFileSync(new URL(`../fixtures/conditionalCpp/${name}`, import.meta.url), 'utf8');
 
+test('keeps function boundaries when directives split a call or close an if body', () => {
+  const parser = new Parser().setLanguage(language);
+  try {
+    for (const body of [
+      `if (ready) {
+  start();
+#ifdef DETAIL
+  log();
+} else {}
+#else
+} else return;
+#endif
+use();
+#ifdef DETAIL
+if (done) { finish(); }
+#endif`,
+      `if (ready) {
+#ifdef DETAIL
+  log();
+} else {
+  start();
+#endif
+}
+use();`,
+      `if (ready) {
+  if (active) {
+#if A
+    value = first(
+#else
+    value = second(
+#endif
+      a ? b : c);
+  }
+}
+Item result = read();`,
+    ]) {
+      const first = `void load() {\n${body}\n}`;
+      const next = 'void next() { run(); }';
+      const tree = parser.parse(`${first}\n\n${next}`)!;
+      try {
+        expect(
+          tree.rootNode.children.filter((node) => node.type === 'function_definition').map((node) => node.text)
+        ).toEqual([first, next]);
+      } finally {
+        tree.delete();
+      }
+    }
+  } finally {
+    parser.delete();
+  }
+});
+
 test('keeps the opening brace of an empty if block before a conditional else', () => {
   const parser = new Parser().setLanguage(language);
   const source = 'void f() { if (a) {\n#ifdef B\n} else if (b) { run();\n#endif\n} }';

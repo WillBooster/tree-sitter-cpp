@@ -38,6 +38,7 @@ examples/json/tests/thirdparty/doctest/doctest.h
 examples/llvm/llvm/include/llvm/ADT/ArrayRef.h
 examples/llvm/llvm/lib/Support/ErrorHandling.cpp
 examples/llvm/llvm/lib/Support/raw_socket_stream.cpp
+examples/mariadb-buffer/storage/innobase/buf/buf0buf.cc
 examples/mariadb-innobase/storage/innobase/handler/handler0alter.cc
 examples/mariadb/sql/sql_prepare.cc
 examples/mariadb/storage/innobase/include/btr0sea.h
@@ -56,14 +57,14 @@ examples/obs-studio/frontend/utility/platform.hpp
 examples/onetbb/test/common/doctest.h
 examples/prompp/pp/series_data/metrics.h
 examples/pysubnettree/SubnetTree_wrap.cc
+examples/qtbase-text/src/widgets/widgets/qwidgettextcontrol.cpp
 examples/qtbase/qmake/main.cpp
 examples/qtbase/src/corelib/global/qrandom.cpp
 examples/qtbase/src/plugins/styles/modernwindows/qwindowsvistastyle.cpp
-examples/qtbase/util/accessibilityinspector/main.cpp
 examples/rapidyaml/src/c4/yml/tree.hpp
 examples/redis-xxhash/deps/xxhash/xxhash.h
-examples/rocm/projects/composablekernel/library/include/ck/library/tensor_operation_instance/gpu/avg_pool3d_bwd.hpp
 examples/rocm/projects/miopen/test/gtest/dropout.cpp
+examples/scummvm/engines/sci/resource/resource.cpp
 examples/sharplang/src/SharpLang.Runtime/coreclr/classlibnative/float/floatnative.cpp
 examples/stdexec/include/stdexec/__detail/__any.hpp
 examples/stdexec/include/stdexec/__detail/__as_awaitable.hpp
@@ -83,6 +84,7 @@ examples/stdexec/include/stdexec/__detail/__sync_wait.hpp
 examples/stdexec/include/stdexec/__detail/__tuple.hpp
 examples/stdexec/include/stdexec/__detail/__typeinfo.hpp
 examples/stdexec/include/stdexec/coroutine.hpp
+examples/tasmota-ir/lib/lib_basic/IRremoteESP8266/IRremoteESP8266/src/IRrecv.cpp
 examples/uwvm2/src/uwvm2/runtime/compiler/uwvm_int/optable/call.h
 examples/v8-utils/src/utils/utils.h
 examples/v8/src/builtins/builtins-array.cc
@@ -90,4 +92,6 @@ examples/v8/src/codegen/riscv/assembler-riscv.cc
 examples/v8/src/compiler/backend/riscv/code-generator-riscv.cc
 examples/vtk/IO/IOSS/vtkIOSSReaderInternal.cxx
 examples/wil/include/wil/resource.h
+examples/wxwidgets/src/msw/window.cpp
+examples/wxwidgets/src/propgrid/editors.cpp
 examples/xnu/libkern/c++/OSSymbol.cpp

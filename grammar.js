@@ -298,7 +298,6 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [$.compound_statement, $._open_compound_statement],
       [sym('pack_index_specifier'), sym('pack_index_expression')],
       [sym('_if_conditional_alternatives')],
-      [sym('_single_statement'), sym('_braced_else_clause')],
       [sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('template_type'), sym('template_method'), sym('sizeof_operand_field_expression')],
       [sym('_logical_or_expression'), sym('parenthesized_qualified_identifier')],
@@ -669,13 +668,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(
             $._block_statement_item,
             ...conditionalForms('block'),
+            $._guarded_if_alternative,
             $._shared_block,
             alias($._split_if_statement, $.if_statement)
           ),
-          // Follows a statement whose `if` stands in a conditional group, or a macro that expands to an `if`. It cannot
-          // start a branch, where recovery that drops the `}` of `} else` would keep the closed block open.
+          // The `if` can be inside a preceding conditional group or macro.
           optional($.else_clause)
         ),
+      // Prefer an enclosing if's alternative both at a nested directive and when both readings reach the end.
+      _guarded_if_alternative: () => prec.dynamic(-1, prec(-1, choice(...conditionalForms('if_alternative')))),
       // Each branch of a conditional group opens a block, whose shared statements and `}` follow the group. A group that
       // closes the block stands outside it, as do the statements after the `}` in its branches.
       _shared_block: ($) =>
@@ -2797,38 +2798,16 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       _condition_end: ($) => seq(field('value', $.expression), ')'),
       ...singleItemConditionals('else_header', openElseHeader, () => choice(openElseHeader(), sym('preproc_call'))),
-      // The first branch that is not empty opens with an `else`, possibly inside a nested conditional (`#if A` `#if B` `else if (b) {}`
-      // `#endif` `#endif`), which tells it from a following conditional of block items, and may continue with simple
-      // statements, or after a braced `else` with any block items; a later branch may omit the `else` and hold any
-      // block items. Compound statements or directives after any other `else` of the first branch would let error
-      // recovery in branches with unbalanced braces (`#ifdef X` `} else if (b) {`) merge the functions that follow
-      // into one.
       ...singleItemConditionals(
         'if_alternative',
-        () =>
-          choice(
-            seq(
-              ifBranchAlternative(),
-              repeat(
-                choice(
-                  sym('expression_statement'),
-                  sym('declaration'),
-                  sym('return_statement'),
-                  sym('break_statement'),
-                  sym('continue_statement')
-                )
-              )
-            ),
-            seq(alias(sym('_braced_else_clause'), sym('else_clause')), repeat1(sym('_block_item')))
-          ),
+        () => seq(ifBranchAlternative(), repeat(sym('_block_item'))),
         () => seq(optional(ifBranchAlternative()), repeat(sym('_block_item'))),
         true
       ),
       _scope_macro_name: ($) => alias($.identifier, $.macro_specifier),
       // The generator weighs a shift by the precedence of the step before it, so `prec(1)` covers the consequence or
       // the conditional that an `else` follows: a dangling `else` then attaches to the innermost `if` ([stmt.if])
-      // without forking. A directive after either stays a conflict, since only the first token of its branch tells an
-      // alternative from a following statement.
+      // without forking. Keep both readings of a directive until its contents can rule out an alternative.
       if_statement: ($) => {
         const markedBlock = seq($._scope_macro_name, field('consequence', $.compound_statement));
         const consequence = choice(
@@ -4364,8 +4343,7 @@ function openElseHeader() {
 }
 
 function ifBranchAlternative() {
-  // `else` never begins a branch of block items, so the branch outweighs readings of `else` as a type name, such as the
-  // `ambiguous_declarator` of `else g(h(t));`.
+  // Outweigh readings of `else` as a type name, such as the `ambiguous_declarator` of `else g(h(t));`.
   return prec.dynamic(
     10,
     choice(sym('else_clause'), seq(choice(...conditionalForms('if_alternative')), optional(sym('else_clause'))))
