@@ -1,4 +1,3 @@
-examples/aliceo2/GPU/TRDTracking/GPUTRDInterfaces.h
 examples/altsnap/nanolibc.h
 examples/boost-container/include/boost/container/deque.hpp
 examples/boost-move/include/boost/move/unique_ptr.hpp
