@@ -532,9 +532,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
     inline: ($, original) => [
       ...original,
+      $._preproc_ifdef_name,
       $._namespace_identifier,
+      $._namespace_specifier,
       $._contextual_identifier,
       $._block_statement_item,
+      $._declarator_operand,
+      $._untyped_operand,
+      $._grouped_operand,
+      $._requirement,
       $._template_head,
       $._templated_declaration,
     ],

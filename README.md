@@ -80,8 +80,8 @@ recovery produces may change; such changes are released as new major versions.
 
 The npm package ships `tree-sitter-cpp.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js, Bun,
-browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` in the range `>=56.0.0`. The parser uses
-WillBooster/tree-sitter ABI `0x57420016`, which upstream Tree-sitter runtimes reject; upgrade
+browsers, and Cloudflare Workers. Use `@willbooster/web-tree-sitter` in the range `>=60.0.3`. The parser uses
+WillBooster/tree-sitter ABI `0x57420017`, which upstream Tree-sitter runtimes reject; upgrade
 the grammar and runtime together. Install both:
 
 ```sh
@@ -129,12 +129,12 @@ parser.setLanguage(await Language.load(cpp));
 The package also ships the node types in `src/node-types.json`.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-cpp) and on
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) in the range `>=56.0.0, <62.0.0`.
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) in the range `>=60.0.3, <62.0.0`.
 All grammars in a Rust project must share one version of this runtime. Upstream Tree-sitter runtimes reject
-ABI `0x57420016`.
+ABI `0x57420017`.
 
 ```sh
-cargo add --rename tree-sitter 'willbooster-tree-sitter@>=56.0.0, <62.0.0'
+cargo add --rename tree-sitter 'willbooster-tree-sitter@>=60.0.3, <62.0.0'
 cargo add --rename tree-sitter-cpp willbooster-tree-sitter-cpp
 ```
 
