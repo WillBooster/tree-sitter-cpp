@@ -674,17 +674,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // closes the block stands outside it, as do the statements after the `}` in its branches.
       _shared_block: ($) =>
         seq(choice(...conditionalForms('open_block')), $._shared_block_body, repeat($.catch_clause)),
-      _shared_block_body: ($) =>
-        choice(
-          alias($._shared_block_tail, $.compound_statement),
-          seq(
-            optional(alias($._shared_block_items, $.compound_statement)),
-            choice(
-              ...conditionalForms('block_end'),
-              seq(choice(...conditionalForms('else_header')), $._shared_block_body)
-            )
-          )
-        ),
+      _shared_block_body: () => sharedBlockBody(false),
+      _shared_else_body: () => sharedBlockBody(true),
       _shared_block_tail: ($) => seq(optional($._shared_block_items), '}'),
       _shared_block_items: ($) => repeat1($._block_item),
       ...singleItemConditionals('block_end', () =>
@@ -2850,10 +2841,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 prec.right(
                   seq(
                     field('consequence', alias($._open_compound_statement, $.compound_statement)),
-                    choice(
-                      field('alternative', choice(...conditionalForms('block_end'))),
-                      seq(field('alternative', choice(...conditionalForms('else_header'))), $._shared_block_body)
-                    ),
+                    conditionalBlockEnd(true),
                     optional(field('alternative', $.else_clause))
                   )
                 ),
@@ -4345,6 +4333,24 @@ function singleItemConditionals(context, item, laterItem = item, emptyFirstArm =
         ),
     }),
   };
+}
+
+/** @param {boolean} inIf */
+function sharedBlockBody(inIf) {
+  return choice(
+    alias(sym('_shared_block_tail'), sym('compound_statement')),
+    seq(optional(alias(sym('_shared_block_items'), sym('compound_statement'))), conditionalBlockEnd(inIf))
+  );
+}
+
+/** @param {boolean} inIf */
+function conditionalBlockEnd(inIf) {
+  /** @param {string} context */
+  const group = (context) => {
+    const conditional = choice(...conditionalForms(context));
+    return inIf ? field('alternative', conditional) : conditional;
+  };
+  return choice(group('block_end'), seq(group('else_header'), sym(inIf ? '_shared_else_body' : '_shared_block_body')));
 }
 
 function openElseHeader() {

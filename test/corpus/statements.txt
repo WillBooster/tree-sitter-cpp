@@ -2012,7 +2012,7 @@ void choose() {
             (call_expression
               function: (identifier)
               arguments: (argument_list))))
-        (preproc_ifdef
+        alternative: (preproc_ifdef
           name: (identifier)
           (else_clause
             (if_statement
