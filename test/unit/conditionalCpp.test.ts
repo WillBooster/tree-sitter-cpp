@@ -11,6 +11,21 @@ const language = await loadCurrentWasmBuild();
 const fixture = (name: string): string =>
   fs.readFileSync(new URL(`../fixtures/conditionalCpp/${name}`, import.meta.url), 'utf8');
 
+test('keeps the opening brace of an empty if block before a conditional else', () => {
+  const parser = new Parser().setLanguage(language);
+  const source = 'void f() { if (a) {\n#ifdef B\n} else if (b) { run();\n#endif\n} }';
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
+    const [statement] = tree.rootNode.descendantsOfType('if_statement');
+    const block = statement!.childForFieldName('consequence')!;
+    expect(block.children.map((child) => child.type)).toEqual(['{']);
+  } finally {
+    tree.delete();
+    parser.delete();
+  }
+});
+
 test('preserves physical guards and the scopes of their surrounding C++ constructs', () => {
   const parser = new Parser().setLanguage(language);
   const source = fixture('guardedFragments.cpp');

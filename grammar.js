@@ -295,6 +295,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
       [sym('try_statement')],
       [sym('if_statement')],
+      [$.compound_statement, $._open_compound_statement],
       [sym('pack_index_specifier'), sym('pack_index_expression')],
       [sym('_if_conditional_alternatives')],
       [sym('_single_statement'), sym('_braced_else_clause')],
@@ -659,7 +660,12 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _block_item: ($) =>
         seq(
-          choice($._block_statement_item, ...conditionalForms('block'), $._shared_block),
+          choice(
+            $._block_statement_item,
+            ...conditionalForms('block'),
+            $._shared_block,
+            alias($._split_if_statement, $.if_statement)
+          ),
           // Follows a statement whose `if` stands in a conditional group, or a macro that expands to an `if`. It cannot
           // start a branch, where recovery that drops the `}` of `} else` would keep the closed block open.
           optional($.else_clause)
@@ -667,17 +673,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       // Each branch of a conditional group opens a block, whose shared statements and `}` follow the group. A group that
       // closes the block stands outside it, as do the statements after the `}` in its branches.
       _shared_block: ($) =>
-        seq(
-          choice(...conditionalForms('open_block')),
-          choice(
-            seq(alias($._shared_block_tail, $.compound_statement), repeat($.catch_clause)),
-            seq(
-              optional(alias($._shared_block_items, $.compound_statement)),
-              choice(...conditionalForms('block_end')),
-              repeat($.catch_clause)
-            )
-          )
-        ),
+        seq(choice(...conditionalForms('open_block')), $._shared_block_body, repeat($.catch_clause)),
+      _shared_block_body: () => sharedBlockBody(false),
+      _shared_else_body: () => sharedBlockBody(true),
       _shared_block_tail: ($) => seq(optional($._shared_block_items), '}'),
       _shared_block_items: ($) => repeat1($._block_item),
       ...singleItemConditionals('block_end', () =>
@@ -725,7 +723,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('body', alias($._open_compound_statement, $.compound_statement))
         ),
       _open_try_statement: ($) => seq('try', field('body', alias($._open_compound_statement, $.compound_statement))),
-      _open_compound_statement: ($) => prec(-1, seq('{', repeat($._block_item))),
+      // Tie the shift in compound_statement after `{` and its repetition after any statement. The first token
+      // inside the directive then decides whether the block continues or an else header starts.
+      _open_compound_statement: ($) => prec(-1, seq('{', optional(prec(0, repeat1($._block_item))))),
 
       // Only what may appear in a function body, so that a statement starting with a name, such as `CHECK(x == y);`,
       // does not also start definitions that bodies never contain.
@@ -2773,6 +2773,24 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       while_statement: ($) => seq('while', field('condition', $.condition_clause), field('body', $._single_statement)),
 
       ...singleItemConditionals('if_consequence', () => sym('_single_statement')),
+      ...singleItemConditionals('if_start', () =>
+        seq(
+          'if',
+          '(',
+          optional(seq(field('left', sym('_logical_or_expression')), field('operator', choice('&&', '||'))))
+        )
+      ),
+      _split_if_statement: ($) =>
+        prec.right(
+          seq(
+            choice(...conditionalForms('if_start')),
+            field('condition', alias($._condition_end, $.condition_clause)),
+            field('consequence', $._single_statement),
+            optional(field('alternative', $.else_clause))
+          )
+        ),
+      _condition_end: ($) => seq(field('value', $.expression), ')'),
+      ...singleItemConditionals('else_header', openElseHeader, () => choice(openElseHeader(), sym('preproc_call'))),
       // The first branch that is not empty opens with an `else`, possibly inside a nested conditional (`#if A` `#if B` `else if (b) {}`
       // `#endif` `#endif`), which tells it from a following conditional of block items, and may continue with simple
       // statements, or after a braced `else` with any block items; a later branch may omit the `else` and hold any
@@ -2820,6 +2838,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 // A conditional group may end between the header and its statement, which then follows the group.
                 sym('_guarded_arm_end'),
                 consequence,
+                prec.right(
+                  seq(
+                    field('consequence', alias($._open_compound_statement, $.compound_statement)),
+                    conditionalBlockEnd(true),
+                    optional(field('alternative', $.else_clause))
+                  )
+                ),
                 seq(markedBlock, $._scope_macro_name, field('alternative', $.else_clause)),
                 prec(1, seq(consequence, field('alternative', $.else_clause))),
                 seq(consequence, $._if_conditional_alternatives)
@@ -4308,6 +4333,28 @@ function singleItemConditionals(context, item, laterItem = item, emptyFirstArm =
         ),
     }),
   };
+}
+
+/** @param {boolean} inIf */
+function sharedBlockBody(inIf) {
+  return choice(
+    alias(sym('_shared_block_tail'), sym('compound_statement')),
+    seq(optional(alias(sym('_shared_block_items'), sym('compound_statement'))), conditionalBlockEnd(inIf))
+  );
+}
+
+/** @param {boolean} inIf */
+function conditionalBlockEnd(inIf) {
+  /** @param {string} context */
+  const group = (context) => {
+    const conditional = choice(...conditionalForms(context));
+    return inIf ? field('alternative', conditional) : conditional;
+  };
+  return choice(group('block_end'), seq(group('else_header'), sym(inIf ? '_shared_else_body' : '_shared_block_body')));
+}
+
+function openElseHeader() {
+  return seq('}', alias(sym('_open_else_clause'), sym('else_clause')));
 }
 
 function ifBranchAlternative() {
