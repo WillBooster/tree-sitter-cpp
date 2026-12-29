@@ -115,18 +115,24 @@ function expectLinearParseTime(small: string, large: string, hasError: boolean, 
   const measure = (source: string, iterations = 1): number => parseCpuTime(source, hasError, iterations, visit);
   measure(large);
   measure(large);
-  // Take a large sample before the short batches so a CPU slowdown during them cannot penalize only the large input.
-  let largeFastest = measure(large);
-  // Batch short parses for Linux timer resolution. A faster short sample tightens the growth bound, so finish all five.
-  const smallFastest = Math.min(...Array.from({ length: 5 }, () => measure(small, 10)));
-  const largeBytes = Buffer.byteLength(large);
-  // Tenfold inputs normally take 10–13 times as long. The per-byte limit also catches a uniform slowdown.
-  const limitMicros = Math.min(smallFastest * 18, largeBytes * 25);
-  for (let run = 1; run < 5 && largeFastest >= limitMicros; run++) {
-    largeFastest = Math.min(largeFastest, measure(large));
+  // Batch short parses for Linux timer resolution.
+  const measureSmall = (): number => measure(small, 10);
+  const throughputLimit = Buffer.byteLength(large) * 25;
+  const samples: { smallMicros: number; largeMicros: number; limitMicros: number }[] = [];
+  let previous = measureSmall();
+  let passes = 0;
+  // A single large parse can coincide with a brief CPU speedup.
+  while (samples.length < 5 && passes < 2) {
+    const largeMicros = measure(large);
+    const next = measureSmall();
+    // The faster neighbor keeps a lasting CPU speed change from inflating the growth limit.
+    const smallMicros = Math.min(previous, next);
+    const limitMicros = Math.min(smallMicros * 18, throughputLimit);
+    samples.push({ smallMicros, largeMicros, limitMicros });
+    if (largeMicros < limitMicros) passes++;
+    previous = next;
   }
-  const timings = `small=${smallFastest}us large=${largeFastest}us, bytes=${Buffer.byteLength(small)}/${largeBytes}`;
-  expect(largeFastest, timings).toBeLessThan(limitMicros);
+  expect(passes, JSON.stringify(samples)).toBe(2);
 }
 
 function parseCpuTime(
