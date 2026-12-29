@@ -16,7 +16,27 @@ fi
 # Patterns after the commit, in the syntax of .gitignore, limit a large repository to a sparse checkout whose files are
 # the only ones downloaded. The hosts occasionally answer with a server error, so each fetch is retried in place.
 clone() {
-  local dir=examples/$1 url=$2 commit=$3
+  if ((${#pids[@]} == 8)); then
+    waitForCheckouts
+  fi
+  local dir=examples/$1
+  shift
+  checkouts+=("$dir")
+  prepareCheckout "$dir" "$@" &
+  pids+=("$!")
+}
+
+waitForCheckouts() {
+  local pid status=0
+  for pid in "${pids[@]}"; do
+    wait "$pid" || status=1
+  done
+  pids=()
+  return "$status"
+}
+
+prepareCheckout() {
+  local dir=$1 url=$2 commit=$3
   shift 3
   local current=
   if [[ -d $dir/.git ]]; then
@@ -49,10 +69,10 @@ clone() {
   fi
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -q -ffdx
-  checkouts+=("$dir")
 }
 
 checkouts=()
+pids=()
 cd "$(dirname "$0")/.."
 # The CLI caches compiled parsers by language name in a directory shared by every checkout and reuses one that is newer
 # than the sources, so another checkout's parser could be checked instead of this one.
@@ -182,6 +202,8 @@ clone qtdeclarative https://github.com/qt/qtdeclarative 813ad5f45f0a48cb9d2bc659
 clone chromium https://github.com/chromium/chromium e4b81d5c1c04488673bb4217c49c993da8694d40 /media/gpu/windows/d3d12_video_encoder_wrapper.cc /media/gpu/windows/d3d12_video_encode_av1_delegate.cc # BSD-3-Clause
 clone arrow https://github.com/apache/arrow d636e11ec504f03fd25cafaae11fbb883b9956ac /cpp/examples /cpp/src/arrow/dataset /cpp/src/arrow/type_fwd.h # Apache-2.0
 clone cccl https://github.com/NVIDIA/cccl c84e972e8d26758ef9917739a9d4ed78f5ac197d /libcudacxx/include/cuda/std/__iterator/permutable.h /libcudacxx/include/cuda/std/__tuple_dir/tuple_like.h /libcudacxx/include/cuda/__event/event.h /libcudacxx/include/cuda/__event/timed_event.h # Apache-2.0 WITH LLVM-exception
+
+waitForCheckouts
 
 files=$(mktemp)
 output=$(mktemp)
