@@ -78,6 +78,12 @@ cd "$(dirname "$0")/.."
 # than the sources, so another checkout's parser could be checked instead of this one.
 export TREE_SITTER_LIBDIR="$PWD/.tmp/tree-sitter-lib"
 
+# Async jobs ignore Ctrl-C. A bare wait also covers an interrupt before the parent records $!.
+trap 'trap "" INT TERM HUP; wait' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
 clone fmt https://github.com/fmtlib/fmt 5da4e9a3fb15626ba92969199061e0169ebc8a00 # MIT
 clone json https://github.com/nlohmann/json 373005f7accebb2eff11d2837c468094e3116b38 # MIT
 clone leveldb https://github.com/google/leveldb 7ee830d02b623e8ffe0b95d59a74db1e58da04c5 # BSD-3-Clause
@@ -204,6 +210,7 @@ clone arrow https://github.com/apache/arrow d636e11ec504f03fd25cafaae11fbb883b99
 clone cccl https://github.com/NVIDIA/cccl c84e972e8d26758ef9917739a9d4ed78f5ac197d /libcudacxx/include/cuda/std/__iterator/permutable.h /libcudacxx/include/cuda/std/__tuple_dir/tuple_like.h /libcudacxx/include/cuda/__event/event.h /libcudacxx/include/cuda/__event/timed_event.h # Apache-2.0 WITH LLVM-exception
 
 waitForCheckouts
+trap - EXIT INT TERM HUP
 
 files=$(mktemp)
 output=$(mktemp)
