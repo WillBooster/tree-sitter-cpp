@@ -668,12 +668,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           choice(
             $._block_statement_item,
             ...conditionalForms('block'),
+            $._guarded_if_alternative,
             $._shared_block,
             alias($._split_if_statement, $.if_statement)
           ),
           // The `if` can be inside a preceding conditional group or macro.
           optional($.else_clause)
         ),
+      // Prefer an enclosing if's alternative both at a nested directive and when both readings reach the end.
+      _guarded_if_alternative: () => prec.dynamic(-1, prec(-1, choice(...conditionalForms('if_alternative')))),
       // Each branch of a conditional group opens a block, whose shared statements and `}` follow the group. A group that
       // closes the block stands outside it, as do the statements after the `}` in its branches.
       _shared_block: ($) =>
@@ -683,13 +686,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _shared_block_tail: ($) => seq(optional($._shared_block_items), '}'),
       _shared_block_items: ($) => repeat1($._block_item),
       ...singleItemConditionals('block_end', () =>
-        seq(
-          repeat(sym('_block_item')),
-          '}',
-          repeat(sym('catch_clause')),
-          optional(sym('else_clause')),
-          repeat(sym('_block_item'))
-        )
+        seq('}', repeat(sym('catch_clause')), optional(sym('else_clause')), repeat(sym('_block_item')))
       ),
       ...singleItemConditionals('open_block', () => sym('_open_block_items')),
       _open_block_items: ($) => seq(repeat($._block_item), $._open_statement),
@@ -863,9 +860,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._open_namespace_definition, $.namespace_definition),
           alias('}', sym('conditional_body_close'))
         ),
-      // Prefer an enclosing if's alternative over a clause whose if is in a separate directive group.
-      _block_conditional_item: ($) =>
-        choice(conditionalScopeItems('_in_block', $._block_item), prec(-1, seq($.else_clause, repeat($._block_item)))),
+      _block_conditional_item: ($) => conditionalScopeItems('_in_block', $._block_item),
       _field_conditional_item: ($) =>
         conditionalScopeItems('_in_field_declaration_list', $._field_declaration_list_item),
       ...preprocIf('', () => sym('_namespace_conditional_item'), 0, false),
