@@ -18,23 +18,26 @@ fi
 clone() {
   local dir=examples/$1 url=$2 commit=$3
   shift 3
-  if [[ ! -d $dir/.git ]]; then
+  local current=
+  if [[ -d $dir/.git ]]; then
+    current=$(git -C "$dir" rev-parse HEAD 2> /dev/null) || current=
+  else
     rm -rf "$dir"
     git init -q "$dir"
   fi
-  git -C "$dir" remote remove origin 2> /dev/null || true
-  git -C "$dir" remote add origin "$url"
-  # Lets sparse-checkout fetch files that a line below adds to an existing clone.
-  git -C "$dir" config remote.origin.promisor true
-  if (($#)); then
-    git -C "$dir" sparse-checkout set --no-cone "$@"
-  else
-    git -C "$dir" sparse-checkout disable
-  fi
-  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ]]; then
-    local attempt
+  if [[ $current != "$commit" ||
+    $(git -C "$dir" sparse-checkout list 2> /dev/null) != "$(printf '%s\n' "$@")" ]]; then
+    git -C "$dir" config --replace-all remote.origin.url "$url"
+    # Changing a sparse checkout can fetch missing blobs even when the pin stays the same.
+    git -C "$dir" config remote.origin.promisor true
+    local attempt fetch=(fetch -q --depth=1) sparse=(disable)
+    if (($#)); then
+      fetch+=(--filter=blob:none)
+      sparse=(set --no-cone "$@")
+    fi
     for attempt in 1 2 3 4; do
-      if git -C "$dir" fetch -q --depth=1 --filter=blob:none origin "$commit" &&
+      if git -C "$dir" sparse-checkout "${sparse[@]}" &&
+        { [[ $current == "$commit" ]] || git -C "$dir" "${fetch[@]}" origin "$commit"; } &&
         git -C "$dir" checkout -q -f --detach "$commit"; then
         break
       fi
