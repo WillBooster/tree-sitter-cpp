@@ -2166,3 +2166,57 @@ void draw() {
         (call_expression
           (identifier)
           (argument_list))))))
+
+================================================================================
+Statements before a conditionally closed if body
+================================================================================
+
+void load() {
+  if (ready) {
+#ifdef DETAIL
+    if (verbose) log();
+  } else {}
+#else
+  } else return;
+#endif
+  use();
+}
+void next() {}
+
+---
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (compound_statement)
+        alternative: (preproc_ifdef
+          name: (identifier)
+          (if_statement
+            condition: (condition_clause
+              value: (identifier))
+            consequence: (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (argument_list))))
+          (else_clause
+            (compound_statement))
+          alternative: (preproc_else
+            (else_clause
+              (return_statement)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list)))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement)))

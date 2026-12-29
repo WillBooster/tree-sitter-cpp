@@ -25557,6 +25557,13 @@
               "type": "SEQ",
               "members": [
                 {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_block_item"
+                  }
+                },
+                {
                   "type": "STRING",
                   "value": "}"
                 },
@@ -25686,6 +25693,13 @@
               "type": "SEQ",
               "members": [
                 {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_block_item"
+                  }
+                },
+                {
                   "type": "STRING",
                   "value": "}"
                 },
@@ -25790,6 +25804,13 @@
           "type": "SEQ",
           "members": [
             {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_block_item"
+              }
+            },
+            {
               "type": "STRING",
               "value": "}"
             },
@@ -25861,6 +25882,13 @@
             {
               "type": "SEQ",
               "members": [
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_block_item"
+                  }
+                },
                 {
                   "type": "STRING",
                   "value": "}"
@@ -25981,6 +26009,13 @@
             {
               "type": "SEQ",
               "members": [
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_block_item"
+                  }
+                },
                 {
                   "type": "STRING",
                   "value": "}"

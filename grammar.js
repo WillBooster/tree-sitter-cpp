@@ -683,7 +683,13 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _shared_block_tail: ($) => seq(optional($._shared_block_items), '}'),
       _shared_block_items: ($) => repeat1($._block_item),
       ...singleItemConditionals('block_end', () =>
-        seq('}', repeat(sym('catch_clause')), optional(sym('else_clause')), repeat(sym('_block_item')))
+        seq(
+          repeat(sym('_block_item')),
+          '}',
+          repeat(sym('catch_clause')),
+          optional(sym('else_clause')),
+          repeat(sym('_block_item'))
+        )
       ),
       ...singleItemConditionals('open_block', () => sym('_open_block_items')),
       _open_block_items: ($) => seq(repeat($._block_item), $._open_statement),
