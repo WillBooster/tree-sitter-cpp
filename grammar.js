@@ -2798,12 +2798,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         ),
       _condition_end: ($) => seq(field('value', $.expression), ')'),
       ...singleItemConditionals('else_header', openElseHeader, () => choice(openElseHeader(), sym('preproc_call'))),
-      // The first branch that is not empty opens with an `else`, possibly inside a nested conditional (`#if A` `#if B` `else if (b) {}`
-      // `#endif` `#endif`), which tells it from a following conditional of block items, and may continue with simple
-      // statements, or after a braced `else` with any block items; a later branch may omit the `else` and hold any
-      // block items. Compound statements or directives after any other `else` of the first branch would let error
-      // recovery in branches with unbalanced braces (`#ifdef X` `} else if (b) {`) merge the functions that follow
-      // into one.
+      // A lone `else` clause can also be a lower-precedence _block_conditional_item. In the first nonempty
+      // branch, only a braced `else` may precede arbitrary block items. Otherwise recovery at an unbalanced
+      // `} else if (b) {` inside an #ifdef can merge the functions that follow.
       ...singleItemConditionals(
         'if_alternative',
         () =>
@@ -2828,8 +2825,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       _scope_macro_name: ($) => alias($.identifier, $.macro_specifier),
       // The generator weighs a shift by the precedence of the step before it, so `prec(1)` covers the consequence or
       // the conditional that an `else` follows: a dangling `else` then attaches to the innermost `if` ([stmt.if])
-      // without forking. A directive after either stays a conflict, since only the first token of its branch tells an
-      // alternative from a following statement.
+      // without forking. Keep both readings of a directive until its contents can rule out an alternative.
       if_statement: ($) => {
         const markedBlock = seq($._scope_macro_name, field('consequence', $.compound_statement));
         const consequence = choice(
