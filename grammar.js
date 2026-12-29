@@ -1137,6 +1137,15 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _constant_expression: ($) => choice($._logical_or_expression, $.conditional_expression),
 
+      array_declarator: ($) => arrayDeclarator($._declarator),
+      array_field_declarator: ($) => arrayDeclarator($._field_declarator),
+      array_type_declarator: ($) => arrayDeclarator($._type_declarator),
+      _array_suffix: ($) =>
+        prec(
+          1,
+          seq('[', repeat(choice($.type_qualifier, 'static')), field('size', optional(choice($.expression, '*'))), ']')
+        ),
+
       // In `Box x(slot(grid[i = 0]) = 0);`, the subscript wins over an abstract GNU variable-length array.
       abstract_array_declarator: ($, original = missingOriginalRule()) =>
         replaceRuleField(
@@ -1159,23 +1168,14 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       explicit_function_specifier: ($) =>
         choice('explicit', prec(PREC.CALL, seq('explicit', '(', $._constant_expression, ')'))),
 
-      base_class_clause: ($) =>
+      base_class_clause: ($) => seq(':', commaSep1($._base_specifier)),
+
+      _base_specifier: ($) =>
         seq(
-          ':',
-          commaSep1(
-            seq(
-              repeat($.attribute_declaration),
-              optional(
-                choice(
-                  $.access_specifier,
-                  seq($.access_specifier, optional('virtual')),
-                  seq('virtual', optional($.access_specifier))
-                )
-              ),
-              $._class_name,
-              optional('...')
-            )
-          )
+          repeat($.attribute_declaration),
+          optional(choice(seq($.access_specifier, optional('virtual')), seq('virtual', optional($.access_specifier)))),
+          $._class_name,
+          optional('...')
         ),
 
       enumerator_list: (_, original = missingOriginalRule()) => withStandaloneDirectives(original),
@@ -1705,8 +1705,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       _named_variadic_declarator: ($) => seq('...', $._contextual_identifier, repeat($.attribute_declaration)),
 
-      _annotatable_variadic_array_declarator: ($) =>
-        withDeclarator(C.grammar.rules.array_declarator, $._annotatable_variadic_declarator),
+      _annotatable_variadic_array_declarator: ($) => arrayDeclarator($._annotatable_variadic_declarator),
 
       _annotatable_variadic_pointer_declarator: ($) => pointerDeclarator($, $._annotatable_variadic_declarator, 2),
 
@@ -1721,7 +1720,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($.variadic_reference_declarator, $.reference_declarator)
         ),
 
-      variadic_array_declarator: ($) => withDeclarator(C.grammar.rules.array_declarator, $._variadic_declarator),
+      variadic_array_declarator: ($) => arrayDeclarator($._variadic_declarator),
 
       // `T... []` as one token, so that it outlexes the pack-index token `... [`, and so that every rule ending before
       // `...` need not decide on that token whether a pack index follows.
@@ -3169,7 +3168,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
 
       // `nothrow` is a keyword after `new (std::`, so every placement accepts this form, with any further arguments.
       _nothrow_placement: ($) =>
-        seq('(', alias($._std_nothrow, $.qualified_identifier), optional(seq(',', callArguments($))), ')'),
+        seq('(', alias($._std_nothrow, $.qualified_identifier), optional(seq(',', $._arguments)), ')'),
       _std_nothrow: ($) =>
         seq(field('scope', $._namespace_identifier), '::', field('name', alias('nothrow', $.identifier))),
 
@@ -4608,8 +4607,7 @@ function bodyDeclarators(kind, name) {
       ),
     [prefix + 'object_pointer']: ($) => pointerDeclarator($, sym(`_${kind}_object_declarator`)),
     [prefix + 'object_reference']: ($) => prec.right(withReferenceDeclarator($, sym(`_${kind}_object_declarator`))),
-    [prefix + 'object_array']: () =>
-      withDeclarator(C.grammar.rules.array_declarator, sym(`_${kind}_object_declarator`)),
+    [prefix + 'object_array']: () => arrayDeclarator(sym(`_${kind}_object_declarator`)),
     [prefix + 'object_group']: ($) => parenthesizedDeclarator($, rule('object_binding')),
     [prefix + 'object_callback']: ($) =>
       seq(field('declarator', alias(rule('object_group'), $.parenthesized_declarator)), $._function_declarator_seq),
@@ -4642,12 +4640,16 @@ function bodyDeclarators(kind, name) {
         )
       ),
     [prefix + 'attributed_name']: ($) => seq(rule('name'), repeat1($.attribute_declaration)),
-    [prefix + 'array']: ($) =>
-      withDeclarator(C.grammar.rules.array_declarator, alias(rule('group'), $.parenthesized_declarator)),
+    [prefix + 'array']: ($) => arrayDeclarator(alias(rule('group'), $.parenthesized_declarator)),
     [prefix + 'pointer']: ($) => pointerDeclarator($, rule('declarator')),
     [prefix + 'reference']: ($) => prec.dynamic(1, prec.right(withReferenceDeclarator($, rule('declarator')))),
     [prefix + 'group']: ($) => parenthesizedDeclarator($, rule('declarator')),
   };
+}
+
+/** @param {Rule} declarator */
+function arrayDeclarator(declarator) {
+  return prec(1, seq(field('declarator', declarator), sym('_array_suffix')));
 }
 
 /**
