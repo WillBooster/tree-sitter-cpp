@@ -3908,3 +3908,58 @@ int f() {
             (identifier))
           arguments: (argument_list
             (identifier)))))))
+
+================================================================================
+Conditional arguments with commas inside the branch
+================================================================================
+
+void send() {
+  write(
+#if FAST
+    cache,
+#else
+    data,
+#endif
+    size,
+#ifdef DETAILS
+    line, column,
+#endif
+    mode
+#ifdef TRACE
+    , label
+#endif
+  );
+  finish();
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list
+            (preproc_if
+              condition: (identifier)
+              (identifier)
+              alternative: (preproc_else
+                (identifier)))
+            (identifier)
+            (preproc_ifdef
+              name: (identifier)
+              (identifier)
+              (identifier))
+            (identifier)
+            (preproc_ifdef
+              name: (identifier)
+              (identifier)))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list))))))

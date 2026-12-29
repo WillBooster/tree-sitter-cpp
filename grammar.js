@@ -269,7 +269,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
         sym('_logical_or_expression'),
       ],
       [sym('type_specifier'), sym('expression_statement'), sym('macro_specifier')],
-      [sym('auto'), sym('_nonempty_argument_list')],
+      [sym('auto'), sym('_arguments')],
       [sym('macro_specifier'), sym('_declared_argument')],
       [sym('_declaration_specifiers'), sym('_declared_argument')],
       [sym('_declaration_specifiers'), sym('_type_argument'), sym('_declared_argument')],
@@ -289,7 +289,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
       [sym('declaration_list'), sym('_open_linkage_specification')],
       [sym('preproc_if'), sym('_namespace_if_prefix')],
       [sym('preproc_ifdef'), sym('_namespace_ifdef_prefix')],
-      [sym('type_specifier'), sym('_nonempty_argument_list')],
+      [sym('type_specifier'), sym('_arguments')],
       [sym('type_specifier'), sym('_macro_argument_words')],
       [sym('storage_class_specifier'), sym('friend_declaration')],
       [sym('_conditional_function_specifiers'), sym('_declaration_specifiers'), sym('_constructor_specifiers')],
@@ -3578,9 +3578,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           cppExpression($, prec(PREC.ASSIGNMENT - 1, $._logical_or_expression))
         ),
 
-      // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
-      // The operator arguments are added to parse macros taking operators as arguments, e.g. DEFINE_COMPARISON(NE, !=)
-      argument_list: ($) => choice(seq('(', optional($._conditional_initializer), ')'), $._nonempty_argument_list),
+      argument_list: ($) => seq('(', repeat(seq($._conditional_arguments, optional(','))), optional($._arguments), ')'),
+      _conditional_arguments: () => choice(...conditionalForms('initializer_list')),
       // A type passed to a macro that no expression can spell. The qualifiers are only the two that types in arguments
       // start with, so that others, as in `__attribute__((noreturn))`, stay names.
       _type_argument: ($) => {
@@ -3622,7 +3621,8 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
       _initialized_argument: ($) => seq($._declared_argument, '=', field('default_value', $.expression)),
-      _nonempty_argument_list: ($) => seq('(', callArguments($), ')'),
+      _nonempty_argument_list: ($) => seq('(', $._arguments, ')'),
+      _arguments: ($) => callArguments($),
 
       operator_argument: () =>
         choice(
@@ -4147,8 +4147,7 @@ function leadingMacroCallRule($, precedence, name) {
 }
 
 /**
- * The arguments of a call, where `extra` replaces the type, declaration and lone-keyword arguments.
- * @param {NoInfer<GrammarSymbols<'expression' | 'initializer_list' | '_macro_line_list' | '_conditional_initializer' | 'parameter_pack_expansion' | '_macro_prefixed_string' | 'concatenated_string' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
+ * @param {NoInfer<GrammarSymbols<'expression' | 'initializer_list' | '_macro_line_list' | '_conditional_arguments' | 'parameter_pack_expansion' | '_macro_prefixed_string' | 'concatenated_string' | 'compound_statement' | 'operator_argument' | '_declarator_operator_argument' | 'identifier' | 'primitive_type'>>} $
  * @param {Rule} [extra]
  */
 function callArguments($, extra) {
@@ -4179,7 +4178,8 @@ function callArguments($, extra) {
         ])
   );
   const anyArgument = choice(argument, alias($._declarator_operator_argument, $.operator_argument));
-  return choice(argument, seq(anyArgument, repeat1(seq(',', choice(anyArgument, $._conditional_initializer)))));
+  const conditional = seq(optional(','), $._conditional_arguments, optional(anyArgument));
+  return choice(argument, seq(anyArgument, repeat1(choice(seq(',', anyArgument), conditional))));
 }
 
 /**
