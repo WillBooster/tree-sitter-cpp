@@ -50834,20 +50834,29 @@
           "value": "#else"
         },
         {
-          "type": "SEQ",
+          "type": "CHOICE",
           "members": [
             {
-              "type": "STRING",
-              "value": "}"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "}"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_open_else_clause"
+                  },
+                  "named": true,
+                  "value": "else_clause"
+                }
+              ]
             },
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_open_else_clause"
-              },
-              "named": true,
-              "value": "else_clause"
+              "type": "SYMBOL",
+              "name": "preproc_call"
             }
           ]
         }
@@ -50889,20 +50898,29 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "SEQ",
+              "type": "CHOICE",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "}"
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "}"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_open_else_clause"
+                      },
+                      "named": true,
+                      "value": "else_clause"
+                    }
+                  ]
                 },
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_open_else_clause"
-                  },
-                  "named": true,
-                  "value": "else_clause"
+                  "type": "SYMBOL",
+                  "name": "preproc_call"
                 }
               ]
             },
@@ -50992,20 +51010,29 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "SEQ",
+              "type": "CHOICE",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "}"
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "}"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_open_else_clause"
+                      },
+                      "named": true,
+                      "value": "else_clause"
+                    }
+                  ]
                 },
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_open_else_clause"
-                  },
-                  "named": true,
-                  "value": "else_clause"
+                  "type": "SYMBOL",
+                  "name": "preproc_call"
                 }
               ]
             },

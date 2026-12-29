@@ -2799,7 +2799,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           )
         ),
       _condition_end: ($) => seq(field('value', $.expression), ')'),
-      ...singleItemConditionals('else_header', () => seq('}', alias(sym('_open_else_clause'), sym('else_clause')))),
+      ...singleItemConditionals('else_header', openElseHeader, () => choice(openElseHeader(), sym('preproc_call'))),
       // The first branch that is not empty opens with an `else`, possibly inside a nested conditional (`#if A` `#if B` `else if (b) {}`
       // `#endif` `#endif`), which tells it from a following conditional of block items, and may continue with simple
       // statements, or after a braced `else` with any block items; a later branch may omit the `else` and hold any
@@ -4345,6 +4345,10 @@ function singleItemConditionals(context, item, laterItem = item, emptyFirstArm =
         ),
     }),
   };
+}
+
+function openElseHeader() {
+  return seq('}', alias(sym('_open_else_clause'), sym('else_clause')));
 }
 
 function ifBranchAlternative() {

@@ -1963,6 +1963,8 @@ void choose() {
     run();
 #ifdef E
   } else if constexpr (e) {
+#else
+#error Missing option
 #endif
     return;
   } else {
@@ -2016,7 +2018,11 @@ void choose() {
             (if_statement
               condition: (condition_clause
                 value: (identifier))
-              consequence: (compound_statement))))
+              consequence: (compound_statement)))
+          alternative: (preproc_else
+            (preproc_call
+              directive: (preproc_directive)
+              argument: (preproc_arg))))
         (compound_statement
           (return_statement))
         alternative: (else_clause
