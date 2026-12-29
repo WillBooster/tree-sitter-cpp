@@ -1945,3 +1945,131 @@ Status load(Reader& reader) {
           (identifier)
           (argument_list
             (identifier)))))))
+
+================================================================================
+A common body after conditional else-if headers
+================================================================================
+
+void choose() {
+  if constexpr (a) {
+    return;
+#if B
+  } else if constexpr (b) {
+#elif C
+  } else if constexpr (c) {
+#else
+  } else if constexpr (d) {
+#endif
+    return;
+  } else {
+    return;
+  }
+  next();
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (compound_statement
+          (return_statement))
+        alternative: (preproc_if
+          condition: (identifier)
+          (else_clause
+            (if_statement
+              condition: (condition_clause
+                value: (identifier))
+              consequence: (compound_statement)))
+          alternative: (preproc_elif
+            condition: (identifier)
+            (else_clause
+              (if_statement
+                condition: (condition_clause
+                  value: (identifier))
+                consequence: (compound_statement)))
+            alternative: (preproc_else
+              (else_clause
+                (if_statement
+                  condition: (condition_clause
+                    value: (identifier))
+                  consequence: (compound_statement))))))
+        (compound_statement
+          (return_statement))
+        alternative: (else_clause
+          (compound_statement
+            (return_statement))))
+      (expression_statement
+        (call_expression
+          function: (identifier)
+          arguments: (argument_list))))))
+
+================================================================================
+Conditional beginnings and endings of if statements
+================================================================================
+
+void choose() {
+#if A
+  if (a ||
+#else
+  if (
+#endif
+    b) return;
+  else return;
+
+  if (a) {
+    return;
+#ifndef B
+  } else {
+    return;
+  }
+#else
+  }
+#endif
+}
+
+void next() {}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement
+      (if_statement
+        (preproc_if
+          condition: (identifier)
+          left: (identifier)
+          alternative: (preproc_else))
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (return_statement)
+        alternative: (else_clause
+          (return_statement)))
+      (if_statement
+        condition: (condition_clause
+          value: (identifier))
+        consequence: (compound_statement
+          (return_statement))
+        alternative: (preproc_ifdef
+          name: (identifier)
+          (else_clause
+            (compound_statement
+              (return_statement)))
+          alternative: (preproc_else)))))
+  (function_definition
+    type: (primitive_type)
+    declarator: (function_declarator
+      declarator: (identifier)
+      parameters: (parameter_list))
+    body: (compound_statement)))
