@@ -16,14 +16,18 @@ fi
 # Patterns after the commit, in the syntax of .gitignore, limit a large repository to a sparse checkout whose files are
 # the only ones downloaded. The hosts occasionally answer with a server error, so each fetch is retried in place.
 clone() {
-  if ((${#pids[@]} == 8)); then
-    waitForCheckouts
-  fi
   local dir=examples/$1
   shift
   checkouts+=("$dir")
-  prepareCheckout "$dir" "$@" &
-  pids+=("$!")
+  if [[ $parallel == true ]]; then
+    if ((${#pids[@]} == 8)); then
+      waitForCheckouts
+    fi
+    prepareCheckout "$dir" "$@" &
+    pids+=("$!")
+  else
+    prepareCheckout "$dir" "$@"
+  fi
 }
 
 waitForCheckouts() {
@@ -73,15 +77,7 @@ prepareCheckout() {
 
 stopCheckouts() {
   trap '' INT TERM HUP
-  if [[ $- == *m* ]]; then
-    # jobs includes a worker interrupted between its launch and recording $!.
-    local pid
-    for pid in $(jobs -p); do
-      kill -TERM -- "-$pid" 2>/dev/null || true
-    done
-  else
-    kill -TERM -- "-$$"
-  fi
+  kill -TERM -- "-$$"
   wait
   exit "$1"
 }
@@ -93,14 +89,15 @@ cd "$(dirname "$0")/.."
 # than the sources, so another checkout's parser could be checked instead of this one.
 export TREE_SITTER_LIBDIR="$PWD/.tmp/tree-sitter-lib"
 
-# Keep workers in our foreground job for terminal suspension and in the test runner's group for timeouts.
-# Isolate workers only when a caller owns the group, so cancelling downloads cannot signal that caller.
-if [[ $(ps -o pgid= -p "$$") -ne $$ ]]; then
-  set -m
+# testCommand starts a detached session. Only a session leader (ps status "s") can cancel
+# the whole checkout group without also signalling a shell or a downstream pipeline stage.
+parallel=false
+if [[ $(ps -o stat= -p "$$") == *s* ]]; then
+  parallel=true
+  trap 'stopCheckouts 130' INT
+  trap 'stopCheckouts 143' TERM
+  trap 'stopCheckouts 129' HUP
 fi
-trap 'stopCheckouts 130' INT
-trap 'stopCheckouts 143' TERM
-trap 'stopCheckouts 129' HUP
 
 clone fmt https://github.com/fmtlib/fmt 5da4e9a3fb15626ba92969199061e0169ebc8a00 # MIT
 clone json https://github.com/nlohmann/json 373005f7accebb2eff11d2837c468094e3116b38 # MIT
@@ -227,9 +224,10 @@ clone chromium https://github.com/chromium/chromium e4b81d5c1c04488673bb4217c49c
 clone arrow https://github.com/apache/arrow d636e11ec504f03fd25cafaae11fbb883b9956ac /cpp/examples /cpp/src/arrow/dataset /cpp/src/arrow/type_fwd.h # Apache-2.0
 clone cccl https://github.com/NVIDIA/cccl c84e972e8d26758ef9917739a9d4ed78f5ac197d /libcudacxx/include/cuda/std/__iterator/permutable.h /libcudacxx/include/cuda/std/__tuple_dir/tuple_like.h /libcudacxx/include/cuda/__event/event.h /libcudacxx/include/cuda/__event/timed_event.h # Apache-2.0 WITH LLVM-exception
 
-waitForCheckouts
-trap - INT TERM HUP
-set +m
+if [[ $parallel == true ]]; then
+  waitForCheckouts
+  trap - INT TERM HUP
+fi
 
 files=$(mktemp)
 output=$(mktemp)
