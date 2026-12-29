@@ -731,7 +731,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           field('body', alias($._open_compound_statement, $.compound_statement))
         ),
       _open_try_statement: ($) => seq('try', field('body', alias($._open_compound_statement, $.compound_statement))),
-      _open_compound_statement: ($) => choice(prec(-1, '{'), seq('{', repeat1($._block_item))),
+      // Tie the shift in compound_statement after `{` and its repetition after any statement. The first token
+      // inside the directive then decides whether the block continues or an else header starts.
+      _open_compound_statement: ($) => prec(-1, seq('{', optional(prec(0, repeat1($._block_item))))),
 
       // Only what may appear in a function body, so that a statement starting with a name, such as `CHECK(x == y);`,
       // does not also start definitions that bodies never contain.
@@ -2846,9 +2848,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
                 consequence,
                 prec.right(
                   seq(
-                    // Shift a directive after a lone `{` alongside the ordinary block. Reducing the open block here
-                    // would have to choose between them before seeing the first branch's `}`.
-                    field('consequence', alias(choice('{', $._open_compound_statement), $.compound_statement)),
+                    field('consequence', alias($._open_compound_statement, $.compound_statement)),
                     choice(
                       field('alternative', choice(...conditionalForms('block_end'))),
                       seq(

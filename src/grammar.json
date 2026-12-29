@@ -16337,17 +16337,8 @@
                             "content": {
                               "type": "ALIAS",
                               "content": {
-                                "type": "CHOICE",
-                                "members": [
-                                  {
-                                    "type": "STRING",
-                                    "value": "{"
-                                  },
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "_open_compound_statement"
-                                  }
-                                ]
+                                "type": "SYMBOL",
+                                "name": "_open_compound_statement"
                               },
                               "named": true,
                               "value": "compound_statement"
@@ -26595,33 +26586,36 @@
       ]
     },
     "_open_compound_statement": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "PREC",
-          "value": -1,
-          "content": {
+      "type": "PREC",
+      "value": -1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
             "type": "STRING",
             "value": "{"
-          }
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "{"
-            },
-            {
-              "type": "REPEAT1",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_block_item"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PREC",
+                "value": 0,
+                "content": {
+                  "type": "REPEAT1",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_block_item"
+                  }
+                }
+              },
+              {
+                "type": "BLANK"
               }
-            }
-          ]
-        }
-      ]
+            ]
+          }
+        ]
+      }
     },
     "_block_statement_item": {
       "type": "CHOICE",
