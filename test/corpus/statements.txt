@@ -2095,3 +2095,68 @@ void next() {}
       declarator: (identifier)
       parameters: (parameter_list))
     body: (compound_statement)))
+
+================================================================================
+An if header and its else clause in separate conditionals
+================================================================================
+
+void draw() {
+#ifdef FAST
+  if (ready)
+#endif
+  {
+    paint();
+  }
+#ifdef FAST
+  else if constexpr (cached)
+    reuse();
+#endif
+#ifdef FAST
+  else {
+    wait();
+  }
+#endif
+  flush();
+}
+
+---
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (preproc_ifdef
+        (identifier)
+        (if_statement
+          (condition_clause
+            (identifier))))
+      (compound_statement
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list))))
+      (preproc_ifdef
+        (identifier)
+        (else_clause
+          (if_statement
+            (condition_clause
+              (identifier))
+            (expression_statement
+              (call_expression
+                (identifier)
+                (argument_list))))))
+      (preproc_ifdef
+        (identifier)
+        (else_clause
+          (compound_statement
+            (expression_statement
+              (call_expression
+                (identifier)
+                (argument_list))))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list))))))

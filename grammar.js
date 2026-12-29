@@ -672,8 +672,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
             $._shared_block,
             alias($._split_if_statement, $.if_statement)
           ),
-          // Follows a statement whose `if` stands in a conditional group, or a macro that expands to an `if`. It cannot
-          // start a branch, where recovery that drops the `}` of `} else` would keep the closed block open.
+          // The `if` can be inside a preceding conditional group or macro.
           optional($.else_clause)
         ),
       // Each branch of a conditional group opens a block, whose shared statements and `}` follow the group. A group that
@@ -859,7 +858,9 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
           alias($._open_namespace_definition, $.namespace_definition),
           alias('}', sym('conditional_body_close'))
         ),
-      _block_conditional_item: ($) => conditionalScopeItems('_in_block', $._block_item),
+      // Prefer an enclosing if's alternative over a clause whose if is in a separate directive group.
+      _block_conditional_item: ($) =>
+        choice(conditionalScopeItems('_in_block', $._block_item), prec(-1, $.else_clause)),
       _field_conditional_item: ($) =>
         conditionalScopeItems('_in_field_declaration_list', $._field_declaration_list_item),
       ...preprocIf('', () => sym('_namespace_conditional_item'), 0, false),
@@ -4364,8 +4365,7 @@ function openElseHeader() {
 }
 
 function ifBranchAlternative() {
-  // `else` never begins a branch of block items, so the branch outweighs readings of `else` as a type name, such as the
-  // `ambiguous_declarator` of `else g(h(t));`.
+  // Outweigh readings of `else` as a type name, such as the `ambiguous_declarator` of `else g(h(t));`.
   return prec.dynamic(
     10,
     choice(sym('else_clause'), seq(choice(...conditionalForms('if_alternative')), optional(sym('else_clause'))))
