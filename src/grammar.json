@@ -65130,6 +65130,31 @@
     "_preproc_endif",
     "_preproc_pragma",
     "preproc_directive",
+    {
+      "name": "_template_close",
+      "unless": [
+        {
+          "type": "STRING",
+          "value": ">"
+        },
+        {
+          "type": "STRING",
+          "value": ">>"
+        },
+        {
+          "type": "STRING",
+          "value": ">="
+        },
+        {
+          "type": "STRING",
+          "value": ">>="
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_split_template_close"
+        }
+      ]
+    },
     "_preproc_include",
     "_preproc_define",
     "_conditional_marker_ifdef",

@@ -185,6 +185,7 @@ module.exports = C.assertMacroCaseIdentifierSpellsNoKeyword(
     // that differ in them must stay apart.
     mergeableExternals: (_, original) => [
       ...original,
+      { token: sym('_template_close'), unless: ['>', '>>', '>=', '>>=', sym('_split_template_close')] },
       sym('_preproc_include'),
       sym('_preproc_define'),
       sym('_conditional_marker_ifdef'),
