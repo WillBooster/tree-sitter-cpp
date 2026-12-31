@@ -112,10 +112,8 @@ function malformedInitializerAlternatives(count: number): string {
 }
 
 function expectLinearParseTime(small: string, large: string, hasError: boolean, visit?: (tree: Tree) => void): void {
-  const measure = (source: string, iterations = 1): number => parseCpuTime(source, hasError, iterations, visit);
+  const measure = (source: string, maxIterations = 1): number => parseCpuTime(source, hasError, maxIterations, visit);
   measure(large);
-  measure(large);
-  // Batch short parses for Linux timer resolution.
   const measureSmall = (): number => measure(small, 10);
   const throughputLimit = Buffer.byteLength(large) * 25;
   const samples: { smallMicros: number; largeMicros: number; limitMicros: number }[] = [];
@@ -138,22 +136,25 @@ function expectLinearParseTime(small: string, large: string, hasError: boolean, 
 function parseCpuTime(
   source: string,
   expectedError: boolean,
-  iterations: number,
+  maxIterations: number,
   visit?: (tree: Tree) => void
 ): number {
   const trees: Tree[] = [];
+  let elapsed = 0;
   // Exclude concurrent test workers and background Wasm compilation from the timings.
   const start = process.threadCpuUsage();
-  for (let i = 0; i < iterations; i++) {
+  do {
     const tree = parser.parse(source);
     if (!tree) throw new Error('The parser returned no tree');
     trees.push(tree);
     visit?.(tree);
-  }
-  const { system, user } = process.threadCpuUsage(start);
+    const { system, user } = process.threadCpuUsage(start);
+    elapsed = system + user;
+    // Linux can account for short parses in millisecond steps.
+  } while (trees.length < maxIterations && elapsed < 20_000);
   for (const tree of trees) {
     expect(tree.rootNode.hasError).toBe(expectedError);
     tree.delete();
   }
-  return (system + user) / iterations;
+  return elapsed / trees.length;
 }
