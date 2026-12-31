@@ -182,7 +182,8 @@ clone jdk17u https://github.com/openjdk/jdk17u fc0500fdcd9a31d4c7292a2fc98a5e68a
 clone xieite https://github.com/Eczbek/xieite 8d56b3b45c42b6669a370670ab495b62dbb86214 /include/xte/make.hpp # MIT
 clone bounded-integer https://github.com/davidstone/bounded-integer 10ec8ecf8bf5f52675e7dc1086ec947198d65eed /source/tv/get_index.cpp # BSL-1.0
 clone pfr https://github.com/boostorg/pfr fab357997bfc2585a23eada915149f0ca2dc4f61 /include/boost/pfr/detail/for_each_field_impl.hpp # BSL-1.0
-clone boost-container https://github.com/boostorg/container 783369ecceabcc2f5edf74ab31ea84a278ae6cfc /include/boost/container/deque.hpp # BSL-1.0
+clone boost-container https://github.com/boostorg/container 783369ecceabcc2f5edf74ab31ea84a278ae6cfc \
+  /include/boost/container/deque.hpp /include/boost/container/flat_map.hpp /include/boost/container/map.hpp # BSL-1.0
 clone boost-move https://github.com/boostorg/move e9ff3ca0952e680871145f454925614d950cef4d /include/boost/move/unique_ptr.hpp # BSL-1.0
 clone libycxx https://github.com/yrashk/libycxx 2ac1f283b31e26ec3c2cb96062b5ea65702b97ee /include/ycxx/core/exec_basic.hpp # Apache-2.0 WITH LLVM-exception
 clone uwvm2 https://github.com/UlteSoft/uwvm2 d62e970c90cb3694c5803ab008df58475107a3e3 /src/uwvm2/runtime/compiler/uwvm_int/optable/call.h # Apache-2.0

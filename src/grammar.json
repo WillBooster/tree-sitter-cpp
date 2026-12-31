@@ -65152,6 +65152,10 @@
         {
           "type": "SYMBOL",
           "name": "_split_template_close"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
         }
       ]
     },
