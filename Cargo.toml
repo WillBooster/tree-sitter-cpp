@@ -20,14 +20,14 @@ path = "bindings/rust/lib.rs"
 
 [dependencies]
 tree-sitter-language = "0.1"
-tree-sitter = { package = "willbooster-tree-sitter", version = ">=62.0.3, <63.0.0" }
+tree-sitter = { package = "willbooster-tree-sitter", version = "63.0.0" }
 
 [build-dependencies]
 cc = "1.2"
 
 [dev-dependencies]
 # Keep the generator and tests on the same release as @willbooster/web-tree-sitter.
-tree-sitter = { package = "willbooster-tree-sitter", version = "=62.0.9" }
+tree-sitter = { package = "willbooster-tree-sitter", version = "=63.0.0" }
 
 [features]
 web = ["dep:js-sys", "dep:serde", "dep:serde-wasm-bindgen", "dep:wasm-bindgen"]
